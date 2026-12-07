@@ -1,0 +1,8 @@
+{
+  "name": "SIDECRAFT",
+  "short_name": "SIDECRAFT",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#f7f7f4"
+}
