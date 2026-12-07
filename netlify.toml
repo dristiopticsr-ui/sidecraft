@@ -1,0 +1,8 @@
+# Points Netlify at the folder that contains the website.
+# This overrides the "Base directory" set in the Netlify UI, whose casing
+# ("SIDECRAFT_Starter_package") does not match the real folder name.
+# Folder names are case-sensitive on Netlify's Linux build servers.
+# Site-specific settings (publish dir, functions, headers, redirects)
+# live in SIDECRAFT_Starter_Package/netlify.toml.
+[build]
+  base = "SIDECRAFT_Starter_Package"
