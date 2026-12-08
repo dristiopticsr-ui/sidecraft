@@ -7,7 +7,7 @@ A static, responsive digital-studio site with browser-based utilities, a Gemini-
 - `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator and length converter
 - `ai.html` — Filex chat UI
 - `projects.html` — project showcase
-- `admin.html` — optional Supabase Auth feedback inbox
+- `admin.html` — Supabase Auth admin dashboard with feedback inbox and private notes
 - `netlify/functions/ai-chat.mjs` — server-side Gemini proxy
 - `supabase/schema.sql` — starter database schema with RLS
 - `js/config.js` — public Supabase browser configuration (leave blank until configured)
@@ -21,13 +21,13 @@ A static, responsive digital-studio site with browser-based utilities, a Gemini-
 
 ## Supabase (optional admin inbox)
 1. Create/choose an ACTIVE Supabase project you own.
-2. Run `supabase/schema.sql` in that project's SQL Editor.
+2. Run `supabase/schema.sql` in that project's SQL Editor. If the project already has the original schema, also run `PRIVATE_NOTES_SETUP.sql` once to add the private notes table and admin-only RLS policies.
 3. Create an admin user in Supabase Authentication.
 4. In SQL Editor, run: `update public.profiles set is_admin = true where email = 'YOUR_ADMIN_EMAIL';` replacing the email with the exact admin email.
 5. Put the project URL and publishable key into `js/config.js`. Do not use a secret/service-role key in this file.
 6. Open `/admin.html` and sign in with that admin user.
 
-The admin inbox becomes useful after a feedback form is added or feedback rows are inserted. The current package keeps the public-facing site simple and does not expose feedback records.
+The admin dashboard includes a private notes editor (create, edit and delete) and feedback inbox. Private notes are protected by RLS and are only available to authenticated users whose `profiles.is_admin` flag is true. The public-facing site does not expose notes or feedback records.
 
 ## Security notes
 - Never commit `.env`, Gemini API keys, Supabase secret keys, database passwords or service-role keys.
