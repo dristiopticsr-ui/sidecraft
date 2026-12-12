@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     edit.type = remove.type = "button"; edit.addEventListener("click",() => editProject(project));
     remove.addEventListener("click",async() => {
       if (!window.confirm("Delete " + project.name + " and its attached files from this browser?")) return;
-      try { await removeProject(project.id); await refresh(); setMessage("Project deleted from this browser."); }
+      try { await removeProject(project.id); if (window.SIDECRAFT_VAULT_SYNC) await window.SIDECRAFT_VAULT_SYNC.deleteProject(project.id); await refresh(); setMessage("Project deleted from this browser and cloud account."); }
       catch (error) { setMessage("Could not delete the project: " + error.message,true); }
     });
     actions.append(edit,remove); card.append(actions); return card;
@@ -127,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (projects.length && !visible.length) projectGrid.append(el("div","vault-no-results","No projects match this search or status filter."));
   }
   async function refresh() { projects = await getAll(); render(); }
+  window.SIDECRAFT_VAULT_REFRESH = refresh;
   function resetForm() {
     form.reset(); editingId = null; existingFiles = [];
     $("vault-form-title").textContent = "New project"; $("vault-save").textContent = "Save project ↗";
@@ -164,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     $("vault-save").disabled = true; formStatus.textContent = "Saving project…";
     try {
-      await saveProject(project); await refresh(); resetForm(); form.hidden = true; setMessage("Project saved in this browser.");
+      await saveProject(project); await refresh(); resetForm(); form.hidden = true; setMessage("Project saved on this device."); if (window.SIDECRAFT_VAULT_SYNC) window.SIDECRAFT_VAULT_SYNC.uploadAll();
     } catch (error) {
       formStatus.textContent = error && error.name === "QuotaExceededError" ? "Browser storage is full. Remove large attachments or old projects." : "Could not save: " + error.message;
     } finally { $("vault-save").disabled = false; }
