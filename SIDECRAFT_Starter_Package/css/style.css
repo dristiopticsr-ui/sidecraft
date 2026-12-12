@@ -317,3 +317,13 @@
 .vault-cloud-auth input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #dfe2d9;background:#fafbf8;font:12px Manrope,sans-serif;color:#252820}
 .vault-cloud [hidden],.vault-cloud-auth[hidden]{display:none!important}
 .vault-cloud button:disabled{opacity:.55;cursor:wait}
+
+/* SIDECRAFT shared navigation — consistent and readable */
+.header{gap:20px}.nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.55vw,23px);flex:1;min-width:0}
+.nav a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;font-weight:600;padding:12px 2px;border-bottom:2px solid transparent;color:#555b51}
+.nav a.active,.nav a[aria-current="page"]{color:#252820;border-bottom-color:#78836d}
+.nav-icon{width:22px;height:22px;display:inline-grid;place-items:center;border:1px solid #dce0d5;border-radius:6px;color:#78836d;font-size:14px;line-height:1;flex:0 0 auto}
+.nav a:hover .nav-icon,.nav a.active .nav-icon{background:#e9ece4;border-color:#cbd2c3}
+@media(max-width:1100px){.header{gap:12px}.nav{gap:10px}.nav a{font-size:10px;gap:5px}.nav-icon{width:19px;height:19px}}
+@media(max-width:760px){.header{position:relative}.nav{display:none;position:absolute;top:88px;left:0;right:0;background:#f7f7f4;padding:14px 5%;z-index:50;flex-direction:column;align-items:stretch;gap:3px;border-bottom:1px solid #ddd}.nav.open{display:flex}.nav a{padding:12px 9px;font-size:12px;border-bottom:0}.nav a.active{background:#ecefe7;border-radius:4px}.nav-icon{width:24px;height:24px}}
+.code-generator-panel{grid-column:1/-1}.code-tool-intro{font-size:12px;line-height:1.8;color:#72776e;max-width:620px}.code-tool-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.code-tool-controls label{display:block;font-size:11px;color:#666d61}.code-tool-controls select{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #e1e3dc;background:#fafbf8;font:12px Manrope,sans-serif;color:#252820}.code-output-wrap{margin-top:22px;padding:18px;background:#f0f2ec;border:1px solid #e2e5dc}.code-output-wrap[hidden]{display:none}.code-output-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:9px "DM Mono",monospace;letter-spacing:.08em;color:#747c6d}.code-output-head>div{display:flex;gap:8px}.generated-code{max-height:520px;overflow:auto;white-space:pre;tab-size:2;line-height:1.65;margin-top:15px}@media(max-width:760px){.code-tool-controls{grid-template-columns:1fr}.code-generator-panel{grid-column:auto}}
