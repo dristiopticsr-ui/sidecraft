@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SIDECRAFT Creator Studio — practical AI tools for prompts, captions, scripts and names.">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Creator Studio — SIDECRAFT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body><div class="shell">
+<header class="header"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><button class="mobile-menu" aria-label="Toggle menu">☰</button><nav class="nav"><a href="/">Home</a><a href="/portfolio.html">My Portfolio</a><a href="/projects.html">Projects</a><a href="/tools.html">Tools</a><a href="/ai.html">AI Lab</a><a href="/creator.html" class="active">Creator Studio</a></nav><a class="nav-cta" href="/#contact">Contact ↗</a></header>
+<main class="page-main creator-main">
+<p class="eyebrow"><i></i> SIDECRAFT / CREATOR STUDIO</p>
+<h1 class="page-title">Create with<br><em>intention.</em></h1>
+<p class="lead narrow">Four practical AI tools to shape better ideas, content and creative projects. Powered by Filex.</p>
+<div class="creator-tabs" role="tablist" aria-label="Creator tools">
+<button class="creator-tab active" type="button" data-tool="prompt">01 / Prompt Builder</button>
+<button class="creator-tab" type="button" data-tool="caption">02 / Caption Generator</button>
+<button class="creator-tab" type="button" data-tool="script">03 / Script Generator</button>
+<button class="creator-tab" type="button" data-tool="name">04 / Name Generator</button>
+</div>
+<section class="creator-panel active" data-panel="prompt">
+<div class="creator-heading"><span class="section-tag">01 / THINK IT THROUGH</span><h2>AI Prompt <em>Builder.</em></h2><p>Turn a rough idea into a clear, detailed prompt for your AI workflow.</p></div>
+<form class="creator-form" data-kind="prompt">
+<label>What do you want to create?<textarea name="idea" rows="4" required maxlength="1800" placeholder="e.g. A premium product photo of a minimalist wristwatch…"></textarea></label>
+<div class="creator-fields"><label>Prompt type<select name="type"><option>Image generation</option><option>Website / coding</option><option>Writing</option><option>Marketing</option><option>General AI task</option></select></label><label>Detail level<select name="detail"><option>Detailed and professional</option><option>Concise</option><option>Highly detailed</option></select></label></div>
+<button class="btn dark" type="submit">Build my prompt ↗</button>
+</form><div class="creator-output" aria-live="polite" hidden><div class="creator-output-head"><b>YOUR GENERATED PROMPT</b><button class="line-link creator-copy" type="button">Copy ↗</button></div><div class="creator-result"></div><button class="btn small creator-again" type="button">Regenerate ↻</button></div>
+</section>
+<section class="creator-panel" data-panel="caption" hidden>
+<div class="creator-heading"><span class="section-tag">02 / FIND YOUR WORDS</span><h2>Caption <em>Generator.</em></h2><p>Write platform-ready captions with a hook, relevant hashtags and a clear tone.</p></div>
+<form class="creator-form" data-kind="caption">
+<label>Describe your post<textarea name="idea" rows="4" required maxlength="1800" placeholder="What is the post about? Include product, audience or message…"></textarea></label>
+<div class="creator-fields"><label>Platform<select name="platform"><option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>YouTube</option></select></label><label>Tone<select name="tone"><option>Engaging and natural</option><option>Professional</option><option>Friendly and fun</option><option>Minimal and premium</option><option>Persuasive</option></select></label></div>
+<button class="btn dark" type="submit">Generate caption ↗</button>
+</form><div class="creator-output" aria-live="polite" hidden><div class="creator-output-head"><b>YOUR CAPTION</b><button class="line-link creator-copy" type="button">Copy ↗</button></div><div class="creator-result"></div><button class="btn small creator-again" type="button">Regenerate ↻</button></div>
+</section>
+<section class="creator-panel" data-panel="script" hidden>
+<div class="creator-heading"><span class="section-tag">03 / PLAN THE STORY</span><h2>Script <em>Generator.</em></h2><p>Build a video script with a strong opening, useful body and closing CTA.</p></div>
+<form class="creator-form" data-kind="script">
+<label>Video topic or idea<textarea name="idea" rows="4" required maxlength="1800" placeholder="Describe the video and what viewers should learn or feel…"></textarea></label>
+<div class="creator-fields"><label>Format<select name="format"><option>Instagram Reel</option><option>YouTube Short</option><option>YouTube video</option></select></label><label>Duration<select name="duration"><option>30 seconds</option><option>45 seconds</option><option>60 seconds</option><option>2–3 minutes</option><option>5–8 minutes</option></select></label></div>
+<label>Style<select name="style"><option>Clear and engaging</option><option>Storytelling</option><option>Educational</option><option>Energetic</option><option>Professional</option></select></label>
+<button class="btn dark" type="submit">Generate script ↗</button>
+</form><div class="creator-output" aria-live="polite" hidden><div class="creator-output-head"><b>YOUR VIDEO SCRIPT</b><button class="line-link creator-copy" type="button">Copy ↗</button></div><div class="creator-result"></div><button class="btn small creator-again" type="button">Regenerate ↻</button></div>
+</section>
+<section class="creator-panel" data-panel="name" hidden>
+<div class="creator-heading"><span class="section-tag">04 / NAME THE IDEA</span><h2>Name <em>Generator.</em></h2><p>Explore memorable names for brands, businesses, websites, products and projects.</p></div>
+<form class="creator-form" data-kind="name">
+<label>What needs a name?<textarea name="idea" rows="4" required maxlength="1800" placeholder="Describe the business, product, website or project…"></textarea></label>
+<div class="creator-fields"><label>Category<select name="category"><option>Brand</option><option>Business</option><option>Website / domain idea</option><option>Product</option><option>Digital project</option></select></label><label>Naming style<select name="style"><option>Modern and memorable</option><option>Minimal</option><option>Premium</option><option>Creative and playful</option><option>Professional</option></select></label></div>
+<button class="btn dark" type="submit">Generate names ↗</button>
+</form><div class="creator-output" aria-live="polite" hidden><div class="creator-output-head"><b>NAME IDEAS</b><button class="line-link creator-copy" type="button">Copy ↗</button></div><div class="creator-result"></div><button class="btn small creator-again" type="button">Regenerate ↻</button></div>
+</section>
+<p class="hint creator-footnote">AI-generated results are suggestions. Review facts, trademarks and domain availability before using a name commercially.</p>
+</main>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>IDEAS INTO USEFUL CREATION.</span><a href="/">HOME ↑</a><span>© 2026 SIDECRAFT</span></footer>
+</div><script src="/js/site.js" defer></script><script src="/js/creator.js" defer></script></body></html>

@@ -36,3 +36,30 @@
 .note-heading h3{font-size:15px;margin:0 0 8px}
 .note-body{white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-panel{max-width:850px}
+
+
+/* SIDECRAFT Creator Studio */
+.creator-main{max-width:1000px}
+.creator-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:48px 0 18px}
+.creator-tab{background:transparent;border:1px solid #dfe1d8;padding:14px 10px;text-align:left;color:#666d61;font:10px "DM Mono",monospace;cursor:pointer;line-height:1.6}
+.creator-tab.active{background:#252820;border-color:#252820;color:#f7f7f4}
+.creator-panel{background:#fff;border:1px solid #e7e8e1;padding:clamp(20px,4vw,38px);margin-bottom:16px}
+.creator-panel[hidden]{display:none}
+.creator-heading{margin-bottom:28px}
+.creator-heading h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.055em;margin:18px 0 8px;font-weight:600}
+.creator-heading h2 em{font-family:Georgia,serif;font-weight:400;color:#77836c}
+.creator-heading p{font-size:12px;line-height:1.8;color:#74796f;margin:0}
+.creator-form{display:grid;gap:17px;max-width:760px}
+.creator-form label{display:block;font-size:11px;color:#62685e}
+.creator-form textarea,.creator-form select{display:block;width:100%;margin-top:8px;padding:13px;border:1px solid #e1e3dc;background:#fafbf8;border-radius:2px;font:12px Manrope,sans-serif;color:#252820;outline:none}
+.creator-form textarea:focus,.creator-form select:focus{border-color:#8d9982}
+.creator-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.creator-form .btn{justify-self:start}
+.creator-form .btn:disabled,.creator-again:disabled{opacity:.55;cursor:wait}
+.creator-output{margin-top:25px;padding:20px;background:#f0f2ec;border:1px solid #e2e5dc}
+.creator-output[hidden]{display:none}
+.creator-output-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font:9px "DM Mono",monospace;letter-spacing:.08em;color:#747c6d}
+.creator-output-head .line-link{margin:0}
+.creator-result{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.85;color:#34392f;padding:18px 0}
+.creator-footnote{line-height:1.8;margin-top:18px}
+@media(max-width:760px){.creator-tabs{grid-template-columns:1fr 1fr;margin-top:35px}.creator-tab{padding:12px 9px;font-size:9px}.creator-fields{grid-template-columns:1fr}.creator-panel{padding:20px}.creator-output{padding:15px}}
