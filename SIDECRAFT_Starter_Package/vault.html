@@ -19,7 +19,19 @@
 <main class="page-main vault-main">
 <p class="eyebrow"><i></i> SIDECRAFT / PERSONAL WORKSPACE</p>
 <div class="vault-hero"><div><h1 class="page-title">Project<br><em>Vault.</em></h1><p class="lead narrow">A calm, organised home for the ideas you are building. Keep project plans, notes, links, milestones and reference files together.</p></div><div class="vault-stamp"><span>SC / VAULT</span><b>V</b><small>COLLECT · ORGANISE · BUILD</small></div></div>
-<div class="vault-notice"><span>LOCAL-FIRST STORAGE</span><p>Your projects stay in this browser on this device. Use the backup controls to move or protect your data. This workspace is not password-protected or encrypted.</p></div>
+<div class="vault-notice"><span>LOCAL-FIRST STORAGE</span><p>Your projects stay saved on this device. Sign in below to sync project details across your devices. File attachments remain local and are included in your JSON backup.</p></div>
+<section class="vault-cloud panel" aria-labelledby="vault-cloud-title">
+  <div class="panel-top"><span>SYNC / 001</span><span>PRIVATE CLOUD WORKSPACE</span></div>
+  <h2 id="vault-cloud-title">Your projects, <em>wherever you are.</em></h2>
+  <p id="vault-cloud-user" class="hint">Checking sign-in…</p>
+  <form id="vault-cloud-auth" class="vault-cloud-auth">
+    <label>Email<input id="vault-cloud-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+    <label>Password<input id="vault-cloud-password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+    <div class="button-row"><button class="btn dark" id="vault-cloud-login" type="submit">Sign in ↗</button><button class="btn" id="vault-cloud-signup" type="button">Create account</button></div>
+  </form>
+  <div class="button-row"><button class="btn dark" id="vault-cloud-upload" type="button" hidden>Upload local projects ↑</button><button class="btn" id="vault-cloud-download" type="button" hidden>Download cloud projects ↓</button><button class="btn" id="vault-cloud-logout" type="button" hidden>Sign out</button></div>
+  <p id="vault-cloud-status" class="hint" role="status" aria-live="polite">Cloud sync keeps project details private to your signed-in account. Attachments stay on this device for now.</p>
+</section>
 <section class="vault-overview" aria-label="Project overview">
 <div class="vault-stat"><span>TOTAL PROJECTS</span><b id="vault-total">0</b></div><div class="vault-stat"><span>IN PROGRESS</span><b id="vault-active">0</b></div><div class="vault-stat"><span>COMPLETED</span><b id="vault-done">0</b></div>
 </section>
@@ -50,4 +62,4 @@
 </section><p id="vault-message" class="vault-message" role="status" aria-live="polite"></p>
 </main>
 <footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>YOUR IDEAS, IN ONE PLACE.</span><a href="#">BACK TO TOP ↑</a><span>© 2026 SIDECRAFT</span></footer>
-</div><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/vault.js" defer></script></body></html>
+</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/vault.js" defer></script><script src="/js/vault-cloud-sync.js" defer></script></body></html>
