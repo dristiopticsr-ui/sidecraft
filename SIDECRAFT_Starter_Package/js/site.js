@@ -11,6 +11,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const currentPath = location.pathname.replace(/\/$/, "") || "/";
+  document.querySelectorAll(".nav a[data-nav]").forEach((link) => {
+    const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
+    if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
+  });
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
