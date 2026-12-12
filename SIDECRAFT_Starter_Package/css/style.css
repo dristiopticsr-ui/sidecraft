@@ -306,3 +306,14 @@
 .admin-chart-bar small{font-size:6px}
 .admin-footer{font-size:7px}
 }
+
+
+/* SIDECRAFT Project Vault Cloud Sync */
+.vault-cloud{margin:24px 0 30px}
+.vault-cloud h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.045em;margin:18px 0 8px}
+.vault-cloud h2 em{font-family:Georgia,serif;font-weight:400;color:#77836c}
+.vault-cloud-auth{max-width:520px;margin-top:16px}
+.vault-cloud-auth label{display:block;font-size:11px;color:#666d61;margin:12px 0}
+.vault-cloud-auth input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #dfe2d9;background:#fafbf8;font:12px Manrope,sans-serif;color:#252820}
+.vault-cloud [hidden],.vault-cloud-auth[hidden]{display:none!important}
+.vault-cloud button:disabled{opacity:.55;cursor:wait}
