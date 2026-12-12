@@ -1,7 +1,7 @@
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestGet() {\n  return new Response(JSON.stringify({ ok: true, service: "SIDECRAFT Filex API", route: "/api/ai-chat" }), { status: 200, headers });\n}\n\nexport async function onRequestPost({ request, env }) {
   const key = env.GEMINI_API_KEY;
   if (!key) {
     return new Response(JSON.stringify({ error: "AI is not configured yet. The site owner must add GEMINI_API_KEY as a Cloudflare Pages secret." }), { status: 503, headers });
