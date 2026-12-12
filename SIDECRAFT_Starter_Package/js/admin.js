@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginView = $("login-view"), recoveryView = $("recovery-view"), dashboard = $("dashboard-view");
   const loginMessage = $("login-message"), globalMessage = $("admin-global-message");
   let sb = null, adminUser = null, noteEditingId = null, projectEditingId = null;
-  let notesCache = [], projectsCache = [], feedbackCache = [];
+  let notesCache = [], projectsCache = [], feedbackCache = [], linksCache = [], linkEditingId = null;
 
   function node(tag, className, text) {
     const el = document.createElement(tag);
@@ -79,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (name === "website") loadWebsiteSettings();
     if (name === "notes") loadNotes();
     if (name === "projects") loadProjects();
+    if (name === "links") loadLinks();
     if (name === "analytics") loadAnalytics(Number($("analytics-period").value));
     if (name === "inbox") loadFeedback();
   }
@@ -277,6 +278,43 @@ document.addEventListener("DOMContentLoaded", () => {
     showMessage(globalMessage, "Website settings saved successfully.", false);
   });
 
+  function resetLinkForm() {
+    linkEditingId = null; $("link-form").reset();
+    $("link-category").value = "Useful"; $("link-order").value = "10"; $("link-published").checked = true;
+    $("link-form-title").textContent = "Add a useful link"; $("link-save").textContent = "Save useful link ↗"; $("link-cancel").hidden = true;
+  }
+  function renderLinks() {
+    const list = $("links-list"); list.replaceChildren(); $("links-count").textContent = linksCache.length;
+    if (!linksCache.length) { list.append(node("p","admin-empty-copy","No useful links saved yet. Add the first resource.")); return; }
+    linksCache.forEach((item) => {
+      const card=node("article","admin-record admin-link-record");
+      if(item.thumbnail_url){const image=node("img","admin-link-thumb");image.src=item.thumbnail_url;image.alt="";image.loading="lazy";image.onerror=()=>image.remove();card.append(image);}
+      const head=node("div","admin-record-heading");head.append(node("h4","",item.title),node("small","",item.is_published?"Published":"Hidden"));
+      card.append(head,node("p","admin-record-body",item.description||""),node("small","admin-record-meta",item.category+" · "+item.url));
+      const actions=node("div","admin-record-actions"),edit=node("button","admin-inline-link","Edit"),remove=node("button","admin-inline-link danger","Delete");edit.type=remove.type="button";
+      edit.addEventListener("click",()=>{linkEditingId=item.id;$("link-title").value=item.title;$("link-description").value=item.description||"";$("link-url").value=item.url;$("link-thumbnail").value=item.thumbnail_url||"";$("link-category").value=item.category||"Useful";$("link-order").value=item.sort_order??10;$("link-published").checked=item.is_published===true;$("link-form-title").textContent="Edit useful link";$("link-save").textContent="Update useful link ↗";$("link-cancel").hidden=false;$("link-form").scrollIntoView({behavior:"smooth",block:"start"});});
+      remove.addEventListener("click",async()=>{if(!confirm('Delete "'+item.title+'" from useful links?'))return;const {error}=await sb.from("useful_links").delete().eq("id",item.id);if(error){showMessage($("links-status"),"Delete failed: "+error.message,true);return;}await loadLinks();showMessage($("links-status"),"Link deleted.",false);});
+      actions.append(edit,remove);card.append(actions);list.append(card);
+    });
+  }
+  async function loadLinks() {
+    showMessage($("links-status"),"Loading useful links…",false);
+    const {data,error}=await sb.from("useful_links").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(300);
+    if(error){showMessage($("links-status"),"Could not load links: "+error.message,true);return;}
+    linksCache=data||[];renderLinks();showMessage($("links-status"),linksCache.length+" resource link(s).",false);
+  }
+  $("link-form").addEventListener("submit",async(event)=>{
+    event.preventDefault();const title=$("link-title").value.trim(),description=$("link-description").value.trim(),url=$("link-url").value.trim(),thumbnail=$("link-thumbnail").value.trim();
+    if(!title||!safeWebUrl(url)){showMessage($("links-status"),"Enter a title and a valid HTTP/HTTPS website URL.",true);return;}
+    if(thumbnail&&!safeWebUrl(thumbnail)){showMessage($("links-status"),"Thumbnail must be a valid HTTP/HTTPS image URL.",true);return;}
+    const values={title,description,url,thumbnail_url:thumbnail,category:$("link-category").value.trim()||"Useful",sort_order:Math.max(0,Math.min(9999,Number($("link-order").value)||0)),is_published:$("link-published").checked,updated_at:new Date().toISOString()};
+    $("link-save").disabled=true;showMessage($("links-status"),"Saving link…",false);
+    const result=linkEditingId?await sb.from("useful_links").update(values).eq("id",linkEditingId):await sb.from("useful_links").insert(values);
+    $("link-save").disabled=false;if(result.error){showMessage($("links-status"),"Save failed: "+result.error.message,true);return;}
+    resetLinkForm();await loadLinks();showMessage($("links-status"),"Useful link saved. Public homepage will show it if published.",false);
+  });
+  $("link-cancel").addEventListener("click",resetLinkForm);
+
   async function getAnalytics(days) {
     const since = new Date(Date.now() - days * 86400000).toISOString();
     return sb.from("site_analytics").select("session_id,page_path,created_at")
@@ -394,6 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (active === "website") await loadWebsiteSettings();
     else if (active === "notes") await loadNotes();
     else if (active === "projects") await loadProjects();
+    else if (active === "links") await loadLinks();
     else if (active === "analytics") await loadAnalytics(Number($("analytics-period").value));
     else if (active === "inbox") await loadFeedback();
     showMessage(globalMessage, "Dashboard refreshed.", false);

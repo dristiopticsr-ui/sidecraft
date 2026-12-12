@@ -51,6 +51,7 @@
       <button type="button" class="admin-nav-item" data-view="website"><span>◎</span> Website control</button>
       <button type="button" class="admin-nav-item" data-view="notes"><span>▤</span> Private notes</button>
       <button type="button" class="admin-nav-item" data-view="projects"><span>▦</span> Project manager</button>
+      <button type="button" class="admin-nav-item" data-view="links"><span>↗</span> Useful links</button>
       <button type="button" class="admin-nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
       <button type="button" class="admin-nav-item" data-view="inbox"><span>✉</span> Feedback inbox</button>
     </nav>
@@ -147,6 +148,25 @@
             <p class="admin-form-status" id="projects-status" aria-live="polite"></p>
           </form>
           <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">PROJECT LIBRARY</span><h3>Saved projects</h3></div><span class="admin-count" id="projects-count">0</span></div><div id="projects-list" class="admin-record-list"></div></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="links" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">PUBLIC RESOURCES / LINK LIBRARY</p><h2>Useful <em>links.</em></h2><p>Add trusted resources with a thumbnail, description and destination. Edit, reorder, publish or hide every link here; the public homepage updates automatically.</p></div>
+        <div class="admin-notes-layout">
+          <form id="link-form" class="admin-card admin-editor-form">
+            <div class="admin-card-heading"><div><span class="mini-label">RESOURCE EDITOR</span><h3 id="link-form-title">Add a useful link</h3></div></div>
+            <label>Title<input id="link-title" maxlength="100" required placeholder="e.g. Canva"></label>
+            <label>Short description<textarea id="link-description" rows="3" maxlength="500" placeholder="What is this resource useful for?"></textarea></label>
+            <label>Website URL<input id="link-url" type="url" maxlength="1000" required placeholder="https://example.com"></label>
+            <label>Thumbnail image URL<input id="link-thumbnail" type="url" maxlength="1000" placeholder="https://example.com/preview.jpg"></label>
+            <label>Category<input id="link-category" maxlength="60" value="Useful" placeholder="Design, Developer, AI…"></label>
+            <label>Display order<input id="link-order" type="number" min="0" max="9999" value="10"></label>
+            <label class="admin-checkbox"><input id="link-published" type="checkbox" checked> Show this link on the public website</label>
+            <div class="admin-form-actions"><button class="btn dark" id="link-save" type="submit">Save useful link ↗</button><button class="btn" id="link-cancel" type="button" hidden>Cancel edit</button></div>
+            <p class="admin-form-status" id="links-status" aria-live="polite"></p>
+          </form>
+          <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">RESOURCE LIBRARY</span><h3>Saved links</h3></div><span class="admin-count" id="links-count">0</span></div><div id="links-list" class="admin-record-list"></div></div>
         </div>
       </section>
 

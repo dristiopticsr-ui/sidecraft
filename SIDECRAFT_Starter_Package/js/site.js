@@ -107,6 +107,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }).catch(() => {});
   }
 
-  applyWebsiteSettings();
-  recordPageView();
+  async function loadUsefulLinks() {
+    const grid=document.getElementById("useful-links-grid");if(!grid)return;
+    try{
+      const response=await fetch(api+"/useful_links?select=id,title,description,url,thumbnail_url,category&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=60",{headers,cache:"no-store"});
+      if(!response.ok)throw new Error("Links unavailable");
+      const links=await response.json();grid.replaceChildren();
+      if(!links.length){grid.append(Object.assign(document.createElement("p"),{className:"useful-links-empty",textContent:"Useful resources are being curated. Check back soon."}));return;}
+      links.forEach(item=>{
+        const card=document.createElement("article");card.className="useful-link-card";
+        if(item.thumbnail_url){const img=document.createElement("img");img.src=item.thumbnail_url;img.alt="";img.loading="lazy";img.onerror=()=>img.remove();card.append(img);}
+        const category=document.createElement("span");category.className="useful-link-category";category.textContent=item.category||"Useful";
+        const title=document.createElement("h3");title.textContent=item.title;
+        const description=document.createElement("p");description.textContent=item.description||"";
+        const link=document.createElement("a");link.href=safeDestination(item.url)||"#";link.target="_blank";link.rel="noopener noreferrer";link.className="line-link";link.textContent="Open resource ↗";
+        card.append(category,title,description,link);grid.append(card);
+      });
+    }catch(_){grid.replaceChildren(Object.assign(document.createElement("p"),{className:"useful-links-empty",textContent:"Useful resources are temporarily unavailable."}));}
+  }
+  applyWebsiteSettings();loadUsefulLinks();recordPageView();
 });

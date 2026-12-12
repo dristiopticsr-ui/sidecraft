@@ -18,3 +18,18 @@ document.addEventListener("DOMContentLoaded", () => {
  document.getElementById("copy-code")?.addEventListener("click",async()=>{if(!latest)return;try{await navigator.clipboard.writeText(latest);status.textContent="Code copied ✓";}catch(_){status.textContent="Clipboard unavailable. Select and copy manually.";}});
  document.getElementById("download-code")?.addEventListener("click",()=>{if(!latest)return;const ext={"HTML + CSS + JavaScript":"txt",HTML:"html",CSS:"css",JavaScript:"js",Python:"py","React (JSX)":"jsx",SQL:"sql",JSON:"json",PHP:"php"}[language.value]||"txt";const blob=new Blob([latest],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sidecraft-generated-code."+ext;a.click();URL.revokeObjectURL(url);});
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const length=document.getElementById("password-length"),out=document.getElementById("generated-password"),status=document.getElementById("password-status");if(!length||!out)return;
+ const count=document.getElementById("password-length-value"),bar=document.getElementById("password-strength-bar");
+ length.addEventListener("input",()=>count.textContent=length.value+" characters");
+ document.getElementById("generate-password").addEventListener("click",()=>{
+  const groups=[];if(document.getElementById("password-upper").checked)groups.push("ABCDEFGHJKLMNPQRSTUVWXYZ");if(document.getElementById("password-lower").checked)groups.push("abcdefghijkmnopqrstuvwxyz");if(document.getElementById("password-numbers").checked)groups.push("23456789");if(document.getElementById("password-symbols").checked)groups.push("!@#$%^&*()-_=+[]{}?");
+  if(!groups.length){status.textContent="Choose at least one character set.";return;}if(!window.crypto||!crypto.getRandomValues){status.textContent="Secure random generation is not available in this browser.";return;}
+  const pick=chars=>{const limit=Math.floor(256/chars.length)*chars.length;let b;do{b=crypto.getRandomValues(new Uint8Array(1))[0];}while(b>=limit);return chars[b%chars.length];};
+  const chars=groups.join("");let result=groups.map(pick);while(result.length<Number(length.value))result.push(pick(chars));
+  for(let i=result.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[result[i],result[j]]=[result[j],result[i]];}
+  out.value=result.join("");const bits=Number(length.value)*Math.log2(groups.reduce((n,g)=>n+g.length,0));bar.style.width=Math.min(100,bits/180*100)+"%";status.textContent=bits>=100?"Strong password generated locally.":bits>=70?"Good password generated locally.":"Password generated; consider a longer length or more character sets.";
+ });
+ document.getElementById("copy-password").addEventListener("click",async()=>{if(!out.value){status.textContent="Generate a password first.";return;}try{await navigator.clipboard.writeText(out.value);status.textContent="Password copied. Do not share it.";}catch(_){status.textContent="Clipboard unavailable; select and copy manually.";}});
+});
