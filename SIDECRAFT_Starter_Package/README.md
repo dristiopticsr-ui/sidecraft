@@ -1,40 +1,70 @@
 # SIDECRAFT
 
-A static, responsive digital-studio site with browser-based utilities, a Gemini-powered Filex chat function, project showcase and optional Supabase admin inbox.
+A static, responsive digital studio with browser utilities, Filex AI, Creator Studio, Project Vault, a personal portfolio and a Supabase-backed Admin Desk.
 
-## Included
-- `index.html` — home page
-- `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator and length converter
-- `ai.html` — Filex chat UI
-- `projects.html` — project showcase
-- `admin.html` — Supabase Auth admin dashboard with feedback inbox and private notes
-- `netlify/functions/ai-chat.mjs` — server-side Gemini proxy
-- `supabase/schema.sql` — starter database schema with RLS
-- `js/config.js` — public Supabase browser configuration (leave blank until configured)
+## Included pages and features
 
-## Deploy on Netlify
-1. Upload the contents of this folder to the root of the `sidecraft` GitHub repository (not the outer ZIP folder).
-2. In Netlify, import the `dristiopticsr-ui/sidecraft` repository.
-3. Build command: leave blank. Publish directory: `.`. Functions directory: `netlify/functions` (already set in `netlify.toml`).
-4. In Netlify Site configuration → Environment variables, add `GEMINI_API_KEY` with a newly generated Gemini key. Never put this key in a committed file.
-5. Redeploy. Test `/ai.html`; if it says AI is not configured, check the environment variable and redeploy.
+- `index.html` — homepage; selected headline, subtitle, CTA and announcement can be controlled from Admin Desk.
+- `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator, length converter and Project Vault entry point.
+- `vault.html` — local-first personal project organiser with notes, tags, links, dates, attachments and JSON backup/restore.
+- `projects.html` — featured SIDECRAFT projects plus projects published from Admin Desk.
+- `portfolio.html` — personal portfolio.
+- `ai.html` — Filex AI Lab.
+- `creator.html` — Prompt Builder, Caption Generator, Script Generator and Name Generator.
+- `admin.html` — authenticated Admin Desk: Overview, Website Control, Private Notes, Project Manager, Analytics and Feedback Inbox.
+- `SUPABASE_ADMIN_DESK_SETUP.sql` — additional tables and RLS policies for website settings, public projects and anonymous page-view analytics.
+- `supabase/schema.sql` — base Supabase schema for profiles, feedback and private notes.
+- `functions/api/ai-chat.js` — Cloudflare Pages Function for Filex AI.
 
-## Supabase (optional admin inbox)
-1. Create/choose an ACTIVE Supabase project you own.
-2. Run `supabase/schema.sql` in that project's SQL Editor. If the project already has the original schema, also run `PRIVATE_NOTES_SETUP.sql` once to add the private notes table and admin-only RLS policies.
-3. Create an admin user in Supabase Authentication.
-4. In SQL Editor, run: `update public.profiles set is_admin = true where email = 'YOUR_ADMIN_EMAIL';` replacing the email with the exact admin email.
-5. Put the project URL and publishable key into `js/config.js`. Do not use a secret/service-role key in this file.
-6. Open `/admin.html` and sign in with that admin user.
+## Cloudflare Pages deployment
 
-The admin dashboard includes a private notes editor (create, edit and delete) and feedback inbox. Private notes are protected by RLS and are only available to authenticated users whose `profiles.is_admin` flag is true. The public-facing site does not expose notes or feedback records.
+Use the Cloudflare migration branch and the settings documented in `README-CLOUDFLARE.md`:
 
-## Security notes
+1. Connect this repository to Cloudflare Pages.
+2. Production branch: `cloudflare-pages-migration`.
+3. Root directory: `SIDECRAFT_Starter_Package`.
+4. Build command: leave blank. Build output directory: `.`.
+5. Add `GEMINI_API_KEY` as a Cloudflare Pages secret. Never commit this key.
+6. Test the homepage, Tools, Project Vault, Projects, Filex AI and Admin Desk before changing a custom hostname.
+
+Keep the existing deployment available until the Cloudflare version is verified.
+
+## Supabase setup
+
+Use the exact Supabase project URL configured in `js/config.js`. Do not run these SQL files on a different project.
+
+1. Run `supabase/schema.sql` if this project does not already have the SIDECRAFT base schema.
+2. Run `PRIVATE_NOTES_SETUP.sql` only if the existing `private_notes` table and its Admin-only RLS policies have not already been created.
+3. Run `SUPABASE_ADMIN_DESK_SETUP.sql` once to create the website settings, project showcase and page analytics tables.
+4. In Supabase Authentication, create the administrator account. Public sign-up is not exposed by the website.
+5. Promote the exact admin account in SQL Editor:
+   `update public.profiles set is_admin = true where email = 'YOUR_ADMIN_EMAIL';`
+   Replace the placeholder with the exact email used for Admin Desk login.
+6. Confirm `js/config.js` contains the correct Supabase project URL and its publishable key. Never use a service-role or secret key in browser code.
+7. Open `/admin.html` and sign in with that administrator account.
+
+Admin Desk access is checked against `public.profiles.is_admin` after Supabase Auth sign-in. RLS policies enforce permissions in the database as well; hiding the dashboard alone is not treated as security.
+
+## Admin Desk details
+
+- **Website Control:** change the announcement bar, homepage headline, subtitle and primary button.
+- **Private Notes:** create, edit and delete notes.
+- **Project Manager:** create, edit, publish, unpublish and delete public showcase projects.
+- **Analytics:** review anonymous page views, browser sessions and popular page paths.
+- **Feedback Inbox:** review messages submitted through the contact form.
+
+The Project Manager stores published showcase records in Supabase. Project Vault is separate: it stores personal project notes and attachments in IndexedDB in the current browser profile and current website origin.
+
+## Analytics and privacy
+
+The page-view tracker records the page path, timestamp and a random browser-session identifier. The tracker does not intentionally collect an IP address, email address, full referrer URL or advertising identifier. A browser session is not the same as a unique person. See `privacy.html` for the plain-language summary.
+
+## Security and backups
+
 - Never commit `.env`, Gemini API keys, Supabase secret keys, database passwords or service-role keys.
-- Rotate any key that has been pasted into a public chat or otherwise exposed.
-- Supabase RLS is enabled on both tables. Review policies before adding more features.
-- Gemini requests go through a Netlify Function; the API key stays server-side.
-- QR generation sends entered text to a third-party QR service; do not encode private data.
-
-## Notes
-This is a starter release, not a fully production-audited SaaS. Add rate limiting, abuse protection, privacy/terms pages and monitoring before opening the AI endpoint to unrestricted public traffic.
+- The Supabase publishable key in `js/config.js` is public by design and must be protected by RLS and least-privilege grants.
+- Admin access must be restricted with `profiles.is_admin` and database RLS policies.
+- Project Vault is not password-protected or encrypted. Do not store passwords, API keys, identity documents or other highly sensitive information in it.
+- Export Project Vault backups regularly. IndexedDB data does not synchronise automatically across browsers, devices or hostnames.
+- QR generation uses a third-party QR image service; do not encode private information.
+- The site is a personal project, not a production-audited SaaS. Add rate limiting, abuse protection and monitoring before offering public AI or data-submission features at scale.

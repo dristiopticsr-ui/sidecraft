@@ -1,1 +1,178 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — SIDECRAFT</title><link rel="stylesheet" href="/css/style.css"></head><body><div class="shell"><header class="header"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span class="section-tag">PRIVATE ADMIN</span><a class="nav-cta" href="/">Exit ↗</a></header><main class="page-main admin-main"><p class="eyebrow">PRIVATE WORKSPACE</p><h1 class="page-title">Admin <em>desk.</em></h1><div class="panel admin-panel"><div id="auth-view"><h2>Sign in</h2><p class="hint">Use the admin account created in Supabase Auth.</p><form id="login-form"><label>Email<input type="email" id="admin-email" required></label><label>Password<input type="password" id="admin-password" required></label><button class="btn dark" type="submit">Sign in ↗</button></form></div><div id="dashboard-view" hidden><div class="admin-toolbar"><h2>Admin workspace</h2><button class="btn small" id="signout">Sign out</button></div><p id="admin-status" class="hint"></p><section class="admin-section"><h2>Private notes</h2><p class="hint">Only your verified admin account can read or manage these notes.</p><form id="note-form" class="note-form"><label>Note title<input id="note-title" maxlength="160" required placeholder="e.g. SIDECRAFT next update"></label><label>Write a note<textarea id="note-content" rows="5" maxlength="10000" required placeholder="Write your private note here…"></textarea></label><div class="button-row"><button class="btn dark" id="note-save" type="submit">Save note ↗</button><button class="btn small" id="note-cancel" type="button" hidden>Cancel edit</button></div></form><p class="hint" id="notes-status" aria-live="polite"></p><div id="notes-list"></div></section><section class="admin-section"><h2>Feedback inbox</h2><div id="feedback-list"></div></section></div><p class="hint" id="admin-error" aria-live="polite"></p></div></main></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/js/admin.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Desk — SIDECRAFT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<div class="admin-login-shell" id="login-view">
+  <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <div class="admin-login-card">
+    <p class="eyebrow"><i></i> RESTRICTED AREA / ADMIN ACCESS</p>
+    <h1>Welcome<br><em>back.</em></h1>
+    <p class="admin-login-copy">Sign in with your authorised SIDECRAFT administrator account.</p>
+    <form id="login-form" class="admin-auth-form">
+      <label>Email address<input id="admin-email" type="email" autocomplete="username" required maxlength="254" placeholder="admin@example.com"></label>
+      <label>Password<input id="admin-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"></label>
+      <button class="btn dark" id="login-submit" type="submit">Sign in to Admin Desk <span>↗</span></button>
+    </form>
+    <button class="admin-text-button" id="forgot-password" type="button">Forgot password?</button>
+    <p class="admin-auth-message" id="login-message" role="status" aria-live="polite"></p>
+    <p class="admin-login-foot">Authorised administrators only. Public sign-up is disabled.</p>
+  </div>
+  <a class="admin-back-link" href="/">← Return to SIDECRAFT</a>
+</div>
+
+<div class="admin-login-shell" id="recovery-view" hidden>
+  <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <div class="admin-login-card">
+    <p class="eyebrow">ACCOUNT SECURITY</p><h1>Set a new<br><em>password.</em></h1>
+    <form id="recovery-form" class="admin-auth-form">
+      <label>New password<input id="new-password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>Confirm password<input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn dark" type="submit">Update password ↗</button>
+    </form>
+    <p class="admin-auth-message" id="recovery-message" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="admin-app" id="dashboard-view" hidden>
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <a class="brand admin-brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+    <div class="admin-sidebar-caption">CONTROL CENTRE</div>
+    <nav class="admin-nav" aria-label="Admin navigation">
+      <button type="button" class="admin-nav-item active" data-view="overview"><span>◫</span> Overview</button>
+      <button type="button" class="admin-nav-item" data-view="website"><span>◎</span> Website control</button>
+      <button type="button" class="admin-nav-item" data-view="notes"><span>▤</span> Private notes</button>
+      <button type="button" class="admin-nav-item" data-view="projects"><span>▦</span> Project manager</button>
+      <button type="button" class="admin-nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
+      <button type="button" class="admin-nav-item" data-view="inbox"><span>✉</span> Feedback inbox</button>
+    </nav>
+    <div class="admin-sidebar-bottom">
+      <a href="/vault.html">↗ Open Project Vault</a>
+      <a href="/">↗ View live website</a>
+      <span>PRIVATE ADMIN SESSION</span>
+    </div>
+  </aside>
+  <div class="admin-workspace">
+    <header class="admin-topbar">
+      <div class="admin-topbar-title"><span class="mini-label">SIDECRAFT / ADMIN</span><h1 id="admin-page-title">Overview</h1></div>
+      <div class="admin-account">
+        <span class="admin-account-dot"></span>
+        <span id="admin-user-email">Authorised admin</span>
+        <button class="btn small" id="admin-refresh" type="button">Refresh ↻</button>
+        <button class="btn small" id="admin-signout" type="button">Sign out</button>
+      </div>
+    </header>
+    <main class="admin-content">
+      <p class="admin-global-message" id="admin-global-message" role="status" aria-live="polite"></p>
+
+      <section class="admin-view active" data-view-panel="overview">
+        <div class="admin-welcome"><div><p class="eyebrow">YOUR WEBSITE AT A GLANCE</p><h2>Good to have you<br><em>back.</em></h2><p>Manage the details, keep projects moving and see how SIDECRAFT is being used.</p></div><div class="admin-welcome-mark">S<span>✳</span></div></div>
+        <div class="admin-stat-grid">
+          <article class="admin-stat"><span>PROJECTS</span><b id="stat-projects">—</b><small>Showcase records</small></article>
+          <article class="admin-stat"><span>PRIVATE NOTES</span><b id="stat-notes">—</b><small>Saved admin notes</small></article>
+          <article class="admin-stat"><span>FEEDBACK</span><b id="stat-feedback">—</b><small>Visitor messages</small></article>
+          <article class="admin-stat"><span>PAGE VIEWS · 7 DAYS</span><b id="stat-views">—</b><small>Anonymous page loads</small></article>
+        </div>
+        <div class="admin-overview-grid">
+          <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">QUICK ACCESS</span><h3>Workspace tools</h3></div></div>
+            <div class="admin-quick-actions">
+              <button type="button" data-go="website"><span>◎</span><b>Update website</b><small>Homepage & announcement</small></button>
+              <button type="button" data-go="notes"><span>▤</span><b>Write a note</b><small>Save private reminders</small></button>
+              <button type="button" data-go="projects"><span>▦</span><b>Add a project</b><small>Manage public showcase</small></button>
+              <button type="button" data-go="analytics"><span>⌁</span><b>View analytics</b><small>Traffic & popular pages</small></button>
+            </div>
+          </article>
+          <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">RECENT ACTIVITY</span><h3>Latest feedback</h3></div><button class="admin-inline-link" type="button" data-go="inbox">Open inbox ↗</button></div><div id="overview-feedback" class="admin-list-placeholder">Loading feedback…</div></article>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="website" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">PUBLIC WEBSITE / CONFIGURATION</p><h2>Website <em>control.</em></h2><p>Update selected homepage content and publish a site-wide announcement without editing HTML.</p></div>
+        <form id="website-settings-form" class="admin-card admin-editor-form">
+          <div class="admin-card-heading"><div><span class="mini-label">ANNOUNCEMENT BAR</span><h3>What visitors see first</h3></div><label class="admin-toggle"><input id="setting-announcement-enabled" type="checkbox"><span></span> Enabled</label></div>
+          <label>Announcement text<input id="setting-announcement-text" maxlength="180" placeholder="e.g. A new set of tools is now available."></label>
+          <div class="admin-form-divider"></div>
+          <div class="admin-card-heading"><div><span class="mini-label">HOMEPAGE HERO</span><h3>Main introduction</h3></div></div>
+          <div class="admin-two-col">
+            <label>First headline line<input id="setting-hero-line-one" maxlength="60" required></label>
+            <label>Second headline line<input id="setting-hero-line-two" maxlength="60" required></label>
+          </div>
+          <label>Subtitle<textarea id="setting-hero-subtitle" rows="3" maxlength="500" required></textarea></label>
+          <div class="admin-two-col">
+            <label>Button label<input id="setting-cta-label" maxlength="45" required></label>
+            <label>Button destination<input id="setting-cta-url" maxlength="240" required placeholder="/tools.html"></label>
+          </div>
+          <div class="admin-form-actions"><p class="hint">Changes are stored in Supabase and appear on the public homepage.</p><button class="btn dark" id="settings-save" type="submit">Save website settings ↗</button></div>
+          <p class="admin-form-status" id="settings-status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="admin-view" data-view-panel="notes" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">PRIVATE WORKSPACE / ADMIN ONLY</p><h2>Private <em>notes.</em></h2><p>Save plans, decisions and reminders. Edit or delete them later. Only verified administrators can access these records.</p></div>
+        <div class="admin-notes-layout">
+          <form id="note-form" class="admin-card admin-editor-form">
+            <div class="admin-card-heading"><div><span class="mini-label">NOTE EDITOR</span><h3 id="note-form-title">Create a note</h3></div></div>
+            <label>Title<input id="note-title" maxlength="160" required placeholder="e.g. Next SIDECRAFT release"></label>
+            <label>Note<textarea id="note-content" rows="8" maxlength="10000" required placeholder="Write your note…"></textarea></label>
+            <div class="admin-form-actions"><button class="btn dark" id="note-save" type="submit">Save note ↗</button><button class="btn" id="note-cancel" type="button" hidden>Cancel edit</button></div>
+            <p class="admin-form-status" id="notes-status" aria-live="polite"></p>
+          </form>
+          <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">SAVED RECORDS</span><h3>Your notes</h3></div><span class="admin-count" id="notes-count">0</span></div><div id="notes-list" class="admin-record-list"></div></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="projects" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">PUBLIC WORK / SHOWCASE CMS</p><h2>Project <em>manager.</em></h2><p>Create and edit the projects shown on the public Projects page. Draft projects remain private until published.</p></div>
+        <div class="admin-notes-layout">
+          <form id="project-form" class="admin-card admin-editor-form">
+            <div class="admin-card-heading"><div><span class="mini-label">PROJECT EDITOR</span><h3 id="project-form-title">Add a project</h3></div></div>
+            <label>Project title<input id="project-title" maxlength="120" required placeholder="Project name"></label>
+            <label>Category<input id="project-category" maxlength="60" placeholder="e.g. Web app, AI experiment"></label>
+            <label>Description<textarea id="project-description" rows="4" maxlength="800" required placeholder="What does this project do?"></textarea></label>
+            <label>Project link<input id="project-url" type="url" maxlength="500" placeholder="https://example.com"></label>
+            <div class="admin-two-col">
+              <label>Status<select id="project-status"><option>In progress</option><option>Prototype</option><option>Completed</option><option>On hold</option></select></label>
+              <label>Display order<input id="project-order" type="number" min="0" max="9999" value="10"></label>
+            </div>
+            <label class="admin-checkbox"><input id="project-published" type="checkbox" checked> Publish this project on the website</label>
+            <div class="admin-form-actions"><button class="btn dark" id="project-save" type="submit">Save project ↗</button><button class="btn" id="project-cancel" type="button" hidden>Cancel edit</button></div>
+            <p class="admin-form-status" id="projects-status" aria-live="polite"></p>
+          </form>
+          <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">PROJECT LIBRARY</span><h3>Saved projects</h3></div><span class="admin-count" id="projects-count">0</span></div><div id="projects-list" class="admin-record-list"></div></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="analytics" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">SITE PERFORMANCE / PRIVACY-FRIENDLY</p><h2>Website <em>analytics.</em></h2><p>Anonymous page-view counts from this site. No IP address, email address or full referrer is collected by this tracker.</p></div>
+        <div class="admin-analytics-toolbar"><label>Period<select id="analytics-period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option></select></label><button class="btn small" id="analytics-refresh" type="button">Refresh analytics ↻</button></div>
+        <div class="admin-stat-grid admin-analytics-stats">
+          <article class="admin-stat"><span>PAGE VIEWS</span><b id="analytics-views">—</b><small>Selected period</small></article>
+          <article class="admin-stat"><span>VISITOR SESSIONS</span><b id="analytics-sessions">—</b><small>Browser sessions, not people</small></article>
+          <article class="admin-stat"><span>TOP PAGE</span><b class="admin-stat-text" id="analytics-top-page">—</b><small>Most viewed path</small></article>
+        </div>
+        <div class="admin-overview-grid">
+          <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">ACTIVITY</span><h3>Daily page views</h3></div></div><div id="analytics-chart" class="admin-chart"></div></article>
+          <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">CONTENT</span><h3>Popular pages</h3></div></div><div id="analytics-pages" class="admin-record-list"></div></article>
+        </div>
+        <p class="admin-form-status" id="analytics-status" aria-live="polite"></p>
+      </section>
+
+      <section class="admin-view" data-view-panel="inbox" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">COMMUNITY / MESSAGES</p><h2>Feedback <em>inbox.</em></h2><p>Messages sent through the SIDECRAFT contact form.</p></div>
+        <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">VISITOR MESSAGES</span><h3>All feedback</h3></div><span class="admin-count" id="feedback-count">0</span></div><div id="feedback-list" class="admin-record-list"></div></div>
+      </section>
+      <footer class="admin-footer"><span>SIDECRAFT ADMIN / PRIVATE SESSION</span><span>Changes are saved to your connected Supabase project.</span></footer>
+    </main>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/admin.js" defer></script>
+</body></html>

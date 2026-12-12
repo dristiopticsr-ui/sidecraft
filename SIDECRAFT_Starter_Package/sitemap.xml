@@ -5,4 +5,6 @@
   <url><loc>https://YOUR-NETLIFY-DOMAIN/ai.html</loc></url>
   <url><loc>https://YOUR-NETLIFY-DOMAIN/projects.html</loc></url>
   <url><loc>https://YOUR-NETLIFY-DOMAIN/portfolio.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/vault.html</loc></url>\n</urlset>
+  <url><loc>https://YOUR-NETLIFY-DOMAIN/vault.html</loc></url>
+  <url><loc>https://YOUR-NETLIFY-DOMAIN/privacy.html</loc></url>
+</urlset>

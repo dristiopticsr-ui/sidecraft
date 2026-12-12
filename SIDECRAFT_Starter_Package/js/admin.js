@@ -1,18 +1,458 @@
-document.addEventListener("DOMContentLoaded",()=>{
- const cfg=window.SIDECRAFT_CONFIG||{},err=document.getElementById("admin-error");
- const auth=document.getElementById("auth-view"),dash=document.getElementById("dashboard-view");
- const noteForm=document.getElementById("note-form"),noteTitle=document.getElementById("note-title"),noteContent=document.getElementById("note-content");
- const notesList=document.getElementById("notes-list"),notesStatus=document.getElementById("notes-status"),saveBtn=document.getElementById("note-save"),cancelBtn=document.getElementById("note-cancel");
- if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_PUBLISHABLE_KEY){err.textContent="Supabase is not configured. Add the project URL and publishable key in js/config.js.";return;}
- const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);let editingId=null;
- const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
- function resetNote(){editingId=null;noteForm.reset();saveBtn.textContent="Save note ↗";cancelBtn.hidden=true;}
- async function loadFeedback(){const list=document.getElementById("feedback-list");list.replaceChildren();const {data,error}=await sb.from("feedback").select("id,message,created_at,email").order("created_at",{ascending:false}).limit(100);if(error){list.textContent="Feedback error: "+error.message;return;}if(!data.length){list.textContent="No feedback yet.";return;}data.forEach(row=>{const item=el("article","feedback-item");item.append(el("p","",row.message),el("small","hint",(row.email||"No email")+" · "+new Date(row.created_at).toLocaleString()));list.append(item);});}
- async function loadNotes(){notesList.replaceChildren();notesStatus.textContent="Loading notes…";const {data,error}=await sb.from("private_notes").select("id,title,content,created_at,updated_at").order("updated_at",{ascending:false});if(error){notesStatus.textContent="Notes could not load: "+error.message+" — check that supabase/private_notes.sql has been run.";return;}notesStatus.textContent=data.length?data.length+" private note(s).":"No notes yet. Add your first note above.";data.forEach(row=>{const item=el("article","feedback-item"),head=el("div","note-heading"),title=el("h3","",row.title),date=el("small","hint","Updated "+new Date(row.updated_at).toLocaleString()),body=el("p","note-body",row.content),actions=el("div","button-row"),edit=el("button","btn small","Edit"),del=el("button","btn small","Delete");edit.type=del.type="button";edit.addEventListener("click",()=>{editingId=row.id;noteTitle.value=row.title;noteContent.value=row.content;saveBtn.textContent="Update note ↗";cancelBtn.hidden=false;noteTitle.focus();});del.addEventListener("click",async()=>{if(!confirm("Delete this private note?"))return;const {error}=await sb.from("private_notes").delete().eq("id",row.id);if(error){notesStatus.textContent="Delete failed: "+error.message;return;}if(editingId===row.id)resetNote();await loadNotes();});actions.append(edit,del);head.append(title,date);item.append(head,body,actions);notesList.append(item);});}
- async function load(){err.textContent="";const {data:{user},error:authError}=await sb.auth.getUser();if(authError){err.textContent=authError.message;return;}if(!user){auth.hidden=false;dash.hidden=true;return;}const {data:profile,error:profileError}=await sb.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();if(profileError||!profile?.is_admin){auth.hidden=true;dash.hidden=true;err.textContent="This account is not an authorized admin. Sign in with the account marked is_admin=true.";await sb.auth.signOut();return;}auth.hidden=true;dash.hidden=false;await Promise.all([loadNotes(),loadFeedback()]);}
- noteForm.addEventListener("submit",async e=>{e.preventDefault();notesStatus.textContent="Saving…";saveBtn.disabled=true;const values={title:noteTitle.value.trim(),content:noteContent.value.trim(),updated_at:new Date().toISOString()};let result;if(editingId)result=await sb.from("private_notes").update(values).eq("id",editingId);else result=await sb.from("private_notes").insert(values);saveBtn.disabled=false;if(result.error){notesStatus.textContent="Save failed: "+result.error.message;return;}resetNote();notesStatus.textContent="Note saved.";await loadNotes();});
- cancelBtn.addEventListener("click",resetNote);
- document.getElementById("login-form").addEventListener("submit",async e=>{e.preventDefault();err.textContent="";const {error}=await sb.auth.signInWithPassword({email:document.getElementById("admin-email").value,password:document.getElementById("admin-password").value});if(error){err.textContent=error.message;return;}await load();});
- document.getElementById("signout").addEventListener("click",async()=>{await sb.auth.signOut();resetNote();await load();});
- load();
+document.addEventListener("DOMContentLoaded", () => {
+  const cfg = window.SIDECRAFT_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const loginView = $("login-view"), recoveryView = $("recovery-view"), dashboard = $("dashboard-view");
+  const loginMessage = $("login-message"), globalMessage = $("admin-global-message");
+  let sb = null, adminUser = null, noteEditingId = null, projectEditingId = null;
+  let notesCache = [], projectsCache = [], feedbackCache = [];
+
+  function node(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+  function showMessage(target, text, isError) {
+    target.textContent = text || "";
+    target.classList.toggle("is-error", Boolean(isError));
+  }
+  function showLogin(message) {
+    dashboard.hidden = true; recoveryView.hidden = true; loginView.hidden = false;
+    if (message) showMessage(loginMessage, message, false);
+  }
+  function showRecovery() {
+    loginView.hidden = true; dashboard.hidden = true; recoveryView.hidden = false;
+    $("new-password").focus();
+  }
+  function showDashboard(user) {
+    adminUser = user;
+    loginView.hidden = true; recoveryView.hidden = true; dashboard.hidden = false;
+    $("admin-user-email").textContent = user.email || "Authorised admin";
+    $("admin-page-title").textContent = "Overview";
+    showMessage(globalMessage, "", false);
+  }
+  function safeWebUrl(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(value, location.origin);
+      return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+    } catch (_) { return null; }
+  }
+
+  if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_PUBLISHABLE_KEY) {
+    showLogin("Supabase is not configured. Check js/config.js.");
+    return;
+  }
+
+  sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  async function verifyAdmin() {
+    const { data, error } = await sb.auth.getUser();
+    if (error) throw error;
+    const user = data && data.user;
+    if (!user) { showLogin(); return false; }
+    const { data: profile, error: profileError } = await sb
+      .from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (!profile || profile.is_admin !== true) {
+      await sb.auth.signOut();
+      showLogin("This account is not authorised for Admin Desk. Ask the project owner to grant admin access.");
+      return false;
+    }
+    showDashboard(user);
+    return true;
+  }
+
+  function setActiveView(name) {
+    document.querySelectorAll(".admin-nav-item").forEach((button) => {
+      button.classList.toggle("active", button.dataset.view === name);
+    });
+    document.querySelectorAll("[data-view-panel]").forEach((panel) => {
+      const active = panel.dataset.viewPanel === name;
+      panel.hidden = !active;
+      panel.classList.toggle("active", active);
+    });
+    const title = document.querySelector('.admin-nav-item[data-view="' + name + '"]');
+    $("admin-page-title").textContent = title ? title.textContent.trim() : "Overview";
+    if (name === "website") loadWebsiteSettings();
+    if (name === "notes") loadNotes();
+    if (name === "projects") loadProjects();
+    if (name === "analytics") loadAnalytics(Number($("analytics-period").value));
+    if (name === "inbox") loadFeedback();
+  }
+  document.querySelectorAll(".admin-nav-item").forEach((button) => {
+    button.addEventListener("click", () => setActiveView(button.dataset.view));
+  });
+  document.querySelectorAll("[data-go]").forEach((button) => {
+    button.addEventListener("click", () => setActiveView(button.dataset.go));
+  });
+
+  function resetNoteForm() {
+    noteEditingId = null;
+    $("note-form").reset();
+    $("note-form-title").textContent = "Create a note";
+    $("note-save").textContent = "Save note ↗";
+    $("note-cancel").hidden = true;
+  }
+  function renderNotes() {
+    const list = $("notes-list"); list.replaceChildren();
+    $("notes-count").textContent = notesCache.length;
+    if (!notesCache.length) { list.append(node("p", "admin-empty-copy", "No private notes yet. Add your first note.")); return; }
+    notesCache.forEach((note) => {
+      const card = node("article", "admin-record");
+      const header = node("div", "admin-record-heading");
+      header.append(node("h4", "", note.title), node("small", "", "Updated " + new Date(note.updated_at || note.created_at).toLocaleString()));
+      const body = node("p", "admin-record-body", note.content);
+      const actions = node("div", "admin-record-actions");
+      const edit = node("button", "admin-inline-link", "Edit");
+      const remove = node("button", "admin-inline-link danger", "Delete");
+      edit.type = remove.type = "button";
+      edit.addEventListener("click", () => {
+        noteEditingId = note.id;
+        $("note-title").value = note.title;
+        $("note-content").value = note.content;
+        $("note-form-title").textContent = "Edit note";
+        $("note-save").textContent = "Update note ↗";
+        $("note-cancel").hidden = false;
+        $("note-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("note-title").focus();
+      });
+      remove.addEventListener("click", async () => {
+        if (!confirm("Delete this private note? This cannot be undone.")) return;
+        const { error } = await sb.from("private_notes").delete().eq("id", note.id);
+        if (error) { showMessage($("notes-status"), "Delete failed: " + error.message, true); return; }
+        if (noteEditingId === note.id) resetNoteForm();
+        await loadNotes();
+        showMessage($("notes-status"), "Note deleted.", false);
+      });
+      actions.append(edit, remove); card.append(header, body, actions); list.append(card);
+    });
+  }
+  async function loadNotes() {
+    showMessage($("notes-status"), "Loading private notes…", false);
+    const { data, error } = await sb.from("private_notes")
+      .select("id,title,content,created_at,updated_at")
+      .order("updated_at", { ascending: false }).limit(200);
+    if (error) { showMessage($("notes-status"), "Could not load notes: " + error.message, true); return; }
+    notesCache = data || []; renderNotes();
+    showMessage($("notes-status"), notesCache.length + " saved private note(s).", false);
+    return notesCache;
+  }
+  $("note-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const title = $("note-title").value.trim(), content = $("note-content").value.trim();
+    if (!title || !content) return;
+    $("note-save").disabled = true;
+    showMessage($("notes-status"), "Saving note…", false);
+    const values = { title, content, updated_at: new Date().toISOString() };
+    const result = noteEditingId
+      ? await sb.from("private_notes").update(values).eq("id", noteEditingId)
+      : await sb.from("private_notes").insert(values);
+    $("note-save").disabled = false;
+    if (result.error) { showMessage($("notes-status"), "Save failed: " + result.error.message, true); return; }
+    resetNoteForm(); await loadNotes(); showMessage($("notes-status"), "Note saved successfully.", false);
+  });
+  $("note-cancel").addEventListener("click", resetNoteForm);
+
+  function resetProjectForm() {
+    projectEditingId = null; $("project-form").reset();
+    $("project-order").value = "10"; $("project-published").checked = true;
+    $("project-form-title").textContent = "Add a project";
+    $("project-save").textContent = "Save project ↗";
+    $("project-cancel").hidden = true;
+  }
+  function renderProjects() {
+    const list = $("projects-list"); list.replaceChildren();
+    $("projects-count").textContent = projectsCache.length;
+    $("stat-projects").textContent = projectsCache.length;
+    if (!projectsCache.length) { list.append(node("p", "admin-empty-copy", "No showcase projects saved yet.")); return; }
+    projectsCache.forEach((project) => {
+      const card = node("article", "admin-record");
+      const header = node("div", "admin-record-heading");
+      const labels = node("div", "admin-project-labels");
+      labels.append(node("span", "admin-pill", project.is_published ? "Published" : "Draft"));
+      labels.append(node("span", "admin-pill subtle", project.status || "In progress"));
+      header.append(node("h4", "", project.title), labels);
+      card.append(header, node("p", "admin-record-body", project.description));
+      if (project.category) card.append(node("small", "admin-record-meta", project.category));
+      const actions = node("div", "admin-record-actions");
+      const edit = node("button", "admin-inline-link", "Edit");
+      const remove = node("button", "admin-inline-link danger", "Delete");
+      edit.type = remove.type = "button";
+      edit.addEventListener("click", () => {
+        projectEditingId = project.id;
+        $("project-title").value = project.title || "";
+        $("project-category").value = project.category || "";
+        $("project-description").value = project.description || "";
+        $("project-url").value = project.project_url || "";
+        $("project-status").value = project.status || "In progress";
+        $("project-order").value = project.sort_order ?? 10;
+        $("project-published").checked = project.is_published === true;
+        $("project-form-title").textContent = "Edit project";
+        $("project-save").textContent = "Update project ↗";
+        $("project-cancel").hidden = false;
+        $("project-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("project-title").focus();
+      });
+      remove.addEventListener("click", async () => {
+        if (!confirm('Delete project "' + project.title + '"?')) return;
+        const { error } = await sb.from("site_projects").delete().eq("id", project.id);
+        if (error) { showMessage($("projects-status"), "Delete failed: " + error.message, true); return; }
+        await loadProjects(); showMessage($("projects-status"), "Project deleted.", false);
+      });
+      actions.append(edit, remove); card.append(actions); list.append(card);
+    });
+  }
+  async function loadProjects() {
+    showMessage($("projects-status"), "Loading projects…", false);
+    const { data, error } = await sb.from("site_projects").select("*")
+      .order("sort_order", { ascending: true }).order("created_at", { ascending: false }).limit(300);
+    if (error) { showMessage($("projects-status"), "Could not load projects: " + error.message + ". Run SUPABASE_ADMIN_DESK_SETUP.sql first.", true); return; }
+    projectsCache = data || []; renderProjects();
+    showMessage($("projects-status"), projectsCache.length + " project record(s).", false);
+    return projectsCache;
+  }
+  $("project-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const title = $("project-title").value.trim(), description = $("project-description").value.trim();
+    const rawUrl = $("project-url").value.trim();
+    if (rawUrl && !safeWebUrl(rawUrl)) { showMessage($("projects-status"), "Project link must be a valid HTTP or HTTPS URL.", true); return; }
+    if (!title || !description) return;
+    const values = {
+      title, category: $("project-category").value.trim() || "Project", description,
+      project_url: rawUrl, status: $("project-status").value,
+      sort_order: Math.max(0, Math.min(9999, Number($("project-order").value) || 0)),
+      is_published: $("project-published").checked, updated_at: new Date().toISOString()
+    };
+    $("project-save").disabled = true; showMessage($("projects-status"), "Saving project…", false);
+    const result = projectEditingId
+      ? await sb.from("site_projects").update(values).eq("id", projectEditingId)
+      : await sb.from("site_projects").insert(values);
+    $("project-save").disabled = false;
+    if (result.error) { showMessage($("projects-status"), "Save failed: " + result.error.message, true); return; }
+    resetProjectForm(); await loadProjects(); showMessage($("projects-status"), "Project saved successfully.", false);
+  });
+  $("project-cancel").addEventListener("click", resetProjectForm);
+
+  function applySettingsForm(settings) {
+    $("setting-announcement-enabled").checked = settings.announcement_enabled === true;
+    $("setting-announcement-text").value = settings.announcement_text || "";
+    $("setting-hero-line-one").value = settings.hero_line_one || "Ideas deserve";
+    $("setting-hero-line-two").value = settings.hero_line_two || "good craft.";
+    $("setting-hero-subtitle").value = settings.hero_subtitle || "";
+    $("setting-cta-label").value = settings.hero_cta_label || "Explore the toolkit";
+    $("setting-cta-url").value = settings.hero_cta_url || "/tools.html";
+  }
+  async function loadWebsiteSettings() {
+    showMessage($("settings-status"), "Loading website settings…", false);
+    const { data, error } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    if (error) { showMessage($("settings-status"), "Settings unavailable: " + error.message + ". Run SUPABASE_ADMIN_DESK_SETUP.sql first.", true); return; }
+    if (data) applySettingsForm(data);
+    else showMessage($("settings-status"), "Settings row is missing. Run the Admin Desk SQL setup.", true);
+  }
+  $("website-settings-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const url = $("setting-cta-url").value.trim();
+    if (!(url.startsWith("/") || safeWebUrl(url))) {
+      showMessage($("settings-status"), "Button destination must be a site path starting with / or a valid HTTPS/HTTP URL.", true); return;
+    }
+    const values = {
+      announcement_enabled: $("setting-announcement-enabled").checked,
+      announcement_text: $("setting-announcement-text").value.trim(),
+      hero_line_one: $("setting-hero-line-one").value.trim(),
+      hero_line_two: $("setting-hero-line-two").value.trim(),
+      hero_subtitle: $("setting-hero-subtitle").value.trim(),
+      hero_cta_label: $("setting-cta-label").value.trim(),
+      hero_cta_url: url,
+      updated_by: adminUser.id,
+      updated_at: new Date().toISOString()
+    };
+    $("settings-save").disabled = true; showMessage($("settings-status"), "Publishing website settings…", false);
+    const { error } = await sb.from("site_settings").update(values).eq("id", 1);
+    $("settings-save").disabled = false;
+    if (error) { showMessage($("settings-status"), "Could not save settings: " + error.message, true); return; }
+    showMessage($("settings-status"), "Website settings saved. Refresh the homepage to see the changes.", false);
+    showMessage(globalMessage, "Website settings saved successfully.", false);
+  });
+
+  async function getAnalytics(days) {
+    const since = new Date(Date.now() - days * 86400000).toISOString();
+    return sb.from("site_analytics").select("session_id,page_path,created_at")
+      .gte("created_at", since).order("created_at", { ascending: true }).limit(5000);
+  }
+  function drawAnalytics(rows, days) {
+    const counts = new Map(), daily = new Map(), sessions = new Set();
+    rows.forEach((row) => {
+      counts.set(row.page_path, (counts.get(row.page_path) || 0) + 1);
+      sessions.add(row.session_id);
+      const day = new Date(row.created_at).toISOString().slice(0, 10);
+      daily.set(day, (daily.get(day) || 0) + 1);
+    });
+    $("analytics-views").textContent = rows.length.toLocaleString();
+    $("analytics-sessions").textContent = sessions.size.toLocaleString();
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    $("analytics-top-page").textContent = top ? top[0] : "—";
+    const pages = $("analytics-pages"); pages.replaceChildren();
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (!sorted.length) pages.append(node("p", "admin-empty-copy", "No page views recorded in this period yet."));
+    sorted.forEach(([path, count]) => {
+      const row = node("div", "admin-page-row");
+      row.append(node("span", "", path), node("b", "", count.toLocaleString()));
+      pages.append(row);
+    });
+    const chart = $("analytics-chart"); chart.replaceChildren();
+    const max = Math.max(1, ...daily.values());
+    const today = new Date(); const bars = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const key = date.toISOString().slice(0, 10);
+      bars.push({ key, count: daily.get(key) || 0, label: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }) });
+    }
+    if (days === 30) {
+      const grouped = [];
+      for (let i = 0; i < bars.length; i += 3) grouped.push({
+        label: bars[i].label,
+        count: bars.slice(i, i + 3).reduce((sum, item) => sum + item.count, 0)
+      });
+      bars.splice(0, bars.length, ...grouped);
+    }
+    bars.forEach((item) => {
+      const bar = node("div", "admin-chart-bar");
+      const fill = node("span", "admin-chart-fill");
+      fill.style.height = Math.max(3, item.count / max * 100) + "%";
+      fill.title = item.count + " page view(s)";
+      bar.append(fill, node("small", "", item.label));
+      chart.append(bar);
+    });
+  }
+  async function loadAnalytics(days) {
+    showMessage($("analytics-status"), "Loading analytics…", false);
+    const { data, error } = await getAnalytics(days);
+    if (error) {
+      $("analytics-views").textContent = $("analytics-sessions").textContent = "—";
+      $("analytics-top-page").textContent = "Unavailable";
+      showMessage($("analytics-status"), "Analytics table unavailable: " + error.message + ". Run SUPABASE_ADMIN_DESK_SETUP.sql first.", true);
+      return;
+    }
+    drawAnalytics(data || [], days);
+    showMessage($("analytics-status"), "Showing " + (data || []).length + " recorded page view(s) from the last " + days + " days.", false);
+  }
+  $("analytics-period").addEventListener("change", () => loadAnalytics(Number($("analytics-period").value)));
+  $("analytics-refresh").addEventListener("click", () => loadAnalytics(Number($("analytics-period").value)));
+
+  async function loadFeedback() {
+    const { data, error } = await sb.from("feedback").select("id,message,email,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      $("feedback-list").replaceChildren(node("p", "admin-empty-copy", "Feedback unavailable: " + error.message));
+      $("overview-feedback").textContent = "Feedback unavailable."; return;
+    }
+    feedbackCache = data || [];
+    $("feedback-count").textContent = feedbackCache.length;
+    $("stat-feedback").textContent = feedbackCache.length;
+    const list = $("feedback-list"); list.replaceChildren();
+    $("overview-feedback").replaceChildren();
+    if (!feedbackCache.length) {
+      list.append(node("p", "admin-empty-copy", "No visitor messages yet."));
+      $("overview-feedback").append(node("p", "admin-empty-copy", "No recent feedback."));
+      return;
+    }
+    feedbackCache.forEach((item, index) => {
+      const card = node("article", "admin-record");
+      const head = node("div", "admin-record-heading");
+      head.append(node("h4", "", item.email || "Visitor"), node("small", "", new Date(item.created_at).toLocaleString()));
+      card.append(head, node("p", "admin-record-body", item.message));
+      list.append(card);
+      if (index < 4) {
+        const compact = node("div", "admin-compact-message");
+        compact.append(node("b", "", item.email || "Visitor"), node("p", "", item.message));
+        $("overview-feedback").append(compact);
+      }
+    });
+  }
+
+  async function loadOverview() {
+    const results = await Promise.all([
+      sb.from("private_notes").select("id", { count: "exact", head: true }),
+      sb.from("site_projects").select("id", { count: "exact", head: true }),
+      sb.from("feedback").select("id", { count: "exact", head: true }),
+      getAnalytics(7)
+    ]);
+    $("stat-notes").textContent = results[0].error ? "—" : (results[0].count ?? 0);
+    $("stat-projects").textContent = results[1].error ? "—" : (results[1].count ?? 0);
+    $("stat-feedback").textContent = results[2].error ? "—" : (results[2].count ?? 0);
+    $("stat-views").textContent = results[3].error ? "—" : (results[3].data || []).length;
+    await loadFeedback();
+    if (results.some((item) => item.error)) showMessage(globalMessage, "Some dashboard counts are unavailable. Open the relevant section for details.", true);
+  }
+  async function refreshCurrentView() {
+    showMessage(globalMessage, "Refreshing…", false);
+    const active = document.querySelector(".admin-nav-item.active")?.dataset.view || "overview";
+    if (active === "overview") await loadOverview();
+    else if (active === "website") await loadWebsiteSettings();
+    else if (active === "notes") await loadNotes();
+    else if (active === "projects") await loadProjects();
+    else if (active === "analytics") await loadAnalytics(Number($("analytics-period").value));
+    else if (active === "inbox") await loadFeedback();
+    showMessage(globalMessage, "Dashboard refreshed.", false);
+  }
+  $("admin-refresh").addEventListener("click", refreshCurrentView);
+  $("admin-signout").addEventListener("click", async () => {
+    const { error } = await sb.auth.signOut();
+    if (error) { showMessage(globalMessage, "Sign out failed: " + error.message, true); return; }
+    resetNoteForm(); resetProjectForm(); showLogin("You have signed out.");
+  });
+
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("login-submit"); button.disabled = true; button.textContent = "Checking access…";
+    showMessage(loginMessage, "", false);
+    const { error } = await sb.auth.signInWithPassword({
+      email: $("admin-email").value.trim(),
+      password: $("admin-password").value
+    });
+    button.disabled = false; button.innerHTML = "Sign in to Admin Desk <span>↗</span>";
+    if (error) { showMessage(loginMessage, "Sign in failed: " + error.message, true); return; }
+    try {
+      const allowed = await verifyAdmin();
+      if (allowed) { setActiveView("overview"); await loadOverview(); }
+    } catch (error) {
+      await sb.auth.signOut();
+      showLogin("Could not verify admin access: " + error.message);
+    }
+  });
+  $("forgot-password").addEventListener("click", async () => {
+    const email = $("admin-email").value.trim();
+    if (!email) { showMessage(loginMessage, "Enter your admin email first, then choose Forgot password.", true); return; }
+    showMessage(loginMessage, "Sending password reset email…", false);
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/admin.html" });
+    showMessage(loginMessage, error ? "Could not send reset email: " + error.message : "Password reset email sent. Open it on this device and follow the secure link.", Boolean(error));
+  });
+  sb.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") showRecovery();
+  });
+  $("recovery-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = $("new-password").value;
+    if (password.length < 8 || password !== $("confirm-password").value) {
+      showMessage($("recovery-message"), "Use at least 8 characters and make both passwords match.", true); return;
+    }
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) { showMessage($("recovery-message"), "Password update failed: " + error.message, true); return; }
+    showMessage($("recovery-message"), "Password updated. Checking administrator access…", false);
+    try {
+      const allowed = await verifyAdmin();
+      if (allowed) { setActiveView("overview"); await loadOverview(); }
+    } catch (err) { showLogin("Password was updated, but admin verification failed: " + err.message); }
+  });
+
+  async function init() {
+    try {
+      const allowed = await verifyAdmin();
+      if (allowed) { setActiveView("overview"); await loadOverview(); }
+    } catch (error) { showLogin("Admin authentication could not be verified: " + error.message); }
+  }
+  init();
 });
