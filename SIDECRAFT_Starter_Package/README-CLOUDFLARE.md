@@ -14,7 +14,7 @@ This branch prepares SIDECRAFT for Cloudflare Pages while keeping the existing `
 ## Runtime changes
 - Static pages continue to be served as-is.
 - Filex now calls `/api/ai-chat`.
-- `functions/api/ai-chat.js` is the Cloudflare Pages Function replacing the Netlify-only endpoint.\n- `functions/api/generate-image.js` calls Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) server-side. The browser calls `/api/generate-image`; the Cloudflare token is never sent to the browser.\n- The Image Generator offers square, landscape and portrait formats. Generation is subject to Cloudflare model availability and account usage limits; do not promise unlimited free generations.
+- `functions/api/ai-chat.js` is the Cloudflare Pages Function replacing the Netlify-only endpoint.\n- `functions/api/generate-image.js` calls Cloudflare Workers AI (`@cf/black-forest-labs/flux-2-klein-4b`) server-side. The browser calls `/api/generate-image`; the Cloudflare token is never sent to the browser.\n- The Image Generator uses the documented multipart REST API for FLUX.2 Klein 4B and offers square, landscape and portrait dimensions. Generation is subject to Cloudflare model availability and account usage limits; do not promise unlimited free generations. Add suitable rate limiting before sharing the endpoint publicly.
 - Supabase URL and publishable key remain in `js/config.js`; no database migration is intended.
 - Existing Netlify configuration is retained for rollback and ignored by Cloudflare Pages.
 
