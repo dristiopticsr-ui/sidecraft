@@ -326,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
         blob = await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image optimization failed.")),"image/webp",0.88));
       }
-      const ext = blob.type === "image/webp" ? "webp" : (file.type === "image/png" ? "png" : file.type === "image/avif" ? "avif" : "jpg");
+      const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : blob.type === "image/avif" ? "avif" : "jpg";
       const path = "links/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)) + "." + ext;
       const { error } = await sb.storage.from("useful-link-thumbnails").upload(path,blob,{contentType:blob.type || file.type,cacheControl:"31536000",upsert:false});
       if(error) throw error;
