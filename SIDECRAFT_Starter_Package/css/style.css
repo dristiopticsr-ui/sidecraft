@@ -355,3 +355,6 @@ body.sc-search-open{overflow:hidden}
 @media(min-width:761px) and (max-width:1100px){.sc-search-trigger>span:nth-child(2){display:none}}
 
 .creator-quick-links{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 16px}.creator-quick-links a{display:inline-flex;padding:10px 13px;border:1px solid #dfe2d9;border-radius:7px;background:#fff;color:#4e5947;text-decoration:none;font-size:11px;font-weight:650}.creator-quick-links a:hover{background:#edf0e8;border-color:#cbd3c3}
+
+.creator-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 20px}.creator-tab{white-space:nowrap}
+@media(max-width:600px){.creator-tab{flex:1 1 calc(50% - 8px);font-size:10px!important;padding:11px 9px!important}}
