@@ -16,6 +16,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
   });
+  // SIDECRAFT global quick search: available from every page using the shared site script.
+  const header = document.querySelector(".header");
+  if (header && !document.getElementById("sc-global-search-trigger")) {
+    const trigger = document.createElement("button");
+    trigger.id = "sc-global-search-trigger";
+    trigger.className = "sc-search-trigger";
+    trigger.type = "button";
+    trigger.setAttribute("aria-label", "Search SIDECRAFT");
+    trigger.innerHTML = '<span aria-hidden="true">⌕</span><span>Search</span><kbd>/</kbd>';
+    const cta = header.querySelector(".nav-cta");
+    header.insertBefore(trigger, cta || null);
+
+    const overlay = document.createElement("div");
+    overlay.className = "sc-search-overlay";
+    overlay.id = "sc-search-overlay";
+    overlay.hidden = true;
+    overlay.innerHTML = '<div class="sc-search-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><div class="sc-search-head"><b>Search SIDECRAFT</b><button type="button" class="sc-search-close" aria-label="Close search">×</button></div><input class="sc-search-input" type="search" placeholder="Search tools, projects, AI, creator features…" autocomplete="off"><div class="sc-search-results" aria-live="polite"><p class="sc-search-hint">Type to find a tool or workspace.</p></div><div class="sc-search-foot"><span>ESC to close</span><span>Search across SIDECRAFT</span></div></div>';
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector(".sc-search-input");
+    const results = overlay.querySelector(".sc-search-results");
+    const items = [
+      ["Tools & Workbench","47 practical browser tools","/creative-tools.html","Tools"],
+      ["Image Studio","Generate and download AI images","/image-studio.html","AI"],
+      ["Creator Studio","Prompts, captions, scripts and names","/creator.html","Create"],
+      ["AI Lab / Filex","Ask Filex for help and ideas","/ai.html","AI"],
+      ["Project Vault","Organise projects, notes and links","/vault.html","Workspace"],
+      ["Projects","Explore SIDECRAFT projects","/projects.html","Workspace"],
+      ["My Portfolio","Personal profile and work","/portfolio.html","Profile"],
+      ["Video Prompt Generator","Build prompts for video tools","/creative-tools.html?search=Video%20Prompt","Creator"],
+      ["Photo to PDF","Combine photos into a PDF","/creative-tools.html?search=Photo%20to%20PDF","Files"],
+      ["Website ZIP Builder","Create a starter website ZIP","/creative-tools.html?search=Website%20Starter","Developer"],
+      ["HTML Live Playground","Test HTML in a live preview","/creative-tools.html?search=HTML%20Live","Developer"],
+      ["JSON Formatter","Format and validate JSON","/creative-tools.html?search=JSON","Developer"],
+      ["Image Compressor","Reduce image file size","/creative-tools.html?search=Image%20Compressor","Files"],
+      ["Invoice Maker","Create a simple invoice","/creative-tools.html?search=Invoice","Business"],
+      ["QR Code Generator","Create a QR code","/creative-tools.html?search=QR%20Code","Everyday"]
+    ];
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      results.replaceChildren();
+      if (!q) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="Try: PDF, image, website, JSON, caption or invoice.";results.append(p);return; }
+      const found=items.filter(x=>x.join(" ").toLowerCase().includes(q)).slice(0,8);
+      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No exact match. Open the full Workbench to browse all tools.";results.append(p);return; }
+      found.forEach(x=>{const a=document.createElement("a");a.className="sc-search-result";a.href=x[2];const copy=document.createElement("span");const b=document.createElement("b");b.textContent=x[0];const small=document.createElement("small");small.textContent=x[1];copy.append(b,small);const tag=document.createElement("em");tag.textContent=x[3];a.append(copy,tag);results.append(a);});
+    }
+    const close=()=>{overlay.hidden=true;document.body.classList.remove("sc-search-open");trigger.focus();};
+    const open=()=>{overlay.hidden=false;document.body.classList.add("sc-search-open");input.value="";renderSearch("");setTimeout(()=>input.focus(),0);};
+    trigger.addEventListener("click",open);
+    overlay.querySelector(".sc-search-close").addEventListener("click",close);
+    overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+    input.addEventListener("input",()=>renderSearch(input.value));
+    input.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=results.querySelector("a");if(first)location.href=first.href;}});
+    document.addEventListener("keydown",e=>{if((e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))){e.preventDefault();open();}if(e.key==="Escape"&&!overlay.hidden)close();});
+  }
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
