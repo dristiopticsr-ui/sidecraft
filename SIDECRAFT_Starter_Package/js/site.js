@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const input = overlay.querySelector(".sc-search-input");
     const results = overlay.querySelector(".sc-search-results");
     const items = [
-      ["Tools & Workbench","47 practical browser tools","/creative-tools.html","Tools"],
+      ["Tools & Workbench","46 practical browser tools","/creative-tools.html","Tools"],
       ["Image Studio","Generate and download AI images","/image-studio.html","AI"],
       ["Creator Studio","Prompts, captions, scripts and names","/creator.html","Create"],
       ["AI Lab / Filex","Ask Filex for help and ideas","/ai.html","AI"],
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
       results.replaceChildren();
       if (!q) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="Try: PDF, image, website, JSON, caption or invoice.";results.append(p);return; }
       const found=items.filter(x=>x.join(" ").toLowerCase().includes(q)).slice(0,8);
-      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 47 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
+      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 46 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
       found.forEach(x=>{const a=document.createElement("a");a.className="sc-search-result";a.href=x[2];const copy=document.createElement("span");const b=document.createElement("b");b.textContent=x[0];const small=document.createElement("small");small.textContent=x[1];copy.append(b,small);const tag=document.createElement("em");tag.textContent=x[3];a.append(copy,tag);results.append(a);});
     }
     const close=()=>{overlay.hidden=true;document.body.classList.remove("sc-search-open");trigger.focus();};
