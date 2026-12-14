@@ -64,12 +64,15 @@ export async function onRequestPost({ request, env }) {
       const safeDetail = providerMessage
         ? providerMessage.slice(0, 300)
         : "No additional details were returned by Cloudflare.";
+      const flagged = /output has been flagged|prompt.*flagged|safety/i.test(providerMessage);
       return new Response(JSON.stringify({
-        error: upstream.status === 401 || upstream.status === 403
-          ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
-          : upstream.status === 429
-            ? "The current AI usage limit has been reached. Try again later."
-            : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
+        error: flagged
+          ? "This prompt was blocked by the image provider's safety filter. Try a new prompt describing original, fictional characters without protected character names or sensitive content."
+          : upstream.status === 401 || upstream.status === 403
+            ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
+            : upstream.status === 429
+              ? "The current AI usage limit has been reached. Try again later."
+              : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
       }), { status: upstream.status === 429 ? 429 : 502, headers: jsonHeaders });
     }
 
