@@ -5,10 +5,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const menuButton = $(".mobile-menu"), nav = $(".nav");
   if (menuButton && nav) {
+    const backdrop = document.createElement("button");
+    backdrop.type = "button";
+    backdrop.className = "sc-nav-backdrop";
+    backdrop.setAttribute("aria-label", "Close navigation menu");
+    document.body.appendChild(backdrop);
+    const closeMenu = () => {
+      nav.classList.remove("open");
+      document.body.classList.remove("sc-menu-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.innerHTML = "☰";
+    };
+    menuButton.setAttribute("aria-expanded", "false");
     menuButton.addEventListener("click", () => {
-      nav.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", nav.classList.contains("open") ? "true" : "false");
+      const opening = !nav.classList.contains("open");
+      if (opening) {
+        nav.classList.add("open");
+        document.body.classList.add("sc-menu-open");
+        menuButton.setAttribute("aria-expanded", "true");
+        menuButton.innerHTML = "×";
+      } else closeMenu();
     });
+    backdrop.addEventListener("click", closeMenu);
+    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
   }
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
