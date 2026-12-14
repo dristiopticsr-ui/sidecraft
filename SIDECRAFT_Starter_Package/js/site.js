@@ -3,32 +3,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
-  const menuButton = $(".mobile-menu"), nav = $(".nav");
+  const menuButton = document.querySelector(".mobile-menu");
+  const nav = document.querySelector(".header .nav");
   if (menuButton && nav) {
-    const backdrop = document.createElement("button");
-    backdrop.type = "button";
-    backdrop.className = "sc-nav-backdrop";
-    backdrop.setAttribute("aria-label", "Close navigation menu");
-    document.body.appendChild(backdrop);
+    nav.id = nav.id || "sidecraft-main-nav";
+    menuButton.type = "button";
+    menuButton.setAttribute("aria-controls", nav.id);
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-haspopup", "true");
+
+    let backdrop = document.querySelector(".sc-nav-backdrop");
+    if (!backdrop) {
+      backdrop = document.createElement("button");
+      backdrop.type = "button";
+      backdrop.className = "sc-nav-backdrop";
+      backdrop.setAttribute("aria-label", "Close navigation menu");
+      document.body.appendChild(backdrop);
+    }
+
     const closeMenu = () => {
       nav.classList.remove("open");
       document.body.classList.remove("sc-menu-open");
       menuButton.setAttribute("aria-expanded", "false");
-      menuButton.innerHTML = "☰";
+      menuButton.setAttribute("aria-label", "Open navigation menu");
+      menuButton.textContent = "☰";
     };
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.addEventListener("click", () => {
-      const opening = !nav.classList.contains("open");
-      if (opening) {
-        nav.classList.add("open");
-        document.body.classList.add("sc-menu-open");
-        menuButton.setAttribute("aria-expanded", "true");
-        menuButton.innerHTML = "×";
-      } else closeMenu();
+    const openMenu = () => {
+      nav.classList.add("open");
+      document.body.classList.add("sc-menu-open");
+      menuButton.setAttribute("aria-expanded", "true");
+      menuButton.setAttribute("aria-label", "Close navigation menu");
+      menuButton.textContent = "×";
+    };
+    menuButton.setAttribute("aria-label", "Open navigation menu");
+    menuButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      nav.classList.contains("open") ? closeMenu() : openMenu();
     });
     backdrop.addEventListener("click", closeMenu);
     nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-    document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMenu();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 760) closeMenu();
+    }, { passive: true });
   }
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
