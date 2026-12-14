@@ -18,7 +18,11 @@ document.addEventListener("DOMContentLoaded", () => {
   tabs.forEach(tab => tab.addEventListener("click", () => selectTool(tab.dataset.tool)));
   if (tabs.length) {
     tabs.forEach(tab => tab.setAttribute("role", "tab"));
-    selectTool(tabs[0].dataset.tool);
+    const requestedTool = new URLSearchParams(location.search).get("tool");
+    const initialTool = tabs.some(tab => tab.dataset.tool === requestedTool)
+      ? requestedTool
+      : tabs[0].dataset.tool;
+    selectTool(initialTool);
   }
 
   function buildInstruction(kind, values) {
@@ -61,9 +65,17 @@ document.addEventListener("DOMContentLoaded", () => {
       result.textContent = error.message || "Creator Studio is temporarily unavailable. Please try again.";
     } finally {
       submit.disabled = false;
-      submit.textContent = form.dataset.kind === "prompt" ? "Build my prompt ↗" :
-        form.dataset.kind === "caption" ? "Generate caption ↗" :
-        form.dataset.kind === "script" ? "Generate script ↗" : "Generate names ↗";
+      const labels = {
+        prompt: "Build my prompt ↗",
+        caption: "Generate caption ↗",
+        script: "Generate script ↗",
+        name: "Generate names ↗",
+        hook: "Generate hooks ↗",
+        title: "Create title & SEO ↗",
+        product: "Write product copy ↗",
+        bio: "Write my bio ↗"
+      };
+      submit.textContent = labels[form.dataset.kind] || "Generate ↗";
       again.disabled = false;
     }
   }
