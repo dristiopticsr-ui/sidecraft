@@ -296,3 +296,26 @@ body.sc-search-open,body.sc-menu-open{overflow:hidden}
 @media(max-width:390px){
  .header .nav-group{grid-template-columns:1fr}
 }
+
+/* Filex AI workspace */
+.filex-memory-panel{margin:26px 0 22px;padding:22px;border:1px solid var(--sc-line);border-radius:16px;background:#fff;box-shadow:var(--sc-shadow)}
+.filex-memory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.filex-memory-head h2{margin:10px 0 7px;font-size:clamp(25px,3vw,34px);letter-spacing:-.05em}
+.filex-memory-head h2 em{font-family:Georgia,serif;font-weight:400;color:var(--sc-olive)}
+.filex-memory-head p,.filex-storage-note{font-size:11px;line-height:1.7;color:var(--sc-muted)}
+.filex-memory-actions{display:flex;gap:8px;flex-wrap:wrap}
+.filex-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:9px 12px;border:1px solid #dfe4da;border-radius:8px;background:#f7f8f5;color:#394233;font:700 10px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.filex-import input{display:none}
+.filex-memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.filex-history,.filex-memory{min-width:0;padding:15px;border:1px solid #e7ebe3;border-radius:11px;background:#fafbf8}
+.filex-history>b,.filex-memory>b{font:9px "DM Mono",monospace;letter-spacing:.12em;color:#78836d}
+#chat-history-list{display:grid;gap:6px;margin-top:10px;max-height:180px;overflow:auto}
+.filex-history-item{width:100%;padding:10px;text-align:left;border:1px solid transparent;border-radius:8px;background:#fff;color:#4a5145;font:11px Manrope,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filex-history-item.active{border-color:#cbd4c3;background:#edf1e9}
+#memory-form{display:flex;gap:7px;margin-top:10px}
+#memory-input{flex:1;min-width:0;padding:10px;border:1px solid #dfe4da;border-radius:8px;background:#fff;font:11px Manrope,sans-serif}
+#memory-list{display:grid;gap:6px;padding:0;margin:10px 0 0;list-style:none}
+#memory-list li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px;background:#fff;border-radius:7px;color:#4f584a;font-size:10px;line-height:1.6}
+#memory-list li button{flex:0 0 auto;border:0;background:none;color:#8a665d;font:700 9px Manrope,sans-serif;cursor:pointer}
+.filex-storage-note{margin:13px 0 0}
+@media(max-width:760px){.filex-memory-panel{padding:16px}.filex-memory-head{display:block}.filex-memory-actions{margin-top:13px}.filex-memory-grid{grid-template-columns:1fr}#memory-form{flex-wrap:wrap}#memory-form button{width:100%}}
