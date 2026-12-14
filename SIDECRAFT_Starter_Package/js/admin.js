@@ -339,7 +339,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally { button.style.pointerEvents=""; button.style.opacity=""; event.target.value=""; }
   });
   $("link-thumbnail").addEventListener("change",()=>{const value=$("link-thumbnail").value.trim(),preview=$("link-thumbnail-preview");if(safeWebUrl(value)){preview.src=value;preview.hidden=false;}else{preview.hidden=true;}});
-\n  $("link-form").addEventListener("submit",async(event)=>{
+
+  $("link-form").addEventListener("submit",async(event)=>{
     event.preventDefault();const title=$("link-title").value.trim(),description=$("link-description").value.trim(),url=$("link-url").value.trim(),thumbnail=$("link-thumbnail").value.trim();
     if(!title||!safeWebUrl(url)){showMessage($("links-status"),"Enter a title and a valid HTTP/HTTPS website URL.",true);return;}
     if(thumbnail&&!safeWebUrl(thumbnail)){showMessage($("links-status"),"Thumbnail must be a valid HTTP/HTTPS image URL.",true);return;}
