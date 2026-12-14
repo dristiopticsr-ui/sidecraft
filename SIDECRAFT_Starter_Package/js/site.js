@@ -57,21 +57,384 @@ document.addEventListener("DOMContentLoaded", () => {
     const input = overlay.querySelector(".sc-search-input");
     const results = overlay.querySelector(".sc-search-results");
     const items = [
-      ["Tools & Workbench","46 practical browser tools","/creative-tools.html","Tools"],
-      ["Image Studio","Generate and download AI images","/image-studio.html","AI"],
-      ["Creator Studio","Prompts, captions, scripts and names","/creator.html","Create"],
-      ["AI Lab / Filex","Ask Filex for help and ideas","/ai.html","AI"],
-      ["Project Vault","Organise projects, notes and links","/vault.html","Workspace"],
-      ["Projects","Explore SIDECRAFT projects","/projects.html","Workspace"],
-      ["My Portfolio","Personal profile and work","/portfolio.html","Profile"],
-      ["Video Prompt Generator","Build prompts for video tools","/creative-tools.html?search=Video%20Prompt","Creator"],
-      ["Photo to PDF","Combine photos into a PDF","/creative-tools.html?search=Photo%20to%20PDF","Files"],
-      ["Website ZIP Builder","Create a starter website ZIP","/creative-tools.html?search=Website%20Starter","Developer"],
-      ["HTML Live Playground","Test HTML in a live preview","/creative-tools.html?search=HTML%20Live","Developer"],
-      ["JSON Formatter","Format and validate JSON","/creative-tools.html?search=JSON","Developer"],
-      ["Image Compressor","Reduce image file size","/creative-tools.html?search=Image%20Compressor","Files"],
-      ["Invoice Maker","Create a simple invoice","/creative-tools.html?search=Invoice","Business"],
-      ["QR Code Generator","Create a QR code","/creative-tools.html?search=QR%20Code","Everyday"]
+          [
+                "Home",
+                "SIDECRAFT workspace and latest areas",
+                "/",
+                "Workspace"
+          ],
+          [
+                "Tools",
+                "Quick everyday tools and shortcuts",
+                "/tools.html",
+                "Workspace"
+          ],
+          [
+                "Creative Workbench",
+                "Browse, search and filter all 46 browser tools",
+                "/creative-tools.html",
+                "Workspace"
+          ],
+          [
+                "Image Studio",
+                "Generate and download original AI images",
+                "/image-studio.html",
+                "Creative AI"
+          ],
+          [
+                "Creator Studio",
+                "Prompts, captions, scripts, hooks, titles and bios",
+                "/creator.html",
+                "Creator"
+          ],
+          [
+                "AI Lab / Filex",
+                "Chat with Filex for ideas and project support",
+                "/ai.html",
+                "AI"
+          ],
+          [
+                "Projects",
+                "Explore projects and experiments",
+                "/projects.html",
+                "Workspace"
+          ],
+          [
+                "Project Vault",
+                "Organise project notes, links and files",
+                "/vault.html",
+                "Workspace"
+          ],
+          [
+                "My Portfolio",
+                "Personal portfolio and work",
+                "/portfolio.html",
+                "Profile"
+          ],
+          [
+                "Prompt Builder",
+                "Turn an idea into a detailed ready-to-use prompt",
+                "/creator.html?tool=prompt",
+                "Creator"
+          ],
+          [
+                "Caption Generator",
+                "Create social captions and hashtags",
+                "/creator.html?tool=caption",
+                "Creator"
+          ],
+          [
+                "Script Generator",
+                "Write a video script with hook and CTA",
+                "/creator.html?tool=script",
+                "Creator"
+          ],
+          [
+                "Name Generator",
+                "Brainstorm brand and project names",
+                "/creator.html?tool=name",
+                "Creator"
+          ],
+          [
+                "Hook Generator",
+                "Create honest opening hooks for content",
+                "/creator.html?tool=hook",
+                "Creator"
+          ],
+          [
+                "Title & SEO Helper",
+                "Prepare titles, descriptions and keywords",
+                "/creator.html?tool=title",
+                "Creator"
+          ],
+          [
+                "Product Copy Generator",
+                "Write product descriptions for listings",
+                "/creator.html?tool=product",
+                "Creator"
+          ],
+          [
+                "Bio Generator",
+                "Create profile bios for different platforms",
+                "/creator.html?tool=bio",
+                "Creator"
+          ],
+          [
+                "Free Video Prompt Generator",
+                "Create a detailed prompt for free video-generation tools. Choose style, duration, camera and aspect ratio.",
+                "/creative-tools.html?search=Free%20Video%20Prompt%20Generator",
+                " "
+          ],
+          [
+                "Website Starter + ZIP Export",
+                "Build a simple responsive static website, preview it, and download a ZIP containing HTML, CSS, JS and README. Upload the ZIP conte",
+                "/creative-tools.html?search=Website%20Starter%20%2B%20ZIP%20Export",
+                " "
+          ],
+          [
+                "Photo to PDF",
+                "Combine one or more images into an A4 or Letter PDF. Everything happens in your browser.",
+                "/creative-tools.html?search=Photo%20to%20PDF",
+                " "
+          ],
+          [
+                "Image Compressor",
+                "Compress a photo to JPEG and compare its before/after size.",
+                "/creative-tools.html?search=Image%20Compressor",
+                " "
+          ],
+          [
+                "Image Resizer",
+                "Resize images to exact pixel dimensions for web and social media.",
+                "/creative-tools.html?search=Image%20Resizer",
+                " "
+          ],
+          [
+                "Image Converter",
+                "Convert image files to PNG, JPEG or WebP.",
+                "/creative-tools.html?search=Image%20Converter",
+                " "
+          ],
+          [
+                "Favicon & App Icon Maker",
+                "Turn a text initial or emoji into a square PNG icon for a website/app.",
+                "/creative-tools.html?search=Favicon%20%26%20App%20Icon%20Maker",
+                " "
+          ],
+          [
+                "Invoice & Estimate Maker",
+                "Create a simple printable invoice and save it as PDF using your browser's print-to-PDF.",
+                "/creative-tools.html?search=Invoice%20%26%20Estimate%20Maker",
+                " "
+          ],
+          [
+                "Social Caption & Hashtag Helper",
+                "Turn a topic and platform into a reusable caption draft and relevant hashtag ideas.",
+                "/creative-tools.html?search=Social%20Caption%20%26%20Hashtag%20Helper",
+                " "
+          ],
+          [
+                "Colour Palette Generator",
+                "Generate a coordinated set of colours from a base colour. Copy hex codes or CSS variables.",
+                "/creative-tools.html?search=Colour%20Palette%20Generator",
+                " "
+          ],
+          [
+                "HTML Live Playground",
+                "Write HTML/CSS/JS and preview it safely in a sandboxed frame.",
+                "/creative-tools.html?search=HTML%20Live%20Playground",
+                " "
+          ],
+          [
+                "URL Encoder & Decoder",
+                "Encode or decode URL components safely.",
+                "/creative-tools.html?search=URL%20Encoder%20%26%20Decoder",
+                " "
+          ],
+          [
+                "Reading Time & Text Cleaner",
+                "Remove extra spaces, blank lines and estimate reading time.",
+                "/creative-tools.html?search=Reading%20Time%20%26%20Text%20Cleaner",
+                " "
+          ],
+          [
+                "Regex Tester",
+                "Test a JavaScript regular expression against sample text.",
+                "/creative-tools.html?search=Regex%20Tester",
+                " "
+          ],
+          [
+                "Markdown Preview & Export",
+                "Write simple Markdown and preview it. Export the source as a .md file.",
+                "/creative-tools.html?search=Markdown%20Preview%20%26%20Export",
+                " "
+          ],
+          [
+                "Unix Timestamp Converter",
+                "Convert a Unix timestamp to a readable local date and time.",
+                "/creative-tools.html?search=Unix%20Timestamp%20Converter",
+                " "
+          ],
+          [
+                "Password & Passphrase Generator",
+                "Generate a random password locally. Nothing is sent to a server.",
+                "/creative-tools.html?search=Password%20%26%20Passphrase%20Generator",
+                "security password generator secure random passphrase strength"
+          ],
+          [
+                "UUID Generator",
+                "Create unique version 4 IDs for apps, databases and test data.",
+                "/creative-tools.html?search=UUID%20Generator",
+                "developer uuid guid unique id generator developer"
+          ],
+          [
+                "JSON Formatter & Validator",
+                "Validate JSON, format it for reading, or minify it for APIs.",
+                "/creative-tools.html?search=JSON%20Formatter%20%26%20Validator",
+                "developer json formatter validator beautify minify syntax developer"
+          ],
+          [
+                "CSV ↔ JSON Converter",
+                "Convert simple comma-separated tables to JSON and back. Quote-aware for common CSV fields.",
+                "/creative-tools.html?search=CSV%20%E2%86%94%20JSON%20Converter",
+                "data csv json converter spreadsheet data export import"
+          ],
+          [
+                "Base64 Encoder / Decoder",
+                "Encode text to Base64 or decode Base64 back to readable UTF-8 text.",
+                "/creative-tools.html?search=Base64%20Encoder%20%2F%20Decoder",
+                "developer base64 encoder decoder encode decode text developer"
+          ],
+          [
+                "Text Case Converter",
+                "Switch text between common writing and code naming formats.",
+                "/creative-tools.html?search=Text%20Case%20Converter",
+                "writing case converter uppercase lowercase title sentence camel snake kebab text"
+          ],
+          [
+                "GST Calculator",
+                "Calculate GST amount and inclusive or exclusive totals. Verify applicable rates before billing.",
+                "/creative-tools.html?search=GST%20Calculator",
+                "business gst calculator goods services tax inclusive exclusive india business"
+          ],
+          [
+                "Loan EMI Calculator",
+                "Estimate monthly EMI, total interest and total repayment. Results are illustrative.",
+                "/creative-tools.html?search=Loan%20EMI%20Calculator",
+                "finance emi loan calculator monthly payment interest principal finance"
+          ],
+          [
+                "Date Difference Calculator",
+                "Count calendar days between two dates, including weeks.",
+                "/creative-tools.html?search=Date%20Difference%20Calculator",
+                "planning date difference days between dates deadline duration date calculator"
+          ],
+          [
+                "Colour Contrast Checker",
+                "Check text/background contrast against WCAG AA guidance.",
+                "/creative-tools.html?search=Colour%20Contrast%20Checker",
+                "design color contrast accessibility wcag text background ratio readable design"
+          ],
+          [
+                "Robots.txt & Sitemap Builder",
+                "Create starter SEO files for a small static website. Review routes before publishing.",
+                "/creative-tools.html?search=Robots.txt%20%26%20Sitemap%20Builder",
+                "web robots txt sitemap xml seo website search engine crawler"
+          ],
+          [
+                "Campaign URL (UTM) Builder",
+                "Add tracking parameters to a link for campaign analytics.",
+                "/creative-tools.html?search=Campaign%20URL%20(UTM)%20Builder",
+                "marketing utm campaign url builder analytics source medium campaign tracking marketing"
+          ],
+          [
+                "Word, Character & Line Counter",
+                "Count words, characters, sentences and lines as you type.",
+                "/creative-tools.html?search=Word%2C%20Character%20%26%20Line%20Counter",
+                "writing word character line counter text writing content"
+          ],
+          [
+                "QR Code Generator",
+                "Create a QR code for a URL or short text. This feature sends the entered text to an external QR rendering service; do not enter pr",
+                "/creative-tools.html?search=QR%20Code%20Generator",
+                "web qr code generator website url wifi text share"
+          ],
+          [
+                "CSS Gradient Generator",
+                "Build linear or radial gradients and copy CSS.",
+                "/creative-tools.html?search=CSS%20Gradient%20Generator",
+                " css gradient generator build linear or radial gradients and copy css."
+          ],
+          [
+                "CSS Box Shadow Generator",
+                "Adjust and preview a reusable CSS box shadow.",
+                "/creative-tools.html?search=CSS%20Box%20Shadow%20Generator",
+                " css box shadow generator adjust and preview a reusable css box shadow."
+          ],
+          [
+                "Border Radius Playground",
+                "Preview corner radii and copy the CSS declaration.",
+                "/creative-tools.html?search=Border%20Radius%20Playground",
+                " border radius playground preview corner radii and copy the css declaration."
+          ],
+          [
+                "URL Slug Generator",
+                "Create clean lowercase URL slugs from page titles.",
+                "/creative-tools.html?search=URL%20Slug%20Generator",
+                " url slug generator create clean lowercase url slugs from page titles."
+          ],
+          [
+                "HTML Entity Encoder / Decoder",
+                "Encode special HTML characters or decode entities.",
+                "/creative-tools.html?search=HTML%20Entity%20Encoder%20%2F%20Decoder",
+                " html entity encoder / decoder encode special html characters or decode entities."
+          ],
+          [
+                "XML Formatter & Validator",
+                "Validate XML syntax and format it for easier reading.",
+                "/creative-tools.html?search=XML%20Formatter%20%26%20Validator",
+                " xml formatter & validator validate xml syntax and format it for easier reading."
+          ],
+          [
+                "Quick Unit Converter",
+                "Convert length, weight and temperature units locally.",
+                "/creative-tools.html?search=Quick%20Unit%20Converter",
+                " quick unit converter convert length, weight and temperature units locally."
+          ],
+          [
+                "Age Calculator",
+                "Calculate age in years, months and days.",
+                "/creative-tools.html?search=Age%20Calculator",
+                " age calculator calculate age in years, months and days."
+          ],
+          [
+                "Bill Split & Tip Calculator",
+                "Split a bill and calculate tip per person.",
+                "/creative-tools.html?search=Bill%20Split%20%26%20Tip%20Calculator",
+                " bill split & tip calculator split a bill and calculate tip per person."
+          ],
+          [
+                "Pomodoro Focus Timer",
+                "Focus and break countdown that runs in this browser tab.",
+                "/creative-tools.html?search=Pomodoro%20Focus%20Timer",
+                " pomodoro focus timer focus and break countdown that runs in this browser tab."
+          ],
+          [
+                "YouTube Metadata Helper",
+                "Draft title ideas, description and tags from a topic. Template-based, not AI.",
+                "/creative-tools.html?search=YouTube%20Metadata%20Helper",
+                " youtube metadata helper draft title ideas, description and tags from a topic. template-based, not ai."
+          ],
+          [
+                "SEO Meta Tag Generator",
+                "Create title, description, canonical and Open Graph tags.",
+                "/creative-tools.html?search=SEO%20Meta%20Tag%20Generator",
+                " seo meta tag generator create title, description, canonical and open graph tags."
+          ],
+          [
+                "Markdown Table Builder",
+                "Create Markdown tables from comma-separated rows.",
+                "/creative-tools.html?search=Markdown%20Table%20Builder",
+                " markdown table builder create markdown tables from comma-separated rows."
+          ],
+          [
+                "Colour Format Converter",
+                "Convert HEX colour to RGB and HSL values.",
+                "/creative-tools.html?search=Colour%20Format%20Converter",
+                " colour format converter convert hex colour to rgb and hsl values."
+          ],
+          [
+                "Duplicate Line Remover & Sorter",
+                "Remove duplicate lines, sort a list or reverse it.",
+                "/creative-tools.html?search=Duplicate%20Line%20Remover%20%26%20Sorter",
+                " duplicate line remover & sorter remove duplicate lines, sort a list or reverse it."
+          ],
+          [
+                "AI Image Generator",
+                "Turn a written idea into an original image. Choose a format, generate a preview and save the result.",
+                "/creative-tools.html?search=AI%20Image%20Generator",
+                " ai image generator text to image artwork illustration picture flux"
+          ]
     ];
     function renderSearch(query) {
       const q = query.trim().toLowerCase();
