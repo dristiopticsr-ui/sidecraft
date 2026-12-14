@@ -78,6 +78,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const results = overlay.querySelector(".sc-search-results");
     const items = [
           ["Paras", "Open the personal portfolio", "/portfolio.html", "Personal"],
+          ["About SIDECRAFT", "Why this workspace exists and what each area does", "/about.html", "Information"],
+          ["Login", "Sign in or create your SIDECRAFT account", "/login.html", "Account"],
+          ["Filex AI", "Chat with memory and saved conversation history", "/ai.html", "AI"],
           [
                 "Home",
                 "SIDECRAFT workspace and latest areas",
