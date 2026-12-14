@@ -398,3 +398,22 @@ body.sc-search-open{overflow:hidden}
 .tool-grid>.panel{border-radius:12px!important;border:1px solid #e4e7df!important;box-shadow:0 6px 22px rgba(35,40,30,.035)}
 .tool-grid>.panel h2{font-size:22px;letter-spacing:-.035em}
 @media(max-width:760px){.page-main{padding-top:42px!important}.page-main>.panel{margin:18px 0!important}.page-main>.panel p{font-size:13px}.tool-grid{grid-template-columns:1fr!important}}
+
+
+/* SIDECRAFT home launchpad */
+.sc-launchpad{padding-top:86px;padding-bottom:86px}
+.sc-launch-head{display:grid;grid-template-columns:1fr minmax(220px,390px);gap:36px;align-items:end;margin:28px 0 30px}
+.sc-launch-head h2{font-size:clamp(38px,5vw,62px);line-height:1.02;letter-spacing:-.065em;margin:12px 0 0}
+.sc-launch-head>p{font-size:13px;line-height:1.85;color:#747a70;margin:0 0 5px}
+.sc-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.sc-launch-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:230px;padding:23px;background:#fff;border:1px solid #e4e7df;border-radius:11px;text-decoration:none;color:#252820;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.sc-launch-card:hover{transform:translateY(-3px);border-color:#bfc9b5;box-shadow:0 14px 30px rgba(36,43,31,.07)}
+.sc-launch-card.sc-launch-feature{background:#edf0e9;border-color:#dfe5d9}
+.sc-launch-index{font:9px "DM Mono",monospace;letter-spacing:.1em;color:#7c8575}
+.sc-launch-icon{display:grid;place-items:center;width:38px;height:38px;margin:20px 0 12px;border-radius:10px;background:#f1f3ee;color:#65735b;font-size:21px}
+.sc-launch-card h3{font-size:19px;letter-spacing:-.04em;margin:0 0 7px}
+.sc-launch-card p{font-size:11px;line-height:1.7;color:#70766c;margin:0 0 18px;max-width:290px}
+.sc-launch-card>b{display:flex;gap:10px;align-items:center;margin-top:auto;font-size:10px;color:#59664f}
+.sc-launch-card>b i{font-style:normal;font-size:15px}
+@media(max-width:760px){.sc-launchpad{padding-top:58px!important;padding-bottom:58px!important}.sc-launch-head{grid-template-columns:1fr;gap:14px;margin:20px 0}.sc-launch-head h2{font-size:42px}.sc-launch-grid{grid-template-columns:1fr 1fr;gap:9px}.sc-launch-card{min-height:218px;padding:15px}.sc-launch-icon{margin:16px 0 10px;width:34px;height:34px}.sc-launch-card h3{font-size:16px}.sc-launch-card p{font-size:10px}}
+@media(max-width:390px){.sc-launch-grid{grid-template-columns:1fr}.sc-launch-card{min-height:185px}}
