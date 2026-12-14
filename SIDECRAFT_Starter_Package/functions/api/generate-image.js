@@ -57,12 +57,19 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!upstream.ok) {
+      const providerError = await upstream.json().catch(() => null);
+      const providerMessage = Array.isArray(providerError?.errors)
+        ? providerError.errors.map((item) => item?.message).filter(Boolean).join("; ")
+        : "";
+      const safeDetail = providerMessage
+        ? providerMessage.slice(0, 300)
+        : "No additional details were returned by Cloudflare.";
       return new Response(JSON.stringify({
         error: upstream.status === 401 || upstream.status === 403
-          ? "Cloudflare rejected this token. Check that it has Workers AI Read and Workers AI Edit permissions."
+          ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
           : upstream.status === 429
             ? "The current AI usage limit has been reached. Try again later."
-            : `Cloudflare image generation failed (HTTP ${upstream.status}). Check your Cloudflare Workers AI setup.`
+            : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
       }), { status: upstream.status === 429 ? 429 : 502, headers: jsonHeaders });
     }
 
