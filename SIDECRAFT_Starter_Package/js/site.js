@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const input = overlay.querySelector(".sc-search-input");
     const results = overlay.querySelector(".sc-search-results");
     const items = [
+          ["Paras", "Open the personal portfolio", "/portfolio.html", "Personal"],
           [
                 "Home",
                 "SIDECRAFT workspace and latest areas",
