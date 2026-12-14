@@ -292,7 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const head=node("div","admin-record-heading");head.append(node("h4","",item.title),node("small","",item.is_published?"Published":"Hidden"));
       card.append(head,node("p","admin-record-body",item.description||""),node("small","admin-record-meta",item.category+" · "+item.url));
       const actions=node("div","admin-record-actions"),edit=node("button","admin-inline-link","Edit"),remove=node("button","admin-inline-link danger","Delete");edit.type=remove.type="button";
-      edit.addEventListener("click",()=>{linkEditingId=item.id;$("link-title").value=item.title;$("link-description").value=item.description||"";$("link-url").value=item.url;$("link-thumbnail").value=item.thumbnail_url||"";$("link-category").value=item.category||"Useful";$("link-order").value=item.sort_order??10;$("link-published").checked=item.is_published===true;$("link-form-title").textContent="Edit useful link";$("link-save").textContent="Update useful link ↗";$("link-cancel").hidden=false;$("link-form").scrollIntoView({behavior:"smooth",block:"start"});});
+      edit.addEventListener("click",()=>{linkEditingId=item.id;$("link-title").value=item.title;$("link-description").value=item.description||"";$("link-url").value=item.url;$("link-thumbnail").value=item.thumbnail_url||"";$("link-category").value=item.category||"Useful";$("link-order").value=item.sort_order??10;$("link-published").checked=item.is_published===true;$("link-form-title").textContent="Edit useful link";if(item.thumbnail_url){$("link-thumbnail-preview").src=item.thumbnail_url;$("link-thumbnail-preview").hidden=false;}else{$("link-thumbnail-preview").hidden=true;}$("link-save").textContent="Update useful link ↗";$("link-cancel").hidden=false;$("link-form").scrollIntoView({behavior:"smooth",block:"start"});});
       remove.addEventListener("click",async()=>{if(!confirm('Delete "'+item.title+'" from useful links?'))return;const {error}=await sb.from("useful_links").delete().eq("id",item.id);if(error){showMessage($("links-status"),"Delete failed: "+error.message,true);return;}await loadLinks();showMessage($("links-status"),"Link deleted.",false);});
       actions.append(edit,remove);card.append(actions);list.append(card);
     });
@@ -303,7 +303,43 @@ document.addEventListener("DOMContentLoaded", () => {
     if(error){showMessage($("links-status"),"Could not load links: "+error.message,true);return;}
     linksCache=data||[];renderLinks();showMessage($("links-status"),linksCache.length+" resource link(s).",false);
   }
-  $("link-form").addEventListener("submit",async(event)=>{
+
+  $("link-thumbnail-file").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const allowed = ["image/jpeg","image/png","image/webp","image/avif"];
+    if (!allowed.includes(file.type)) { showMessage($("links-status"),"Choose a JPG, PNG, WEBP or AVIF image.",true); event.target.value=""; return; }
+    if (file.size > 5 * 1024 * 1024) { showMessage($("links-status"),"Image is larger than 5 MB. Choose a smaller file.",true); event.target.value=""; return; }
+    const button = event.target.closest(".admin-upload-box").querySelector("label.btn");
+    button.style.pointerEvents="none"; button.style.opacity=".55";
+    showMessage($("links-status"),"Optimising and uploading thumbnail…",false);
+    try {
+      let blob = file;
+      if (window.createImageBitmap) {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d", { alpha: false });
+        context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+        blob = await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image optimization failed.")),"image/webp",0.88));
+      }
+      const ext = blob.type === "image/webp" ? "webp" : (file.type === "image/png" ? "png" : file.type === "image/avif" ? "avif" : "jpg");
+      const path = "links/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)) + "." + ext;
+      const { error } = await sb.storage.from("useful-link-thumbnails").upload(path,blob,{contentType:blob.type || file.type,cacheControl:"31536000",upsert:false});
+      if(error) throw error;
+      const { data } = sb.storage.from("useful-link-thumbnails").getPublicUrl(path);
+      $("link-thumbnail").value = data.publicUrl;
+      const preview = $("link-thumbnail-preview"); preview.src = data.publicUrl; preview.hidden = false;
+      showMessage($("links-status"),"Thumbnail uploaded. Save the useful link to publish this image.",false);
+    } catch(error) {
+      showMessage($("links-status"),"Thumbnail upload failed: "+(error.message||"Check Storage permissions and try again."),true);
+    } finally { button.style.pointerEvents=""; button.style.opacity=""; event.target.value=""; }
+  });
+  $("link-thumbnail").addEventListener("change",()=>{const value=$("link-thumbnail").value.trim(),preview=$("link-thumbnail-preview");if(safeWebUrl(value)){preview.src=value;preview.hidden=false;}else{preview.hidden=true;}});
+\n  $("link-form").addEventListener("submit",async(event)=>{
     event.preventDefault();const title=$("link-title").value.trim(),description=$("link-description").value.trim(),url=$("link-url").value.trim(),thumbnail=$("link-thumbnail").value.trim();
     if(!title||!safeWebUrl(url)){showMessage($("links-status"),"Enter a title and a valid HTTP/HTTPS website URL.",true);return;}
     if(thumbnail&&!safeWebUrl(thumbnail)){showMessage($("links-status"),"Thumbnail must be a valid HTTP/HTTPS image URL.",true);return;}
