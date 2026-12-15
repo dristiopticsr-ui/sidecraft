@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/tools.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/ai.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/projects.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/portfolio.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/vault.html</loc></url>
-  <url><loc>https://YOUR-NETLIFY-DOMAIN/privacy.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/</loc></url>
+  <url><loc>https://sidecraft.devs.li/about.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/tools.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/creative-tools.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/creator.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/ai.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/image-studio.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/projects.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/useful-links.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/privacy.html</loc></url>
 </urlset>
