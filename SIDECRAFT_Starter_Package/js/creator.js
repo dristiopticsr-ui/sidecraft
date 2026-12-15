@@ -51,14 +51,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: instruction.slice(0, 4000) }] }] })
+        body: JSON.stringify({ outputMode: form.dataset.kind === "prompt" ? "long" : "standard", contents: [{ role: "user", parts: [{ text: instruction.slice(0, 4000) }] }] })
       });
       const raw = await response.text();
       let data = {};
       try { data = raw ? JSON.parse(raw) : {}; }
       catch { throw new Error("AI service returned an unreadable response (HTTP " + response.status + ")."); }
       if (!response.ok) throw new Error(data.error || ("AI request failed (HTTP " + response.status + ")."));
-      if (!data.text) throw new Error(data.error || "Filex returned an empty result. Please try again.");
+      if (!data.text || data.complete === false) throw new Error(data.error || "Filex could not complete this result. Please try again.");
       result.textContent = data.text;
       output.dataset.result = data.text;
     } catch (error) {
