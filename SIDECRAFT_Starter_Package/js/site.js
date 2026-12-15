@@ -56,6 +56,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
   });
+  // Keep account actions available in the main menu on every public page.
+  if (nav && !nav.querySelector('[data-nav="account-login"]')) {
+    const group=document.createElement("div");group.className="nav-group";
+    const title=document.createElement("span");title.className="nav-group-label";title.textContent="ACCOUNT";group.append(title);
+    [["Login","/login.html","account-login"],["Create account","/register.html","account-register"]].forEach(([label,href,key])=>{
+      const link=document.createElement("a");link.href=href;link.dataset.nav=key;
+      const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");icon.textContent=key==="account-login"?"↪":"＋";
+      link.append(icon,document.createTextNode(label));
+      const path=new URL(link.href,location.origin).pathname.replace(/\/$/,"")||"/";
+      if(path===currentPath){link.classList.add("active");link.setAttribute("aria-current","page");}
+      link.addEventListener("click",()=>{nav.classList.remove("open");document.body.classList.remove("sc-menu-open");if(menuButton){menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});
+      group.append(link);
+    });nav.append(group);
+  }
   // SIDECRAFT global quick search: available from every page using the shared site script.
   const header = document.querySelector(".header");
   if (header && !document.getElementById("sc-global-search-trigger")) {
