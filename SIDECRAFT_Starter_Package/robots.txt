@@ -1,3 +1,11 @@
 User-agent: *
 Allow: /
-Sitemap: https://YOUR-NETLIFY-DOMAIN/sitemap.xml
+
+# Private/account-specific pages should not appear in search results.
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /admin.html
+Disallow: /portfolio.html
+Disallow: /vault.html
+
+Sitemap: https://sidecraft.devs.li/sitemap.xml
