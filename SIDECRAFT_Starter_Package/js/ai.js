@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-filex-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.filexPrompt||"";input.focus();input.setSelectionRange(input.value.length,input.value.length);}));
   renderHistory();renderMemories();
   if(chats.length)openChat(chats.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0].id);else newChat();
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!send.disabled)form.requestSubmit();}});
   form.addEventListener("submit",async e=>{
     e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;
     bubble("user",text);input.value="";history.push({role:"user",parts:[{text}]});saveMessage("user",text);
