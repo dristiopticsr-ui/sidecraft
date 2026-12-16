@@ -6,6 +6,7 @@ A static, responsive digital studio with browser utilities, Filex AI, Creator St
 
 - `index.html` — homepage; selected headline, subtitle, CTA and announcement can be controlled from Admin Desk.
 - `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator, length converter and Project Vault entry point.
+- `creative-tools.html` — 47 browser-based utilities, including a multi-note Scratchpad with automatic local saving and Markdown/text export.
 - `vault.html` — local-first personal project organiser with notes, tags, links, dates, attachments and JSON backup/restore.
 - `projects.html` — featured SIDECRAFT projects plus projects published from Admin Desk.
 - `portfolio.html` — personal portfolio.
@@ -55,7 +56,7 @@ Admin Desk access is checked against `public.profiles.is_admin` after Supabase A
 - **Analytics:** review anonymous page views, browser sessions and popular page paths.
 - **Feedback Inbox:** review messages submitted through the contact form.
 
-The Project Manager stores published showcase records in Supabase. Project Vault is separate: it stores personal project notes and attachments in IndexedDB in the current browser profile and current website origin.
+The Project Manager stores published showcase records in Supabase. Project Vault is separate: it stores personal project notes and attachments in IndexedDB in the current browser profile and current website origin. The Creative Workbench Scratchpad stores quick notes in local browser storage on the current device and website origin only; it does not sync automatically.
 
 ## Analytics and privacy
 
