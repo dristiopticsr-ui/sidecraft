@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginMessage = $("login-message"), globalMessage = $("admin-global-message");
   let sb = null, adminUser = null, noteEditingId = null, projectEditingId = null;
   let notesCache = [], projectsCache = [], feedbackCache = [], linksCache = [], linkEditingId = null;
+  let profilesCache = [], selectedProfileId = null;
 
   function node(tag, className, text) {
     const el = document.createElement(tag);
@@ -80,6 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (name === "notes") loadNotes();
     if (name === "projects") loadProjects();
     if (name === "links") loadLinks();
+    if (name === "profiles") loadProfiles();
     if (name === "analytics") loadAnalytics(Number($("analytics-period").value));
     if (name === "inbox") loadFeedback();
   }
@@ -352,6 +354,123 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("link-cancel").addEventListener("click",resetLinkForm);
 
+  function profileInitials(name) {
+    return String(name || "S").trim().split(/\\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "S";
+  }
+  function appendProfileFact(container, label, value, href) {
+    const fact = node("div", "admin-profile-fact");
+    fact.append(node("span", "", label));
+    if (href) {
+      const link = node("a", "", value || href);
+      link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer";
+      fact.append(link);
+    } else {
+      fact.append(node("b", label === "About" ? "admin-profile-bio" : "", value || "Not provided"));
+    }
+    container.append(fact);
+  }
+  function renderProfileDetail(profile) {
+    const panel = $("profile-detail");
+    panel.replaceChildren();
+    const heading = node("div", "admin-card-heading");
+    heading.append(node("div", "", ""));
+    heading.firstChild.append(node("span", "mini-label", "PROFILE DETAILS"), node("h3", "", "Member profile"));
+    panel.append(heading);
+    if (!profile) {
+      panel.append(node("p", "admin-empty-copy", "Select a profile from the list to inspect its saved details."));
+      return;
+    }
+    const head = node("div", "admin-profile-detail-head");
+    const avatar = node("div", "admin-profile-avatar", profileInitials(profile.display_name || profile.username || profile.email));
+    const safeAvatar = safeWebUrl(profile.avatar_url);
+    if (safeAvatar) {
+      const image = node("img"); image.src = safeAvatar; image.alt = ""; image.referrerPolicy = "no-referrer";
+      image.onerror = () => image.remove(); avatar.replaceChildren(image);
+    }
+    const identity = node("div");
+    identity.append(node("h3", "", profile.display_name || "SIDECRAFT member"));
+    identity.append(node("p", "", profile.email || "No email on file"));
+    identity.append(node("span", "admin-pill" + (profile.is_admin ? "" : " subtle"), profile.is_admin ? "Administrator" : "Member"));
+    head.append(avatar, identity); panel.append(head);
+    const facts = node("div", "admin-profile-facts");
+    appendProfileFact(facts, "Username", profile.username ? "@" + profile.username : "");
+    appendProfileFact(facts, "Profession", profile.job_title);
+    appendProfileFact(facts, "Location", profile.location);
+    appendProfileFact(facts, "Website", profile.website, safeWebUrl(profile.website));
+    appendProfileFact(facts, "About", profile.bio);
+    appendProfileFact(facts, "Joined", profile.created_at ? new Date(profile.created_at).toLocaleString() : "Not available");
+    appendProfileFact(facts, "Last profile update", profile.updated_at ? new Date(profile.updated_at).toLocaleString() : "Not available");
+    panel.append(facts);
+  }
+  function renderProfiles() {
+    const list = $("profiles-list");
+    const query = ($("profiles-search").value || "").trim().toLowerCase();
+    const rows = profilesCache.filter(profile =>
+      [profile.display_name, profile.username, profile.email, profile.location, profile.job_title]
+        .some(value => String(value || "").toLowerCase().includes(query))
+    );
+    list.replaceChildren();
+    $("profiles-count").textContent = rows.length.toLocaleString();
+    if (!rows.length) {
+      list.append(node("p", "admin-empty-copy", query ? "No profiles match this search." : "No member profiles have been created yet."));
+      renderProfileDetail(null);
+      return;
+    }
+    if (!rows.some(profile => profile.id === selectedProfileId)) selectedProfileId = rows[0].id;
+    rows.forEach(profile => {
+      const item = node("article", "admin-profile-row");
+      const avatar = node("div", "admin-profile-avatar", profileInitials(profile.display_name || profile.username || profile.email));
+      const safeAvatar = safeWebUrl(profile.avatar_url);
+      if (safeAvatar) {
+        const image = node("img"); image.src = safeAvatar; image.alt = ""; image.referrerPolicy = "no-referrer";
+        image.onerror = () => image.remove(); avatar.replaceChildren(image);
+      }
+      const main = node("div", "admin-profile-main");
+      main.append(node("b", "", profile.display_name || "SIDECRAFT member"));
+      main.append(node("small", "", (profile.username ? "@" + profile.username + " · " : "") + (profile.email || "No email")));
+      main.append(node("span", "admin-pill" + (profile.is_admin ? "" : " subtle"), profile.is_admin ? "Admin" : "Member"));
+      const view = node("button", "admin-inline-link", profile.id === selectedProfileId ? "Viewing" : "View profile");
+      view.type = "button";
+      view.addEventListener("click", () => { selectedProfileId = profile.id; renderProfiles(); });
+      item.append(avatar, main, view);
+      if (profile.id === selectedProfileId) item.style.borderColor = "#9aa88d";
+      list.append(item);
+    });
+    renderProfileDetail(profilesCache.find(profile => profile.id === selectedProfileId));
+  }
+  async function loadProfiles() {
+    showMessage($("profiles-status"), "Loading member profiles…", false);
+    const { data, error } = await sb.from("profiles")
+      .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,is_admin,created_at,updated_at")
+      .order("created_at", { ascending: false }).limit(1000);
+    if (error) {
+      showMessage($("profiles-status"), "Profiles could not be loaded: " + error.message, true);
+      $("profiles-list").replaceChildren(node("p", "admin-empty-copy", "The profile directory is unavailable. Check the profile table permissions and Admin Desk SQL setup."));
+      return;
+    }
+    profilesCache = data || [];
+    $("stat-users").textContent = profilesCache.length.toLocaleString();
+    if (!selectedProfileId && profilesCache.length) selectedProfileId = profilesCache[0].id;
+    renderProfiles();
+    showMessage($("profiles-status"), profilesCache.length.toLocaleString() + " registered profile(s). Only authorised administrators can access this directory.");
+  }
+  $("profiles-search").addEventListener("input", renderProfiles);
+  $("profiles-export").addEventListener("click", () => {
+    if (!profilesCache.length) { showMessage($("profiles-status"), "There are no profiles to export.", true); return; }
+    const columns = ["display_name","username","email","job_title","location","website","bio","is_admin","created_at"];
+    const csvCell = value => {
+      let textValue = String(value ?? "");
+      if (/^[=+@-]/.test(textValue)) textValue = "'" + textValue;
+      return '"' + textValue.replace(/"/g, '""') + '"';
+    };
+    const csv = [columns.join(","), ...profilesCache.map(profile => columns.map(key => csvCell(profile[key])).join(","))].join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = node("a"); link.href = url; link.download = "sidecraft-member-profiles.csv";
+    document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    showMessage($("profiles-status"), "Member profile CSV exported to your device.");
+  });
+
   async function getAnalytics(days) {
     const since = new Date(Date.now() - days * 86400000).toISOString();
     return sb.from("site_analytics").select("session_id,page_path,created_at")
@@ -453,12 +572,14 @@ document.addEventListener("DOMContentLoaded", () => {
       sb.from("private_notes").select("id", { count: "exact", head: true }),
       sb.from("site_projects").select("id", { count: "exact", head: true }),
       sb.from("feedback").select("id", { count: "exact", head: true }),
+      sb.from("profiles").select("id", { count: "exact", head: true }),
       getAnalytics(7)
     ]);
     $("stat-notes").textContent = results[0].error ? "—" : (results[0].count ?? 0);
     $("stat-projects").textContent = results[1].error ? "—" : (results[1].count ?? 0);
     $("stat-feedback").textContent = results[2].error ? "—" : (results[2].count ?? 0);
-    $("stat-views").textContent = results[3].error ? "—" : (results[3].data || []).length;
+    $("stat-users").textContent = results[3].error ? "—" : (results[3].count ?? 0);
+    $("stat-views").textContent = results[4].error ? "—" : (results[4].data || []).length;
     await loadFeedback();
     if (results.some((item) => item.error)) showMessage(globalMessage, "Some dashboard counts are unavailable. Open the relevant section for details.", true);
   }
@@ -470,6 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (active === "notes") await loadNotes();
     else if (active === "projects") await loadProjects();
     else if (active === "links") await loadLinks();
+    else if (active === "profiles") await loadProfiles();
     else if (active === "analytics") await loadAnalytics(Number($("analytics-period").value));
     else if (active === "inbox") await loadFeedback();
     showMessage(globalMessage, "Dashboard refreshed.", false);
