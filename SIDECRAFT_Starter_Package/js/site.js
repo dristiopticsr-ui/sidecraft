@@ -102,16 +102,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (user) {
       accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile", "◎"));
       if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
-      const logout = document.createElement("button");
-      logout.type = "button";
-      logout.className = "sc-account-signout";
-      logout.textContent = "↪ Sign out";
-      logout.addEventListener("click", async () => {
-        logout.disabled = true;
+      const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
+      logout.addEventListener("click", async (event) => {
+        event.preventDefault();
+        logout.setAttribute("aria-disabled", "true");
         logout.textContent = "Signing out…";
         const { error } = await accountClient.auth.signOut();
         if (error) {
-          logout.disabled = false;
+          logout.removeAttribute("aria-disabled");
           logout.textContent = "↪ Sign out";
           logout.title = error.message || "Could not sign out";
           return;
@@ -138,37 +136,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   let accountClient = null;
-  if (window.supabase && window.SIDECRAFT_CONFIG?.SUPABASE_URL && window.SIDECRAFT_CONFIG?.SUPABASE_PUBLISHABLE_KEY) {
-    accountClient = window.supabase.createClient(
-      window.SIDECRAFT_CONFIG.SUPABASE_URL,
-      window.SIDECRAFT_CONFIG.SUPABASE_PUBLISHABLE_KEY,
-      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-    );
-    renderAccountNavigation(null, false);
-    accountClient.auth.getSession().then(async ({ data, error }) => {
-      if (error) throw error;
-      const user = data?.session?.user || null;
+  async function initializeAccountNavigation() {
+    const config = window.SIDECRAFT_CONFIG || {};
+    if (!config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY) {
+      renderAccountNavigation(null, false);
+      return;
+    }
+    if (!window.supabase) {
+      await new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-sidecraft-supabase-loader]');
+        if (existing) {
+          existing.addEventListener("load", resolve, { once: true });
+          existing.addEventListener("error", reject, { once: true });
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.dataset.sidecraftSupabaseLoader = "true";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+    }
+    if (!window.supabase) throw new Error("Account service could not be loaded.");
+    accountClient = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    const renderSession = async (session) => {
+      const user = session?.user || null;
       let isAdmin = false;
       if (user) {
         const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
         isAdmin = profile?.is_admin === true;
       }
       renderAccountNavigation(user, isAdmin);
-    }).catch(() => renderAccountNavigation(null, false));
+    };
+    const { data, error } = await accountClient.auth.getSession();
+    if (error) throw error;
+    await renderSession(data?.session || null);
     accountClient.auth.onAuthStateChange((event, session) => {
-      Promise.resolve().then(async () => {
-        const user = session?.user || null;
-        let isAdmin = false;
-        if (user) {
-          const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
-          isAdmin = profile?.is_admin === true;
-        }
-        renderAccountNavigation(user, isAdmin);
-      });
+      Promise.resolve().then(() => renderSession(session)).catch(() => {});
     });
-  } else {
-    renderAccountNavigation(null, false);
   }
+  initializeAccountNavigation().catch(() => renderAccountNavigation(null, false));
   // SIDECRAFT global quick search: available from every page using the shared site script.
   const header = document.querySelector(".header");
   if (header && !document.getElementById("sc-global-search-trigger")) {
