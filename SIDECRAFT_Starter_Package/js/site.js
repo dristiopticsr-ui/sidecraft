@@ -56,19 +56,118 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
   });
-  // Keep account actions available in the main menu on every public page.
-  if (nav && !nav.querySelector('[data-nav="account-login"]')) {
-    const group=document.createElement("div");group.className="nav-group";
-    const title=document.createElement("span");title.className="nav-group-label";title.textContent="ACCOUNT";group.append(title);
-    [["Manage account","/profile.html","account-profile"],["Login","/login.html","account-login"],["Create account","/register.html","account-register"]].forEach(([label,href,key])=>{
-      const link=document.createElement("a");link.href=href;link.dataset.nav=key;
-      const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");icon.textContent=key==="account-login"?"↪":key==="account-profile"?"◎":"＋";
-      link.append(icon,document.createTextNode(label));
-      const path=new URL(link.href,location.origin).pathname.replace(/\/$/,"")||"/";
-      if(path===currentPath){link.classList.add("active");link.setAttribute("aria-current","page");}
-      link.addEventListener("click",()=>{nav.classList.remove("open");document.body.classList.remove("sc-menu-open");if(menuButton){menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});
-      group.append(link);
-    });nav.append(group);
+  // Account navigation is rendered from the live Supabase session, never guessed from the current page.
+  let accountNavGroup = null;
+  if (nav) {
+    accountNavGroup = document.createElement("div");
+    accountNavGroup.className = "nav-group sc-account-nav";
+    accountNavGroup.dataset.accountNav = "true";
+    const title = document.createElement("span");
+    title.className = "nav-group-label";
+    title.textContent = "ACCOUNT";
+    accountNavGroup.append(title);
+    nav.append(accountNavGroup);
+  }
+  function closeAccountMenu() {
+    if (!nav) return;
+    nav.classList.remove("open");
+    document.body.classList.remove("sc-menu-open");
+    if (menuButton) {
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation menu");
+      menuButton.textContent = "☰";
+    }
+  }
+  function accountLink(label, href, key, iconText) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.dataset.nav = key;
+    const icon = document.createElement("span");
+    icon.className = "nav-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = iconText;
+    link.append(icon, document.createTextNode(label));
+    if ((new URL(href, location.origin).pathname.replace(/\/$/, "") || "/") === currentPath) {
+      link.classList.add("active");
+      link.setAttribute("aria-current", "page");
+    }
+    link.addEventListener("click", closeAccountMenu);
+    return link;
+  }
+  function renderAccountNavigation(user, isAdmin) {
+    if (!accountNavGroup) return;
+    accountNavGroup.querySelectorAll("a").forEach(link => link.remove());
+    accountNavGroup.querySelectorAll("button").forEach(button => button.remove());
+    const cta = document.querySelector(".header .nav-cta");
+    if (user) {
+      accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile", "◎"));
+      if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
+      const logout = document.createElement("button");
+      logout.type = "button";
+      logout.className = "sc-account-signout";
+      logout.textContent = "↪ Sign out";
+      logout.addEventListener("click", async () => {
+        logout.disabled = true;
+        logout.textContent = "Signing out…";
+        const { error } = await accountClient.auth.signOut();
+        if (error) {
+          logout.disabled = false;
+          logout.textContent = "↪ Sign out";
+          logout.title = error.message || "Could not sign out";
+          return;
+        }
+        closeAccountMenu();
+        location.replace("/login.html?signedout=1");
+      });
+      accountNavGroup.append(logout);
+      if (cta) {
+        cta.href = "/profile.html";
+        cta.textContent = "My account ↗";
+        cta.setAttribute("aria-label", "Manage your SIDECRAFT account");
+      }
+    } else {
+      accountNavGroup.append(
+        accountLink("Sign in", "/login.html", "account-login", "↪"),
+        accountLink("Create account", "/register.html", "account-register", "＋")
+      );
+      if (cta) {
+        cta.href = "/login.html";
+        cta.textContent = "Sign in ↗";
+        cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
+      }
+    }
+  }
+  let accountClient = null;
+  if (window.supabase && window.SIDECRAFT_CONFIG?.SUPABASE_URL && window.SIDECRAFT_CONFIG?.SUPABASE_PUBLISHABLE_KEY) {
+    accountClient = window.supabase.createClient(
+      window.SIDECRAFT_CONFIG.SUPABASE_URL,
+      window.SIDECRAFT_CONFIG.SUPABASE_PUBLISHABLE_KEY,
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+    renderAccountNavigation(null, false);
+    accountClient.auth.getSession().then(async ({ data, error }) => {
+      if (error) throw error;
+      const user = data?.session?.user || null;
+      let isAdmin = false;
+      if (user) {
+        const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+        isAdmin = profile?.is_admin === true;
+      }
+      renderAccountNavigation(user, isAdmin);
+    }).catch(() => renderAccountNavigation(null, false));
+    accountClient.auth.onAuthStateChange((event, session) => {
+      Promise.resolve().then(async () => {
+        const user = session?.user || null;
+        let isAdmin = false;
+        if (user) {
+          const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+          isAdmin = profile?.is_admin === true;
+        }
+        renderAccountNavigation(user, isAdmin);
+      });
+    });
+  } else {
+    renderAccountNavigation(null, false);
   }
   // SIDECRAFT global quick search: available from every page using the shared site script.
   const header = document.querySelector(".header");
