@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
     if (profileError) throw profileError;
     if (!profile || profile.is_admin !== true) {
-      await sb.auth.signOut();
+      await sb.auth.signOut({ scope: "local" });
       showLogin("This account is not authorised for Admin Desk. Ask the project owner to grant admin access.");
       return false;
     }
@@ -598,7 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   $("admin-refresh").addEventListener("click", refreshCurrentView);
   $("admin-signout").addEventListener("click", async () => {
-    const { error } = await sb.auth.signOut();
+    const { error } = await sb.auth.signOut({ scope: "local" });
     if (error) { showMessage(globalMessage, "Sign out failed: " + error.message, true); return; }
     resetNoteForm(); resetProjectForm(); showLogin("You have signed out.");
   });
@@ -617,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const allowed = await verifyAdmin();
       if (allowed) { setActiveView("overview"); await loadOverview(); }
     } catch (error) {
-      await sb.auth.signOut();
+      await sb.auth.signOut({ scope: "local" });
       showLogin("Could not verify admin access: " + error.message);
     }
   });
