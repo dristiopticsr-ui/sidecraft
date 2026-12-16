@@ -355,7 +355,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("link-cancel").addEventListener("click",resetLinkForm);
 
   function profileInitials(name) {
-    return String(name || "S").trim().split(/\\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "S";
+    return String(name || "S").trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "S";
   }
   function appendProfileFact(container, label, value, href) {
     const fact = node("div", "admin-profile-fact");
