@@ -123,6 +123,9 @@ Write **bold** text and lists:
   <button type="button" id="scratchCopy">Copy note</button>
   <button type="button" class="alt" id="scratchMarkdown">Download .md</button>
   <button type="button" class="alt" id="scratchText">Download .txt</button>
+  <button type="button" class="alt" id="scratchExportAll">Export all notes ↧</button>
+  <button type="button" class="alt" id="scratchImportTrigger">Import backup ↥</button>
+  <input id="scratchImportFile" type="file" accept=".json,application/json" hidden>
 </div>
 <p class="wb-small scratch-privacy">Private to this browser storage. It does not sync between devices. Never store passwords, API keys or confidential information here.</p>
 </section></div><div id="wbEmpty" class="wb-empty">No matching tools. Try another search word.</div><div class="wb-footer">SIDECRAFT Creative Workbench · Browser-first tools. Review generated files and code before production use.</div></main></div>
@@ -225,7 +228,7 @@ filterTools();
 /* Local-first Scratchpad: multiple notes, resilient storage, and file export. */
 (() => {
   const $ = id => document.getElementById(id);
-  const ids = ["scratchNoteSelect","scratchNew","scratchDelete","scratchTitle","scratchBody","scratchStats","scratchSaveStatus","scratchCopy","scratchMarkdown","scratchText"];
+  const ids = ["scratchNoteSelect","scratchNew","scratchDelete","scratchTitle","scratchBody","scratchStats","scratchSaveStatus","scratchCopy","scratchMarkdown","scratchText","scratchExportAll","scratchImportTrigger","scratchImportFile"];
   if (ids.some(id => !$(id))) return;
   const STORE = "sidecraft_scratchpad_notes_v1";
   let notes = [];
@@ -362,6 +365,53 @@ filterTools();
     clearTimeout(saveTimer); saveNow();
     const note = current(); const title = (note?.title || "Untitled note").replace(/[^a-z0-9 ._-]/gi,"-");
     download(title + ".txt", (note?.title ? note.title + "\n\n" : "") + (note?.body || ""), "text/plain;charset=utf-8");
+  });
+  $("scratchExportAll").addEventListener("click", () => {
+    clearTimeout(saveTimer); saveNow();
+    const payload = {
+      product: "SIDECRAFT Scratchpad",
+      version: 1,
+      exported_at: stamp(),
+      notes: notes.map(note => ({title:note.title,body:note.body,createdAt:note.createdAt,updatedAt:note.updatedAt}))
+    };
+    download("sidecraft-scratchpad-backup.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    $("scratchSaveStatus").textContent = "Backup downloaded · " + notes.length + " note(s).";
+  });
+  $("scratchImportTrigger").addEventListener("click", () => $("scratchImportFile").click());
+  $("scratchImportFile").addEventListener("change", async () => {
+    const file = $("scratchImportFile").files?.[0];
+    if (!file) return;
+    if (file.size > 1000000) {
+      $("scratchSaveStatus").textContent = "Backup is too large. Choose a JSON file under 1 MB.";
+      $("scratchImportFile").value = "";
+      return;
+    }
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup?.product !== "SIDECRAFT Scratchpad" || backup?.version !== 1 || !Array.isArray(backup.notes)) {
+        throw new Error("This is not a supported SIDECRAFT Scratchpad backup.");
+      }
+      const imported = backup.notes.slice(0, 300).filter(note =>
+        note && typeof note.title === "string" && typeof note.body === "string"
+      ).map(note => ({
+        id: makeId(),
+        title: note.title.slice(0,100) || "Imported note",
+        body: note.body.slice(0,50000),
+        createdAt: typeof note.createdAt === "string" ? note.createdAt : stamp(),
+        updatedAt: stamp()
+      }));
+      if (!imported.length) throw new Error("The backup contains no valid notes.");
+      if (!confirm("Import " + imported.length + " note(s)? They will be added without deleting your current notes.")) return;
+      clearTimeout(saveTimer);
+      notes = [...imported, ...notes].slice(0,300);
+      activeId = imported[0].id;
+      write(); showCurrent();
+      $("scratchSaveStatus").textContent = imported.length + " note(s) imported. Your previous notes were kept.";
+    } catch (error) {
+      $("scratchSaveStatus").textContent = "Import failed: " + error.message;
+    } finally {
+      $("scratchImportFile").value = "";
+    }
   });
 })();
 
