@@ -60,9 +60,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (nav && !nav.querySelector('[data-nav="account-login"]')) {
     const group=document.createElement("div");group.className="nav-group";
     const title=document.createElement("span");title.className="nav-group-label";title.textContent="ACCOUNT";group.append(title);
-    [["Login","/login.html","account-login"],["Create account","/register.html","account-register"]].forEach(([label,href,key])=>{
+    [["Manage account","/profile.html","account-profile"],["Login","/login.html","account-login"],["Create account","/register.html","account-register"]].forEach(([label,href,key])=>{
       const link=document.createElement("a");link.href=href;link.dataset.nav=key;
-      const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");icon.textContent=key==="account-login"?"↪":"＋";
+      const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");icon.textContent=key==="account-login"?"↪":key==="account-profile"?"◎":"＋";
       link.append(icon,document.createTextNode(label));
       const path=new URL(link.href,location.origin).pathname.replace(/\/$/,"")||"/";
       if(path===currentPath){link.classList.add("active");link.setAttribute("aria-current","page");}
