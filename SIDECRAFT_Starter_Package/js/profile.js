@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const { error } = await sb.auth.updateUser(
         { email: nextEmail },
-        { emailRedirectTo: location.origin + "/profile.html?email-change=1" }
+        { emailRedirectTo: location.origin + "/login.html?email-change=1" }
       );
       if (error) throw error;
       $("profile-email-form").reset();
