@@ -154,3 +154,33 @@ create policy "Users can update their own profile" on public.profiles
 for update to authenticated
 using ((select auth.uid()) = id)
 with check ((select auth.uid()) = id);
+
+
+-- Keep public profile email in sync only after Supabase Auth confirms an email change.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.sync_profile_email_from_auth()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.profiles
+  set email = new.email,
+      updated_at = now()
+  where id = new.id;
+  return new;
+end;
+$$;
+
+revoke all on function private.sync_profile_email_from_auth() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_email_updated on auth.users;
+create trigger on_auth_user_email_updated
+after update of email on auth.users
+for each row
+when (old.email is distinct from new.email)
+execute procedure private.sync_profile_email_from_auth();
