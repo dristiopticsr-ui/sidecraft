@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/admin-profiles.css?v=20261216-1">
 </head>
 <body class="admin-body">
 <div class="admin-login-shell" id="login-view">
@@ -52,6 +53,7 @@
       <button type="button" class="admin-nav-item" data-view="notes"><span>▤</span> Private notes</button>
       <button type="button" class="admin-nav-item" data-view="projects"><span>▦</span> Project manager</button>
       <button type="button" class="admin-nav-item" data-view="links"><span>↗</span> Useful links</button>
+      <button type="button" class="admin-nav-item" data-view="profiles"><span>◎</span> Member profiles</button>
       <button type="button" class="admin-nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
       <button type="button" class="admin-nav-item" data-view="inbox"><span>✉</span> Feedback inbox</button>
     </nav>
@@ -79,6 +81,7 @@
         <div class="admin-stat-grid">
           <article class="admin-stat"><span>PROJECTS</span><b id="stat-projects">—</b><small>Showcase records</small></article>
           <article class="admin-stat"><span>PRIVATE NOTES</span><b id="stat-notes">—</b><small>Saved admin notes</small></article>
+          <article class="admin-stat"><span>MEMBERS</span><b id="stat-users">—</b><small>Registered accounts</small></article>
           <article class="admin-stat"><span>FEEDBACK</span><b id="stat-feedback">—</b><small>Visitor messages</small></article>
           <article class="admin-stat"><span>PAGE VIEWS · 7 DAYS</span><b id="stat-views">—</b><small>Anonymous page loads</small></article>
         </div>
@@ -89,6 +92,7 @@
               <button type="button" data-go="notes"><span>▤</span><b>Write a note</b><small>Save private reminders</small></button>
               <button type="button" data-go="projects"><span>▦</span><b>Add a project</b><small>Manage public showcase</small></button>
               <button type="button" data-go="analytics"><span>⌁</span><b>View analytics</b><small>Traffic & popular pages</small></button>
+              <button type="button" data-go="profiles"><span>◎</span><b>View member profiles</b><small>Search and export accounts</small></button>
             </div>
           </article>
           <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">RECENT ACTIVITY</span><h3>Latest feedback</h3></div><button class="admin-inline-link" type="button" data-go="inbox">Open inbox ↗</button></div><div id="overview-feedback" class="admin-list-placeholder">Loading feedback…</div></article>
@@ -167,6 +171,16 @@
             <p class="admin-form-status" id="links-status" aria-live="polite"></p>
           </form>
           <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">RESOURCE LIBRARY</span><h3>Saved links</h3></div><span class="admin-count" id="links-count">0</span></div><div id="links-list" class="admin-record-list"></div></div>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="profiles" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">ACCOUNT DIRECTORY / ADMIN ONLY</p><h2>Member <em>profiles.</em></h2><p>View the profile details that members have chosen to share with SIDECRAFT. This directory is available only to verified administrators.</p></div>
+        <div class="admin-profile-toolbar"><input id="profiles-search" class="admin-profile-search" type="search" placeholder="Search name, username, email or location…" aria-label="Search member profiles"><button class="btn small" id="profiles-export" type="button">Export CSV ↓</button></div>
+        <p class="admin-form-status" id="profiles-status" role="status" aria-live="polite"></p>
+        <div class="admin-profile-layout">
+          <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">REGISTERED MEMBERS</span><h3>All profiles</h3></div><span class="admin-count" id="profiles-count">0</span></div><div id="profiles-list" class="admin-profile-list"></div></div>
+          <aside class="admin-card admin-profile-detail" id="profile-detail"><div class="admin-card-heading"><div><span class="mini-label">PROFILE DETAILS</span><h3>Choose a member</h3></div></div><p class="admin-empty-copy">Select a profile from the list to inspect its saved details.</p></aside>
         </div>
       </section>
 
