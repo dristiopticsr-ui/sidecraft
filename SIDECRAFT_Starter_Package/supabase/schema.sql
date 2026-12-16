@@ -142,13 +142,12 @@ grant update (display_name, username, avatar_url, bio, website, location, job_ti
 drop policy if exists "Users can read their own profile" on public.profiles;
 drop policy if exists "Users can view their own profile" on public.profiles;
 drop policy if exists "Admins can view all profiles" on public.profiles;
+drop policy if exists "Users and admins can view permitted profiles" on public.profiles;
 drop policy if exists "Users can update their own profile" on public.profiles;
 
-create policy "Users can view their own profile" on public.profiles
-for select to authenticated using ((select auth.uid()) = id);
-
-create policy "Admins can view all profiles" on public.profiles
-for select to authenticated using (private.is_admin());
+create policy "Users and admins can view permitted profiles" on public.profiles
+for select to authenticated
+using ((select auth.uid()) = id or private.is_admin());
 
 create policy "Users can update their own profile" on public.profiles
 for update to authenticated
@@ -184,3 +183,10 @@ after update of email on auth.users
 for each row
 when (old.email is distinct from new.email)
 execute procedure private.sync_profile_email_from_auth();
+
+
+-- Supporting indexes for commonly joined/deleted records.
+create index if not exists private_notes_created_by_idx on public.private_notes (created_by);
+create index if not exists site_projects_created_by_idx on public.site_projects (created_by);
+create index if not exists site_settings_updated_by_idx on public.site_settings (updated_by);
+create index if not exists useful_links_created_by_idx on public.useful_links (created_by);
