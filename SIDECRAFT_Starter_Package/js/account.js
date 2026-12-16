@@ -124,7 +124,10 @@ document.addEventListener("DOMContentLoaded", () => {
     setBusy(false);
   }
   function showSignedIn(user) {
-    status.textContent = "You are already signed in as " + (user.email || "your account") + ". Your account is ready.";
+    const query = new URLSearchParams(location.search);
+    status.textContent = query.has("email-change")
+      ? "Email change confirmation processed. Open Manage account to check the active email. Complete any remaining confirmation requested by Supabase."
+      : "You are already signed in as " + (user.email || "your account") + ". Your account is ready.";
     form.hidden = true;
     const links = document.querySelector(".account-links");
     if (links) links.hidden = true;
