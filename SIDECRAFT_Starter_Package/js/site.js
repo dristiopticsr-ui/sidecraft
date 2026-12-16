@@ -5,6 +5,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const menuButton = document.querySelector(".mobile-menu");
   const nav = document.querySelector(".header .nav");
+  let accountIsSignedIn = false;
+  let accountIsAdmin = false;
+  let refreshGlobalSearch = null;
   if (menuButton && nav) {
     nav.id = nav.id || "sidecraft-main-nav";
     menuButton.type = "button";
@@ -95,6 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return link;
   }
   function renderAccountNavigation(user, isAdmin) {
+    accountIsSignedIn = Boolean(user);
+    accountIsAdmin = Boolean(user && isAdmin);
     if (!accountNavGroup) return;
     accountNavGroup.querySelectorAll("a").forEach(link => link.remove());
     accountNavGroup.querySelectorAll("button").forEach(button => button.remove());
@@ -105,9 +110,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
       logout.addEventListener("click", async (event) => {
         event.preventDefault();
+        if (logout.getAttribute("aria-disabled") === "true") return;
         logout.setAttribute("aria-disabled", "true");
         logout.textContent = "Signing out…";
-        const { error } = await accountClient.auth.signOut();
+        const { error } = await accountClient.auth.signOut({ scope: "local" });
         if (error) {
           logout.removeAttribute("aria-disabled");
           logout.textContent = "↪ Sign out";
@@ -134,6 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
         cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
       }
     }
+    if (refreshGlobalSearch) refreshGlobalSearch();
   }
   let accountClient = null;
   async function initializeAccountNavigation() {
@@ -202,7 +209,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = [
           ["Paras", "Open the personal portfolio", "/portfolio.html", "Personal"],
           ["About SIDECRAFT", "Why this workspace exists and what each area does", "/about.html", "Information"],
-          ["Login", "Sign in or create your SIDECRAFT account", "/login.html", "Account"],
+          ["Login", "Sign in to your SIDECRAFT account", "/login.html", "Account"],
+          ["Create account", "Create a new SIDECRAFT account", "/register.html", "Account"],
+          ["Manage account", "Update your profile, email and password", "/profile.html", "Account"],
+          ["Admin Desk", "Open private website administration", "/admin.html", "Admin"],
           ["Filex AI", "Chat with memory and saved conversation history", "/ai.html", "AI"],
           [
                 "Home",
@@ -587,10 +597,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const q = query.trim().toLowerCase();
       results.replaceChildren();
       if (!q) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="Try: PDF, image, website, JSON, caption or invoice.";results.append(p);return; }
-      const found=items.filter(x=>x.join(" ").toLowerCase().includes(q)).slice(0,8);
+      const found=items.filter(x=>{
+        if ((x[0] === "Login" || x[0] === "Create account") && accountIsSignedIn) return false;
+        if (x[0] === "Manage account" && !accountIsSignedIn) return false;
+        if (x[0] === "Admin Desk" && !accountIsAdmin) return false;
+        return x.join(" ").toLowerCase().includes(q);
+      }).slice(0,8);
       if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 46 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
       found.forEach(x=>{const a=document.createElement("a");a.className="sc-search-result";a.href=x[2];const copy=document.createElement("span");const b=document.createElement("b");b.textContent=x[0];const small=document.createElement("small");small.textContent=x[1];copy.append(b,small);const tag=document.createElement("em");tag.textContent=x[3];a.append(copy,tag);results.append(a);});
     }
+    refreshGlobalSearch = () => renderSearch(input.value);
     const close=()=>{overlay.hidden=true;document.body.classList.remove("sc-search-open");trigger.focus();};
     const open=()=>{overlay.hidden=false;document.body.classList.add("sc-search-open");input.value="";renderSearch("");setTimeout(()=>input.focus(),0);};
     trigger.addEventListener("click",open);
