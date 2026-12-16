@@ -59,6 +59,7 @@
       <section class="account-card profile-security-card">
         <p class="eyebrow"><i></i> ACCOUNT SECURITY</p><h2>Change password</h2><p>Choose a unique password with at least 8 characters.</p>
         <form id="profile-password-form" class="account-form">
+          <label>Current password<input id="profile-current-password" type="password" autocomplete="current-password" required placeholder="Your current password"></label>
           <label>New password<input id="profile-new-password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
           <label>Confirm new password<input id="profile-confirm-password" type="password" minlength="8" autocomplete="new-password" required placeholder="Repeat new password"></label>
           <button class="btn" id="profile-password-save" type="submit">Update password ↗</button>
