@@ -107,8 +107,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (passwordWrap) passwordWrap.hidden = true;
     if (newPasswordWrap) newPasswordWrap.hidden = false;
     const name = field("account-name"), confirm = field("account-password-confirm");
-    if (name?.closest("label")) name.closest("label").hidden = true;
-    if (confirm?.closest("label")) confirm.closest("label").hidden = true;
+    if (name?.closest("label")) { name.closest("label").hidden = true; name.required = false; }
+    if (confirm?.closest("label")) { confirm.closest("label").hidden = true; confirm.required = false; }
+    form.hidden = false;
     if (emailInput) emailInput.required = false;
     if (passwordInput) passwordInput.required = false;
     const next = field("new-password"), repeat = field("new-password-confirm");
