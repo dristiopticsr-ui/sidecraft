@@ -463,8 +463,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (/^[=+@-]/.test(textValue)) textValue = "'" + textValue;
       return '"' + textValue.replace(/"/g, '""') + '"';
     };
-    const csv = [columns.join(","), ...profilesCache.map(profile => columns.map(key => csvCell(profile[key])).join(","))].join("\\r\\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const csv = [columns.join(","), ...profilesCache.map(profile => columns.map(key => csvCell(profile[key])).join(","))].join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = node("a"); link.href = url; link.download = "sidecraft-member-profiles.csv";
     document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
