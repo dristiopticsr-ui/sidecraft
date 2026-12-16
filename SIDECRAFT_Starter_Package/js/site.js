@@ -212,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ["Login", "Sign in to your SIDECRAFT account", "/login.html", "Account"],
           ["Create account", "Create a new SIDECRAFT account", "/register.html", "Account"],
           ["Manage account", "Update your profile, email and password", "/profile.html", "Account"],
+          ["Scratchpad", "Save quick notes locally in this browser and export them as Markdown or text", "/creative-tools.html?search=Scratchpad", "Productivity"],
           ["Admin Desk", "Open private website administration", "/admin.html", "Admin"],
           ["Filex AI", "Chat with memory and saved conversation history", "/ai.html", "AI"],
           [
@@ -603,7 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (x[0] === "Admin Desk" && !accountIsAdmin) return false;
         return x.join(" ").toLowerCase().includes(q);
       }).slice(0,8);
-      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 46 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
+      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 47 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
       found.forEach(x=>{const a=document.createElement("a");a.className="sc-search-result";a.href=x[2];const copy=document.createElement("span");const b=document.createElement("b");b.textContent=x[0];const small=document.createElement("small");small.textContent=x[1];copy.append(b,small);const tag=document.createElement("em");tag.textContent=x[3];a.append(copy,tag);results.append(a);});
     }
     refreshGlobalSearch = () => renderSearch(input.value);
