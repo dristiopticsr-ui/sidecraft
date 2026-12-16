@@ -254,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const params = new URLSearchParams(location.search);
   if (params.has("password-updated")) status.textContent = "Your password has been updated. Sign in with your new password.";
+  else if (params.get("signedout") === "all") status.textContent = "You have requested sign out across all SIDECRAFT devices.";
   else if (params.has("signedout")) status.textContent = "You have signed out of this device.";
   client.auth.getSession().then(({ data, error }) => {
     if (error || recoveryMode || !data?.session) return;
