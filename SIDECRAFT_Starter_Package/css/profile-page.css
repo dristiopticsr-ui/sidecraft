@@ -34,3 +34,18 @@
 .profile-summary-card .btn{min-height:38px}
 @media(max-width:760px){.profile-main{padding:34px 0 54px}.profile-heading{align-items:flex-start}.profile-heading-mark{width:74px;height:74px;flex-basis:74px;font-size:35px}.profile-heading-mark span{font-size:17px}.profile-heading h1{font-size:48px}.profile-heading>div:first-child>p:last-child{font-size:12px}.profile-content-grid{grid-template-columns:1fr}.profile-summary-card{gap:12px;flex-wrap:wrap;padding:16px}.profile-summary-card>.btn{margin-left:76px}.profile-avatar-wrap{width:54px;height:54px;flex-basis:54px}}
 @media(max-width:420px){.profile-heading-mark{display:none}.profile-summary-card>.btn{margin-left:0}.profile-summary-meta{gap:7px}}
+
+.profile-completion{margin-top:12px;max-width:520px}
+.profile-completion-label{display:flex;justify-content:space-between;gap:12px;font:9px "DM Mono",monospace;letter-spacing:.09em;color:#899181}
+.profile-completion-label b{font-size:10px;color:#536548}
+.profile-progress-track{height:6px;margin-top:7px;overflow:hidden;border-radius:99px;background:#e9ece5}
+.profile-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:#829174;transition:width .25s ease}
+.profile-completion>small{display:block;margin-top:6px;color:#899181;font-size:10px;line-height:1.5}
+.profile-email-card .account-form{margin-top:16px}
+.profile-resend-link{margin-top:12px;border:0;padding:0;background:transparent;color:#59694e;font:700 11px Manrope,sans-serif;text-decoration:underline;cursor:pointer}
+.profile-resend-link[hidden]{display:none}
+.profile-export-card .btn,.profile-session-card .btn{margin-top:12px}
+.danger-outline{border-color:#d9b8b3!important;color:#9b4a41!important}
+.profile-export-card p,.profile-session-card p,.profile-email-card>p{font-size:11px;line-height:1.7;color:#737c6d}
+.profile-summary-copy{max-width:650px}
+@media(max-width:760px){.profile-completion{max-width:100%}}
