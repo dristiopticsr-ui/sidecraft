@@ -250,14 +250,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("profile-password-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const currentPassword = $("profile-current-password").value;
     const password = $("profile-new-password").value;
     const confirmPassword = $("profile-confirm-password").value;
     const target = $("profile-password-status");
+    if (!currentPassword) { message(target, "Enter your current password to confirm this change.", true); return; }
     if (password.length < 8) { message(target, "Choose a password with at least 8 characters.", true); return; }
     if (password !== confirmPassword) { message(target, "The passwords do not match.", true); return; }
     const button = $("profile-password-save");
     button.disabled = true; button.textContent = "Updating…";
-    const { error } = await sb.auth.updateUser({ password });
+    const { error } = await sb.auth.updateUser({ password, currentPassword });
     button.disabled = false; button.textContent = "Update password ↗";
     if (error) { message(target, "Password update failed: " + error.message, true); return; }
     $("profile-password-form").reset();
