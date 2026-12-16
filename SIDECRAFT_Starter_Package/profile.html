@@ -33,7 +33,9 @@
 
   <section class="profile-summary-card">
     <div class="profile-avatar-wrap"><img id="profile-avatar-preview" alt="Profile photo" hidden><span id="profile-avatar-fallback">S</span></div>
-    <div class="profile-summary-copy"><span class="mini-label">SIGNED-IN ACCOUNT</span><h2 id="profile-summary-name">Loading your profile…</h2><p id="profile-summary-email">Checking your secure session</p><div class="profile-summary-meta"><span id="profile-created">Account date —</span><span id="profile-verification">Checking email status…</span></div></div>
+    <div class="profile-summary-copy"><span class="mini-label">SIGNED-IN ACCOUNT</span><h2 id="profile-summary-name">Loading your profile…</h2><p id="profile-summary-email">Checking your secure session</p><div class="profile-summary-meta"><span id="profile-created">Account date —</span><span id="profile-verification">Checking email status…</span></div>
+      <div class="profile-completion"><div class="profile-completion-label"><span>PROFILE COMPLETENESS</span><b id="profile-completion-percent">0%</b></div><div class="profile-progress-track"><span id="profile-progress-fill"></span></div><small id="profile-completion-hint">Complete your profile to make your account easier to recognise.</small></div>
+    </div>
     <button class="btn small" id="profile-signout" type="button">Sign out ↗</button>
   </section>
 
@@ -63,6 +65,32 @@
         </form>
         <p class="profile-mini-status" id="profile-password-status" role="status" aria-live="polite"></p>
       </section>
+
+      <section class="account-card profile-email-card">
+        <p class="eyebrow"><i></i> EMAIL & VERIFICATION</p><h2>Change email</h2>
+        <p>Use an email address you can open. SIDECRAFT will ask you to confirm the change before it becomes active.</p>
+        <form id="profile-email-form" class="account-form">
+          <label>New email address<input id="profile-new-email" type="email" maxlength="254" autocomplete="email" required placeholder="new-address@example.com"></label>
+          <button class="btn" id="profile-email-save" type="submit">Request email change ↗</button>
+        </form>
+        <p class="profile-mini-status" id="profile-email-status" role="status" aria-live="polite"></p>
+        <button class="profile-resend-link" id="profile-resend-confirmation" type="button" hidden>Resend verification email</button>
+      </section>
+
+      <section class="account-card profile-export-card">
+        <p class="eyebrow"><i></i> YOUR DATA</p><h2>Keep a copy</h2>
+        <p>Download a copy of the profile details SIDECRAFT stores for your account. Passwords and secret tokens are never included.</p>
+        <button class="btn" id="profile-export" type="button">Download my profile data ↓</button>
+        <p class="profile-mini-status" id="profile-export-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="account-card profile-session-card">
+        <p class="eyebrow"><i></i> ACTIVE ACCOUNT ACCESS</p><h2>Sign out everywhere</h2>
+        <p>This ends all refreshable SIDECRAFT sessions for your account on other phones, browsers and devices too.</p>
+        <button class="btn danger-outline" id="profile-signout-all" type="button">Sign out of all devices ↗</button>
+        <p class="profile-mini-status" id="profile-session-status" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="profile-privacy-note"><span>◎</span><div><b>Your information stays protected.</b><p>Your profile is not a public page. Other members cannot browse your details. Only your account and authorised administrators can access it.</p></div></section>
     </aside>
   </div>
