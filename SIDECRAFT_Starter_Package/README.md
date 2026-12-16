@@ -11,7 +11,8 @@ A static, responsive digital studio with browser utilities, Filex AI, Creator St
 - `portfolio.html` — personal portfolio.
 - `ai.html` — Filex AI Lab.
 - `creator.html` — Prompt Builder, Caption Generator, Script Generator and Name Generator.
-- `admin.html` — authenticated Admin Desk: Overview, Website Control, Private Notes, Project Manager, Analytics and Feedback Inbox.
+- `profile.html` — private account dashboard: edit profile, request a verified email change, update password, export profile data and manage device sessions.
+- `admin.html` — authenticated Admin Desk: Overview, Website Control, Private Notes, Project Manager, Member Profiles, Analytics and Feedback Inbox.
 - `SUPABASE_ADMIN_DESK_SETUP.sql` — additional tables and RLS policies for website settings, public projects and anonymous page-view analytics.
 - `supabase/schema.sql` — base Supabase schema for profiles, feedback and private notes.
 - `functions/api/ai-chat.js` — Cloudflare Pages Function for Filex AI.
@@ -43,13 +44,14 @@ Use the exact Supabase project URL configured in `js/config.js`. Do not run thes
 6. Confirm `js/config.js` contains the correct Supabase project URL and its publishable key. Never use a service-role or secret key in browser code.
 7. Open `/admin.html` and sign in with that administrator account.
 
-Admin Desk access is checked against `public.profiles.is_admin` after Supabase Auth sign-in. RLS policies enforce permissions in the database as well; hiding the dashboard alone is not treated as security.
+Admin Desk access is checked against `public.profiles.is_admin` after Supabase Auth sign-in. RLS policies enforce permissions in the database as well; hiding the dashboard alone is not treated as security. Member profile rows are visible to their owner and verified admins only. Profile email is synchronised from Auth after a confirmed email change.
 
 ## Admin Desk details
 
 - **Website Control:** change the announcement bar, homepage headline, subtitle and primary button.
 - **Private Notes:** create, edit and delete notes.
 - **Project Manager:** create, edit, publish, unpublish and delete public showcase projects.
+- **Member Profiles:** search and inspect member profile details. CSV export is restricted to authorised administrators.
 - **Analytics:** review anonymous page views, browser sessions and popular page paths.
 - **Feedback Inbox:** review messages submitted through the contact form.
 
