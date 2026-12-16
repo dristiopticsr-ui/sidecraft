@@ -317,12 +317,14 @@ filterTools();
   activeId = notes[0].id;
   renderSelect();
   showCurrent();
-  if (!localStorage.getItem(STORE)) write();
+  write();
+  window.addEventListener("pagehide", () => { clearTimeout(saveTimer); saveNow(); });
 
   $("scratchNoteSelect").addEventListener("change", () => {
+    const nextId = $("scratchNoteSelect").value;
     clearTimeout(saveTimer);
     saveNow();
-    activeId = $("scratchNoteSelect").value;
+    activeId = nextId;
     showCurrent();
   });
   $("scratchNew").addEventListener("click", () => {
@@ -353,12 +355,12 @@ filterTools();
   });
   $("scratchMarkdown").addEventListener("click", () => {
     clearTimeout(saveTimer); saveNow();
-    const note = current(); const title = (note?.title || "Untitled note").replace(/[\\/:*?"<>|]/g,"-");
+    const note = current(); const title = (note?.title || "Untitled note").replace(/[^a-z0-9 ._-]/gi,"-");
     download(title + ".md", "# " + title + "\n\n" + (note?.body || ""), "text/markdown;charset=utf-8");
   });
   $("scratchText").addEventListener("click", () => {
     clearTimeout(saveTimer); saveNow();
-    const note = current(); const title = (note?.title || "Untitled note").replace(/[\\/:*?"<>|]/g,"-");
+    const note = current(); const title = (note?.title || "Untitled note").replace(/[^a-z0-9 ._-]/gi,"-");
     download(title + ".txt", (note?.title ? note.title + "\n\n" : "") + (note?.body || ""), "text/plain;charset=utf-8");
   });
 })();
