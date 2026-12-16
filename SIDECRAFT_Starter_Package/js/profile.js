@@ -258,12 +258,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (password.length < 8) { message(target, "Choose a password with at least 8 characters.", true); return; }
     if (password !== confirmPassword) { message(target, "The passwords do not match.", true); return; }
     const button = $("profile-password-save");
-    button.disabled = true; button.textContent = "Updating…";
-    const { error } = await sb.auth.updateUser({ password, currentPassword });
-    button.disabled = false; button.textContent = "Update password ↗";
-    if (error) { message(target, "Password update failed: " + error.message, true); return; }
-    $("profile-password-form").reset();
-    message(target, "Password updated successfully.");
+    button.disabled = true; button.textContent = "Verifying…";
+    try {
+      const { error: verifyError } = await sb.auth.signInWithPassword({
+        email: signedInUser.email,
+        password: currentPassword
+      });
+      if (verifyError) throw new Error("Your current password is incorrect. Check it and try again.");
+      button.textContent = "Updating…";
+      const { error } = await sb.auth.updateUser({ password, currentPassword });
+      if (error) throw error;
+      $("profile-password-form").reset();
+      message(target, "Password updated successfully.");
+    } catch (error) {
+      message(target, "Password update failed: " + error.message, true);
+    } finally {
+      button.disabled = false; button.textContent = "Update password ↗";
+    }
   });
 
   $("profile-export").addEventListener("click", () => {
