@@ -66,3 +66,91 @@ with check (created_by=(select auth.uid()) and exists (select 1 from public.prof
 drop policy if exists "Admins can delete private notes" on public.private_notes;
 create policy "Admins can delete private notes" on public.private_notes for delete to authenticated
 using (exists (select 1 from public.profiles p where p.id=(select auth.uid()) and p.is_admin=true));
+
+
+
+-- SIDECRAFT private account profile fields and admin directory permissions.
+alter table public.profiles
+  add column if not exists display_name text,
+  add column if not exists username text,
+  add column if not exists avatar_url text,
+  add column if not exists bio text,
+  add column if not exists website text,
+  add column if not exists location text,
+  add column if not exists job_title text,
+  add column if not exists updated_at timestamptz not null default now();
+
+create unique index if not exists profiles_username_ci_unique
+  on public.profiles (lower(username))
+  where username is not null and btrim(username) <> '';
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname='profiles_username_format' and conrelid='public.profiles'::regclass) then
+    alter table public.profiles add constraint profiles_username_format
+      check (username is null or username ~ '^[A-Za-z0-9_]{3,24}$');
+  end if;
+  if not exists (select 1 from pg_constraint where conname='profiles_bio_length' and conrelid='public.profiles'::regclass) then
+    alter table public.profiles add constraint profiles_bio_length
+      check (bio is null or char_length(bio) <= 300);
+  end if;
+end $$;
+
+update public.profiles p
+set display_name = coalesce(nullif(btrim(p.display_name), ''), nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''), nullif(btrim(u.raw_user_meta_data ->> 'name'), '')),
+    updated_at = now()
+from auth.users u
+where p.id = u.id and nullif(btrim(p.display_name), '') is null;
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, email, display_name)
+  values (new.id, new.email, nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''))
+  on conflict (id) do update
+    set email = excluded.email,
+        display_name = coalesce(nullif(btrim(public.profiles.display_name), ''), excluded.display_name);
+  return new;
+end;
+$$;
+
+-- The signup trigger can call this function without exposing it as a public RPC.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_admin()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid()) and p.is_admin = true
+  );
+$$;
+revoke all on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
+
+alter table public.profiles enable row level security;
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (display_name, username, avatar_url, bio, website, location, job_title, updated_at)
+  on public.profiles to authenticated;
+
+drop policy if exists "Users can read their own profile" on public.profiles;
+drop policy if exists "Users can view their own profile" on public.profiles;
+drop policy if exists "Admins can view all profiles" on public.profiles;
+drop policy if exists "Users can update their own profile" on public.profiles;
+
+create policy "Users can view their own profile" on public.profiles
+for select to authenticated using ((select auth.uid()) = id);
+
+create policy "Admins can view all profiles" on public.profiles
+for select to authenticated using (private.is_admin());
+
+create policy "Users can update their own profile" on public.profiles
+for update to authenticated
+using ((select auth.uid()) = id)
+with check ((select auth.uid()) = id);
