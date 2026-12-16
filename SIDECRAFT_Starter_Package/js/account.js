@@ -19,5 +19,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }catch(error){status.textContent=safeMessage(error);}finally{setBusy(false);}
   });
   if(reset)reset.addEventListener("click",async()=>{const email=(emailInput?.value||"").trim().toLowerCase();if(!email){status.textContent="Enter your email address above, then choose Forgot password again.";emailInput?.focus();return;}reset.disabled=true;status.textContent="Requesting a password reset email…";try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:emailRedirectTo});if(error)throw error;status.textContent="If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.";}catch(error){status.textContent=safeMessage(error);}finally{reset.disabled=false;}});
-  client.auth.getSession().then(({data,error})=>{if(error||!data?.session)return;status.textContent="You are signed in as "+(data.session.user.email||"your account")+". Open Filex to continue.";let link=document.getElementById("account-open-filex");if(!link){link=document.createElement("a");link.id="account-open-filex";link.className="account-success-link";link.href="/ai.html";link.textContent="Open Filex ↗";status.insertAdjacentElement("afterend",link);}}).catch(()=>{});
+  client.auth.getSession().then(({data,error})=>{
+    if(error||!data?.session)return;
+    const user=data.session.user;
+    status.textContent="You are already signed in as "+(user.email||"your account")+". Your account is ready.";
+    form.hidden=true;
+    const links=document.querySelector(".account-links");if(links)links.hidden=true;
+    let actions=document.getElementById("account-session-actions");
+    if(!actions){
+      actions=document.createElement("div");actions.id="account-session-actions";actions.className="account-session-actions";
+      const profile=document.createElement("a");profile.className="btn dark";profile.href="/profile.html";profile.textContent="Manage account ↗";
+      const workspace=document.createElement("a");workspace.className="btn";workspace.href="/ai.html";workspace.textContent="Open workspace ↗";
+      const logout=document.createElement("button");logout.type="button";logout.className="btn";logout.textContent="Sign out";
+      logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Signing out…";const {error}=await client.auth.signOut();if(error){status.textContent="Could not sign out: "+error.message;logout.disabled=false;logout.textContent="Sign out";return;}location.replace("/login.html?signedout=1");});
+      actions.append(profile,workspace,logout);status.insertAdjacentElement("afterend",actions);
+    }
+  }).catch(()=>{});
 });
