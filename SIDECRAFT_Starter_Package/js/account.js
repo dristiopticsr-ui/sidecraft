@@ -61,6 +61,109 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   document.querySelectorAll('input[type="password"]').forEach(attachPasswordToggle);
 
+  function attachPasswordGuidance(passwordField, confirmField) {
+    if (!passwordField || passwordField.dataset.guidanceAdded === "true") return;
+    passwordField.dataset.guidanceAdded = "true";
+
+    const label = passwordField.closest("label");
+    if (!label) return;
+
+    const guidance = document.createElement("div");
+    guidance.className = "password-guidance";
+    guidance.id = passwordField.id + "-guidance";
+
+    const heading = document.createElement("div");
+    heading.className = "password-guidance-heading";
+    const headingLabel = document.createElement("span");
+    headingLabel.textContent = "PASSWORD STRENGTH";
+    const strengthText = document.createElement("strong");
+    strengthText.textContent = "Not entered";
+    heading.append(headingLabel, strengthText);
+
+    const meter = document.createElement("div");
+    meter.className = "password-strength-track";
+    meter.setAttribute("role", "meter");
+    meter.setAttribute("aria-label", "Password strength");
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "4");
+    meter.setAttribute("aria-valuenow", "0");
+    const meterFill = document.createElement("span");
+    meter.append(meterFill);
+
+    const checks = [
+      ["At least 8 characters", value => value.length >= 8],
+      ["Uppercase and lowercase letters", value => /[a-z]/.test(value) && /[A-Z]/.test(value)],
+      ["At least one number", value => /[0-9]/.test(value)],
+      ["A symbol for extra protection", value => /[^A-Za-z0-9]/.test(value)]
+    ];
+    const list = document.createElement("ul");
+    list.className = "password-check-list";
+    const checkRows = checks.map(([text]) => {
+      const item = document.createElement("li");
+      const mark = document.createElement("span");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "○";
+      const copy = document.createElement("span");
+      copy.textContent = text;
+      item.append(mark, copy);
+      list.append(item);
+      return { item, mark };
+    });
+
+    guidance.append(heading, meter, list);
+    label.append(guidance);
+    passwordField.setAttribute("aria-describedby", guidance.id);
+
+    let matchNote = null;
+    if (confirmField) {
+      const confirmLabel = confirmField.closest("label");
+      if (confirmLabel) {
+        matchNote = document.createElement("span");
+        matchNote.className = "password-match-note";
+        matchNote.setAttribute("aria-live", "polite");
+        matchNote.textContent = "Re-enter the same password.";
+        confirmLabel.append(matchNote);
+        confirmField.setAttribute("aria-describedby", passwordField.id + "-match");
+        matchNote.id = passwordField.id + "-match";
+      }
+    }
+
+    const update = () => {
+      const value = passwordField.value || "";
+      const results = checks.map(([, test]) => test(value));
+      const score = results.filter(Boolean).length;
+      const strength = !value ? "Not entered" : value.length < 8 ? "Too short" :
+        score >= 4 ? "Strong" : score === 3 ? "Good" : score === 2 ? "Fair" : "Needs improvement";
+      strengthText.textContent = strength;
+      meter.setAttribute("aria-valuenow", String(score));
+      meterFill.style.width = (score / checks.length * 100) + "%";
+      meter.dataset.strength = !value ? "empty" : value.length < 8 ? "short" :
+        score >= 4 ? "strong" : score === 3 ? "good" : score === 2 ? "fair" : "weak";
+      checkRows.forEach(({ item, mark }, index) => {
+        item.classList.toggle("is-met", results[index]);
+        mark.textContent = results[index] ? "✓" : "○";
+      });
+      if (confirmField && matchNote) {
+        const confirmValue = confirmField.value || "";
+        const matches = !!confirmValue && value === confirmValue;
+        const hasInput = !!confirmValue;
+        matchNote.textContent = matches ? "Passwords match." : hasInput ? "Passwords do not match yet." : "Re-enter the same password.";
+        matchNote.classList.toggle("is-match", matches);
+        matchNote.classList.toggle("is-mismatch", hasInput && !matches);
+        if (hasInput) confirmField.setAttribute("aria-invalid", matches ? "false" : "true");
+        else confirmField.removeAttribute("aria-invalid");
+      }
+    };
+
+    passwordField.addEventListener("input", update);
+    confirmField?.addEventListener("input", update);
+    update();
+  }
+
+  if (mode === "signup") {
+    attachPasswordGuidance(passwordInput, field("account-password-confirm"));
+  }
+
   function getResendButton() {
     let button = field("resend-confirmation");
     if (button) return button;
@@ -115,6 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const next = field("new-password"), repeat = field("new-password-confirm");
     if (next) next.required = true;
     if (repeat) repeat.required = true;
+    if (next) attachPasswordGuidance(next, repeat);
     const emailLabel = emailInput?.closest("label");
     if (emailLabel) emailLabel.hidden = true;
     const links = document.querySelector(".account-links");
