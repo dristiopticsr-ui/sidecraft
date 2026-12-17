@@ -59,3 +59,16 @@
 #admin-ai-status{margin-top:10px;min-height:18px;font-size:11px}
 @media(max-width:850px){.admin-ai-layout{grid-template-columns:1fr}.admin-ai-boundaries{position:static}}
 @media(max-width:520px){.admin-ai-message{max-width:100%}.admin-ai-compose button{width:100%}.admin-ai-foot{align-items:flex-start}}
+
+.admin-ai-message-wrap{display:grid;gap:5px;max-width:min(92%,720px)}
+.admin-ai-message-wrap:has(.admin-ai-message.user){justify-self:end}
+.admin-ai-message-wrap:has(.admin-ai-message.assistant){justify-self:start}
+.admin-ai-message-wrap .admin-ai-message{max-width:100%}
+.admin-ai-message-actions{display:flex;align-items:center;gap:10px;padding:0 5px}
+.admin-ai-message-actions button{border:0;background:transparent;color:#76856c;font:700 10px Manrope,sans-serif;cursor:pointer;padding:3px}
+.admin-ai-message-actions button:hover{text-decoration:underline}
+.admin-ai-actions{display:inline-flex;align-items:center;gap:12px}
+#admin-ai-export:disabled{opacity:.45;cursor:not-allowed;text-decoration:none}
+.admin-ai-foot{flex-wrap:wrap}
+.admin-ai-chat-log{scroll-behavior:smooth}
+.admin-ai-quick button:focus-visible,.admin-ai-message-actions button:focus-visible,.admin-ai-foot button:focus-visible{outline:2px solid #829273;outline-offset:3px}
