@@ -96,11 +96,26 @@ async function readAllowedPage(pageKey) {
     if (pageUrl.origin !== SITE_ORIGIN || !Object.values(PAGE_ALLOWLIST).includes(pageUrl.pathname)) {
       return { path, text: "The selected page is not in the allowed read-only list." };
     }
-    const upstream = await fetch(pageUrl.toString(), {
+    let upstream = await fetch(pageUrl.toString(), {
       headers: { Accept: "text/html", "User-Agent": "SIDECRAFT-Admin-ReadOnly-Inspector/1.0" },
-      redirect: "error"
+      redirect: "manual"
     });
+    if ([301, 302, 303, 307, 308].includes(upstream.status)) {
+      const location = upstream.headers.get("Location");
+      if (!location) return { path, text: "The selected page redirected without a readable destination." };
+      const target = new URL(location, pageUrl);
+      const allowedCanonicalPaths = ["/", "/tools", "/creative-tools", "/creator", "/ai", "/image-studio", "/projects", "/about"];
+      if (target.origin !== SITE_ORIGIN || !allowedCanonicalPaths.includes(target.pathname)) {
+        return { path, text: "The selected page redirected outside the approved public-page list." };
+      }
+      upstream = await fetch(target.toString(), {
+        headers: { Accept: "text/html", "User-Agent": "SIDECRAFT-Admin-ReadOnly-Inspector/1.0" },
+        redirect: "error"
+      });
+    }
     if (!upstream.ok) return { path, text: "The selected live page could not be retrieved (HTTP " + upstream.status + ")." };
+    const finalUrl = new URL(upstream.url || pageUrl.toString());
+    if (finalUrl.origin !== SITE_ORIGIN) return { path, text: "The selected page resolved outside the approved website." };
     const html = await upstream.text();
     return { path, text: plainTextFromHtml(html) || "The selected page returned no readable text." };
   } catch (_) {
@@ -138,6 +153,15 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("Origin");
+  if (origin) {
+    try {
+      const host = new URL(origin).hostname.toLowerCase();
+      const allowed = host === "sidecraft.devs.li" || host === "sidecraft.pntr.dev" ||
+        host === "sidecraft.pages.dev" || host.endsWith(".sidecraft.pages.dev");
+      if (!allowed) return respond({ error: "Admin AI is available only from the SIDECRAFT website." }, 403);
+    } catch (_) { return respond({ error: "Invalid request origin." }, 403); }
+  }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return respond({ error: "Send a JSON request." }, 415);
   }
