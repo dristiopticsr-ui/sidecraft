@@ -105,8 +105,25 @@ document.addEventListener("DOMContentLoaded", () => {
     let adminAiBusy = false;
 
     function adminAiAddMessage(text, role, isError) {
+      const wrapper = node("div", "admin-ai-message-wrap");
       const item = node("div", "admin-ai-message " + (isError ? "error" : role === "user" ? "user" : "assistant"), text);
-      adminAiLog.append(item);
+      wrapper.append(item);
+      if (role === "assistant" && !isError) {
+        const actions = node("div", "admin-ai-message-actions");
+        const copy = node("button", "admin-inline-link", "Copy answer");
+        copy.type = "button";
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            copy.textContent = "Copied ✓";
+          } catch (_) {
+            copy.textContent = "Select and copy";
+          }
+        });
+        actions.append(copy);
+        wrapper.append(actions);
+      }
+      adminAiLog.append(wrapper);
       adminAiLog.scrollTop = adminAiLog.scrollHeight;
     }
 
@@ -158,8 +175,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await result.json().catch(() => ({}));
         if (!result.ok || !data.answer) throw new Error(data.error || "Admin AI could not inspect this page.");
         adminAiMessages.push({ role: "model", text: data.answer });
+        const exportButton = $("admin-ai-export");
+        if (exportButton) exportButton.disabled = false;
         adminAiAddMessage(data.answer, "assistant", false);
-        showMessage(adminAiStatus, "Inspected " + (data.inspectedPage || "the selected page") + ". Read-only suggestions only.", false);
+        const inspectedCount = Array.isArray(data.inspectedPages) ? data.inspectedPages.length : 1;
+        const inspectedLabel = data.inspectionScope === "full-public-site-text-audit" ? "full public website (" + inspectedCount + " pages)" : (data.inspectedPage || "the selected page");
+        showMessage(adminAiStatus, "Inspected " + inspectedLabel + ". Text-only, read-only suggestions.", false);
         if (adminAiMessages.length >= 8) {
           showMessage(adminAiStatus, "Chat limit reached. Start a new chat to continue.", false);
         }
@@ -182,15 +203,45 @@ document.addEventListener("DOMContentLoaded", () => {
       button.addEventListener("click", () => adminAiAsk(button.textContent));
     });
 
-    $("admin-ai-reset")?.addEventListener("click", () => {
+    function resetAdminAiChat(statusText) {
       if (adminAiBusy) return;
       adminAiMessages = [];
       adminAiLog.replaceChildren();
-      adminAiAddMessage("New Admin AI chat started. Choose a public page and ask what you would like me to inspect.", "assistant", false);
+      adminAiAddMessage("New Admin AI chat started. Choose a public page or the full-site audit and ask what you would like inspected.", "assistant", false);
       if (adminAiQuick) adminAiQuick.hidden = false;
-      showMessage(adminAiStatus, "Previous chat cleared from this browser session.", false);
+      showMessage(adminAiStatus, statusText || "Previous chat cleared from this browser session.", false);
       adminAiInput.value = "";
+      const exportButton = $("admin-ai-export");
+      if (exportButton) exportButton.disabled = true;
       adminAiInput.focus();
+    }
+    $("admin-ai-reset")?.addEventListener("click", () => resetAdminAiChat());
+    adminAiPage.addEventListener("change", () => {
+      if (adminAiMessages.length) resetAdminAiChat("Inspection scope changed. Start a fresh chat so findings use the correct page context.");
+    });
+    $("admin-ai-export")?.addEventListener("click", () => {
+      const button = $("admin-ai-export");
+      if (!adminAiMessages.some(message => message.role === "model")) {
+        showMessage(adminAiStatus, "There is no AI report to export yet.", true);
+        return;
+      }
+      const scope = adminAiPage.options[adminAiPage.selectedIndex]?.text || adminAiPage.value;
+      const report = [
+        "SIDECRAFT ADMIN AI — READ-ONLY INSPECTION NOTES",
+        "Scope: " + scope,
+        "Exported: " + new Date().toLocaleString(),
+        "This report contains chat text and recommendations only. No website changes were made.",
+        "",
+        ...adminAiMessages.map(message => (message.role === "user" ? "ADMIN QUESTION" : "ADMIN AI FINDINGS") + "\\n" + message.text + "\\n")
+      ].join("\\n");
+      const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "sidecraft-admin-ai-report.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+      showMessage(adminAiStatus, "Read-only inspection notes exported to this device.", false);
     });
   }
 
