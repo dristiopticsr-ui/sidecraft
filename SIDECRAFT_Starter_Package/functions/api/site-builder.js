@@ -1,0 +1,75 @@
+const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: HEADERS });
+}
+
+function extractHtml(text) {
+  let value = String(text || "").trim();
+  value = value.replace(/^\u0060\u0060\u0060(?:html)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/i, "").trim();
+  const start = value.search(/<!doctype\s+html|<html[\s>]/i);
+  if (start > 0) value = value.slice(start);
+  return value;
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.GEMINI_API_KEY) return json({ error: "Website generation is not configured. Add GEMINI_API_KEY as a Cloudflare Pages secret." }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
+
+  const prompt = String(body.prompt || "").trim();
+  if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
+  if (prompt.length > 6000) return json({ error: "Please keep the website brief under 6,000 characters." }, 400);
+
+  const systemBrief = [
+    "You are Filex Site Builder, a senior front-end product designer and engineer.",
+    "Build a complete, polished, responsive website from the user's brief.",
+    "Return ONLY a complete standalone HTML document beginning with <!doctype html>.",
+    "Put all CSS inside one <style> element and all JavaScript inside one <script> element.",
+    "Do not use external frameworks, build tools, package managers, API keys, paid services or remote scripts.",
+    "Use semantic HTML, accessible contrast, keyboard-friendly controls, responsive mobile layouts and thoughtful empty/loading states.",
+    "Create realistic copy and useful interactions; do not use lorem ipsum or fake customer testimonials, fake statistics or fake certifications.",
+    "If the user requests a store, booking system or login, make a clear front-end demo and label unavailable backend actions as demo-only. Never pretend payments, accounts or database writes are real.",
+    "Use CSS gradients, shapes and inline SVG for visuals; avoid hotlinking copyrighted images. If an image is essential, use a neutral visual placeholder with accessible alt text.",
+    "Add an original design system matching the requested theme, with consistent spacing, typography, buttons, cards and navigation.",
+    "Make the first screen compelling and the whole page finished, not a wireframe. Include sensible page sections based on the brief.",
+    "Return no Markdown fences and no explanation outside the HTML."
+  ].join("\n");
+
+  let lastError = "";
+  for (const model of MODELS) {
+    try {
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemBrief }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.65, maxOutputTokens: 8192 }
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        lastError = data.error?.message || "Gemini website generation failed.";
+        if ([404, 429, 500, 503].includes(response.status)) continue;
+        return json({ error: lastError }, 502);
+      }
+
+      const candidate = data.candidates?.[0];
+      const raw = candidate?.content?.parts?.map(part => part.text || "").join("\n") || "";
+      const html = extractHtml(raw);
+      if (!html.toLowerCase().startsWith("<!doctype html") && !html.toLowerCase().startsWith("<html")) {
+        lastError = "The model did not return a complete HTML document. Try a shorter brief.";
+        continue;
+      }
+      if (candidate?.finishReason === "MAX_TOKENS" || html.length > 85000) {
+        return json({ error: "This website brief produced too much code for one pass. Ask for a smaller first version or fewer sections." }, 422);
+      }
+      return json({ title: prompt.slice(0, 72), html, model, bytes: html.length });
+    } catch (error) {
+      lastError = String(error?.message || "Unable to reach Gemini.");
+    }
+  }
+  return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
+}
