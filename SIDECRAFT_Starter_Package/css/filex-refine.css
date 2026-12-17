@@ -123,3 +123,12 @@
     font-size:9px;
   }
 }
+
+
+/* Direct creation entry points */
+.filex-start-grid button[data-filex-action="image"]{border-color:#cfdccd;background:#f8fbf7}
+.filex-start-grid button[data-filex-action="website"]{border-color:#d9d2c1;background:#fbfaf6}
+.filex-start-grid button[data-filex-action="image"]>span{color:#668064}
+.filex-start-grid button[data-filex-action="website"]>span{color:#8b7954}
+.filex-tools-grid button[data-filex-action="image"]{border-color:#cfdccd;background:#f8fbf7}
+.filex-tools-grid button[data-filex-action="website"]{border-color:#d9d2c1;background:#fbfaf6}
