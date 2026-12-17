@@ -42,3 +42,20 @@
 .filex-tools-grid button:hover,.filex-tools-grid button:focus-visible{border-color:#b6c1ad;background:#f0f4ec;outline:none}
 @media(max-width:760px){.filex-start-panel{margin:4px auto 8px;padding:14px}.filex-start-heading{margin-bottom:13px}.filex-start-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.filex-start-grid button{min-height:76px;padding:10px}.filex-chat-column .chat-form{grid-template-columns:38px minmax(0,1fr) 49px;gap:8px}.filex-plus{width:38px;height:49px;font-size:23px}.filex-tools-menu{width:min(340px,calc(100vw - 36px))}}
 @media(max-width:390px){.filex-chat-column .chat-form{grid-template-columns:36px minmax(0,1fr) 46px;gap:7px}.filex-plus{width:36px;height:46px}.filex-start-grid button>small{font-size:8px}}
+
+
+/* Filex Intelligence Workspace */
+.filex-controlbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:13px 18px;border-bottom:1px solid #edf0e9;background:#fcfdfa}
+.filex-mode-area{display:grid;gap:7px;min-width:0}
+.filex-mode-switch{display:flex;flex-wrap:wrap;gap:6px}
+.filex-mode-switch button{min-height:31px;padding:6px 11px;border:1px solid #e4e9e1;border-radius:999px;background:#fff;color:#687162;font:600 10px Manrope,sans-serif;cursor:pointer}
+.filex-mode-switch button.active,.filex-mode-switch button[aria-pressed="true"]{border-color:#87977a;background:#edf2e9;color:#35432f}
+.filex-depth-label{display:grid;gap:6px;flex:none}
+.filex-depth-label select{min-height:32px;max-width:120px;padding:5px 26px 5px 9px;border:1px solid #e1e6dd;border-radius:8px;background:#fff;color:#4c5546;font:600 10px Manrope,sans-serif}
+.filex-attachment-state{padding:7px 11px;border:1px solid #e4e9df;border-radius:8px;background:#f7f9f5;color:#5c6952;font-size:10px;overflow-wrap:anywhere}
+.filex-response-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(120,132,110,.16)}
+.filex-response-actions button{min-height:27px;padding:5px 9px;border:1px solid #e1e7dc;border-radius:7px;background:rgba(255,255,255,.78);color:#68745f;font:600 9px Manrope,sans-serif;cursor:pointer}
+.filex-response-actions button:hover:not(:disabled){border-color:#aab79f;background:#f6f8f3}
+.filex-response-actions button:disabled{opacity:.7;cursor:default}
+@media(max-width:760px){.filex-controlbar{align-items:flex-start;gap:9px;padding:11px 12px}.filex-mode-switch{gap:5px}.filex-mode-switch button{min-height:29px;padding:5px 9px;font-size:9px}.filex-depth-label select{max-width:100px;font-size:9px}.filex-response-actions{gap:5px}.filex-response-actions button{font-size:9px}}
+@media(max-width:420px){.filex-controlbar{display:grid;grid-template-columns:minmax(0,1fr) auto}.filex-mode-switch button{padding:5px 8px}.filex-depth-label select{max-width:88px}}
