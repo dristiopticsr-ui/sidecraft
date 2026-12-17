@@ -141,37 +141,64 @@ export async function onRequestPost({ request, env }) {
 
     let providerError = false;
     for (const model of MODELS) {
+      let workingMessages = messages.slice();
+      let combinedAnswer = "";
       try {
-        const upstream = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SUPPORT_INSTRUCTIONS + "\\n\\nVISITOR SUPPORT CONTEXT (user-selected, non-sensitive):\\nFeature area: " + selectedArea + "\\nDevice type: " + selectedDevice + "\\nUse this only to tailor troubleshooting. These values are not proof of device state or account status." }] },
-              contents: messages,
-              generationConfig: {
-                temperature: 0.25,
-                maxOutputTokens: 900,
-                candidateCount: 1
-              }
-            })
+        for (let pass = 0; pass <= 2; pass += 1) {
+          const upstream = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{
+                  text: SUPPORT_INSTRUCTIONS +
+                    "\\n\\nVISITOR SUPPORT CONTEXT (user-selected, non-sensitive):\\nFeature area: " +
+                    selectedArea + "\\nDevice type: " + selectedDevice +
+                    "\\nUse this only to tailor troubleshooting. These values are not proof of device state or account status."
+                }] },
+                contents: workingMessages,
+                generationConfig: {
+                  temperature: 0.25,
+                  maxOutputTokens: 1200,
+                  candidateCount: 1
+                }
+              })
+            }
+          );
+
+          const data = await upstream.json().catch(() => ({}));
+          if (!upstream.ok) {
+            providerError = true;
+            if (pass === 0 && [404, 429, 500, 503].includes(upstream.status)) break;
+            return response({ error: "Help AI could not complete that answer. Please try again in a moment." }, 502);
           }
-        );
 
-        const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) {
-          providerError = true;
-          if ([404, 429, 500, 503].includes(upstream.status)) continue;
-          return response({ error: "Help AI could not complete that answer. Please try again in a moment." }, 502);
-        }
+          const candidate = data.candidates?.[0];
+          const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\\n").trim();
+          if (!chunk) {
+            return response({
+              error: candidate?.finishReason === "SAFETY"
+                ? "I could not safely answer that question. Please rephrase it or contact SIDECRAFT support."
+                : "Help AI returned an empty answer. Please try again."
+            }, 502);
+          }
 
-        const candidate = data.candidates?.[0];
-        const answer = candidate?.content?.parts?.map(part => part.text || "").join("\n").trim();
-        if (!answer || candidate.finishReason === "SAFETY") {
-          return response({ error: "I could not safely answer that question. Please rephrase it or contact SIDECRAFT support." }, 502);
+          combinedAnswer += (combinedAnswer ? "\\n" : "") + chunk;
+          if (candidate.finishReason !== "MAX_TOKENS") {
+            return response({ answer: combinedAnswer, complete: true }, 200);
+          }
+
+          if (pass === 2) {
+            return response({ error: "That answer is too long to finish safely. Please ask one smaller question at a time." }, 502);
+          }
+
+          workingMessages = [
+            ...workingMessages,
+            { role: "model", parts: [{ text: chunk }] },
+            { role: "user", parts: [{ text: "Continue your previous answer exactly where it stopped. Do not repeat completed steps. Finish the remaining safe troubleshooting steps in clear, natural language." }] }
+          ];
         }
-        return response({ answer }, 200);
       } catch (_) {
         providerError = true;
       }
