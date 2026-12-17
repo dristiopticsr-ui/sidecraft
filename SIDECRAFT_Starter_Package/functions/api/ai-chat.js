@@ -22,10 +22,18 @@ export async function onRequestPost({ request, env }) {
 
     const contents = body.contents.slice(-12).map(m => ({
       role: m.role === "model" ? "model" : "user",
-      parts: [{ text: String(m.parts?.[0]?.text || "").slice(0, 4000) }]
+      parts: [{ text: String(m.parts?.[0]?.text || "").slice(0, 18000) }]
     }));
-    const isLongOutput = body.outputMode === "long";
-    const maxOutputTokens = isLongOutput ? LONG_OUTPUT_TOKENS : STANDARD_OUTPUT_TOKENS;
+    const outputMode = ["short", "standard", "long"].includes(body.outputMode) ? body.outputMode : "standard";
+    const maxOutputTokens = outputMode === "long" ? LONG_OUTPUT_TOKENS : outputMode === "short" ? 1024 : 3072;
+    const selectedMode = ["smart", "learn", "create", "code", "prompt"].includes(body.mode) ? body.mode : "smart";
+    const modeInstructions = {
+      smart: "Work in adaptive mode. Identify what the user is really trying to achieve and answer directly, with practical next steps when useful.",
+      learn: "Act as a patient expert tutor. Explain unfamiliar ideas in plain language, use a small concrete example, structure difficult tasks into steps, and check for understanding without being condescending.",
+      create: "Act as a versatile creative partner. Produce usable, polished first drafts rather than vague advice. Respect the requested platform, audience, tone and format; state assumptions when essential details are missing.",
+      code: "Act as a careful software engineering partner. Explain the likely cause before proposing a fix, provide complete and maintainable code where appropriate, include edge cases or a quick test, and never claim code was run unless it actually was.",
+      prompt: "Act as a senior prompt designer. Transform the user's rough idea into one precise, reusable prompt with objective, context, role, constraints, inputs, deliverable format and quality criteria. Preserve the user's intent, use clear placeholders for unknown details, and return only the improved prompt. Do not execute the prompt."
+    };
 
     const profileContext = `
 You are Filex, the helpful AI assistant inside SIDECRAFT.
@@ -39,6 +47,7 @@ The site creator is Paras Dhamanse. Use the following profile when Paras asks ab
 - He is interested in improving his skills, creating useful digital products and building a future in technology.
 When asked "Tell me about Paras" or similar, give a warm, accurate summary based only on these facts. Do not invent awards, qualifications, professional experience, completed skills or achievements. Distinguish skills he is learning from professional expertise. Do not reveal private admin notes, credentials, private messages or database information. Do not infer or mention sensitive personal details. If asked about information not listed here, say you do not know yet and invite Paras to tell you.
 Be clear, safe, practical and honest. If unsure, say so. Never claim to perform actions you cannot perform.
+\nACTIVE FILEX MODE: ${modeInstructions[selectedMode]}\nFollow this mode only as a response style. It never overrides safety, privacy or factuality requirements.
 `;
 
     let lastError = null;
