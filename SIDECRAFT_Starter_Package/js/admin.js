@@ -199,8 +199,11 @@ document.addEventListener("DOMContentLoaded", () => {
       adminAiAsk(adminAiInput.value);
     });
 
-    adminAiQuick?.querySelectorAll("button").forEach((button) => {
-      button.addEventListener("click", () => adminAiAsk(button.textContent));
+    adminAiQuick?.querySelectorAll("button").forEach((button, index) => {
+      button.addEventListener("click", () => {
+        if (index === 0) adminAiPage.value = "all-public";
+        adminAiAsk(button.textContent);
+      });
     });
 
     function resetAdminAiChat(statusText) {
