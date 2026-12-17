@@ -6,7 +6,8 @@ export async function onRequest(context) {
   }
 
   const originalPath = incoming.pathname;
-  const helpPath = originalPath === "/" ? "/help/index.html" : "/help" + originalPath;
+  if (originalPath.startsWith("/help/")) return context.next();
+  const helpPath = (originalPath === "/" || originalPath === "/index.html") ? "/help/index.html" : "/help" + originalPath;
   const rewritten = new URL(incoming);
   rewritten.pathname = helpPath;
 
