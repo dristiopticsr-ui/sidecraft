@@ -247,7 +247,7 @@ ${page.text}
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: ADMIN_INSTRUCTIONS + "\n\n" + pageContext }] },
             contents: messages,
-            generationConfig: { temperature: 0.25, maxOutputTokens: 1100, candidateCount: 1 }
+            generationConfig: { temperature: 0.25, maxOutputTokens: pageKey === "all-public" ? 2600 : 1100, candidateCount: 1 }
           })
         });
         const result = await upstream.json().catch(() => ({}));
