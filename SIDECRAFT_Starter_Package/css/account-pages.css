@@ -140,3 +140,18 @@
   .password-guidance{padding:10px}
   .password-check-list{grid-template-columns:1fr;gap:5px}
 }
+
+
+/* Google OAuth entry: quiet, consistent with the account card rather than a third-party widget. */
+.account-social-auth{display:grid;gap:15px;margin:20px 0 18px}
+.google-auth-button{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:48px;padding:11px 16px;border:1px solid #dfe4da;border-radius:9px;background:#fff;color:#30352d;font:700 12px Manrope,Arial,sans-serif;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.google-auth-button:hover{border-color:#b9c4b0;background:#fafbf8;transform:translateY(-1px)}
+.google-auth-button:focus-visible{outline:3px solid rgba(105,125,90,.22);outline-offset:2px}
+.google-auth-button:disabled{opacity:.65;cursor:wait;transform:none}
+.google-auth-icon{width:19px;height:19px;flex:0 0 19px}
+.google-auth-spinner{width:15px;height:15px;border:2px solid #dfe4da;border-top-color:#65765a;border-radius:50%;animation:google-spin .7s linear infinite}
+@keyframes google-spin{to{transform:rotate(360deg)}}
+.account-divider{display:flex;align-items:center;gap:12px;color:#8a9185;font:9px "DM Mono",monospace;letter-spacing:.1em}
+.account-divider:before,.account-divider:after{content:"";height:1px;flex:1;background:#e9ede5}
+.account-social-auth[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.google-auth-button{transition:none}.google-auth-spinner{animation:none}}
