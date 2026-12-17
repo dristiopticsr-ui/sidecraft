@@ -71,7 +71,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
           const data = await response.json().catch(() => ({}));
           if (!response.ok) {
             lastError = data.error?.message || "The AI provider returned an error.";
-            if (pass === 0 && [404, 429, 500, 503].includes(response.status)) break;
+            if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
             return new Response(JSON.stringify({ error: lastError }), { status: 502, headers });
           }
 
