@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
   const form = $("chat-form"), input = $("chat-input"), messages = $("chat-messages");
-  const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu");
+  const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu"), starter = $("filex-start-panel"), plus = $("filex-plus"), toolsMenu = $("filex-tools-menu");
   if (!form || !input || !messages || !send) return;
   const CHAT_KEY = "sidecraft.filex.chats.v1", MEMORY_KEY = "sidecraft.filex.memory.v1";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
@@ -26,6 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
     node.append(label, body); messages.append(node); scrollLatest(); return node;
   }
   function closeMenu() { if (menu) menu.open = false; }
+  function closeTools() { if (toolsMenu) toolsMenu.hidden = true; if (plus) plus.setAttribute("aria-expanded", "false"); }
+  function setStarterVisible(visible) { if (starter) starter.hidden = !visible; }
   function renderHistory() {
     const list = $("chat-history-list"); if (!list) return; list.replaceChildren();
     if (!chats.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "No saved chats yet. Start a conversation."; list.append(p); return; }
@@ -46,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function newChat() {
     activeId = makeId(); history = []; messages.replaceChildren();
-    bubble("assistant", "Hello! I'm Filex. What would you like help with today?");
+    bubble("assistant", "Hello! I'm Filex. What would you like help with today?"); setStarterVisible(true); closeTools();
     chats.push({ id: activeId, title: "New conversation", messages: [], updated: Date.now() });
     persist(); renderHistory(); closeMenu();
   }
@@ -55,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     activeId = id;
     history = chat.messages.map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
     messages.replaceChildren();
-    chat.messages.forEach(m => bubble(m.role === "user" ? "user" : "assistant", m.text));
+    chat.messages.forEach(m => bubble(m.role === "user" ? "user" : "assistant", m.text)); setStarterVisible(chat.messages.length === 0); closeTools();
     renderHistory(); closeMenu();
     if (status) status.textContent = "Conversation restored from this browser.";
   }
@@ -89,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.target.value = "";
   });
   document.querySelectorAll("[data-filex-prompt]").forEach(button => button.addEventListener("click", () => {
-    input.value = button.dataset.filexPrompt || ""; input.focus();
+    input.value = button.dataset.filexPrompt || ""; closeTools(); input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }));
@@ -99,12 +101,14 @@ document.addEventListener("DOMContentLoaded", () => {
   input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (!send.disabled) form.requestSubmit(); }
   });
+  plus?.addEventListener("click", () => { const opening = toolsMenu?.hidden; if (toolsMenu) toolsMenu.hidden = !opening; plus.setAttribute("aria-expanded", String(!!opening)); });
+  document.addEventListener("click", event => { if (toolsMenu && !toolsMenu.hidden && !event.target.closest(".filex-composer-wrap") && event.target !== plus) closeTools(); });
   renderHistory(); renderMemories();
   if (chats.length) openChat(chats.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0].id); else newChat();
 
   form.addEventListener("submit", async event => {
     event.preventDefault(); const prompt = input.value.trim(); if (!prompt || send.disabled) return;
-    bubble("user", prompt); input.value = ""; resizeInput();
+    bubble("user", prompt); setStarterVisible(false); closeTools(); input.value = ""; resizeInput();
     history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt);
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is preparing a reply");
     const waiting = thinkingBubble();
