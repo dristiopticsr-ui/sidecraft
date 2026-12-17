@@ -69,6 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function newChat() {
     activeId = makeId(); history = []; messages.replaceChildren();
+    attachedText = ""; attachedName = ""; if (attachmentState) attachmentState.hidden = true;
     bubble("assistant", "Hello! I'm Filex. What would you like help with today?"); setStarterVisible(true); closeTools();
     chats.push({ id: activeId, title: "New conversation", messages: [], updated: Date.now() });
     persist(); renderHistory(); closeMenu();
@@ -76,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function openChat(id) {
     const chat = chats.find(item => item.id === id); if (!chat) return;
     activeId = id;
+    attachedText = ""; attachedName = ""; if (attachmentState) attachmentState.hidden = true;
     history = chat.messages.map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.contextText || m.text }] }));
     messages.replaceChildren();
     chat.messages.forEach(m => { const node = bubble(m.role === "user" ? "user" : "assistant", m.text); if (m.role !== "user") addResponseActions(node, m.text); }); setStarterVisible(chat.messages.length === 0); closeTools();
@@ -101,6 +103,11 @@ document.addEventListener("DOMContentLoaded", () => {
   attachTrigger?.addEventListener("click", () => fileInput?.click());
   fileInput?.addEventListener("change", async event => {
     const file = event.target.files?.[0]; if (!file) return;
+    const extension = file.name.split(".").pop().toLowerCase();
+    if (!["txt", "md", "csv", "json", "html", "css", "js", "xml", "yaml", "yml", "log"].includes(extension)) {
+      if (status) status.textContent = "Attach a text or code file only (TXT, MD, CSV, JSON, HTML, CSS, JS, XML, YAML or LOG).";
+      event.target.value = ""; return;
+    }
     if (file.size > 12000) {
       if (status) status.textContent = "This file is too large. Please choose a text file under 12 KB.";
       event.target.value = ""; return;
