@@ -11,6 +11,20 @@
 <style>
 :root{color-scheme:light;--paper:#f7f7f4;--card:#fff;--ink:#20231f;--muted:#72796f;--line:#e5e8df;--olive:#78866b;--soft:#eef1e9;--radius:20px}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,Manrope,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{width:min(1060px,calc(100% - 36px));margin:auto}.top{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:850;letter-spacing:.13em}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#20231f;color:#fff;font:700 25px Georgia,serif;letter-spacing:0}.back{color:var(--muted);text-decoration:none;font-size:13px}.hero{padding:64px 0 38px;max-width:760px}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800;color:var(--olive)}h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.055em;margin:14px 0 18px}.hero p{max-width:620px;color:var(--muted);font-size:17px}.search{display:flex;gap:10px;margin-top:28px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 35px #252a2010}.search input{min-width:0;flex:1;border:0;outline:0;padding:12px 14px;font:inherit;background:transparent}.search button,.btn{border:0;border-radius:10px;padding:12px 17px;background:#20231f;color:#fff;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.section{padding:24px 0 42px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:18px}.section h2{font-size:24px;letter-spacing:-.035em;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:21px;min-width:0}.card .num{font:11px ui-monospace,monospace;color:var(--olive);letter-spacing:.1em}.card h3{font-size:17px;margin:10px 0 6px}.card p{font-size:13px;color:var(--muted);margin:0 0 14px}.card a{font-size:13px;font-weight:750;text-decoration:none}.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.faq summary{cursor:pointer;font-weight:750}.faq details p{color:var(--muted);font-size:13px;margin:12px 0 2px}.empty{display:none;padding:22px;color:var(--muted);text-align:center}.support{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;align-items:center;justify-content:space-between;gap:20px}.support p{margin:6px 0 0;color:var(--muted);font-size:13px}.footer{padding:28px 0 38px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:11px}.footer a{text-decoration:none}.hide{display:none!important}@media(max-width:700px){.wrap{width:min(100% - 28px,560px)}.top{height:72px}.hero{padding:46px 0 26px}.grid{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}.section-head{display:block}.support{display:block}.support .btn{margin-top:16px}.footer{flex-wrap:wrap}}@media(max-width:430px){.grid{grid-template-columns:1fr}.search{gap:4px}.search button{padding:11px 13px}.hero p{font-size:15px}}
 .ai-help{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 38px #252a2008}.ai-help-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.ai-help-head h2{margin:6px 0 5px;font-size:clamp(22px,4vw,28px);letter-spacing:-.04em}.ai-help-head p{margin:0;color:var(--muted);font-size:13px}.ai-help-mark{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;color:#5d6e52;font-size:19px}.ai-help-privacy{margin-top:15px;padding:10px 12px;border-radius:10px;background:#f6f7f3;color:#6d7668;font-size:11px;line-height:1.55}.ai-help-privacy b{color:#46533f}.ai-chat-log{display:grid;gap:10px;margin:18px 0;max-height:380px;overflow:auto;padding:2px 3px;scroll-behavior:smooth}.ai-chat-message{max-width:min(88%,620px);padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fafbf8;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.ai-chat-message.user{justify-self:end;background:#20231f;color:white;border-color:#20231f;border-bottom-right-radius:4px}.ai-chat-message.assistant{justify-self:start;border-bottom-left-radius:4px}.ai-chat-message.error{border-color:#e7cfc6;background:#fff8f5;color:#835746}.ai-chat-quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ai-chat-quick button{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 11px;color:#59634f;font-size:11px;font-weight:700;cursor:pointer}.ai-chat-compose{display:flex;gap:9px;align-items:end}.ai-chat-compose textarea{min-width:0;flex:1;resize:vertical;min-height:48px;max-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;font:inherit;font-size:13px;line-height:1.5;outline:none}.ai-chat-compose textarea:focus{border-color:#9aa88d;box-shadow:0 0 0 3px #9aa88d22}.ai-chat-compose button{min-height:48px;white-space:nowrap}.ai-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;color:var(--muted);font-size:10px}.ai-chat-reset{border:0;background:transparent;color:#657556;text-decoration:underline;cursor:pointer;font:700 11px inherit}.ai-chat-status{min-height:18px;margin:8px 0 0;color:#718066;font-size:11px}.ai-help[aria-busy="true"] .ai-chat-compose button{opacity:.6;cursor:wait}@media(max-width:480px){.ai-chat-compose{align-items:stretch}.ai-chat-compose button{padding:10px 13px}.ai-chat-message{max-width:94%}.ai-help-head{gap:10px}}
+
+.ai-chat-context{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.ai-chat-context label{display:grid;gap:6px;color:#68745f;font-size:10px;font-weight:750}
+.ai-chat-context select{width:100%;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:none}
+.ai-chat-context select:focus{border-color:#9aa88d;box-shadow:0 0 0 3px #9aa88d22}
+.ai-chat-message-wrap{display:grid;gap:5px;max-width:min(92%,680px)}
+.ai-chat-message-wrap:has(.ai-chat-message.user){justify-self:end}
+.ai-chat-message-wrap:has(.ai-chat-message.assistant){justify-self:start}
+.ai-chat-message-wrap .ai-chat-message{max-width:100%}
+.ai-chat-message-actions{display:flex;align-items:center;gap:10px;padding:0 5px}
+.ai-chat-message-actions button{border:0;background:transparent;color:#78856d;font:inherit;font-size:10px;font-weight:700;cursor:pointer;padding:3px}
+.ai-chat-message-actions button:hover{text-decoration:underline}
+.ai-chat-compose textarea{font:inherit;font-size:13px;line-height:1.5}
+@media(max-width:480px){.ai-chat-context{grid-template-columns:1fr}.ai-chat-message-wrap{max-width:98%}}
 </style>
 </head>
 <body>
@@ -32,10 +46,18 @@
 <div class="section-head"><div><h2>Ask the Help AI</h2><p>Get practical guidance for common SIDECRAFT questions.</p></div></div>
 <div class="ai-help" id="help-ai-widget" aria-busy="false">
   <div class="ai-help-head"><div><div class="eyebrow">SIDECRAFT / PUBLIC SUPPORT ASSISTANT</div><h2>What can I help you solve?</h2><p>Ask in your own words. The assistant will guide you step by step.</p></div><div class="ai-help-mark" aria-hidden="true">✦</div></div>
-  <div class="ai-help-privacy"><b>Privacy & safety:</b> This AI can answer public Help Centre questions only. It cannot access your SIDECRAFT account, private files, Admin Desk or website controls. Never share passwords, OTPs, recovery codes or API keys here. Your chat is not saved to your SIDECRAFT account or browser storage. Your question is sent to Google Gemini to generate an answer.</div>
+  <div class="ai-help-privacy"><b>Privacy & safety:</b> This AI can answer public Help Centre questions only. It cannot access your SIDECRAFT account, private files, Admin Desk or website controls. Never share passwords, OTPs, recovery codes or API keys here. Your chat is not saved to your SIDECRAFT account or browser storage. Your question and the feature/device labels you choose are sent to Google Gemini to generate an answer. Please do not include personal or secret information.</div>
   <div class="ai-chat-log" id="help-chat-log" role="log" aria-live="polite" aria-relevant="additions text"><div class="ai-chat-message assistant">Hello! I’m the SIDECRAFT Help Assistant. Tell me what is going wrong, and I’ll suggest safe steps to try.</div></div>
-  <div class="ai-chat-quick" id="help-chat-quick"><button type="button">I can't sign in</button><button type="button">I forgot my password</button><button type="button">A tool isn't working</button><button type="button">Help me manage my profile</button></div>
-  <form class="ai-chat-compose" id="help-chat-form"><textarea id="help-chat-input" rows="2" maxlength="1800" placeholder="Describe your question or problem…" aria-label="Ask SIDECRAFT Help AI" required></textarea><button class="btn" id="help-chat-send" type="submit">Send ↗</button></form>
+  <div class="ai-chat-quick" id="help-chat-quick"><button type="button">I can't sign in</button><button type="button">I forgot my password</button><button type="button">A tool isn't working</button><button type="button">Help me manage my profile</button><button type="button">My page is slow or broken</button></div>
+  <div class="ai-chat-context">
+    <label for="help-chat-area">Which part needs help?
+      <select id="help-chat-area"><option>General</option><option>Account</option><option>Tools</option><option>Creator Studio</option><option>Filex AI</option><option>Image Studio</option><option>Project Vault</option></select>
+    </label>
+    <label for="help-chat-device">What device are you using?
+      <select id="help-chat-device"><option>Not specified</option><option>Android phone</option><option>iPhone</option><option>Tablet</option><option>Windows computer</option><option>Mac computer</option></select>
+    </label>
+  </div>
+  <form class="ai-chat-compose" id="help-chat-form"><textarea id="help-chat-input" rows="2" maxlength="1800" placeholder="Describe what happened and any error message (no passwords or codes)…" aria-label="Ask SIDECRAFT Help AI" required></textarea><button class="btn" id="help-chat-send" type="submit">Send ↗</button></form>
   <div class="ai-chat-actions"><span>Public support only · No account actions</span><button class="ai-chat-reset" type="button" id="help-chat-reset">Start new chat</button></div>
   <p class="ai-chat-status" id="help-chat-status" role="status" aria-live="polite"></p>
 </div>
@@ -65,13 +87,29 @@
  const status=document.getElementById("help-chat-status");
  const quick=document.getElementById("help-chat-quick");
  const reset=document.getElementById("help-chat-reset");
+ const area=document.getElementById("help-chat-area");
+ const device=document.getElementById("help-chat-device");
  let messages=[];
  let busy=false;
  function addMessage(text,role,error){
+   const wrap=document.createElement("div");
+   wrap.className="ai-chat-message-wrap";
    const item=document.createElement("div");
    item.className="ai-chat-message "+(error?"error":role==="user"?"user":"assistant");
    item.textContent=text;
-   log.append(item);
+   wrap.append(item);
+   if(role==="assistant"&&!error){
+     const actions=document.createElement("div");
+     actions.className="ai-chat-message-actions";
+     const copy=document.createElement("button");
+     copy.type="button";copy.textContent="Copy answer";
+     copy.addEventListener("click",async()=>{
+       try{await navigator.clipboard.writeText(text);copy.textContent="Copied ✓";}
+       catch(_){copy.textContent="Select and copy";}
+     });
+     actions.append(copy);wrap.append(actions);
+   }
+   log.append(wrap);
    log.scrollTop=log.scrollHeight;
  }
  function setBusy(value){
@@ -91,7 +129,7 @@
    status.textContent="Finding a helpful answer…";
    setBusy(true);
    try{
-     const res=await fetch("/api/help-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({messages})});
+     const res=await fetch("/api/help-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({messages,issueContext:{area:area?.value||"General",device:device?.value||"Not specified"}})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.answer)throw new Error(data.error||"The Help Assistant could not answer right now.");
      messages.push({role:"model",text:data.answer});
@@ -109,6 +147,8 @@
    if(busy)return;
    messages=[];
    log.replaceChildren();
+   if(area)area.value="General";
+   if(device)device.value="Not specified";
    addMessage("New chat started. What would you like help with?","assistant");
    status.textContent="Conversation cleared. Previous messages were not saved.";
    quick?.classList.remove("hide");
