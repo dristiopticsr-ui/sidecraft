@@ -102,6 +102,37 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
       }
     }
 
+    // Secondary provider: Cloudflare Workers AI. Uses the same AI binding as Filex image generation.
+    if (env.AI && typeof env.AI.run === "function") {
+      try {
+        const fallbackModel = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+        const messages = [
+          { role: "system", content: profileContext + "\\nYou are responding through Filex's backup model. Keep answers accurate, practical and transparent about limitations." },
+          ...contents.map(item => ({
+            role: item.role === "model" ? "assistant" : "user",
+            content: String(item.parts?.[0]?.text || "").slice(0, 12000)
+          }))
+        ];
+        const result = await env.AI.run(fallbackModel, {
+          messages,
+          max_tokens: outputMode === "short" ? 700 : outputMode === "long" ? 1800 : 1200,
+          temperature: 0.65
+        });
+        const fallbackText = result?.response || result?.result?.response || "";
+        if (fallbackText) {
+          return new Response(JSON.stringify({
+            text: fallbackText,
+            complete: true,
+            provider: "Cloudflare Workers AI",
+            model: fallbackModel,
+            fallback: true
+          }), { status: 200, headers });
+        }
+      } catch (fallbackError) {
+        lastError = (lastError ? lastError + " | " : "") + "Cloudflare fallback: " + (fallbackError?.message || "unavailable");
+      }
+    }
+
     return new Response(JSON.stringify({ error: lastError || "The AI provider is temporarily unavailable. Please try again." }), { status: 502, headers });
   } catch {
     return new Response(JSON.stringify({ error: "Unable to process this request. Please try again." }), { status: 500, headers });
