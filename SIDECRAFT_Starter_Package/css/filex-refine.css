@@ -132,3 +132,35 @@
 .filex-start-grid button[data-filex-action="website"]>span{color:#8b7954}
 .filex-tools-grid button[data-filex-action="image"]{border-color:#cfdccd;background:#f8fbf7}
 .filex-tools-grid button[data-filex-action="website"]{border-color:#d9d2c1;background:#fbfaf6}
+
+
+/* Filex response style picker — custom, consistent across mobile and desktop */
+.filex-depth-picker{position:relative;display:grid;gap:6px;flex:0 0 148px;min-width:0;z-index:12}
+.filex-depth-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:7px 11px;border:1px solid #dfe5da;border-radius:10px;background:#fff;color:#30372d;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.filex-depth-trigger:hover,.filex-depth-trigger[aria-expanded="true"]{border-color:#aebba4;background:#fbfcfa;box-shadow:0 3px 12px rgba(35,44,31,.045)}
+.filex-depth-trigger:focus-visible,.filex-depth-option:focus-visible{outline:2px solid #87977a;outline-offset:2px}
+.filex-depth-trigger>span:first-child{display:grid;gap:3px;min-width:0}
+.filex-depth-trigger small{font:8px "DM Mono",monospace;letter-spacing:.09em;color:#899184}
+.filex-depth-trigger b{font:650 11px Manrope,sans-serif;color:#35402f}
+.filex-depth-chevron{font:18px Georgia,serif;color:#78866d;line-height:1;transition:transform .18s ease}
+.filex-depth-trigger[aria-expanded="true"] .filex-depth-chevron{transform:rotate(180deg)}
+.filex-depth-menu{position:absolute;right:0;bottom:calc(100% + 9px);width:min(310px,calc(100vw - 34px));padding:7px;border:1px solid #e1e6dd;border-radius:13px;background:#fff;box-shadow:0 16px 42px rgba(29,37,26,.14);z-index:100}
+.filex-depth-menu[hidden]{display:none!important}
+.filex-depth-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#343b31;text-align:left;cursor:pointer}
+.filex-depth-option+.filex-depth-option{margin-top:2px}
+.filex-depth-option:hover{background:#f7f9f5}
+.filex-depth-option.selected{border-color:#dce5d6;background:#f0f4ed}
+.filex-depth-copy{display:grid;gap:4px;min-width:0}
+.filex-depth-copy b{font:650 12px Manrope,sans-serif;color:#30382d}
+.filex-depth-copy small{font:9px/1.45 Manrope,sans-serif;color:#81897b}
+.filex-depth-check{display:grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border:1px solid #d9dfd4;border-radius:50%;color:transparent;font:11px Manrope,sans-serif}
+.filex-depth-option.selected .filex-depth-check{border-color:#78876d;background:#78876d;color:#fff}
+.filex-depth-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:760px){
+ .filex-depth-picker{flex-basis:132px}
+ .filex-depth-trigger{min-height:42px;padding:6px 9px}
+ .filex-depth-menu{width:min(300px,calc(100vw - 28px));bottom:calc(100% + 8px)}
+ .filex-depth-option{min-height:56px;padding:9px 10px}
+ .filex-depth-copy small{font-size:8.5px}
+}
+@media(max-width:420px){.filex-depth-picker{flex-basis:118px}.filex-depth-trigger b{font-size:10px}.filex-depth-trigger small{font-size:7px}}
