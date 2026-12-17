@@ -240,34 +240,62 @@ ${page.text}
 
     let providerIssue = false;
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) {
+      let workingMessages = messages.slice();
+      let combinedAnswer = "";
       try {
-        const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: ADMIN_INSTRUCTIONS + "\n\n" + pageContext }] },
-            contents: messages,
-            generationConfig: { temperature: 0.25, maxOutputTokens: pageKey === "all-public" ? 2600 : 1100, candidateCount: 1 }
-          })
-        });
-        const result = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) {
-          providerIssue = true;
-          if ([404, 429, 500, 503].includes(upstream.status)) continue;
-          return respond({ error: "Admin AI could not complete the inspection. Please try again." }, 502);
+        for (let pass = 0; pass <= 2; pass += 1) {
+          const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: ADMIN_INSTRUCTIONS + "\\n\\n" + pageContext }] },
+              contents: workingMessages,
+              generationConfig: {
+                temperature: 0.25,
+                maxOutputTokens: pageKey === "all-public" ? 2600 : 1100,
+                candidateCount: 1
+              }
+            })
+          });
+          const result = await upstream.json().catch(() => ({}));
+          if (!upstream.ok) {
+            providerIssue = true;
+            if (pass === 0 && [404, 429, 500, 503].includes(upstream.status)) break;
+            return respond({ error: "Admin AI could not complete the inspection. Please try again." }, 502);
+          }
+
+          const candidate = result.candidates?.[0];
+          const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\\n").trim();
+          if (!chunk) {
+            return respond({
+              error: candidate?.finishReason === "SAFETY"
+                ? "Admin AI could not safely complete that response. Please rephrase your question."
+                : "Admin AI returned an empty inspection. Please try again."
+            }, 502);
+          }
+
+          combinedAnswer += (combinedAnswer ? "\\n" : "") + chunk;
+          if (candidate.finishReason !== "MAX_TOKENS") {
+            return respond({
+              answer: combinedAnswer,
+              inspectedPage: pages.length === 1 ? pages[0].path : null,
+              inspectedPages: inspectedPages.map((page) => page.path),
+              inspectionScope: pageKey === "all-public" ? "full-public-site-text-audit" : "single-public-page",
+              mode: "read-only",
+              complete: true
+            }, 200);
+          }
+
+          if (pass === 2) {
+            return respond({ error: "The inspection report is too long to complete safely. Narrow the audit scope or ask for fewer findings." }, 502);
+          }
+
+          workingMessages = [
+            ...workingMessages,
+            { role: "model", parts: [{ text: chunk }] },
+            { role: "user", parts: [{ text: "Continue the same audit report exactly where you stopped. Do not repeat completed findings. Finish all remaining priority levels and the test checklist." }] }
+          ];
         }
-        const candidate = result.candidates?.[0];
-        const answer = candidate?.content?.parts?.map(part => part.text || "").join("\n").trim();
-        if (!answer || candidate.finishReason === "SAFETY") {
-          return respond({ error: "Admin AI could not safely complete that response. Please rephrase your question." }, 502);
-        }
-        return respond({
-          answer,
-          inspectedPage: pages.length === 1 ? pages[0].path : null,
-          inspectedPages: inspectedPages.map((page) => page.path),
-          inspectionScope: pageKey === "all-public" ? "full-public-site-text-audit" : "single-public-page",
-          mode: "read-only"
-        }, 200);
       } catch (_) {
         providerIssue = true;
       }
