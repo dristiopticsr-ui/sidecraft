@@ -399,6 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
     appendProfileFact(facts, "Website", profile.website, safeWebUrl(profile.website));
     appendProfileFact(facts, "About", profile.bio);
     appendProfileFact(facts, "Joined", profile.created_at ? new Date(profile.created_at).toLocaleString() : "Not available");
+    appendProfileFact(facts, "Last successful sign-in", profile.last_sign_in_at ? new Date(profile.last_sign_in_at).toLocaleString() : "No sign-in record yet");
     appendProfileFact(facts, "Last profile update", profile.updated_at ? new Date(profile.updated_at).toLocaleString() : "Not available");
     panel.append(facts);
   }
@@ -441,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadProfiles() {
     showMessage($("profiles-status"), "Loading member profiles…", false);
     const { data, error } = await sb.from("profiles")
-      .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,is_admin,created_at,updated_at")
+      .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,is_admin,created_at,updated_at,last_sign_in_at")
       .order("created_at", { ascending: false }).limit(1000);
     if (error) {
       showMessage($("profiles-status"), "Profiles could not be loaded: " + error.message, true);
@@ -457,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("profiles-search").addEventListener("input", renderProfiles);
   $("profiles-export").addEventListener("click", () => {
     if (!profilesCache.length) { showMessage($("profiles-status"), "There are no profiles to export.", true); return; }
-    const columns = ["display_name","username","email","job_title","location","website","bio","is_admin","created_at"];
+    const columns = ["display_name","username","email","job_title","location","website","bio","is_admin","created_at","last_sign_in_at"];
     const csvCell = value => {
       let textValue = String(value ?? "");
       if (/^[=+@-]/.test(textValue)) textValue = "'" + textValue;
