@@ -4,8 +4,15 @@ const LONG_OUTPUT_TOKENS = 8192;
 const STANDARD_OUTPUT_TOKENS = 2048;
 const MAX_CONTINUATIONS = 3;
 
-export async function onRequestGet() {
-  return new Response(JSON.stringify({ ok: true, service: "SIDECRAFT Filex API", route: "/api/ai-chat" }), { status: 200, headers });
+export async function onRequestGet({ env }) {
+  return new Response(JSON.stringify({
+    ok: true,
+    service: "SIDECRAFT Filex API",
+    route: "/api/ai-chat",
+    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
+    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
+    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function")
+  }), { status: 200, headers });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -99,6 +106,48 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
         }
       } catch (error) {
         lastError = error?.message || "Unable to reach the AI provider.";
+      }
+    }
+
+    // Optional OpenRouter fallback using a free Nemotron model.
+    if (env.OPENROUTER_API_KEY) {
+      try {
+        const messages = [
+          { role: "system", content: profileContext + "\\nUse concise, practical answers. Be honest about uncertainty and never claim actions were completed unless they were." },
+          ...contents.map(item => ({
+            role: item.role === "model" ? "assistant" : "user",
+            content: String(item.parts?.[0]?.text || "").slice(0, 12000)
+          }))
+        ];
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://sidecraft.devs.li",
+            "X-Title": "SIDECRAFT Filex"
+          },
+          body: JSON.stringify({
+            model: "nvidia/nemotron-3.5-lightning:free",
+            messages,
+            max_tokens: outputMode === "short" ? 700 : outputMode === "long" ? 5000 : 1800,
+            temperature: 0.65
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        const fallbackText = data.choices?.[0]?.message?.content;
+        if (response.ok && typeof fallbackText === "string" && fallbackText.trim()) {
+          return new Response(JSON.stringify({
+            text: fallbackText.trim(),
+            complete: true,
+            provider: "OpenRouter",
+            model: data.model || "nvidia/nemotron-3.5-lightning:free",
+            fallback: true
+          }), { status: 200, headers });
+        }
+        if (!response.ok) lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+      } catch (fallbackError) {
+        lastError = (lastError ? lastError + " | " : "") + "OpenRouter: " + (fallbackError?.message || "unavailable");
       }
     }
 
