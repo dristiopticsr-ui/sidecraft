@@ -39,34 +39,53 @@ export async function onRequestPost({ request, env }) {
 
   let lastError = "";
   for (const model of MODELS) {
+    let workingContents = [{ role: "user", parts: [{ text: prompt + "\n\nBuild a complete but efficient first version. Prefer concise code over excessive decoration. Aim for a complete HTML document under 35,000 characters." }] }];
+    let combinedText = "";
     try {
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemBrief }] },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.65, maxOutputTokens: 8192 }
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        lastError = data.error?.message || "Gemini website generation failed.";
-        if ([404, 429, 500, 503].includes(response.status)) continue;
-        return json({ error: lastError }, 502);
-      }
+      for (let pass = 0; pass < 4; pass++) {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemBrief }] },
+            contents: workingContents,
+            generationConfig: { temperature: 0.55, maxOutputTokens: 8192 }
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          lastError = data.error?.message || "Gemini website generation failed.";
+          if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
+          return json({ error: lastError }, 502);
+        }
 
-      const candidate = data.candidates?.[0];
-      const raw = candidate?.content?.parts?.map(part => part.text || "").join("\n") || "";
-      const html = extractHtml(raw);
-      if (!html.toLowerCase().startsWith("<!doctype html") && !html.toLowerCase().startsWith("<html")) {
-        lastError = "The model did not return a complete HTML document. Try a shorter brief.";
-        continue;
+        const candidate = data.candidates?.[0];
+        const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\n").trim();
+        if (!chunk) {
+          lastError = "The website model returned an empty section. Please try a simpler brief.";
+          break;
+        }
+        combinedText += (combinedText ? "\n" : "") + chunk;
+        const completeHtml = /<\\/html\\s*>/i.test(combinedText);
+        if (candidate.finishReason !== "MAX_TOKENS" && completeHtml) {
+          const html = extractHtml(combinedText);
+          if (!html.toLowerCase().startsWith("<!doctype html") && !html.toLowerCase().startsWith("<html")) {
+            lastError = "The model did not return a valid HTML document. Please try again.";
+            break;
+          }
+          if (html.length > 85000) return json({ error: "The generated website is too large. Ask Filex for fewer sections or a simpler first version." }, 422);
+          return json({ title: prompt.slice(0, 72), html, model, bytes: html.length });
+        }
+        if (pass === 3) {
+          lastError = "The website code reached the generation limit before the page could be completed. Try a shorter brief or fewer sections.";
+          break;
+        }
+        workingContents = [
+          ...workingContents,
+          { role: "model", parts: [{ text: chunk }] },
+          { role: "user", parts: [{ text: "Continue the same HTML document exactly where you stopped. Do not repeat any previous code, do not add Markdown fences or explanations. Finish every remaining HTML, CSS and JavaScript section, and end with </body></html>." }] }
+        ];
       }
-      if (candidate?.finishReason === "MAX_TOKENS" || html.length > 85000) {
-        return json({ error: "This website brief produced too much code for one pass. Ask for a smaller first version or fewer sections." }, 422);
-      }
-      return json({ title: prompt.slice(0, 72), html, model, bytes: html.length });
     } catch (error) {
       lastError = String(error?.message || "Unable to reach Gemini.");
     }
