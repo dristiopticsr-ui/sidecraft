@@ -100,6 +100,19 @@ document.addEventListener("DOMContentLoaded", () => {
       item.setAttribute("aria-pressed", String(selected));
     });
   }));
+  document.querySelectorAll("[data-filex-mode-launch]").forEach(button => button.addEventListener("click", () => {
+    activeMode = button.dataset.filexModeLaunch || "reality";
+    document.querySelectorAll("[data-filex-mode]").forEach(item => {
+      const selected = item.dataset.filexMode === activeMode;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    input.value = "Run a Reality Engine stress test on this idea. Ask me only for essential missing context, then assess the idea using the full Reality Engine framework: ";
+    closeTools(); setStarterVisible(false); input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (status) status.textContent = "Reality Engine selected. Describe your idea after the prompt.";
+  }));
   attachTrigger?.addEventListener("click", () => fileInput?.click());
   fileInput?.addEventListener("change", async event => {
     const file = event.target.files?.[0]; if (!file) return;
