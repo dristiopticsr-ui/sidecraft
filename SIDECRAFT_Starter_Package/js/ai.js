@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
     activeId = id;
     history = chat.messages.map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] }));
     messages.replaceChildren();
-    chat.messages.forEach(m => bubble(m.role === "user" ? "user" : "assistant", m.text)); setStarterVisible(chat.messages.length === 0); closeTools();
+    chat.messages.forEach(m => { const node = bubble(m.role === "user" ? "user" : "assistant", m.text); if (m.role !== "user") addResponseActions(node, m.text); }); setStarterVisible(chat.messages.length === 0); closeTools();
     renderHistory(); closeMenu();
     if (status) status.textContent = "Conversation restored from this browser.";
   }
