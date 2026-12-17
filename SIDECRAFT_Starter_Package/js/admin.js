@@ -92,6 +92,108 @@ document.addEventListener("DOMContentLoaded", () => {
     button.addEventListener("click", () => setActiveView(button.dataset.go));
   });
 
+  // Admin AI: authenticated, server-authorised, read-only public-page inspector.
+  const adminAiForm = $("admin-ai-form");
+  if (adminAiForm) {
+    const adminAiLog = $("admin-ai-log");
+    const adminAiInput = $("admin-ai-input");
+    const adminAiSend = $("admin-ai-send");
+    const adminAiStatus = $("admin-ai-status");
+    const adminAiPage = $("admin-ai-page");
+    const adminAiQuick = $("admin-ai-quick");
+    let adminAiMessages = [];
+    let adminAiBusy = false;
+
+    function adminAiAddMessage(text, role, isError) {
+      const item = node("div", "admin-ai-message " + (isError ? "error" : role === "user" ? "user" : "assistant"), text);
+      adminAiLog.append(item);
+      adminAiLog.scrollTop = adminAiLog.scrollHeight;
+    }
+
+    function adminAiSetBusy(value) {
+      adminAiBusy = value;
+      adminAiSend.disabled = value;
+      adminAiInput.disabled = value;
+      adminAiPage.disabled = value;
+      adminAiSend.textContent = value ? "Inspecting…" : "Inspect with Admin AI ↗";
+    }
+
+    async function adminAiAsk(question) {
+      const clean = String(question || "").trim();
+      if (!clean || adminAiBusy) return;
+      if (clean.length > 1800) {
+        showMessage(adminAiStatus, "Keep your question under 1,800 characters.", true);
+        return;
+      }
+      if (adminAiMessages.length >= 8) {
+        showMessage(adminAiStatus, "This chat reached its limit. Start a new chat to continue.", true);
+        return;
+      }
+
+      adminAiMessages.push({ role: "user", text: clean });
+      adminAiAddMessage(clean, "user", false);
+      adminAiInput.value = "";
+      if (adminAiQuick) adminAiQuick.hidden = true;
+      showMessage(adminAiStatus, "Verifying your Admin session and inspecting the selected public page…", false);
+      adminAiSetBusy(true);
+
+      try {
+        const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+        if (sessionError) throw sessionError;
+        const token = sessionData?.session?.access_token;
+        if (!token) throw new Error("Your Admin session has expired. Sign in again.");
+
+        const result = await fetch("/api/admin-ai", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            page: adminAiPage.value,
+            messages: adminAiMessages
+          })
+        });
+        const data = await result.json().catch(() => ({}));
+        if (!result.ok || !data.answer) throw new Error(data.error || "Admin AI could not inspect this page.");
+        adminAiMessages.push({ role: "model", text: data.answer });
+        adminAiAddMessage(data.answer, "assistant", false);
+        showMessage(adminAiStatus, "Inspected " + (data.inspectedPage || "the selected page") + ". Read-only suggestions only.", false);
+        if (adminAiMessages.length >= 8) {
+          showMessage(adminAiStatus, "Chat limit reached. Start a new chat to continue.", false);
+        }
+      } catch (error) {
+        adminAiMessages.pop();
+        adminAiAddMessage(error.message || "Admin AI is temporarily unavailable.", "assistant", true);
+        showMessage(adminAiStatus, "No website changes were made. You can retry or start a new chat.", true);
+      } finally {
+        adminAiSetBusy(false);
+        adminAiInput.focus();
+      }
+    }
+
+    adminAiForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      adminAiAsk(adminAiInput.value);
+    });
+
+    adminAiQuick?.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => adminAiAsk(button.textContent));
+    });
+
+    $("admin-ai-reset")?.addEventListener("click", () => {
+      if (adminAiBusy) return;
+      adminAiMessages = [];
+      adminAiLog.replaceChildren();
+      adminAiAddMessage("New Admin AI chat started. Choose a public page and ask what you would like me to inspect.", "assistant", false);
+      if (adminAiQuick) adminAiQuick.hidden = false;
+      showMessage(adminAiStatus, "Previous chat cleared from this browser session.", false);
+      adminAiInput.value = "";
+      adminAiInput.focus();
+    });
+  }
+
   function resetNoteForm() {
     noteEditingId = null;
     $("note-form").reset();
