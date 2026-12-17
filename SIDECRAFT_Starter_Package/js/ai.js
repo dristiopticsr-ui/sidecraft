@@ -1,11 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
   const form = $("chat-form"), input = $("chat-input"), messages = $("chat-messages");
-  const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu"), starter = $("filex-start-panel"), plus = $("filex-plus"), toolsMenu = $("filex-tools-menu");
+  const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu"), starter = $("filex-start-panel"), plus = $("filex-plus"), toolsMenu = $("filex-tools-menu"), depth = $("filex-answer-depth"), fileInput = $("filex-file-input"), attachTrigger = $("filex-attach-trigger"), attachmentState = $("filex-attachment-state");
   if (!form || !input || !messages || !send) return;
   const CHAT_KEY = "sidecraft.filex.chats.v1", MEMORY_KEY = "sidecraft.filex.memory.v1";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
-  let chats = read(CHAT_KEY, []), memories = read(MEMORY_KEY, []), activeId = null, history = [];
+  let chats = read(CHAT_KEY, []), memories = read(MEMORY_KEY, []), activeId = null, history = [], activeMode = "smart", attachedText = "", attachedName = "";
   const persist = () => localStorage.setItem(CHAT_KEY, JSON.stringify(chats.slice(-60)));
   const saveMemories = () => localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(0, 100)));
   const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
