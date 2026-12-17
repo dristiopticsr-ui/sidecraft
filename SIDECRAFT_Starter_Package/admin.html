@@ -54,6 +54,7 @@
       <button type="button" class="admin-nav-item" data-view="projects"><span>▦</span> Project manager</button>
       <button type="button" class="admin-nav-item" data-view="links"><span>↗</span> Useful links</button>
       <button type="button" class="admin-nav-item" data-view="profiles"><span>◎</span> Member profiles</button>
+      <button type="button" class="admin-nav-item" data-view="admin-ai"><span>✦</span> Admin AI / Inspector</button>
       <button type="button" class="admin-nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
       <button type="button" class="admin-nav-item" data-view="inbox"><span>✉</span> Feedback inbox</button>
     </nav>
@@ -182,6 +183,47 @@
         <div class="admin-profile-layout">
           <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">REGISTERED MEMBERS</span><h3>All profiles</h3></div><span class="admin-count" id="profiles-count">0</span></div><div id="profiles-list" class="admin-profile-list"></div></div>
           <aside class="admin-card admin-profile-detail" id="profile-detail"><div class="admin-card-heading"><div><span class="mini-label">PROFILE DETAILS</span><h3>Choose a member</h3></div></div><p class="admin-empty-copy">Select a profile from the list to inspect its saved details.</p></aside>
+        </div>
+      </section>
+
+      <section class="admin-view" data-view-panel="admin-ai" hidden>
+        <div class="admin-section-intro"><p class="eyebrow">PRIVATE ADMIN / READ-ONLY INSPECTOR</p><h2>Admin <em>AI.</em></h2><p>Ask for help reviewing the live public website. This assistant verifies your Admin session on the server and can inspect only the selected public page. It cannot make changes or read private database records.</p></div>
+        <div class="admin-ai-layout">
+          <article class="admin-card admin-ai-card">
+            <div class="admin-card-heading"><div><span class="mini-label">LIVE WEBSITE INSPECTION</span><h3>Choose a page to inspect</h3></div><span class="admin-pill">ADMIN ONLY</span></div>
+            <label class="admin-ai-page-label" for="admin-ai-page">Public page
+              <select id="admin-ai-page">
+                <option value="home">Homepage</option>
+                <option value="tools">Tools overview</option>
+                <option value="library">Tools Library</option>
+                <option value="creator">Creator Studio</option>
+                <option value="filex">Filex AI</option>
+                <option value="image">Image Studio</option>
+                <option value="projects">Projects</option>
+                <option value="about">About</option>
+              </select>
+            </label>
+            <div class="admin-ai-chat-log" id="admin-ai-log" role="log" aria-live="polite" aria-relevant="additions text"><div class="admin-ai-message assistant">Hello. I can inspect the selected public page and suggest improvements. I am read-only: I cannot edit, publish, delete or deploy anything.</div></div>
+            <div class="admin-ai-quick" id="admin-ai-quick">
+              <button type="button">Review this page for problems</button>
+              <button type="button">Find confusing content or links</button>
+              <button type="button">Suggest mobile improvements</button>
+            </div>
+            <form id="admin-ai-form" class="admin-ai-compose">
+              <textarea id="admin-ai-input" rows="3" maxlength="1800" placeholder="Ask Admin AI about the selected page…" aria-label="Ask Admin AI" required></textarea>
+              <button class="btn dark" id="admin-ai-send" type="submit">Inspect with Admin AI ↗</button>
+            </form>
+            <div class="admin-ai-foot"><span>Read-only · Allowlisted public pages only</span><button type="button" id="admin-ai-reset" class="admin-inline-link">New chat</button></div>
+            <p class="admin-form-status" id="admin-ai-status" role="status" aria-live="polite"></p>
+          </article>
+          <aside class="admin-card admin-ai-boundaries">
+            <span class="mini-label">ACCESS BOUNDARIES</span>
+            <h3>Private by design.</h3>
+            <p><b>Server-side admin check</b><br>Your Supabase session and <code>profiles.is_admin</code> are checked for every request.</p>
+            <p><b>Read-only website inspection</b><br>Only the selected public page text is sent to the AI. No private Admin Desk, member, vault or feedback data is provided.</p>
+            <p><b>No destructive tools</b><br>The assistant cannot change settings, write data, edit code, or publish a deployment.</p>
+            <p class="admin-ai-warning">Never paste passwords, OTPs, API keys or recovery codes into the chat.</p>
+          </aside>
         </div>
       </section>
 
