@@ -14,3 +14,31 @@
 .filex-chat-column .chat-form{display:grid;grid-template-columns:minmax(0,1fr) 56px;align-items:end;gap:12px;margin:0;padding:15px 18px 12px;border:0;border-top:1px solid #edf0e9;border-radius:0;background:#fff;box-shadow:none}.filex-chat-column .chat-form textarea{display:block;width:100%;min-width:0;min-height:56px;max-height:156px;height:56px;box-sizing:border-box;padding:15px 16px;border:1px solid #dce2d7!important;border-radius:12px;background:#fbfcfa!important;color:#252a23;font:13px/1.5 Manrope,sans-serif;box-shadow:none!important;resize:vertical;overflow:auto}.filex-chat-column .chat-form textarea:focus{outline:none;border-color:#929f86!important;box-shadow:0 0 0 3px rgba(125,143,110,.12)!important}.filex-chat-column .chat-form .btn{display:grid;place-items:center;width:56px;height:56px;min-height:56px;margin:0;padding:0;border:0;border-radius:13px;background:#252a23;color:#fff;font:700 24px/1 Manrope,sans-serif;box-shadow:none;cursor:pointer}.filex-chat-column .chat-form .btn:disabled{opacity:.5;cursor:wait}.filex-chat-column .chat-note{display:none}.filex-chat-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;color:#899183;font:8px "DM Mono",monospace;letter-spacing:.07em}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-width:760px){.filex-chat-column .chat-head{min-height:64px;padding:12px 13px}.filex-chat-column .chat-version{display:none}.filex-workspace-menu>summary{min-height:38px;padding:0 11px}.filex-chat-column .chat-messages{min-height:300px;max-height:55vh;padding:17px 13px;gap:12px}.filex-chat-column .bubble{max-width:91%;padding:13px 14px}.filex-chat-column .bubble p{font-size:14px;line-height:1.65}.filex-chat-column .filex-quick-prompts{padding:13px}.filex-chat-column .filex-prompt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.filex-chat-column .filex-prompt-grid button{min-height:42px;padding:10px;font-size:10px}.filex-chat-column .chat-form{grid-template-columns:minmax(0,1fr) 49px;gap:9px;padding:12px}.filex-chat-column .chat-form textarea{min-height:49px;height:49px;padding:12px;font-size:13px}.filex-chat-column .chat-form .btn{width:49px;height:49px;min-height:49px;border-radius:12px;font-size:22px}.filex-chat-foot{display:grid;gap:6px;padding:11px 3px;font-size:7px}}
 @media(max-width:390px){.filex-workspace-menu>summary{gap:6px;padding:0 9px;font-size:10px}.filex-chat-column .chat-head{gap:8px}.filex-chat-column .filex-prompt-grid{gap:6px}.filex-chat-column .filex-prompt-grid button{font-size:9px}.filex-chat-column .chat-form{grid-template-columns:minmax(0,1fr) 46px;padding:10px}.filex-chat-column .chat-form .btn{width:46px;height:46px;min-height:46px}}@media(prefers-reduced-motion:reduce){.filex-thinking-dots:after{animation:none;content:"..."}}
+
+
+/* Filex welcome launcher + composer tools */
+.filex-start-panel{width:100%;max-width:760px;margin:8px auto 12px;padding:clamp(16px,3vw,26px);border:1px solid #e8ece4;border-radius:16px;background:#fbfcf9}
+.filex-start-panel[hidden]{display:none!important}
+.filex-start-heading{text-align:center;margin:0 auto 18px}
+.filex-start-heading h2{margin:7px 0 5px;color:#292e26;font-size:clamp(21px,3vw,29px);letter-spacing:-.055em}
+.filex-start-heading h2 em{font-family:Georgia,serif;font-weight:400;color:#68765d}
+.filex-start-heading p{margin:0;color:#7b8376;font-size:12px;line-height:1.6}
+.filex-start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.filex-start-grid button{display:flex;min-width:0;min-height:86px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;border:1px solid #e3e8df;border-radius:11px;background:#fff;color:#343b30;text-align:left;cursor:pointer;transition:border-color .16s,background .16s}
+.filex-start-grid button:hover,.filex-start-grid button:focus-visible{border-color:#aebaa4;background:#f4f7f1;outline:none}
+.filex-start-grid button>span{font-size:16px;color:#748268}
+.filex-start-grid button>b{font-size:11px;font-weight:700}
+.filex-start-grid button>small{font-size:9px;line-height:1.4;color:#81897b}
+.filex-chat-column .chat-form{grid-template-columns:42px minmax(0,1fr) 56px;align-items:end}
+.filex-plus{display:grid;place-items:center;width:42px;height:56px;border:1px solid #dfe5da;border-radius:12px;background:#f7f9f5;color:#3d4936;font-size:25px;line-height:1;cursor:pointer}
+.filex-plus[aria-expanded="true"]{border-color:#9eac91;background:#edf2e9}
+.filex-composer-wrap{position:relative;min-width:0}
+.filex-composer-wrap textarea{width:100%}
+.filex-tools-menu{position:absolute;z-index:90;left:0;bottom:calc(100% + 10px);width:min(360px,calc(100vw - 48px));padding:13px;border:1px solid #e0e6db;border-radius:14px;background:#fff;box-shadow:0 16px 42px rgba(25,32,22,.16)}
+.filex-tools-menu[hidden]{display:none!important}
+.filex-tools-menu>.section-tag{display:block;margin:2px 3px 10px}
+.filex-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.filex-tools-grid button{min-width:0;min-height:38px;padding:9px;border:1px solid #e7ebe3;border-radius:9px;background:#fafbf9;color:#485142;text-align:left;font:600 10px Manrope,sans-serif;cursor:pointer}
+.filex-tools-grid button:hover,.filex-tools-grid button:focus-visible{border-color:#b6c1ad;background:#f0f4ec;outline:none}
+@media(max-width:760px){.filex-start-panel{margin:4px auto 8px;padding:14px}.filex-start-heading{margin-bottom:13px}.filex-start-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.filex-start-grid button{min-height:76px;padding:10px}.filex-chat-column .chat-form{grid-template-columns:38px minmax(0,1fr) 49px;gap:8px}.filex-plus{width:38px;height:49px;font-size:23px}.filex-tools-menu{width:min(340px,calc(100vw - 36px))}}
+@media(max-width:390px){.filex-chat-column .chat-form{grid-template-columns:36px minmax(0,1fr) 46px;gap:7px}.filex-plus{width:36px;height:46px}.filex-start-grid button>small{font-size:8px}}
