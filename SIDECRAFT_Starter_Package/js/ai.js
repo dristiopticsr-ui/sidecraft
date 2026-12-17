@@ -51,12 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function detectDirectAction(prompt) {
     const text = String(prompt || "").toLowerCase();
-    const wantsBuild = /\\b(build|create|make|generate|design|develop)\\b|\\b(banav|banvun de|tayar kar|tayar karun de)\\b|बनव|तयार कर|तयार करून दे/.test(text);
-    const website = /\\b(website|web site|webpage|web page|landing page|portfolio site|online store|homepage)\\b|वेबसाइट|वेबपेज|वेब साइट/.test(text);
+    const wantsBuild = /\b(build|create|make|generate|design|develop)\b|\b(banav|banvun de|tayar kar|tayar karun de)\b|बनव|तयार कर|तयार करून दे/.test(text);
+    const website = /\b(website|web site|webpage|web page|landing page|portfolio site|online store|homepage)\b|वेबसाइट|वेबपेज|वेब साइट/.test(text);
     if (wantsBuild && website) return "website";
-    const image = /\\b(image|picture|photo|illustration|poster|banner|thumbnail|logo|wallpaper|graphic|artwork)\\b|चित्र|इमेज|फोटो|पोस्टर|बॅनर/.test(text);
-    const wantsImage = /\\b(generate|create|make|draw|render|design)\\b|\\b(banav|banvun de|tayar kar|karun de)\\b|बनव|तयार कर|काढ/.test(text);
-    if (image && wantsImage && !/\\b(prompt|prompt only|image prompt)\\b/.test(text)) return "image";
+    const image = /\b(image|picture|photo|illustration|poster|banner|thumbnail|logo|wallpaper|graphic|artwork)\b|चित्र|इमेज|फोटो|पोस्टर|बॅनर/.test(text);
+    const wantsImage = /\b(generate|create|make|draw|render|design)\b|\b(banav|banvun de|tayar kar|karun de)\b|बनव|तयार कर|काढ/.test(text);
+    if (image && wantsImage && !/\b(prompt|prompt only|image prompt)\b/.test(text)) return "image";
     return null;
   }
 
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function runDirectAction(action, prompt) {
-    setStarterVisible(false); closeTools();
+    setStarterVisible(false); closeTools(); input.value = ""; resizeInput();
     bubble("user", prompt); saveMessage("user", prompt);
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is creating your result");
     const waiting = thinkingBubble();
