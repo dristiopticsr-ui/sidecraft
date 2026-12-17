@@ -78,6 +78,11 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("Origin");
+  if (origin) {
+    try { if (new URL(origin).hostname !== "help.devs.li") return response({ error: "This Help AI endpoint is available only from the SIDECRAFT Help Centre." }, 403); }
+    catch (_) { return response({ error: "Invalid request origin." }, 403); }
+  }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return response({ error: "Send a JSON message to the Help Assistant." }, 415);
   }
