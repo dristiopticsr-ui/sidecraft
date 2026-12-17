@@ -90,6 +90,35 @@ document.addEventListener("DOMContentLoaded", () => {
     persist(); renderHistory();
   }
 
+  document.querySelectorAll("[data-filex-mode]").forEach(button => button.addEventListener("click", () => {
+    activeMode = button.dataset.filexMode || "smart";
+    document.querySelectorAll("[data-filex-mode]").forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+  }));
+  attachTrigger?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", async event => {
+    const file = event.target.files?.[0]; if (!file) return;
+    if (file.size > 12000) {
+      if (status) status.textContent = "This file is too large. Please choose a text file under 12 KB.";
+      event.target.value = ""; return;
+    }
+    try {
+      const content = await file.text();
+      if (!content.trim()) throw new Error("This file is empty.");
+      attachedText = content.slice(0, 12000); attachedName = file.name;
+      if (attachmentState) {
+        attachmentState.textContent = "Attached: " + attachedName + " · " + Math.min(file.size, 12000).toLocaleString() + " bytes";
+        attachmentState.hidden = false;
+      }
+      if (status) status.textContent = "File attached. Its text will be sent with your next message.";
+    } catch (error) {
+      if (status) status.textContent = error.message || "Could not read this file.";
+    }
+    event.target.value = "";
+  });
   $("new-chat")?.addEventListener("click", newChat);
   $("memory-form")?.addEventListener("submit", event => {
     event.preventDefault(); const field = $("memory-input"), value = field.value.trim(); if (!value) return;
