@@ -9,8 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/product-system.css?v=20261216-1">
-<link rel="stylesheet" href="/css/account-pages.css?v=20261216-2">
-<link rel="stylesheet" href="/css/profile-page.css?v=20261216-1">
+<link rel="stylesheet" href="/css/account-pages.css?v=20261217-1">
+<link rel="stylesheet" href="/css/profile-page.css?v=20261217-1">
 </head>
 <body>
 <div class="shell">
@@ -67,6 +67,18 @@
         <p class="profile-mini-status" id="profile-password-status" role="status" aria-live="polite"></p>
       </section>
 
+      <section class="account-card profile-activity-card">
+        <p class="eyebrow"><i></i> ACCOUNT ACTIVITY</p><h2>Recent account activity</h2>
+        <p>These details come from your SIDECRAFT sign-in record and this browser. SIDECRAFT does not show or store your precise location here.</p>
+        <div class="profile-activity-grid">
+          <div><span>LAST SUCCESSFUL SIGN-IN</span><b id="profile-last-signin">Loading…</b></div>
+          <div><span>ACCOUNT CREATED</span><b id="profile-activity-created">Loading…</b></div>
+          <div><span>EMAIL STATUS</span><b id="profile-activity-email">Loading…</b></div>
+          <div><span>THIS DEVICE</span><b id="profile-activity-device">Checking browser…</b></div>
+        </div>
+        <p class="profile-activity-note">To end access on other devices, use “Sign out everywhere” below.</p>
+      </section>
+
       <section class="account-card profile-email-card">
         <p class="eyebrow"><i></i> EMAIL & VERIFICATION</p><h2>Change email</h2>
         <p>Use an email address you can open. SIDECRAFT will ask you to confirm the change before it becomes active.</p>
@@ -102,5 +114,5 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script>
 <script src="/js/site.js" defer></script>
-<script src="/js/profile.js" defer></script>
+<script src="/js/profile.js?v=20261217-1" defer></script>
 </body></html>
