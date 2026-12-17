@@ -429,6 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const main = node("div", "admin-profile-main");
       main.append(node("b", "", profile.display_name || "SIDECRAFT member"));
       main.append(node("small", "", (profile.username ? "@" + profile.username + " · " : "") + (profile.email || "No email")));
+      main.append(node("small", "", "Last sign-in · " + (profile.last_sign_in_at ? new Date(profile.last_sign_in_at).toLocaleString() : "Not recorded yet")));
       main.append(node("span", "admin-pill" + (profile.is_admin ? "" : " subtle"), profile.is_admin ? "Admin" : "Member"));
       const view = node("button", "admin-inline-link", profile.id === selectedProfileId ? "Viewing" : "View profile");
       view.type = "button";
