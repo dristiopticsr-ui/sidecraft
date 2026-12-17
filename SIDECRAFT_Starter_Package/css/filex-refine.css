@@ -79,3 +79,47 @@
 .filex-site-artifact{max-width:100%!important}
 .filex-site-artifact .filex-response-actions{align-items:center}
 @media(max-width:760px){.filex-site-preview{height:460px}.filex-generated-image{max-height:480px}}
+
+
+/* Mobile Quick Tools: compact, viewport-safe and scrollable */
+@media (max-width:760px) {
+  .filex-chat-column .filex-composer-wrap{overflow:visible}
+  .filex-chat-column .filex-tools-menu{
+    box-sizing:border-box;
+    left:-12px;
+    right:auto;
+    width:min(340px,calc(100vw - 64px));
+    max-width:calc(100vw - 48px);
+    max-height:min(44dvh,360px);
+    padding:11px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .filex-chat-column .filex-tools-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+  }
+  .filex-chat-column .filex-tools-grid button{
+    min-height:40px;
+    padding:7px 6px;
+    font-size:9px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+}
+@media (max-width:390px) {
+  .filex-chat-column .filex-tools-menu{
+    left:-8px;
+    width:min(320px,calc(100vw - 56px));
+    max-height:min(48dvh,340px);
+  }
+  .filex-chat-column .filex-tools-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .filex-chat-column .filex-tools-grid button{
+    min-height:36px;
+    padding:8px;
+    font-size:9px;
+  }
+}
