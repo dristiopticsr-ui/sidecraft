@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     caption.textContent = "A standalone website is ready. Preview it below or download the HTML file.";
     const preview = document.createElement("iframe");
     preview.className = "filex-site-preview"; preview.title = "Generated website preview";
-    preview.setAttribute("sandbox", "allow-scripts allow-forms");
+    preview.setAttribute("sandbox", "allow-scripts");
     preview.setAttribute("referrerpolicy", "no-referrer");
     preview.srcdoc = data.html;
     const actions = document.createElement("div"); actions.className = "filex-response-actions";
@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function runDirectAction(action, prompt) {
     setStarterVisible(false); closeTools(); input.value = ""; resizeInput();
-    bubble("user", prompt); saveMessage("user", prompt);
+    bubble("user", prompt); history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt);
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is creating your result");
     const waiting = thinkingBubble();
     try {
