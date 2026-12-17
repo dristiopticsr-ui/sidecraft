@@ -369,7 +369,8 @@ document.addEventListener("DOMContentLoaded", () => {
       account: {
         email: signedInUser.email || null,
         email_verified: Boolean(signedInUser.email_confirmed_at),
-        created_at: signedInUser.created_at || null
+        created_at: signedInUser.created_at || null,
+        last_sign_in_at: profileData.last_sign_in_at || signedInUser.last_sign_in_at || null
       },
       profile: profileData
     };
