@@ -18,6 +18,7 @@ export async function onRequestGet({ env }) {
     ok: true,
     service: "Filex Site Builder",
     geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
+    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
     cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
     primaryModel: MODELS[0],
     fallbackModel: MODELS[1]
@@ -102,6 +103,42 @@ export async function onRequestPost({ request, env }) {
       lastError = String(error?.message || "Unable to reach Gemini.");
     }
   }
+  // Optional third-party free-model fallback. The key is stored only as a server-side Pages secret.
+  if (env.OPENROUTER_API_KEY) {
+    try {
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://sidecraft.devs.li",
+          "X-Title": "SIDECRAFT Filex"
+        },
+        body: JSON.stringify({
+          model: "nvidia/nemotron-3.5-lightning:free",
+          messages: [
+            { role: "system", content: systemBrief + "\\nReturn only a compact, finished standalone HTML document. Keep CSS and JavaScript inline." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 5000,
+          temperature: 0.55
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        const raw = data.choices?.[0]?.message?.content || "";
+        const html = extractHtml(raw);
+        if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
+          return json({ title: prompt.slice(0, 72), html, model: data.model || "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", bytes: html.length, fallback: true });
+        }
+      } else {
+        lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+      }
+    } catch (error) {
+      lastError = String(error?.message || lastError);
+    }
+  }
+
   // Secondary free-model fallback for small, self-contained websites.
   if (env.AI && typeof env.AI.run === "function") {
     try {
