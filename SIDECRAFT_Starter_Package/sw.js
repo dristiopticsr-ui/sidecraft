@@ -13,11 +13,11 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
       return response;
-    }).catch(async () => (await caches.match(request)) || (await caches.match("/index.html")) || Response.error()));
+    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || (await caches.match("/index.html")) || Response.error()));
     return;
   }
   if (/\.(?:css|js|svg|png|webp|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(caches.match(request).then(cached => {
+    event.respondWith(caches.match(request, { ignoreSearch: true }).then(cached => {
       const fresh = fetch(request).then(response => {
         if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
         return response;
