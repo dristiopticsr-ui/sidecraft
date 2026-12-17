@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/admin-profiles.css?v=20261217-2">
+<link rel="stylesheet" href="/css/admin-profiles.css?v=20261217-3">
 </head>
 <body class="admin-body">
 <div class="admin-login-shell" id="login-view">
@@ -223,7 +223,7 @@
               <textarea id="admin-ai-input" rows="3" maxlength="1800" placeholder="Ask Admin AI about the selected page…" aria-label="Ask Admin AI" required></textarea>
               <button class="btn dark" id="admin-ai-send" type="submit">Inspect with Admin AI ↗</button>
             </form>
-            <div class="admin-ai-foot"><span>Read-only · Allowlisted public pages only</span><span class="admin-ai-actions"><button type="button" id="admin-ai-export" class="admin-inline-link">Export report ↓</button><button type="button" id="admin-ai-reset" class="admin-inline-link">New chat</button></span></div>
+            <div class="admin-ai-foot"><span>Read-only · Allowlisted public pages only</span><span class="admin-ai-actions"><button type="button" id="admin-ai-export" class="admin-inline-link" disabled>Export report ↓</button><button type="button" id="admin-ai-reset" class="admin-inline-link">New chat</button></span></div>
             <p class="admin-form-status" id="admin-ai-status" role="status" aria-live="polite"></p>
           </article>
           <aside class="admin-card admin-ai-boundaries">
