@@ -1,5 +1,5 @@
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
-const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
@@ -11,6 +11,17 @@ function extractHtml(text) {
   const start = value.search(/<!doctype\s+html|<html[\s>]/i);
   if (start > 0) value = value.slice(start);
   return value;
+}
+
+export async function onRequestGet({ env }) {
+  return json({
+    ok: true,
+    service: "Filex Site Builder",
+    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
+    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
+    primaryModel: MODELS[0],
+    fallbackModel: MODELS[1]
+  });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -54,7 +65,7 @@ export async function onRequestPost({ request, env }) {
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-          lastError = data.error?.message || "Gemini website generation failed.";
+          lastError = "Gemini " + model + " HTTP " + response.status + ": " + String(data.error?.message || response.statusText || "The provider returned an unspecified error.").slice(0, 260);
           if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
           return json({ error: lastError }, 502);
         }
