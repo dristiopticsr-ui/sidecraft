@@ -26,6 +26,31 @@ document.addEventListener("DOMContentLoaded", () => {
       return ["https:", "http:"].includes(url.protocol) ? url.href : null;
     } catch (_) { return null; }
   }
+  function currentDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const browser = /Edg\//.test(ua) ? "Microsoft Edge" :
+      /SamsungBrowser\//.test(ua) ? "Samsung Internet" :
+      /Firefox\//.test(ua) ? "Firefox" :
+      /Chrome\//.test(ua) ? "Chrome" :
+      /Safari\//.test(ua) ? "Safari" : "Current browser";
+    const platform = /Android/i.test(ua) ? "Android" :
+      /iPhone|iPad|iPod/i.test(ua) ? "iOS" :
+      /Windows/i.test(ua) ? "Windows" :
+      /Mac OS/i.test(ua) ? "macOS" :
+      /Linux/i.test(ua) ? "Linux" : "this device";
+    return browser + " on " + platform;
+  }
+  function showAccountActivity(profile, user) {
+    const lastSignIn = profile.last_sign_in_at || user.last_sign_in_at;
+    $("profile-last-signin").textContent = lastSignIn
+      ? new Date(lastSignIn).toLocaleString()
+      : "No sign-in record available yet";
+    $("profile-activity-created").textContent = user.created_at
+      ? new Date(user.created_at).toLocaleDateString()
+      : "Not available";
+    $("profile-activity-email").textContent = user.email_confirmed_at ? "Verified" : "Pending verification";
+    $("profile-activity-device").textContent = currentDeviceLabel();
+  }
   function initials(value) {
     return String(value || "S").trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "S";
   }
@@ -80,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("profile-summary-email").textContent = profile.email || user.email || "Email unavailable";
     $("profile-created").textContent = "Joined " + (user.created_at ? new Date(user.created_at).toLocaleDateString() : "date unavailable");
     $("profile-verification").textContent = user.email_confirmed_at ? "Email verified" : "Email not yet verified";
+    showAccountActivity(profile, user);
     $("profile-new-email").placeholder = user.email || "new-address@example.com";
     $("profile-resend-confirmation").hidden = Boolean(user.email_confirmed_at);
     setAvatar(profile.avatar_url || "", name);
@@ -106,6 +132,54 @@ document.addEventListener("DOMContentLoaded", () => {
     wrapper.append(toggle);
   }
   document.querySelectorAll('input[type="password"]').forEach(attachPasswordToggle);
+  function attachPasswordGuidance(passwordField, confirmField) {
+    if (!passwordField || passwordField.dataset.guidanceAdded === "true") return;
+    passwordField.dataset.guidanceAdded = "true";
+    const label = passwordField.closest("label");
+    if (!label) return;
+    const box = document.createElement("div");
+    box.className = "password-guidance";
+    const heading = document.createElement("div");
+    heading.className = "password-guidance-heading";
+    const title = document.createElement("span"); title.textContent = "PASSWORD STRENGTH";
+    const state = document.createElement("strong"); state.textContent = "Not entered";
+    heading.append(title, state);
+    const track = document.createElement("div"); track.className = "password-strength-track";
+    track.setAttribute("role", "meter"); track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "4");
+    const fill = document.createElement("span"); track.append(fill);
+    const tests = [
+      ["At least 8 characters", value => value.length >= 8],
+      ["Uppercase and lowercase", value => /[a-z]/.test(value) && /[A-Z]/.test(value)],
+      ["At least one number", value => /[0-9]/.test(value)],
+      ["A symbol for extra protection", value => /[^A-Za-z0-9]/.test(value)]
+    ];
+    const list = document.createElement("ul"); list.className = "password-check-list";
+    const rows = tests.map(([text]) => {
+      const item = document.createElement("li"), mark = document.createElement("span"), copy = document.createElement("span");
+      mark.textContent = "○"; mark.setAttribute("aria-hidden", "true"); copy.textContent = text;
+      item.append(mark, copy); list.append(item); return { item, mark };
+    });
+    box.append(heading, track, list); label.append(box);
+    let match = null;
+    if (confirmField?.closest("label")) {
+      match = document.createElement("span"); match.className = "password-match-note"; match.setAttribute("aria-live", "polite");
+      match.textContent = "Re-enter the same password."; confirmField.closest("label").append(match);
+    }
+    const update = () => {
+      const value = passwordField.value || "", results = tests.map(([, test]) => test(value)), score = results.filter(Boolean).length;
+      state.textContent = !value ? "Not entered" : value.length < 8 ? "Too short" : score === 4 ? "Strong" : score === 3 ? "Good" : score === 2 ? "Fair" : "Needs improvement";
+      track.setAttribute("aria-valuenow", String(score)); track.dataset.strength = !value ? "empty" : value.length < 8 ? "short" : score === 4 ? "strong" : score === 3 ? "good" : score === 2 ? "fair" : "weak";
+      fill.style.width = (score / 4 * 100) + "%";
+      rows.forEach(({item,mark}, index) => { item.classList.toggle("is-met", results[index]); mark.textContent = results[index] ? "✓" : "○"; });
+      if (match && confirmField) {
+        const has = !!confirmField.value, matched = has && confirmField.value === value;
+        match.textContent = matched ? "Passwords match." : has ? "Passwords do not match yet." : "Re-enter the same password.";
+        match.classList.toggle("is-match", !!matched); match.classList.toggle("is-mismatch", has && !matched);
+      }
+    };
+    passwordField.addEventListener("input", update); confirmField?.addEventListener("input", update); update();
+  }
+  attachPasswordGuidance($("profile-new-password"), $("profile-confirm-password"));
 
   async function loadProfile() {
     const { data: userData, error: userError } = await sb.auth.getUser();
@@ -116,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const { data, error } = await sb.from("profiles")
-      .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,created_at,updated_at")
+      .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,created_at,updated_at,last_sign_in_at")
       .eq("id", signedInUser.id).maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("Your profile record is not ready yet. Please sign out and sign in again, or contact SIDECRAFT support.");
@@ -270,6 +344,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (error) throw error;
       $("profile-password-form").reset();
       message(target, "Password updated successfully.");
+      try {
+        const { data: refreshed } = await sb.auth.getUser();
+        if (refreshed?.user) {
+          signedInUser = refreshed.user;
+          const { data: latestProfile } = await sb.from("profiles").select("last_sign_in_at").eq("id", signedInUser.id).maybeSingle();
+          if (latestProfile) showAccountActivity(latestProfile, signedInUser);
+        }
+      } catch (_) { /* The password change already succeeded; keep the existing activity summary. */ }
     } catch (error) {
       message(target, "Password update failed: " + error.message, true);
     } finally {
