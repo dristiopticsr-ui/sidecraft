@@ -207,7 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeTools(); input.focus(); input.setSelectionRange(input.value.length, input.value.length);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }));
-  attachTrigger?.addEventListener("click", () => fileInput?.click());
+  attachTrigger?.addEventListener("click", () => { closeTools(); fileInput?.click(); });
   fileInput?.addEventListener("change", async event => {
     const file = event.target.files?.[0]; if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
@@ -267,6 +267,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   plus?.addEventListener("click", () => { const opening = toolsMenu?.hidden; if (toolsMenu) toolsMenu.hidden = !opening; plus.setAttribute("aria-expanded", String(!!opening)); });
   document.addEventListener("click", event => { if (toolsMenu && !toolsMenu.hidden && !event.target.closest(".filex-composer-wrap") && event.target !== plus) closeTools(); });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    closeTools();
+    closeMenu();
+  });
+
   renderHistory(); renderMemories();
   if (chats.length) openChat(chats.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0].id); else newChat();
 
