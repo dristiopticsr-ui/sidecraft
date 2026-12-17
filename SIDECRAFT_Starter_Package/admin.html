@@ -188,12 +188,13 @@
       </section>
 
       <section class="admin-view" data-view-panel="admin-ai" hidden>
-        <div class="admin-section-intro"><p class="eyebrow">PRIVATE ADMIN / READ-ONLY INSPECTOR</p><h2>Admin <em>AI.</em></h2><p>Ask for help reviewing the live public website. This assistant verifies your Admin session on the server and can inspect only the selected public page. It cannot make changes or read private database records.</p></div>
+        <div class="admin-section-intro"><p class="eyebrow">PRIVATE ADMIN / READ-ONLY INSPECTOR</p><h2>Admin <em>AI.</em></h2><p>Run a full public-site content audit or inspect one page. The assistant verifies your Admin session server-side. It sees only allowlisted public page text—not private account data—and provides read-only recommendations.</p></div>
         <div class="admin-ai-layout">
           <article class="admin-card admin-ai-card">
-            <div class="admin-card-heading"><div><span class="mini-label">LIVE WEBSITE INSPECTION</span><h3>Choose a page to inspect</h3></div><span class="admin-pill">ADMIN ONLY</span></div>
-            <label class="admin-ai-page-label" for="admin-ai-page">Public page
+            <div class="admin-card-heading"><div><span class="mini-label">LIVE WEBSITE INSPECTION</span><h3>Choose an inspection scope</h3></div><span class="admin-pill">ADMIN ONLY</span></div>
+            <label class="admin-ai-page-label" for="admin-ai-page">Inspection scope
               <select id="admin-ai-page">
+                <option value="all-public">Full public website audit (15 pages)</option>
                 <option value="home">Homepage</option>
                 <option value="tools">Tools overview</option>
                 <option value="library">Tools Library</option>
@@ -202,26 +203,35 @@
                 <option value="image">Image Studio</option>
                 <option value="projects">Projects</option>
                 <option value="about">About</option>
+                <option value="portfolio">Personal Portfolio page</option>
+                <option value="vault">Project Vault page</option>
+                <option value="links">Useful Links page</option>
+                <option value="login">Sign in page</option>
+                <option value="register">Create account page</option>
+                <option value="profile">Manage Account page</option>
+                <option value="privacy">Privacy page</option>
               </select>
             </label>
             <div class="admin-ai-chat-log" id="admin-ai-log" role="log" aria-live="polite" aria-relevant="additions text"><div class="admin-ai-message assistant">Hello. I can inspect the selected public page and suggest improvements. I am read-only: I cannot edit, publish, delete or deploy anything.</div></div>
             <div class="admin-ai-quick" id="admin-ai-quick">
-              <button type="button">Review this page for problems</button>
-              <button type="button">Find confusing content or links</button>
-              <button type="button">Suggest mobile improvements</button>
+              <button type="button">Run a full website audit and rank the top 5 fixes</button>
+              <button type="button">Check navigation, links and duplicate content</button>
+              <button type="button">Review account and support journeys</button>
+              <button type="button">Suggest accessibility and mobile checks</button>
             </div>
             <form id="admin-ai-form" class="admin-ai-compose">
               <textarea id="admin-ai-input" rows="3" maxlength="1800" placeholder="Ask Admin AI about the selected page…" aria-label="Ask Admin AI" required></textarea>
               <button class="btn dark" id="admin-ai-send" type="submit">Inspect with Admin AI ↗</button>
             </form>
-            <div class="admin-ai-foot"><span>Read-only · Allowlisted public pages only</span><button type="button" id="admin-ai-reset" class="admin-inline-link">New chat</button></div>
+            <div class="admin-ai-foot"><span>Read-only · Allowlisted public pages only</span><span class="admin-ai-actions"><button type="button" id="admin-ai-export" class="admin-inline-link">Export report ↓</button><button type="button" id="admin-ai-reset" class="admin-inline-link">New chat</button></span></div>
             <p class="admin-form-status" id="admin-ai-status" role="status" aria-live="polite"></p>
           </article>
           <aside class="admin-card admin-ai-boundaries">
             <span class="mini-label">ACCESS BOUNDARIES</span>
             <h3>Private by design.</h3>
             <p><b>Server-side admin check</b><br>Your Supabase session and <code>profiles.is_admin</code> are checked for every request.</p>
-            <p><b>Read-only website inspection</b><br>Only the selected public page text and your question are sent to Google Gemini for an answer. No private Admin Desk, member, vault or feedback data is provided.</p>
+            <p><b>Read-only website inspection</b><br>Only public page text selected from the allowlist and your question are sent to Google Gemini. No private Admin Desk, member, vault or feedback records are supplied.</p>
+            <p><b>What it cannot see</b><br>It reads HTML text only. It does not render the page visually, run page scripts, test buttons or inspect mobile screenshots.</p>
             <p><b>No destructive tools</b><br>The assistant cannot change settings, write data, edit code, or publish a deployment.</p>
             <p class="admin-ai-warning">Never paste passwords, OTPs, API keys or recovery codes into the chat.</p>
           </aside>
