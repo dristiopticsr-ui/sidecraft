@@ -59,3 +59,12 @@
 .filex-response-actions button:disabled{opacity:.7;cursor:default}
 @media(max-width:760px){.filex-controlbar{align-items:flex-start;gap:9px;padding:11px 12px}.filex-mode-switch{gap:5px}.filex-mode-switch button{min-height:29px;padding:5px 9px;font-size:9px}.filex-depth-label select{max-width:100px;font-size:9px}.filex-response-actions{gap:5px}.filex-response-actions button{font-size:9px}}
 @media(max-width:420px){.filex-controlbar{display:grid;grid-template-columns:minmax(0,1fr) auto}.filex-mode-switch button{padding:5px 8px}.filex-depth-label select{max-width:88px}}
+
+
+/* Filex Reality Engine */
+.filex-mode-switch button[data-filex-mode="reality"]{border-color:#d8cbb0;background:#fbf8f1;color:#685535}
+.filex-mode-switch button[data-filex-mode="reality"].active,.filex-mode-switch button[data-filex-mode="reality"][aria-pressed="true"]{border-color:#b49a68;background:#f2ead9;color:#594522}
+.filex-start-grid button[data-filex-mode-launch="reality"]{border-color:#d9c9a8;background:linear-gradient(145deg,#fffdf8,#f8f4e9)}
+.filex-start-grid button[data-filex-mode-launch="reality"]>span{color:#9a7a43}
+.filex-start-grid button[data-filex-mode-launch="reality"]:hover{border-color:#b49a68;background:#f6f0e3}
+.filex-tools-grid button[data-filex-mode-launch="reality"]{border-color:#d9c9a8;background:#fbf8f1;color:#6b5632}
