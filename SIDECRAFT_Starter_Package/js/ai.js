@@ -6,8 +6,81 @@ document.addEventListener("DOMContentLoaded", () => {
   const CHAT_KEY = "sidecraft.filex.chats.v1", MEMORY_KEY = "sidecraft.filex.memory.v1";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
   let chats = read(CHAT_KEY, []), memories = read(MEMORY_KEY, []), activeId = null, history = [], activeMode = "smart", activeAction = null, attachedText = "", attachedName = "";
-  const persist = () => localStorage.setItem(CHAT_KEY, JSON.stringify(chats.slice(-60)));
-  const saveMemories = () => localStorage.setItem(MEMORY_KEY, JSON.stringify(memories.slice(0, 100)));
+  let cloudUserId = null, cloudSyncReady = false, cloudSyncTimer = null, cloudMemoryTimer = null;
+  const cloudClient = window.supabase && window.SIDECRAFT_CONFIG?.SUPABASE_URL && window.SIDECRAFT_CONFIG?.SUPABASE_PUBLISHABLE_KEY
+    ? window.supabase.createClient(window.SIDECRAFT_CONFIG.SUPABASE_URL, window.SIDECRAFT_CONFIG.SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      }) : null;
+  const storageWrite = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { if (status) status.textContent = "Device storage is full or unavailable. Cloud sync will be used when signed in."; return false; } };
+  const persist = () => {
+    storageWrite(CHAT_KEY, chats.slice(-60));
+    if (cloudSyncReady && cloudUserId) { clearTimeout(cloudSyncTimer); cloudSyncTimer = setTimeout(syncCloudChats, 650); }
+  };
+  const saveMemories = () => {
+    storageWrite(MEMORY_KEY, memories.slice(0, 100));
+    if (cloudSyncReady && cloudUserId) { clearTimeout(cloudMemoryTimer); cloudMemoryTimer = setTimeout(syncCloudMemory, 650); }
+  };
+  async function syncCloudChats() {
+    if (!cloudClient || !cloudUserId || !cloudSyncReady) return;
+    const rows = chats.slice(-60).map(chat => ({
+      id: String(chat.id), user_id: cloudUserId,
+      title: String(chat.title || "New conversation").slice(0, 120),
+      messages: (Array.isArray(chat.messages) ? chat.messages : []).slice(-160),
+      updated_at: new Date(chat.updated || Date.now()).toISOString()
+    }));
+    if (!rows.length) return;
+    const { error } = await cloudClient.from("filex_chats").upsert(rows, { onConflict: "user_id,id" });
+    if (error && status) status.textContent = "Cloud chat sync paused: " + error.message;
+    else if (status) status.textContent = "Filex chats synced to your account.";
+  }
+  async function syncCloudMemory() {
+    if (!cloudClient || !cloudUserId || !cloudSyncReady) return;
+    const { error } = await cloudClient.from("filex_user_memory").upsert({
+      user_id: cloudUserId, memories: memories.slice(0, 100), updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error && status) status.textContent = "Cloud memory sync paused: " + error.message;
+  }
+  async function loadCloudWorkspace(user) {
+    if (!cloudClient || !user?.id) return;
+    cloudSyncReady = false; cloudUserId = user.id;
+    if (status) status.textContent = "Restoring your Filex workspace from cloud…";
+    const [chatResult, memoryResult] = await Promise.all([
+      cloudClient.from("filex_chats").select("id,title,messages,updated_at").order("updated_at", { ascending: false }).limit(60),
+      cloudClient.from("filex_user_memory").select("memories").eq("user_id", user.id).maybeSingle()
+    ]);
+    if (chatResult.error || memoryResult.error) {
+      if (status) status.textContent = "Cloud sync is unavailable. Your local Filex data is still available.";
+      cloudSyncReady = true; return;
+    }
+    const merged = new Map();
+    [...chats, ...(chatResult.data || []).map(row => ({
+      id: row.id, title: row.title, messages: Array.isArray(row.messages) ? row.messages : [],
+      updated: Date.parse(row.updated_at) || Date.now()
+    }))].forEach(chat => {
+      const current = merged.get(chat.id);
+      if (!current || (chat.updated || 0) > (current.updated || 0)) merged.set(chat.id, chat);
+    });
+    chats = [...merged.values()].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,60);
+    const cloudMemories = Array.isArray(memoryResult.data?.memories) ? memoryResult.data.memories : [];
+    memories = [...new Set([...cloudMemories, ...memories].filter(x => typeof x === "string" && x.trim()))].slice(0,100);
+    cloudSyncReady = true;
+    storageWrite(CHAT_KEY, chats); storageWrite(MEMORY_KEY, memories);
+    renderHistory(); renderMemories();
+    if (chats.length) openChat(chats[0].id); else newChat();
+    await Promise.all([syncCloudChats(), syncCloudMemory()]);
+    if (status) status.textContent = "Your Filex workspace is synced. Chats and memory follow your account across devices.";
+  }
+  if (cloudClient) {
+    cloudClient.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) loadCloudWorkspace(data.session.user);
+      else if (status) status.textContent = "Sign in to sync Filex chats and memory across devices.";
+    }).catch(() => {});
+    cloudClient.auth.onAuthStateChange((event, session) => {
+      if (session?.user && ["SIGNED_IN", "TOKEN_REFRESHED", "INITIAL_SESSION"].includes(event)) {
+        loadCloudWorkspace(session.user).catch(() => { cloudSyncReady = false; });
+      } else if (event === "SIGNED_OUT") { cloudUserId = null; cloudSyncReady = false; }
+    });
+  }
   const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const scrollLatest = () => { messages.scrollTop = messages.scrollHeight; };
 
@@ -170,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     messages.replaceChildren();
     chat.messages.forEach(m => { const node = bubble(m.role === "user" ? "user" : "assistant", m.text); if (m.role !== "user") addResponseActions(node, m.text); }); setStarterVisible(chat.messages.length === 0); closeTools();
     renderHistory(); closeMenu();
-    if (status) status.textContent = "Conversation restored from this browser.";
+    if (status) status.textContent = cloudUserId ? "Conversation restored from your SIDECRAFT account." : "Conversation restored from this browser. Sign in to enable cloud sync.";
   }
   function saveMessage(role, text, displayText) {
     let chat = chats.find(item => item.id === activeId);
@@ -309,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.text) throw new Error(data.error || "AI service returned an empty answer.");
       waiting.remove(); const answerNode = bubble("assistant", data.text); addResponseActions(answerNode, data.text);
       history.push({ role: "model", parts: [{ text: data.text }] }); saveMessage("model", data.text);
-      if (status) status.textContent = "Reply received. Conversation saved in this browser.";
+      if (status) status.textContent = cloudUserId ? "Reply received. Saving to your SIDECRAFT account…" : "Reply received. Sign in to sync this conversation across devices.";
     } catch (error) {
       waiting.remove(); bubble("assistant", error.message || "Filex is temporarily unavailable.");
       history.pop(); if (status) status.textContent = "The request could not be completed. Check the AI service configuration.";
