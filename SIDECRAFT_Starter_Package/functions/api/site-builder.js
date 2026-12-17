@@ -71,5 +71,26 @@ export async function onRequestPost({ request, env }) {
       lastError = String(error?.message || "Unable to reach Gemini.");
     }
   }
+  // Secondary free-model fallback for small, self-contained websites.
+  if (env.AI && typeof env.AI.run === "function") {
+    try {
+      const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+      const result = await env.AI.run(model, {
+        messages: [
+          { role: "system", content: systemBrief },
+          { role: "user", content: prompt + "\n\nReturn a compact but finished standalone HTML site. Keep the code efficient and below 18,000 characters." }
+        ],
+        max_tokens: 5000,
+        temperature: 0.6
+      });
+      const html = extractHtml(result?.response || "");
+      if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
+        return json({ title: prompt.slice(0, 72), html, model, provider: "Cloudflare Workers AI", bytes: html.length, fallback: true });
+      }
+    } catch (error) {
+      lastError = String(error?.message || lastError);
+    }
+  }
+
   return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
 }
