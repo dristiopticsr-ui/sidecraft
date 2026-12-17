@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env }) {
           break;
         }
         combinedText += (combinedText ? "\n" : "") + chunk;
-        const completeHtml = /<\\/html\\s*>/i.test(combinedText);
+        const completeHtml = /<\/html\s*>/i.test(combinedText);
         if (candidate.finishReason !== "MAX_TOKENS" && completeHtml) {
           const html = extractHtml(combinedText);
           if (!html.toLowerCase().startsWith("<!doctype html") && !html.toLowerCase().startsWith("<html")) {
