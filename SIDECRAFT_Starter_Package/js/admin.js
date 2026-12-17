@@ -201,7 +201,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     adminAiQuick?.querySelectorAll("button").forEach((button, index) => {
       button.addEventListener("click", () => {
-        if (index === 0) adminAiPage.value = "all-public";
+        if (index === 0) {
+          if (adminAiPage.value !== "all-public" && adminAiMessages.length) {
+            resetAdminAiChat("Starting a fresh full-site audit with the correct inspection scope.");
+          }
+          adminAiPage.value = "all-public";
+        }
         adminAiAsk(button.textContent);
       });
     });
