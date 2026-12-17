@@ -177,6 +177,7 @@ export async function onRequestPost({ request, env }) {
     return respond({ error: "Too many Admin AI requests. Please wait one minute and try again." }, 429);
   }
 
+  // The Gemini credential is read only from the server-side Pages secret; never accept it from a browser request.
   const key = env.GEMINI_API_KEY;
   if (!key) return respond({ error: "Admin AI is not configured. Contact the project owner." }, 503);
 
