@@ -766,3 +766,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   applyWebsiteSettings();loadUsefulLinks();recordPageView();
 });
+
+  // Installable SIDECRAFT PWA and safe offline app-shell caching.
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest"; manifestLink.href = "/manifest.json";
+    document.head.appendChild(manifestLink);
+  }
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}), { once: true });
+  }
