@@ -4,6 +4,18 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
+export async function onRequestGet({ env }) {
+  return json({
+    ok: true,
+    service: "Filex Image Generation",
+    model: "@cf/black-forest-labs/flux-1-schnell",
+    workersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
+    cloudflareTokenConfigured: Boolean(env.CLOUDFLARE_API_TOKEN),
+    accountConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
+    freeAllowance: "Workers AI Free allocation is 10,000 Neurons per account per UTC day."
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
