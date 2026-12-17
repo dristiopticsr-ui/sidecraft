@@ -1,5 +1,5 @@
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
-const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
@@ -37,6 +37,7 @@ export async function onRequestPost({ request, env }) {
     "You are Filex Site Builder, a senior front-end product designer and engineer.",
     "Build a complete, polished, responsive website from the user's brief.",
     "Return ONLY a complete standalone HTML document beginning with <!doctype html>.",
+    "Keep the first build efficient: 4 to 5 sections, no more than 3 cards per section, concise copy and a compact CSS design system.",
     "Put all CSS inside one <style> element and all JavaScript inside one <script> element.",
     "Do not use external frameworks, build tools, package managers, API keys, paid services or remote scripts.",
     "Use semantic HTML, accessible contrast, keyboard-friendly controls, responsive mobile layouts and thoughtful empty/loading states.",
@@ -60,7 +61,7 @@ export async function onRequestPost({ request, env }) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemBrief }] },
             contents: workingContents,
-            generationConfig: { temperature: 0.55, maxOutputTokens: 8192 }
+            generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
           })
         });
         const data = await response.json().catch(() => ({}));
