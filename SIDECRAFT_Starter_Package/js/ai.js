@@ -28,6 +28,27 @@ document.addEventListener("DOMContentLoaded", () => {
   function closeMenu() { if (menu) menu.open = false; }
   function closeTools() { if (toolsMenu) toolsMenu.hidden = true; if (plus) plus.setAttribute("aria-expanded", "false"); }
   function setStarterVisible(visible) { if (starter) starter.hidden = !visible; }
+  function addResponseActions(node, text) {
+    const bar = document.createElement("div"); bar.className = "filex-response-actions";
+    const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; }
+      catch { copy.textContent = "Copy unavailable"; }
+      window.setTimeout(() => { copy.textContent = "Copy"; }, 1600);
+    });
+    const save = document.createElement("button"); save.type = "button"; save.textContent = "Save to memory";
+    save.addEventListener("click", () => {
+      const note = "Filex answer: " + text.slice(0, 470);
+      memories.unshift(note); memories = memories.slice(0, 100); saveMemories(); renderMemories();
+      save.textContent = "Saved"; save.disabled = true;
+    });
+    const follow = document.createElement("button"); follow.type = "button"; follow.textContent = "Explore further";
+    follow.addEventListener("click", () => {
+      input.value = "Take this further with a deeper explanation, practical examples, and the next useful steps: ";
+      input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    bar.append(copy, save, follow); node.append(bar);
+  }
   function renderHistory() {
     const list = $("chat-history-list"); if (!list) return; list.replaceChildren();
     if (!chats.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "No saved chats yet. Start a conversation."; list.append(p); return; }
