@@ -190,3 +190,38 @@ create index if not exists private_notes_created_by_idx on public.private_notes 
 create index if not exists site_projects_created_by_idx on public.site_projects (created_by);
 create index if not exists site_settings_updated_by_idx on public.site_settings (updated_by);
 create index if not exists useful_links_created_by_idx on public.useful_links (created_by);
+
+ 
+-- Account activity: mirror Supabase Auth's authoritative last successful sign-in timestamp.
+-- Members can read their own value; the existing profiles RLS lets admins read directory entries.
+alter table public.profiles
+  add column if not exists last_sign_in_at timestamptz;
+
+update public.profiles as p
+set last_sign_in_at = u.last_sign_in_at
+from auth.users as u
+where u.id = p.id
+  and p.last_sign_in_at is distinct from u.last_sign_in_at;
+
+create or replace function private.sync_profile_last_sign_in_from_auth()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.profiles
+  set last_sign_in_at = new.last_sign_in_at
+  where id = new.id;
+  return new;
+end;
+$$;
+
+revoke all on function private.sync_profile_last_sign_in_from_auth() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_last_sign_in_updated on auth.users;
+create trigger on_auth_user_last_sign_in_updated
+after update of last_sign_in_at on auth.users
+for each row
+when (old.last_sign_in_at is distinct from new.last_sign_in_at)
+execute procedure private.sync_profile_last_sign_in_from_auth();
