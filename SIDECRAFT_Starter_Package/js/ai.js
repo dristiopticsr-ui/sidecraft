@@ -3,6 +3,53 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = $("chat-form"), input = $("chat-input"), messages = $("chat-messages");
   const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu"), starter = $("filex-start-panel"), plus = $("filex-plus"), toolsMenu = $("filex-tools-menu"), depth = $("filex-answer-depth"), fileInput = $("filex-file-input"), attachTrigger = $("filex-attach-trigger"), attachmentState = $("filex-attachment-state");
   if (!form || !input || !messages || !send) return;
+
+  const depthTrigger = $("filex-depth-trigger"), depthMenu = $("filex-depth-menu"), depthCurrent = $("filex-depth-current");
+  const depthOptions = [...document.querySelectorAll(".filex-depth-option[data-depth]")];
+  const savedDepth = (() => { try { return localStorage.getItem("sidecraft.filex.depth.v1") || "standard"; } catch (_) { return "standard"; } })();
+  function setDepth(value, save = false) {
+    if (!depth || !["standard", "short", "long"].includes(value)) return;
+    depth.value = value;
+    const selected = depthOptions.find(option => option.dataset.depth === value);
+    if (depthCurrent && selected) depthCurrent.textContent = selected.querySelector("b")?.textContent || "Balanced";
+    depthOptions.forEach(option => {
+      const active = option.dataset.depth === value;
+      option.classList.toggle("selected", active);
+      option.setAttribute("aria-selected", String(active));
+    });
+    if (save) { try { localStorage.setItem("sidecraft.filex.depth.v1", value); } catch (_) {} }
+  }
+  function closeDepthMenu(returnFocus = false) {
+    if (!depthMenu || !depthTrigger) return;
+    depthMenu.hidden = true;
+    depthTrigger.setAttribute("aria-expanded", "false");
+    if (returnFocus) depthTrigger.focus();
+  }
+  if (depthTrigger && depthMenu && depth) {
+    setDepth(savedDepth);
+    depthTrigger.addEventListener("click", () => {
+      const opening = depthMenu.hidden;
+      depthMenu.hidden = !opening;
+      depthTrigger.setAttribute("aria-expanded", String(opening));
+      if (opening) depthOptions.find(option => option.dataset.depth === depth.value)?.focus();
+    });
+    depthOptions.forEach(option => option.addEventListener("click", () => {
+      setDepth(option.dataset.depth, true);
+      closeDepthMenu(true);
+    }));
+    depthTrigger.addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" && depthMenu.hidden) {
+        event.preventDefault(); depthMenu.hidden = false; depthTrigger.setAttribute("aria-expanded", "true");
+        depthOptions.find(option => option.dataset.depth === depth.value)?.focus();
+      }
+    });
+    depthMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape") { event.preventDefault(); closeDepthMenu(true); }
+    });
+    document.addEventListener("click", event => {
+      if (!depthMenu.hidden && !event.target.closest(".filex-depth-picker")) closeDepthMenu();
+    });
+  }
   const CHAT_KEY = "sidecraft.filex.chats.v1", MEMORY_KEY = "sidecraft.filex.memory.v1";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
   let chats = read(CHAT_KEY, []), memories = read(MEMORY_KEY, []), activeId = null, history = [], activeMode = "smart", activeAction = null, attachedText = "", attachedName = "";
