@@ -4,6 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.getElementById("account-status");
   const submit = document.getElementById("account-submit");
   const reset = document.getElementById("reset-password");
+  const googleButton = document.getElementById("google-signin");
+  const socialAuth = document.getElementById("social-auth");
+  const googleButtonMarkup = googleButton?.innerHTML || "";
   if (!form || !status || !submit) return;
 
   const mode = form.dataset.accountMode === "signup" ? "signup" : "signin";
@@ -19,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!window.supabase || !config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY) {
     status.textContent = "Account service is not configured yet. Please try again later.";
     submit.disabled = true;
+    if (googleButton) googleButton.disabled = true;
     return;
   }
 
@@ -37,6 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (/invalid login credentials/i.test(message)) return "Email or password is incorrect. Check both and try again.";
     if (/email not confirmed/i.test(message)) return "Your email is not confirmed yet. Use the button below to request a new confirmation email.";
     if (/password should be at least|weak password/i.test(message)) return "Choose a stronger password with at least 8 characters.";
+    if (/provider is not enabled|unsupported provider|google.*not enabled/i.test(message)) return "Google sign-in is not enabled yet. Complete the Google provider setup in Supabase Authentication settings.";
+    if (/redirect.*allow|invalid redirect url/i.test(message)) return "The Google sign-in redirect URL is not allowed yet. Add the SIDECRAFT login and register URLs to Supabase Auth URL Configuration.";
     return message;
   }
   function attachPasswordToggle(input) {
@@ -233,6 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ? "Email change confirmation processed. Open Manage account to check the active email. Complete any remaining confirmation requested by Supabase."
       : "You are already signed in as " + (user.email || "your account") + ". Your account is ready.";
     form.hidden = true;
+    if (socialAuth) socialAuth.hidden = true;
     const links = document.querySelector(".account-links");
     if (links) links.hidden = true;
     hideResend();
@@ -273,6 +280,32 @@ document.addEventListener("DOMContentLoaded", () => {
   client.auth.onAuthStateChange(event => {
     if (event === "PASSWORD_RECOVERY") showRecoveryForm();
   });
+
+  if (googleButton) {
+    googleButton.addEventListener("click", async () => {
+      if (googleButton.disabled) return;
+      googleButton.disabled = true;
+      googleButton.setAttribute("aria-busy", "true");
+      googleButton.innerHTML = '<span class="google-auth-spinner" aria-hidden="true"></span><span>Connecting to Google…</span>';
+      status.textContent = "Opening Google's secure sign-in page…";
+      try {
+        const { data, error } = await client.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: location.origin + location.pathname + "?oauth=google",
+            queryParams: { prompt: "select_account" }
+          }
+        });
+        if (error) throw error;
+        if (!data?.url) throw new Error("Google sign-in could not be started. Please try again.");
+      } catch (error) {
+        status.textContent = safeMessage(error);
+        googleButton.innerHTML = googleButtonMarkup;
+        googleButton.disabled = false;
+        googleButton.removeAttribute("aria-busy");
+      }
+    });
+  }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -360,11 +393,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const params = new URLSearchParams(location.search);
+  const oauthReturn = params.get("oauth") === "google";
   if (params.has("password-updated")) status.textContent = "Your password has been updated. Sign in with your new password.";
   else if (params.get("signedout") === "all") status.textContent = "You have requested sign out across all SIDECRAFT devices.";
   else if (params.has("signedout")) status.textContent = "You have signed out of this device.";
+  else if (oauthReturn && (params.has("error") || params.has("error_description"))) {
+    status.textContent = "Google sign-in was not completed: " + (params.get("error_description") || params.get("error") || "Please try again.");
+  } else if (oauthReturn) status.textContent = "Google sign-in complete. Opening your SIDECRAFT workspace…";
   client.auth.getSession().then(({ data, error }) => {
-    if (error || recoveryMode || !data?.session) return;
+    if (error || recoveryMode) return;
+    if (!data?.session) {
+      if (oauthReturn) status.textContent = "Google sign-in did not create a session. Check the Google provider and redirect URL setup, then try again.";
+      return;
+    }
+    if (oauthReturn) {
+      location.replace(mode === "signup" ? "/profile.html?welcome=1" : "/ai.html");
+      return;
+    }
     showSignedIn(data.session.user);
   }).catch(() => {});
 });
