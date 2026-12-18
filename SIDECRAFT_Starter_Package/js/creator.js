@@ -66,9 +66,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.text || data.complete === false) throw new Error(data.error || "Filex could not complete this result. Please try again.");
       result.textContent = data.text;
       output.dataset.result = data.text;
+      if (again) again.hidden = false;
     } catch (error) {
       result.textContent = error.name === "AbortError" ? "This is taking longer than expected. Please retry." : (error.message || "Creator Studio is temporarily unavailable. Please try again.");
       output.dataset.result = "";
+      if (again) again.hidden = false;
     } finally {
       window.clearTimeout(timeoutId);
       submit.disabled = false;
