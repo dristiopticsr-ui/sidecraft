@@ -424,3 +424,7 @@ body.sc-search-open{overflow:hidden}
 .admin-link-thumb{display:block;width:100%;max-width:100%;height:150px;object-fit:contain;object-position:left center;padding:7px;background:#f0f2ed;border:1px solid #e4e8e0;border-radius:8px;filter:none;opacity:1;image-rendering:auto}
 .admin-link-record{padding:13px!important;overflow:hidden}
 .admin-link-record .admin-record-meta{display:block;overflow-wrap:anywhere;line-height:1.6}
+
+
+/* Filex request recovery controls */
+.filex-retry{display:inline-flex;align-items:center;gap:7px;margin:10px 0 0;padding:8px 12px;border:1px solid #cfd6c7;border-radius:7px;background:#f2f4ee;color:#394333;font:600 11px Manrope,sans-serif;cursor:pointer}.filex-retry:hover{background:#e8ede3;border-color:#b8c4ae}.filex-retry:focus-visible{outline:2px solid #78866d;outline-offset:2px}
