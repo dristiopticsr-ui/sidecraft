@@ -1,4 +1,4 @@
-import {json} from "./_shared/ai.js";
+import {json} from "../_shared/ai.js";
 export async function onRequestGet({env}) {
   const base=env.SUPABASE_URL,anon=env.SUPABASE_ANON_KEY;
   if(!base||!anon) return json({error:"Workflow service is not configured."},503);
