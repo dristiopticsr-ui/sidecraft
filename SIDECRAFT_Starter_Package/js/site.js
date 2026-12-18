@@ -97,15 +97,63 @@ document.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", closeAccountMenu);
     return link;
   }
-  function renderAccountNavigation(user, isAdmin) {
+  function makeAccountAvatar(user, profile, compact = false) {
+    const avatar = document.createElement("span");
+    avatar.className = "sc-account-avatar" + (compact ? " sc-account-avatar-nav" : "");
+    avatar.setAttribute("aria-hidden", "true");
+
+    const showFallback = () => {
+      avatar.replaceChildren();
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.7");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("focusable", "false");
+      const head = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      head.setAttribute("cx", "12"); head.setAttribute("cy", "8"); head.setAttribute("r", "3.4");
+      const shoulders = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shoulders.setAttribute("d", "M5.1 20c.6-3.3 3.1-5.4 6.9-5.4s6.3 2.1 6.9 5.4");
+      svg.append(head, shoulders);
+      avatar.append(svg);
+    };
+
+    const rawUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || "";
+    let photoUrl = "";
+    try {
+      const parsed = new URL(String(rawUrl), location.origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") photoUrl = parsed.href;
+    } catch (_) { /* Use the standard person icon when the saved photo URL is invalid. */ }
+
+    if (photoUrl) {
+      const image = document.createElement("img");
+      image.src = photoUrl;
+      image.alt = "";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.onerror = showFallback;
+      avatar.append(image);
+    } else {
+      showFallback();
+    }
+    return avatar;
+  }
+
+  function renderAccountNavigation(user, isAdmin, profile = null) {
     accountIsSignedIn = Boolean(user);
     accountIsAdmin = Boolean(user && isAdmin);
     if (!accountNavGroup) return;
     accountNavGroup.querySelectorAll("a").forEach(link => link.remove());
     accountNavGroup.querySelectorAll("button").forEach(button => button.remove());
-    const cta = document.querySelector(".header .nav-cta");
+
     if (user) {
-      accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile", "◎"));
+      const manageLink = accountLink("Manage account", "/profile.html", "account-profile", "◎");
+      const oldIcon = manageLink.querySelector(".nav-icon");
+      if (oldIcon) oldIcon.replaceWith(makeAccountAvatar(user, profile, true));
+      accountNavGroup.append(manageLink);
+
       if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
       const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
       logout.addEventListener("click", async (event) => {
@@ -124,21 +172,29 @@ document.addEventListener("DOMContentLoaded", () => {
         location.replace("/login.html?signedout=1");
       });
       accountNavGroup.append(logout);
-      if (cta) {
-        cta.href = "/profile.html";
-        cta.textContent = "My account ↗";
-        cta.setAttribute("aria-label", "Manage your SIDECRAFT account");
-      }
     } else {
       accountNavGroup.append(
         accountLink("Sign in", "/login.html", "account-login", "↪"),
         accountLink("Create account", "/register.html", "account-register", "＋")
       );
-      if (cta) {
-        cta.href = "/login.html";
-        cta.textContent = "Sign in ↗";
-        cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
-      }
+    }
+
+    const cta = document.querySelector(".header .nav-cta");
+    if (cta) {
+      cta.href = user ? "/profile.html" : "/login.html";
+      cta.classList.add("sc-account-cta");
+      cta.replaceChildren(
+        makeAccountAvatar(user, profile, false),
+        document.createElement("span")
+      );
+      cta.children[1].textContent = user ? "Manage account" : "Sign in";
+      const arrow = document.createElement("span");
+      arrow.className = "sc-account-cta-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+      cta.append(arrow);
+      cta.setAttribute("aria-label", user ? "Manage your SIDECRAFT account" : "Sign in to SIDECRAFT");
+      cta.title = user ? "Open your account profile" : "Sign in to SIDECRAFT";
     }
     if (refreshGlobalSearch) refreshGlobalSearch();
   }
@@ -173,10 +229,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const user = session?.user || null;
       let isAdmin = false;
       if (user) {
-        const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+        const { data: profile } = await accountClient.from("profiles")
+          .select("is_admin,avatar_url,display_name")
+          .eq("id", user.id).maybeSingle();
         isAdmin = profile?.is_admin === true;
+        renderAccountNavigation(user, isAdmin, profile || null);
+        return;
       }
-      renderAccountNavigation(user, isAdmin);
+      renderAccountNavigation(null, false, null);
     };
     const { data, error } = await accountClient.auth.getSession();
     if (error) throw error;
@@ -212,6 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ["Login", "Sign in to your SIDECRAFT account", "/login.html", "Account"],
           ["Create account", "Create a new SIDECRAFT account", "/register.html", "Account"],
           ["Manage account", "Update your profile, email and password", "/profile.html", "Account"],
+          ["SideCraft Blox", "Play three 3D mini-games with offline bots and optional peer-to-peer rooms", "/blox", "Play"],
           ["Scratchpad", "Save quick notes locally in this browser and export them as Markdown or text", "/creative-tools.html?search=Scratchpad", "Productivity"],
           ["Admin Desk", "Open private website administration", "/admin.html", "Admin"],
           ["Filex AI", "Chat with memory and saved conversation history", "/ai.html", "AI"],

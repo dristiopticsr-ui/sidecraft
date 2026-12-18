@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SideCraft Blox Ultra — 3D Multiplayer &amp; Offline Game Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/blox-multiplayer.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a; color: #f8fafc;
+    }
+    #game-container { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+    #game-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    #game-canvas:active { cursor: grabbing; }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .glass-light {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .roblox-btn {
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
+    }
+    .roblox-btn:hover { filter: brightness(1.06); }
+    .roblox-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.38);
+    }
+    .game-card {
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    }
+    .scrollable { touch-action: pan-y; overflow-y: auto; }
+    #joystick-base {
+      width: 122px; height: 122px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(30,41,59,0.55) 0%, rgba(15,23,42,0.72) 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    #joystick-knob {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #cbd5e1 100%);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .toast-enter { animation: toastSlide 0.25s ease forwards; }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, -14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .bubble-label {
+      position: fixed;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .shine-badge {
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Floating 3D Nameplates & Speech Bubbles Layer -->
+  <div id="nameplates-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- ===================== LOBBY / HUB OVERLAY ===================== -->
+  <div id="lobby-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/55 backdrop-blur-[3px]">
+    <div class="w-full max-w-5xl max-h-[94vh] glass-light rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Top Header -->
+      <div class="px-4 sm:px-6 py-4 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg rotate-3 border border-white/25">
+            <div class="w-5 h-5 border-4 border-white rounded-sm -rotate-12"></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">SideCraft Blox</h1>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950">ULTRA 3D</span>
+            </div>
+            <p class="text-xs text-slate-300">Next-Gen Roblox-Style 3D Hub • Online Rooms &amp; Offline AI Bots</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="hub-mode-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            OFFLINE + BOTS
+          </span>
+          <button id="btn-blox-fullscreen" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 text-xs font-bold border border-sky-400/30">FULLSCREEN</button>
+          <button id="btn-gfx-toggle" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-400/30">
+            GFX: ULTRA
+          </button>
+          <button id="btn-open-mp" class="roblox-btn px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>Multiplayer Room</span>
+          </button>
+          <button id="btn-lobby-mute" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-white/10">
+            Sound: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="scrollable p-4 sm:p-6 flex-1 space-y-5">
+        <!-- Player Profile + Avatar Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-900/65 border border-white/10 rounded-2xl p-4">
+          <div class="lg:col-span-5 flex flex-col justify-center gap-2">
+            <label for="player-name-input" class="text-xs font-bold uppercase tracking-wider text-slate-400">Player Name</label>
+            <input id="player-name-input" type="text" maxlength="16" value="SideCrafter"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-950/85 border border-white/15 text-white font-semibold text-sm focus:outline-none focus:border-sky-400" />
+            <div class="flex items-center gap-3 text-xs text-slate-300 pt-1">
+              <span>🏆 Wins: <strong id="stat-wins" class="text-amber-300">0</strong></span>
+              <span>•</span>
+              <span>💰 Best Cash: <strong id="stat-cash" class="text-emerald-300">$0</strong></span>
+            </div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col justify-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Blox Avatar + 3D Hat Style</span>
+            <div id="avatar-presets" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 3 Supercharged Games Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-100">Choose Experience (3 Ultra Games)</h2>
+            <span class="text-xs text-slate-300">PBR Shadows • 3D Particles • Mobile &amp; PC</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Game 1: Steal a Blox -->
+            <div class="game-card rounded-2xl bg-slate-900/90 border border-white/15 overflow-hidden flex flex-col">
+              <div class="h-32 bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-4 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/40 text-white">🔥 HOT • RAID</span>
+                  <span class="text-xs font-bold text-white/95">Speed Pads + Pets</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black text-white drop-shadow">Steal a Blox</h3>
+                  <p class="text-xs text-white/95 font-medium">Raid bases, steal mythic Blox &amp; lock shield!</p>
+                </div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Grab glowing Mythic Blox pets from the neon plaza or steal them right out of rival bases! Use Speed Pads, Base Shield, and Tag Thieves.
+                </p>
+                <button data-play-game="steal" class="roblox-btn w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+                  PLAY STEAL A BLOX
+                </button>
+              </div>
+            </div>
+
+            <!-- Game 2: Mega Sky Obby -->
+            <div class="game-card rounded-2xl bg-slate-900/90 border border-white/15 overflow-hidden flex flex-col">
+              <div class="h-32 bg-gradient-to-br from-sky-400 via-cyan-500 to-indigo-600 p-4 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/40 text-white">⚡ PARKOUR</span>
+                  <span class="text-xs font-bold text-white/95">Bounce Pads + 12 Stg</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black text-white drop-shadow">Mega Sky Obby</h3>
+                  <p class="text-xs text-white/95 font-medium">Floating islands, bounce pads &amp; lava bars!</p>
+                </div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Race across sunlit floating sky islands with super-jump Bounce Pads, moving bridges, spinning lava bars, and 3D fireworks at the Trophy!
+                </p>
+                <button data-play-game="obby" class="roblox-btn w-full py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-sm">
+                  PLAY SKY OBBY
+                </button>
+              </div>
+            </div>
+
+            <!-- Game 3: Color Block Drop -->
+            <div class="game-card rounded-2xl bg-slate-900/90 border border-white/15 overflow-hidden flex flex-col">
+              <div class="h-32 bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-800 p-4 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-black/40 text-white">💥 SURVIVAL</span>
+                  <span class="text-xs font-bold text-white/95">Neon Arena</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black text-white drop-shadow">Color Block Drop</h3>
+                  <p class="text-xs text-white/95 font-medium">Shaking tiles drop into glowing lava!</p>
+                </div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Watch the neon color callout and dash onto the safe block before wrong tiles shake and plummet into the glowing lava pit below!
+                </p>
+                <button data-play-game="color" class="roblox-btn w-full py-2.5 rounded-xl bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 font-black text-sm">
+                  PLAY COLOR DROP
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Controls Tip -->
+        <div class="rounded-xl bg-slate-950/65 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+          <div><strong class="text-white">Desktop:</strong> WASD / Arrows Move • Space Jump • Shift Sprint • E Action/Shield • Drag Mouse Camera</div>
+          <div><strong class="text-white">Mobile / APK:</strong> Left Joystick • Jump / Action Buttons • Swipe Screen Camera</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MULTIPLAYER ROOM MODAL ===================== -->
+  <div id="mp-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg glass-light rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Online &amp; Local Multiplayer Setup</h2>
+          <p class="text-xs text-slate-400">Free-Tier Database Friendly (Ultra-Low Bandwidth Sync)</p>
+        </div>
+        <button id="btn-close-mp" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4 scrollable max-h-[78vh]">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-mode-offline" class="py-2.5 px-3 rounded-xl border text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200">
+            Offline Mode (AI Bots)
+          </button>
+          <button id="btn-mode-online" class="py-2.5 px-3 rounded-xl border text-xs font-bold bg-slate-800/80 border-white/15 text-slate-300">
+            Online Room (Peer-to-Peer)
+          </button>
+        </div>
+
+        <div id="mp-room-controls" class="space-y-3 hidden">
+          <div>
+            <label for="room-code-input" class="block text-xs font-bold text-slate-300 mb-1">Room Code (Share with friends or open 2nd tab)</label>
+            <div class="flex gap-2">
+              <input id="room-code-input" type="text" maxlength="10" value="SC-7K4P9D"
+                class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-sm uppercase" />
+              <button id="btn-gen-room" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-white/10">New</button>
+              <button id="btn-copy-room" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-white/10">Copy</button>
+            </div>
+          </div>
+
+          <div class="hidden rounded-xl bg-slate-950/70 border border-white/10 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-300">Optional: Firebase RTDB URL (Free Tier)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-200">Zero Server Needed</span>
+            </div>
+            <input id="firebase-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs text-white placeholder-slate-500" />
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Leave blank for instant <strong>Zero-DB Multi-Tab Local Multiplayer</strong>. Paste your Firebase RTDB URL on SideCraft for real internet multiplayer with compact delta sync.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <span id="mp-status-text" class="text-xs text-slate-300">Currently: Offline with 3 Smart AI Bots</span>
+          <button id="btn-apply-mp" class="roblox-btn px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs">
+            Save &amp; Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== IN-GAME HUD ===================== -->
+  <div id="hud-overlay" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Top Bar -->
+    <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+      <!-- Left Controls -->
+      <div class="flex items-center gap-2 pointer-events-auto flex-wrap">
+        <button id="btn-back-hub" class="glass roblox-btn px-3 py-1.5 rounded-xl text-xs font-extrabold text-white hover:bg-slate-800/90 flex items-center gap-1.5">
+          <span>◀ Hub</span>
+        </button>
+        <div class="glass px-3 py-1.5 rounded-xl flex items-center gap-2">
+          <span id="hud-game-title" class="text-xs sm:text-sm font-black text-sky-300">Steal a Blox</span>
+          <span class="text-slate-500">|</span>
+          <span id="hud-mode-badge" class="text-[11px] font-bold text-emerald-300">OFFLINE</span>
+        </div>
+        <button id="btn-hud-mute" class="glass px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800">🔊</button>
+        <button id="btn-reset-cam" class="glass px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800" title="Reset Camera">🎥</button>
+      </div>
+
+      <!-- Right Leaderboard -->
+      <div id="leaderboard-box" class="glass rounded-xl p-2.5 w-44 sm:w-52 pointer-events-auto">
+        <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-300 mb-1.5 pb-1 border-b border-white/10">
+          <span>Leaderboard</span>
+          <span id="hud-timer" class="text-amber-300 font-mono">02:00</span>
+        </div>
+        <div id="leaderboard-list" class="space-y-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Center Banner -->
+    <div id="center-banner" class="absolute top-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 pointer-events-none">
+      <div id="objective-pill" class="glass px-4 py-2 rounded-2xl text-center shadow-xl">
+        <div id="objective-main" class="text-sm sm:text-base font-black text-white">Grab Rare Blox &amp; Bring to Your Base!</div>
+        <div id="objective-sub" class="text-[11px] text-slate-300">Press E / Action to Lock Base Shield or Tag Thieves</div>
+      </div>
+      <div id="color-progress-wrap" class="hidden w-56 h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-white/20">
+        <div id="color-progress-bar" class="h-full bg-amber-400 transition-all duration-100" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Quick Emotes Strip -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-auto hidden sm:flex items-center gap-1.5 glass px-2.5 py-1.5 rounded-2xl">
+      <button data-emote="GG! 🔥" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">GG!</button>
+      <button data-emote="Catch me! 🏃" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Catch me!</button>
+      <button data-emote="My Blox! 💎" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">My Blox!</button>
+      <button data-emote="👋 Hi!" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">👋</button>
+      <button data-emote="😂" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">😂</button>
+    </div>
+
+    <!-- Touch / Mobile Controls -->
+    <div id="touch-controls" class="fixed inset-x-0 bottom-0 p-4 flex items-end justify-between pointer-events-none">
+      <div id="joystick-base" class="pointer-events-auto opacity-90">
+        <div id="joystick-knob"></div>
+      </div>
+      <div class="flex items-end gap-3 pointer-events-auto">
+        <button id="btn-touch-action" class="roblox-btn w-16 h-16 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 active:brightness-110 border-2 border-white/50 text-slate-950 font-black text-xs flex flex-col items-center justify-center shadow-lg">
+          <span id="action-btn-label">SHIELD</span>
+          <span class="text-[9px] font-bold opacity-80">[E]</span>
+        </button>
+        <button id="btn-touch-jump" class="roblox-btn w-20 h-20 rounded-full bg-gradient-to-b from-emerald-400 to-green-600 active:brightness-110 border-2 border-white/60 text-slate-950 font-black text-sm flex flex-col items-center justify-center shadow-lg">
+          <span>JUMP</span>
+          <span class="text-[10px] font-bold opacity-80">[SPACE]</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ROUND OVER MODAL ===================== -->
+  <div id="roundover-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md glass-light rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-5xl">🏆</div>
+      <h2 id="roundover-title" class="text-2xl font-black text-white">Round Complete!</h2>
+      <p id="roundover-desc" class="text-sm text-slate-300">Winner: SideCrafter</p>
+      <div id="roundover-scores" class="bg-slate-950/70 rounded-xl p-3 space-y-1.5 text-xs text-left"></div>
+      <div class="flex gap-3 pt-2">
+        <button id="btn-play-again" class="roblox-btn flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">Play Again</button>
+        <button id="btn-round-hub" class="roblox-btn flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">Game Hub</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ==================== STORAGE HELPERS ====================
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem('sidecraft_blox_v2');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { name: 'SideCrafter', avatarIdx: 0, wins: 0, bestCash: 0, ultraGfx: true };
+    }
+    function writeSave(data) {
+      try { localStorage.setItem('sidecraft_blox_v2', JSON.stringify(data)); } catch (e) {}
+    }
+
+    const saved = loadSave();
+
+    // ==================== WEB AUDIO SYNTH ====================
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, dur, type = 'sine', vol = 0.12, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      jump() { this.tone(290, 0.14, 'triangle', 0.14, 620); },
+      bounce() { this.tone(240, 0.24, 'sine', 0.16, 980); },
+      boost() { this.tone(420, 0.18, 'sawtooth', 0.09, 1100); },
+      coin() { this.tone(880, 0.08, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.13, 'sine', 0.12), 65); },
+      steal() { this.tone(520, 0.1, 'sawtooth', 0.1, 780); setTimeout(() => this.tone(780, 0.15, 'sawtooth', 0.1, 1080), 90); },
+      bonk() { this.tone(190, 0.18, 'square', 0.14, 65); },
+      shield() { this.tone(420, 0.25, 'sine', 0.12, 860); },
+      checkpoint() { this.tone(523, 0.09, 'triangle', 0.13); setTimeout(() => this.tone(659, 0.09, 'triangle', 0.13), 80); setTimeout(() => this.tone(784, 0.18, 'triangle', 0.15), 160); },
+      fall() { this.tone(320, 0.28, 'sawtooth', 0.11, 85); },
+      win() {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.14), i * 100));
+      }
+    };
+
+    // ==================== AVATAR PRESETS WITH 3D HATS ====================
+    const AVATARS = [
+      { name: 'Classic', head: '#facc15', torso: '#2563eb', legs: '#22c55e', arms: '#facc15', hat: 'cap',     hatColor: '#ef4444' },
+      { name: 'Crimson', head: '#fde68a', torso: '#dc2626', legs: '#1e293b', arms: '#ef4444', hat: 'crest',   hatColor: '#facc15' },
+      { name: 'Cyber',   head: '#e2e8f0', torso: '#06b6d4', legs: '#312e81', arms: '#38bdf8', hat: 'visor',   hatColor: '#22d3ee' },
+      { name: 'GoldPro', head: '#fef08a', torso: '#f59e0b', legs: '#78350f', arms: '#fbbf24', hat: 'crown',   hatColor: '#fde047' },
+      { name: 'Shadow',  head: '#cbd5e1', torso: '#1e1b4b', legs: '#0f172a', arms: '#4f46e5', hat: 'band',    hatColor: '#f43f5e' },
+      { name: 'Mint',    head: '#fed7aa', torso: '#10b981', legs: '#064e3b', arms: '#34d399', hat: 'sprout',  hatColor: '#4ade80' }
+    ];
+
+    // ==================== TOAST HELPER ====================
+    function showToast(msg, colorClass = 'bg-slate-900/95 border-sky-400/50 text-white') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold shadow-xl ${colorClass}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    // ==================== HIGH-DETAIL PROCEDURAL ROBLOX TEXTURES ====================
+    const texCache = {};
+    function makeStudTexture(hexColor, repeatX = 1, repeatY = 1) {
+      const key = `${hexColor}_${repeatX}_${repeatY}`;
+      if (texCache[key]) return texCache[key];
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hexColor;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle glossy top-left bevel & bottom-right shade
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0, 'rgba(255,255,255,0.12)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.14)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 252, 252);
+
+      // 4 crisp Roblox-style beveled studs
+      const pts = [[64, 64], [192, 64], [64, 192], [192, 192]];
+      pts.forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x + 3, y + 6, 34, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.24)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 33, 0, Math.PI * 2);
+        ctx.fillStyle = hexColor;
+        ctx.fill();
+
+        const sg = ctx.createRadialGradient(x - 10, y - 10, 4, x, y, 34);
+        sg.addColorStop(0, 'rgba(255,255,255,0.34)');
+        sg.addColorStop(0.65, 'rgba(255,255,255,0.0)');
+        sg.addColorStop(1, 'rgba(0,0,0,0.22)');
+        ctx.fillStyle = sg;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x - 4, y - 4, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.anisotropy = 4;
+      texCache[key] = tex;
+      return tex;
+    }
+
+    function makeFaceTexture(skinHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = skinHex;
+      ctx.fillRect(0, 0, 256, 256);
+      // Warm cheeks
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
+      ctx.beginPath(); ctx.arc(54, 146, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(202, 146, 20, 0, Math.PI * 2); ctx.fill();
+      // Expressive Roblox Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(84, 96, 16, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(172, 96, 16, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(90, 86, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(178, 86, 6, 0, Math.PI * 2); ctx.fill();
+      // Smile
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(128, 136, 48, 0.16 * Math.PI, 0.84 * Math.PI);
+      ctx.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    // ==================== 3D ULTRA ENGINE SETUP ====================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#38bdf8');
+    scene.fog = new THREE.FogExp2('#60c5ff', 0.0055);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 360);
+
+    // Gradient Sky Dome (ShaderMaterial)
+    const skyUniforms = {
+      topColor: { value: new THREE.Color('#0284c7') },
+      bottomColor: { value: new THREE.Color('#bae6fd') },
+      offset: { value: 24 },
+      exponent: { value: 0.65 }
+    };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(240, 24, 16),
+      new THREE.ShaderMaterial({
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vWorldPosition;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 topColor;
+          uniform vec3 bottomColor;
+          uniform float offset;
+          uniform float exponent;
+          varying vec3 vWorldPosition;
+          void main() {
+            float h = normalize(vWorldPosition + vec3(0.0, offset, 0.0)).y;
+            gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0)), 1.0);
+          }
+        `,
+        side: THREE.BackSide,
+        depthWrite: false
+      })
+    );
+    scene.add(skyDome);
+
+    // Glowing 3D Sun
+    const sunGroup = new THREE.Group();
+    const sunCore = new THREE.Mesh(
+      new THREE.SphereGeometry(8, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfff7cc })
+    );
+    const sunHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(12.5, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.25 })
+    );
+    sunGroup.add(sunCore, sunHalo);
+    sunGroup.position.set(70, 95, -90);
+    scene.add(sunGroup);
+
+    // Three-Point Cinematic Lighting
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e3a8a, 0.78);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    dirLight.position.set(42, 72, 36);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 210;
+    const sd = 64;
+    dirLight.shadow.camera.left = -sd;
+    dirLight.shadow.camera.right = sd;
+    dirLight.shadow.camera.top = sd;
+    dirLight.shadow.camera.bottom = -sd;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+    rimLight.position.set(-40, 28, -45);
+    scene.add(rimLight);
+
+    // Stylized Blocky Clouds
+    const cloudGroup = new THREE.Group();
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0, transparent: true, opacity: 0.92 });
+    for (let i = 0; i < 20; i++) {
+      const cg = new THREE.Group();
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(10, 2.4, 6), cloudMat);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(6, 2.8, 4.5), cloudMat);
+      b2.position.set(2.2, 1.6, 0.5);
+      const b3 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.0, 4), cloudMat);
+      b3.position.set(-3.2, 1.1, -0.5);
+      cg.add(b1, b2, b3);
+      cg.position.set((Math.random() - 0.5) * 190, 36 + Math.random() * 18, (Math.random() - 0.5) * 190);
+      cloudGroup.add(cg);
+    }
+    scene.add(cloudGroup);
+
+    let worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // ==================== 3D PARTICLE SYSTEM ====================
+    const particles = [];
+    const partGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
+
+    function spawnParticles(x, y, z, colorHex, count = 12, speed = 7) {
+      const maxC = state.ultraGfx ? count : Math.ceil(count * 0.45);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < maxC; i++) {
+        const m = new THREE.Mesh(partGeo, mat);
+        m.position.set(x, y, z);
+        worldGroup.add(m);
+        particles.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * speed * 2,
+          vy: Math.random() * speed + 2.5,
+          vz: (Math.random() - 0.5) * speed * 2,
+          life: 0.55 + Math.random() * 0.45,
+          maxLife: 1.0
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          worldGroup.remove(pt.mesh);
+          particles.splice(i, 1);
+          continue;
+        }
+        pt.vy -= 18 * dt;
+        pt.mesh.position.x += pt.vx * dt;
+        pt.mesh.position.y += pt.vy * dt;
+        pt.mesh.position.z += pt.vz * dt;
+        pt.mesh.rotation.x += dt * 6;
+        pt.mesh.rotation.y += dt * 5;
+        const s = Math.max(0.05, pt.life);
+        pt.mesh.scale.set(s, s, s);
+      }
+    }
+
+    // ==================== BLOCKY SCENERY HELPERS ====================
+    function addBlockyTree(x, y, z, scale = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9 * scale, 3.2 * scale, 0.9 * scale),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+      );
+      trunk.position.y = 1.6 * scale;
+      trunk.castShadow = true;
+      const leaves1 = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2 * scale, 2.2 * scale, 3.2 * scale),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 })
+      );
+      leaves1.position.y = 3.6 * scale;
+      leaves1.castShadow = true;
+      const leaves2 = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1 * scale, 1.6 * scale, 2.1 * scale),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.65 })
+      );
+      leaves2.position.y = 5.1 * scale;
+      leaves2.castShadow = true;
+      g.add(trunk, leaves1, leaves2);
+      g.position.set(x, y, z);
+      worldGroup.add(g);
+    }
+
+    function addFloatingIsland(x, y, z, w, d) {
+      const top = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 1.4, d),
+        new THREE.MeshStandardMaterial({ map: makeStudTexture('#22c55e', 2, 2), roughness: 0.6 })
+      );
+      top.position.set(x, y, z);
+      const under = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.72, 2.8, d * 0.72),
+        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 })
+      );
+      under.position.set(x, y - 2.1, z);
+      worldGroup.add(top, under);
+      addBlockyTree(x, y + 0.7, z, 0.85);
+    }
+
+    // ==================== BLOCKY AVATAR BUILDER WITH 3D HATS ====================
+    function createBloxCharacter(avatarColors, name) {
+      const root = new THREE.Group();
+
+      const headMatSide = new THREE.MeshStandardMaterial({ color: avatarColors.head, roughness: 0.35, metalness: 0.05 });
+      const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(avatarColors.head), roughness: 0.35, metalness: 0.05 });
+      const headMats = [headMatSide, headMatSide, headMatSide, headMatSide, faceMat, headMatSide];
+      const torsoMat = new THREE.MeshStandardMaterial({ color: avatarColors.torso, roughness: 0.4, metalness: 0.1 });
+      const armMat = new THREE.MeshStandardMaterial({ color: avatarColors.arms, roughness: 0.4, metalness: 0.08 });
+      const legMat = new THREE.MeshStandardMaterial({ color: avatarColors.legs, roughness: 0.5, metalness: 0.08 });
+
+      const legGeo = new THREE.BoxGeometry(0.46, 1.0, 0.48);
+      legGeo.translate(0, -0.5, 0);
+      const leftLeg = new THREE.Mesh(legGeo, legMat);
+      leftLeg.position.set(-0.25, 1.0, 0);
+      leftLeg.castShadow = true;
+      const rightLeg = new THREE.Mesh(legGeo, legMat);
+      rightLeg.position.set(0.25, 1.0, 0);
+      rightLeg.castShadow = true;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.06, 0.54), torsoMat);
+      torso.position.set(0, 1.52, 0);
+      torso.castShadow = true;
+
+      // Chest emblem stripe
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.24, 0.56),
+        new THREE.MeshStandardMaterial({ color: avatarColors.hatColor, emissive: avatarColors.hatColor, emissiveIntensity: 0.2, roughness: 0.3 })
+      );
+      stripe.position.set(0, 1.62, 0);
+
+      const armGeo = new THREE.BoxGeometry(0.42, 0.98, 0.46);
+      armGeo.translate(0, -0.45, 0);
+      const leftArm = new THREE.Mesh(armGeo, armMat);
+      leftArm.position.set(-0.74, 1.98, 0);
+      leftArm.castShadow = true;
+      const rightArm = new THREE.Mesh(armGeo, armMat);
+      rightArm.position.set(0.74, 1.98, 0);
+      rightArm.castShadow = true;
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), headMats);
+      head.position.set(0, 2.45, 0);
+      head.castShadow = true;
+
+      // 3D Accessory / Hat
+      const hatGroup = new THREE.Group();
+      hatGroup.position.set(0, 2.84, 0);
+      const hatMat = new THREE.MeshStandardMaterial({ color: avatarColors.hatColor, roughness: 0.28, metalness: 0.35 });
+      if (avatarColors.hat === 'crown') {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.72), hatMat);
+        hatGroup.add(base);
+        [-0.25, 0, 0.25].forEach((px) => {
+          const sp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.14), hatMat);
+          sp.position.set(px, 0.22, 0.28);
+          hatGroup.add(sp);
+        });
+      } else if (avatarColors.hat === 'visor') {
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.84, 0.24, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.65, roughness: 0.15, metalness: 0.7 })
+        );
+        visor.position.set(0, -0.32, 0.24);
+        hatGroup.add(visor);
+      } else if (avatarColors.hat === 'cap') {
+        const top = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.26, 0.82), hatMat);
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.46), hatMat);
+        brim.position.set(0, -0.08, 0.46);
+        hatGroup.add(top, brim);
+      } else if (avatarColors.hat === 'crest') {
+        const helm = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.22, 0.84), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.3 }));
+        const plume = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.88), hatMat);
+        plume.position.y = 0.22;
+        hatGroup.add(helm, plume);
+      } else if (avatarColors.hat === 'band') {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.16, 0.82), hatMat);
+        band.position.y = -0.18;
+        hatGroup.add(band);
+      } else {
+        const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.1), hatMat);
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.22), hatMat);
+        leaf.position.set(0.16, 0.16, 0);
+        hatGroup.add(stem, leaf);
+      }
+
+      const carrySlot = new THREE.Group();
+      carrySlot.position.set(0, 3.45, 0);
+
+      root.add(leftLeg, rightLeg, torso, stripe, leftArm, rightArm, head, hatGroup, carrySlot);
+      root.userData = { leftLeg, rightLeg, leftArm, rightArm, head, torso, carrySlot, name };
+      return root;
+    }
+
+    function animateBloxCharacter(charObj, speed, onGround, isCarrying, dt) {
+      const u = charObj.mesh.userData;
+      if (!onGround) {
+        u.leftLeg.rotation.x = 0.48;
+        u.rightLeg.rotation.x = -0.38;
+        u.leftArm.rotation.x = -2.3;
+        u.rightArm.rotation.x = -2.3;
+        return;
+      }
+      if (speed > 0.35) {
+        charObj.walkCycle = (charObj.walkCycle || 0) + dt * (5.5 + speed * 0.75);
+        const swing = Math.sin(charObj.walkCycle) * 0.82;
+        u.leftLeg.rotation.x = swing;
+        u.rightLeg.rotation.x = -swing;
+        if (isCarrying) {
+          u.leftArm.rotation.x = -2.8;
+          u.rightArm.rotation.x = -2.8;
+        } else {
+          u.leftArm.rotation.x = -swing * 0.88;
+          u.rightArm.rotation.x = swing * 0.88;
+        }
+      } else {
+        u.leftLeg.rotation.x *= 0.8;
+        u.rightLeg.rotation.x *= 0.8;
+        if (isCarrying) {
+          u.leftArm.rotation.x = -2.8;
+          u.rightArm.rotation.x = -2.8;
+        } else {
+          u.leftArm.rotation.x *= 0.8;
+          u.rightArm.rotation.x *= 0.8;
+        }
+      }
+    }
+
+    // ==================== GAME STATE ====================
+    const state = {
+      screen: 'lobby',
+      gameType: null,
+      mpMode: 'offline',
+      roomCode: 'SC-7K4P9D',
+      firebaseUrl: '',
+      ultraGfx: saved.ultraGfx !== false,
+      myId: 'p_' + Math.random().toString(36).slice(2, 8),
+      playerName: saved.name || 'SideCrafter',
+      avatarIdx: saved.avatarIdx || 0,
+      wins: saved.wins || 0,
+      bestCash: saved.bestCash || 0,
+      roundActive: false,
+      roundTimer: 120,
+      platforms: [],
+      pads: [], // speed pads & bounce pads
+      hazards: [],
+      players: [],
+      remoteMap: {},
+      steal: { bases: [], items: [], spawnTimer: 0 },
+      obby: { checkpoints: [], finishPos: null, totalStages: 12 },
+      color: { tiles: [], phase: 'choose', targetColor: null, phaseTimer: 3.5, roundNum: 1, lavaMesh: null },
+      cameraYaw: 0,
+      cameraPitch: 0.4,
+      cameraDist: 12.5,
+      keys: {},
+      joy: { active: false, dx: 0, dy: 0 },
+      bc: null,
+      lastNetSend: 0,
+      fbPollHandle: null
+    };
+
+    function applyGraphicsQuality() {
+      renderer.setPixelRatio(state.ultraGfx ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+      renderer.shadowMap.enabled = state.ultraGfx;
+      dirLight.castShadow = state.ultraGfx;
+      document.getElementById('btn-gfx-toggle').textContent = state.ultraGfx ? 'GFX: ULTRA' : 'GFX: SMOOTH';
+    }
+    function resizeRenderer() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+
+    function disconnectMultiplayer() {
+      if (window.SideCraftBloxNet) window.SideCraftBloxNet.leave();
+      state.remoteMap = {};
+    }
+
+    async function connectMultiplayer() {
+      disconnectMultiplayer();
+      if (state.mpMode !== 'room') return;
+
+      const net = window.SideCraftBloxNet;
+      if (!net || !navigator.onLine) {
+        state.mpMode = 'offline';
+        document.getElementById('hub-mode-pill').textContent = 'OFFLINE + BOTS';
+        showToast('Online unavailable. Offline AI mode started.', 'bg-emerald-900/95 border-emerald-400 text-white');
+        return;
+      }
+
+      state.myId = net.playerId;
+      net.setHandlers({
+        onState: (message) => {
+          if (message && message.id !== state.myId && message.gameType === state.gameType) {
+            upsertRemotePlayer(message);
+          }
+        },
+        onLeave: removeRemotePlayer,
+        onStatus: (status) => {
+          const statusText = document.getElementById('mp-status-text');
+          if (statusText && status === 'connected') statusText.textContent = 'Connected • Peer-to-peer room';
+        }
+      });
+
+      try {
+        const result = await net.createOrJoin(state.roomCode);
+        document.getElementById('hub-mode-pill').textContent = 'ONLINE ROOM: ' + state.roomCode;
+        showToast(
+          result.role === 'host' ? 'Room created. Share the code!' : 'Joined room successfully!',
+          'bg-indigo-900/95 border-indigo-400 text-white'
+        );
+      } catch (error) {
+        net.leave();
+        state.mpMode = 'offline';
+        document.getElementById('hub-mode-pill').textContent = 'OFFLINE + BOTS';
+        const statusText = document.getElementById('mp-status-text');
+        if (statusText) statusText.textContent = 'Online unavailable • Offline AI Bots';
+        showToast('Online connection failed. Switched to Offline AI Bots.', 'bg-emerald-900/95 border-emerald-400 text-white');
+      }
+    }
+
+    function sendNetworkState(localPlayer) {
+      const net = window.SideCraftBloxNet;
+      if (state.mpMode !== 'room' || !localPlayer || !net?.connected) return;
+      const now = performance.now();
+      if (now - state.lastNetSend < 125) return;
+      state.lastNetSend = now;
+      net.send({
+        type: 'state',
+        id: state.myId,
+        gameType: state.gameType,
+        name: localPlayer.name,
+        avatarIdx: localPlayer.avatarIdx,
+        x: Number(localPlayer.x.toFixed(2)),
+        y: Number(localPlayer.y.toFixed(2)),
+        z: Number(localPlayer.z.toFixed(2)),
+        yaw: Number(localPlayer.yaw.toFixed(2)),
+        score: Math.floor(localPlayer.score),
+        emote: localPlayer.emoteTimer > 0 ? localPlayer.emote : ''
+      });
+    }
+
+    function upsertRemotePlayer(msg) {
+      let rp = state.remoteMap[msg.id];
+      if (!rp) {
+        const mesh = createBloxCharacter(AVATARS[msg.avatarIdx % AVATARS.length], msg.name);
+        worldGroup.add(mesh);
+        rp = {
+          id: msg.id, name: msg.name, isLocal: false, isBot: false, isRemote: true,
+          avatarIdx: msg.avatarIdx || 0, mesh,
+          x: msg.x, y: msg.y, z: msg.z, tx: msg.x, ty: msg.y, tz: msg.z,
+          vx: 0, vy: 0, vz: 0, yaw: msg.yaw || 0, tyaw: msg.yaw || 0,
+          onGround: true, score: msg.score || 0, cash: msg.score || 0,
+          stage: msg.score || 1, alive: true, emote: '', emoteTimer: 0, lastSeen: performance.now()
+        };
+        state.remoteMap[msg.id] = rp;
+        state.players.push(rp);
+        showToast(`${msg.name} joined room ${state.roomCode}!`, 'bg-indigo-900/95 border-indigo-400 text-white');
+      } else {
+        rp.tx = msg.x; rp.ty = msg.y; rp.tz = msg.z; rp.tyaw = msg.yaw || 0;
+        rp.score = msg.score || 0; rp.cash = msg.score || 0; rp.stage = msg.score || 1;
+        rp.lastSeen = performance.now();
+        if (msg.emote && msg.emote !== rp.emote) { rp.emote = msg.emote; rp.emoteTimer = 2.6; }
+      }
+    }
+
+    function removeRemotePlayer(id) {
+      const rp = state.remoteMap[id];
+      if (!rp) return;
+      worldGroup.remove(rp.mesh);
+      state.players = state.players.filter((p) => p.id !== id);
+      delete state.remoteMap[id];
+    }
+
+    // ==================== WORLD CLEAR & HELPERS ====================
+    function clearWorld() {
+      scene.remove(worldGroup);
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+      particles.length = 0;
+      state.platforms = [];
+      state.pads = [];
+      state.hazards = [];
+      state.players = [];
+      state.remoteMap = {};
+      state.steal = { bases: [], items: [], spawnTimer: 0 };
+      state.obby = { checkpoints: [], finishPos: null, totalStages: 12 };
+      state.color = { tiles: [], phase: 'choose', targetColor: null, phaseTimer: 3.5, roundNum: 1, lavaMesh: null };
+      document.getElementById('nameplates-layer').innerHTML = '';
+    }
+
+    function addPlatform(x, y, z, w, h, d, hexColor, opts = {}) {
+      const tex = makeStudTexture(hexColor, Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(d / 3)));
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: opts.roughness !== undefined ? opts.roughness : 0.45,
+        metalness: opts.metalness !== undefined ? opts.metalness : 0.08
+      });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.receiveShadow = true;
+      mesh.castShadow = !!opts.castShadow;
+      worldGroup.add(mesh);
+      const plat = {
+        mesh, x, y, z, w, h, d,
+        baseX: x, baseY: y, baseZ: z,
+        moveAxis: opts.moveAxis || null,
+        moveAmp: opts.moveAmp || 0,
+        moveSpeed: opts.moveSpeed || 1.5,
+        movePhase: opts.movePhase || 0,
+        active: true,
+        falling: false,
+        fallVel: 0,
+        colorKey: opts.colorKey || null
+      };
+      state.platforms.push(plat);
+      return plat;
+    }
+
+    function addActionPad(x, y, z, type) {
+      const isBounce = type === 'bounce';
+      const col = isBounce ? 0x22d3ee : 0xfacc15;
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.25, 2.6),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.65, roughness: 0.2, metalness: 0.5 })
+      );
+      mesh.position.set(x, y, z);
+      worldGroup.add(mesh);
+      state.pads.push({ x, y, z, type, mesh });
+    }
+
+    function spawnLocalAndBots(spawnPoints, botNames) {
+      const sp0 = spawnPoints[0];
+      const localMesh = createBloxCharacter(AVATARS[state.avatarIdx], state.playerName);
+      localMesh.position.set(sp0.x, sp0.y, sp0.z);
+      worldGroup.add(localMesh);
+      const localP = {
+        id: state.myId, name: state.playerName, isLocal: true, isBot: false,
+        avatarIdx: state.avatarIdx, mesh: localMesh,
+        x: sp0.x, y: sp0.y, z: sp0.z, vx: 0, vy: 0, vz: 0, yaw: 0,
+        onGround: false, boostTimer: 0, score: 0, cash: 0, stage: 1, alive: true,
+        carrying: null, shieldTimer: 0, shieldCooldown: 0,
+        emote: '', emoteTimer: 0, baseIdx: 0, spawnPos: { ...sp0 }
+      };
+      state.players.push(localP);
+
+      const botCount = state.mpMode === 'offline' ? 3 : 0;
+      for (let i = 0; i < botCount; i++) {
+        const sp = spawnPoints[(i + 1) % spawnPoints.length];
+        const aIdx = (state.avatarIdx + i + 1) % AVATARS.length;
+        const bName = botNames[i % botNames.length];
+        const bMesh = createBloxCharacter(AVATARS[aIdx], bName);
+        bMesh.position.set(sp.x, sp.y, sp.z);
+        worldGroup.add(bMesh);
+        state.players.push({
+          id: 'bot_' + i, name: bName, isLocal: false, isBot: true,
+          avatarIdx: aIdx, mesh: bMesh,
+          x: sp.x, y: sp.y, z: sp.z, vx: 0, vy: 0, vz: 0, yaw: 0,
+          onGround: false, boostTimer: 0, score: 0, cash: 0, stage: 1, alive: true,
+          carrying: null, shieldTimer: 0, shieldCooldown: 0,
+          emote: '', emoteTimer: 0, baseIdx: i + 1, spawnPos: { ...sp },
+          aiTimer: Math.random() * 1.5
+        });
+      }
+      return localP;
+    }
+
+    // ==================== GAME 1: STEAL A BLOX (ULTRA) ====================
+    const RARE_BLOX_TYPES = [
+      { name: 'Emerald Cube', color: 0x10b981, rate: 10, value: 30 },
+      { name: 'Ruby Brain',   color: 0xf43f5e, rate: 16, value: 50 },
+      { name: 'Golden Duck',  color: 0xfacc15, rate: 24, value: 85 },
+      { name: 'Mythic Crown', color: 0xa855f7, rate: 36, value: 120 }
+    ];
+
+    function buildStealGame() {
+      skyUniforms.topColor.value.set('#0284c7');
+      skyUniforms.bottomColor.value.set('#bae6fd');
+      scene.fog = new THREE.FogExp2('#93c5fd', 0.005);
+      sunGroup.visible = true;
+
+      // Glowing Ocean Ring below island
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(260, 260),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.45 })
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.y = -3.2;
+      worldGroup.add(water);
+
+      // Main Arena Baseplate with border trim
+      addPlatform(0, -0.5, 0, 58, 1.4, 58, '#4ade80');
+      addPlatform(0, 0.22, 0, 15, 0.35, 15, '#1e293b', { roughness: 0.3, metalness: 0.3 });
+      addPlatform(0, 0.42, 0, 9, 0.22, 9, '#f59e0b', { roughness: 0.25, metalness: 0.45 });
+
+      // Decorative Trees on Arena Edges + Surrounding Islands
+      [[-25, 0, 0], [25, 0, 0], [0, 0, -25], [0, 0, 25]].forEach(([tx, ty, tz]) => addBlockyTree(tx, ty + 0.2, tz, 1.0));
+      addFloatingIsland(-42, 3, -36, 12, 12);
+      addFloatingIsland(44, 5, -34, 14, 14);
+      addFloatingIsland(40, 2, 42, 11, 11);
+
+      // 4 Speed Boost Pads around Center Plaza
+      [[0, 0.4, 10.5], [0, 0.4, -10.5], [10.5, 0.4, 0], [-10.5, 0.4, 0]].forEach(([px, py, pz]) => addActionPad(px, py, pz, 'speed'));
+
+      // 4 Colored Corner Bases with Neon Arches
+      const baseConfigs = [
+        { x: -18, z: 18,  color: '#2563eb', hex: 0x3b82f6 },
+        { x: 18,  z: 18,  color: '#ef4444', hex: 0xf43f5e },
+        { x: 18,  z: -18, color: '#eab308', hex: 0xfacc15 },
+        { x: -18, z: -18, color: '#a855f7', hex: 0xc084fc }
+      ];
+
+      baseConfigs.forEach((bc, idx) => {
+        addPlatform(bc.x, 0.22, bc.z, 11.4, 0.45, 11.4, bc.color, { roughness: 0.35, metalness: 0.2 });
+        const pillarMat = new THREE.MeshStandardMaterial({ color: bc.hex, roughness: 0.3, metalness: 0.4 });
+        const neonMat = new THREE.MeshStandardMaterial({ color: bc.hex, emissive: bc.hex, emissiveIntensity: 0.8 });
+        const frontZ = bc.z + (bc.z > 0 ? -4.8 : 4.8);
+        [-4.8, 4.8].forEach((ox) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 5.4, 1.1), pillarMat);
+          p.position.set(bc.x + ox, 2.7, frontZ);
+          p.castShadow = true;
+          worldGroup.add(p);
+        });
+        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.9, 1.1), neonMat);
+        topBeam.position.set(bc.x, 5.5, frontZ);
+        worldGroup.add(topBeam);
+
+        const shieldMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(11.8, 6.4, 11.8),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5, transparent: true, opacity: 0.3, roughness: 0.1 })
+        );
+        shieldMesh.position.set(bc.x, 3.3, bc.z);
+        shieldMesh.visible = false;
+        worldGroup.add(shieldMesh);
+
+        state.steal.bases.push({ idx, x: bc.x, z: bc.z, color: bc.color, shieldMesh, lockedTimer: 0 });
+      });
+
+      const spawns = baseConfigs.map((b) => ({ x: b.x, y: 1.8, z: b.z + (b.z > 0 ? -2.5 : 2.5) }));
+      spawnLocalAndBots(spawns, ['BloxBandit', 'NoobKing', 'ShadowRaider']);
+
+      for (let i = 0; i < 6; i++) spawnRareBlox();
+
+      state.roundTimer = 110;
+      state.roundActive = true;
+      document.getElementById('hud-game-title').textContent = 'Steal a Blox';
+      document.getElementById('objective-main').textContent = 'Grab Mythic Blox & Raid Rival Bases!';
+      document.getElementById('objective-sub').textContent = 'First to $600 wins • Hit Yellow Speed Pads • [E] Shield / Tag';
+      document.getElementById('action-btn-label').textContent = 'SHIELD';
+      document.getElementById('color-progress-wrap').classList.add('hidden');
+    }
+
+    function spawnRareBlox() {
+      if (state.steal.items.length >= 12) return;
+      const t = RARE_BLOX_TYPES[Math.floor(Math.random() * RARE_BLOX_TYPES.length)];
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 1.1, 1.1),
+        new THREE.MeshStandardMaterial({ color: t.color, emissive: t.color, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.45 })
+      );
+      body.castShadow = true;
+      const crown = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.42),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: t.color, emissiveIntensity: 0.6, roughness: 0.1, metalness: 0.8 })
+      );
+      crown.position.y = 0.95;
+      group.add(body, crown);
+
+      const angle = Math.random() * Math.PI * 2;
+      const rad = 1.4 + Math.random() * 4.2;
+      const x = Math.cos(angle) * rad;
+      const z = Math.sin(angle) * rad;
+      group.position.set(x, 1.3, z);
+      worldGroup.add(group);
+      spawnParticles(x, 1.4, z, t.color, 8, 5);
+
+      state.steal.items.push({
+        id: 'itm_' + Math.random().toString(36).slice(2, 7),
+        type: t, mesh: group, x, y: 1.3, z,
+        holderId: null, baseIdx: null, bobOffset: Math.random() * 6
+      });
+    }
+
+    function updateStealGame(dt) {
+      state.steal.spawnTimer += dt;
+      if (state.steal.spawnTimer > 5.0) {
+        state.steal.spawnTimer = 0;
+        spawnRareBlox();
+      }
+
+      state.steal.bases.forEach((b) => {
+        if (b.lockedTimer > 0) {
+          b.lockedTimer = Math.max(0, b.lockedTimer - dt);
+          b.shieldMesh.visible = b.lockedTimer > 0;
+        }
+        const owner = state.players.find((p) => p.baseIdx === b.idx);
+        if (owner) {
+          const baseItems = state.steal.items.filter((it) => it.baseIdx === b.idx && !it.holderId);
+          let incomePerSec = 0;
+          baseItems.forEach((it) => { incomePerSec += it.type.rate; });
+          owner.cash += incomePerSec * dt;
+          owner.score = Math.floor(owner.cash);
+          if (owner.cash >= 600 && state.roundActive) {
+            spawnParticles(owner.x, owner.y + 2, owner.z, 0xfacc15, 28, 12);
+            finishRound(`${owner.name} reached $600 Cash!`, owner);
+          }
+        }
+      });
+
+      const timeSec = performance.now() * 0.003;
+      state.steal.items.forEach((it) => {
+        if (it.holderId) {
+          const holder = state.players.find((p) => p.id === it.holderId);
+          if (!holder) { it.holderId = null; }
+          else {
+            it.x = holder.x; it.y = holder.y + 3.55; it.z = holder.z;
+            it.mesh.position.set(it.x, it.y, it.z);
+            it.mesh.rotation.y += dt * 3.5;
+            const home = state.steal.bases[holder.baseIdx];
+            if (home && Math.abs(holder.x - home.x) < 5.2 && Math.abs(holder.z - home.z) < 5.2) {
+              const slotCount = state.steal.items.filter((o) => o.baseIdx === home.idx && !o.holderId).length;
+              const col = slotCount % 3;
+              const row = Math.floor(slotCount / 3);
+              it.holderId = null;
+              it.baseIdx = home.idx;
+              it.x = home.x - 3 + col * 3;
+              it.z = home.z - 3 + row * 3;
+              it.y = 1.3;
+              holder.carrying = null;
+              holder.cash += it.type.value;
+              spawnParticles(it.x, it.y + 0.5, it.z, 0xfacc15, 16, 8);
+              if (holder.isLocal) {
+                SFX.coin();
+                showToast(`Banked ${it.type.name}! +$${it.type.value} (+$${it.type.rate}/s)`, 'bg-emerald-900/95 border-emerald-400 text-white');
+              }
+            }
+          }
+          return;
+        }
+
+        it.mesh.position.set(it.x, it.y + Math.sin(timeSec + it.bobOffset) * 0.24, it.z);
+        it.mesh.rotation.y += dt * 2.0;
+
+        state.players.forEach((p) => {
+          if (p.carrying || p.isRemote) return;
+          if (it.baseIdx === p.baseIdx) return;
+          if (it.baseIdx !== null) {
+            const rivalBase = state.steal.bases[it.baseIdx];
+            if (rivalBase && rivalBase.lockedTimer > 0) return;
+          }
+          const dist = Math.hypot(p.x - it.x, p.z - it.z);
+          if (dist < 2.0 && Math.abs(p.y - it.y) < 2.4) {
+            const wasStolen = it.baseIdx !== null;
+            it.holderId = p.id;
+            it.baseIdx = null;
+            p.carrying = it;
+            spawnParticles(it.x, it.y, it.z, it.type.color, 12, 6);
+            if (p.isLocal) {
+              SFX.steal();
+              showToast(wasStolen ? `STOLE ${it.type.name} from rival base! Run home!` : `Picked up ${it.type.name}! Bring to your base!`,
+                wasStolen ? 'bg-amber-900/95 border-amber-400 text-white' : 'bg-sky-900/95 border-sky-400 text-white');
+            }
+          }
+        });
+      });
+
+      const lp = state.players.find((p) => p.isLocal);
+      if (lp) {
+        if (lp.shieldCooldown > 0) lp.shieldCooldown = Math.max(0, lp.shieldCooldown - dt);
+        const myBase = state.steal.bases[lp.baseIdx];
+        const btnLbl = document.getElementById('action-btn-label');
+        if (myBase && myBase.lockedTimer > 0) btnLbl.textContent = `${Math.ceil(myBase.lockedTimer)}s`;
+        else if (lp.shieldCooldown > 0) btnLbl.textContent = `CD ${Math.ceil(lp.shieldCooldown)}`;
+        else btnLbl.textContent = 'SHIELD';
+      }
+    }
+
+    function triggerStealAction(p) {
+      let tagged = false;
+      state.players.forEach((other) => {
+        if (other.id === p.id || !other.carrying) return;
+        if (Math.hypot(p.x - other.x, p.z - other.z) < 3.8) {
+          const dropped = other.carrying;
+          dropped.holderId = null; dropped.baseIdx = null;
+          dropped.x = other.x; dropped.z = other.z; dropped.y = 1.3;
+          other.carrying = null; other.vy = 8;
+          spawnParticles(other.x, other.y + 1.5, other.z, 0xf43f5e, 16, 8);
+          tagged = true;
+          if (p.isLocal) {
+            SFX.bonk();
+            showToast(`Tagged ${other.name}! They dropped ${dropped.type.name}!`, 'bg-rose-900/95 border-rose-400 text-white');
+          }
+        }
+      });
+      if (tagged) return;
+
+      const myBase = state.steal.bases[p.baseIdx];
+      if (myBase && p.shieldCooldown <= 0 && myBase.lockedTimer <= 0) {
+        myBase.lockedTimer = 11;
+        p.shieldCooldown = 20;
+        myBase.shieldMesh.visible = true;
+        spawnParticles(myBase.x, 2, myBase.z, 0x38bdf8, 18, 9);
+        if (p.isLocal) {
+          SFX.shield();
+          showToast('Base Shield LOCKED for 11s! Rivals cannot steal!', 'bg-sky-900/95 border-sky-400 text-white');
+        }
+      } else if (p.isLocal) {
+        showToast('Shield recharging! Get close to thieves to tag them.', 'bg-slate-900/95 border-slate-500 text-slate-200');
+      }
+    }
+
+    // ==================== GAME 2: MEGA SKY OBBY (ULTRA) ====================
+    function buildObbyGame() {
+      skyUniforms.topColor.value.set('#0369a1');
+      skyUniforms.bottomColor.value.set('#e0f2fe');
+      scene.fog = new THREE.FogExp2('#7dd3fc', 0.0045);
+      sunGroup.visible = true;
+
+      const colors = ['#22c55e', '#facc15', '#f97316', '#ec4899', '#8b5cf6', '#06b6d4'];
+      addPlatform(0, 0, 0, 11, 1.3, 11, '#22c55e', { castShadow: true });
+      addBlockyTree(-4, 0.65, 3.8, 0.75);
+      addBlockyTree(4, 0.65, 3.8, 0.75);
+      state.obby.checkpoints.push({ stage: 1, x: 0, y: 1.8, z: 0 });
+
+      // Scenic floating islands along the course
+      addFloatingIsland(-18, 2, -18, 9, 9);
+      addFloatingIsland(18, 6, -42, 10, 10);
+      addFloatingIsland(-20, 10, -68, 11, 11);
+
+      let curZ = -8.2;
+      let curY = 0.7;
+      let curX = 0;
+
+      for (let s = 2; s <= 12; s++) {
+        const col = colors[s % colors.length];
+        if (s === 4 || s === 8) {
+          addPlatform(curX, curY, curZ, 4.6, 0.9, 4.6, col, {
+            castShadow: true, moveAxis: 'x', moveAmp: 3.8, moveSpeed: 1.75, movePhase: s
+          });
+          curZ -= 7.4; curY += 0.8;
+        } else if (s === 6 || s === 10) {
+          addPlatform(curX, curY, curZ, 7.8, 1.0, 7.8, col, { castShadow: true });
+          const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(7.0, 0.55, 0.55),
+            new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.85, roughness: 0.2 })
+          );
+          bar.position.set(curX, curY + 1.05, curZ);
+          worldGroup.add(bar);
+          state.hazards.push({ mesh: bar, x: curX, y: curY + 1.05, z: curZ, radius: 3.5, rotSpeed: s === 10 ? 2.1 : 1.5 });
+          curZ -= 8.5; curY += 0.9;
+        } else if (s === 12) {
+          addPlatform(curX, curY, curZ, 11, 1.3, 11, '#facc15', { castShadow: true, metalness: 0.4, roughness: 0.25 });
+          const trophy = new THREE.Mesh(
+            new THREE.OctahedronGeometry(1.6),
+            new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xeab308, emissiveIntensity: 0.7, metalness: 0.85, roughness: 0.15 })
+          );
+          trophy.position.set(curX, curY + 2.8, curZ);
+          worldGroup.add(trophy);
+          state.obby.finishPos = { x: curX, y: curY + 1.5, z: curZ, mesh: trophy };
+        } else {
+          curX = (s % 2 === 0 ? 1 : -1) * 2.2;
+          addPlatform(curX, curY, curZ, 5.4, 1.0, 5.4, col, { castShadow: true });
+          if (s === 2 || s === 9) {
+            // Super Bounce Pad!
+            addActionPad(curX, curY + 0.62, curZ, 'bounce');
+            curY += 1.6;
+          } else if (s % 2 === 1) {
+            const pad = new THREE.Mesh(
+              new THREE.BoxGeometry(2.6, 0.25, 2.6),
+              new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0ea5e9, emissiveIntensity: 0.7 })
+            );
+            pad.position.set(curX, curY + 0.62, curZ);
+            worldGroup.add(pad);
+            state.obby.checkpoints.push({ stage: s, x: curX, y: curY + 1.8, z: curZ, pad });
+          }
+          curZ -= 7.0; curY += 0.8;
+        }
+      }
+
+      const spawns = [
+        { x: 0, y: 1.8, z: 1.5 }, { x: -2.6, y: 1.8, z: 1.5 },
+        { x: 2.6, y: 1.8, z: 1.5 }, { x: 0, y: 1.8, z: 3.2 }
+      ];
+      spawnLocalAndBots(spawns, ['ParkourPro', 'SkyJumper', 'ObbyNinja']);
+
+      state.roundTimer = 120;
+      state.roundActive = true;
+      document.getElementById('hud-game-title').textContent = 'Mega Sky Obby';
+      document.getElementById('objective-main').textContent = 'Climb to Stage 12 Golden Trophy!';
+      document.getElementById('objective-sub').textContent = 'Use Cyan Bounce Pads • Touch glowing checkpoints';
+      document.getElementById('action-btn-label').textContent = 'DASH';
+      document.getElementById('color-progress-wrap').classList.add('hidden');
+    }
+
+    function updateObbyGame(dt) {
+      if (state.obby.finishPos && state.obby.finishPos.mesh) {
+        state.obby.finishPos.mesh.rotation.y += dt * 2.4;
+      }
+
+      state.hazards.forEach((hz) => {
+        hz.mesh.rotation.y += dt * hz.rotSpeed;
+        state.players.forEach((p) => {
+          if (p.isRemote) return;
+          if (Math.hypot(p.x - hz.x, p.z - hz.z) < hz.radius && Math.abs(p.y - (hz.y - 0.5)) < 1.0) {
+            const ang = Math.atan2(p.z - hz.z, p.x - hz.x);
+            const diff = Math.abs(Math.sin(ang - (-hz.mesh.rotation.y)));
+            if (diff < 0.24) respawnPlayerAtCheckpoint(p, true);
+          }
+        });
+      });
+
+      state.players.forEach((p) => {
+        if (p.isRemote) return;
+        state.obby.checkpoints.forEach((cp) => {
+          if (cp.stage > p.stage && Math.hypot(p.x - cp.x, p.z - cp.z) < 2.8 && Math.abs(p.y - cp.y) < 2.6) {
+            p.stage = cp.stage;
+            p.score = cp.stage;
+            p.spawnPos = { x: cp.x, y: cp.y, z: cp.z };
+            spawnParticles(cp.x, cp.y, cp.z, 0x22c55e, 14, 7);
+            if (p.isLocal) {
+              SFX.checkpoint();
+              if (cp.pad) cp.pad.material.emissive.setHex(0x22c55e);
+              showToast(`Checkpoint Reached! Stage ${cp.stage}/12`, 'bg-emerald-900/95 border-emerald-400 text-white');
+              document.getElementById('objective-main').textContent = `Stage ${cp.stage} / 12 — Keep Climbing!`;
+            }
+          }
+        });
+
+        const estStage = Math.min(11, Math.max(p.stage, Math.floor((-p.z) / 7.2) + 1));
+        if (estStage > p.score) p.score = estStage;
+
+        if (state.obby.finishPos && Math.hypot(p.x - state.obby.finishPos.x, p.z - state.obby.finishPos.z) < 4.5 && Math.abs(p.y - state.obby.finishPos.y) < 3.5) {
+          p.score = 12;
+          if (state.roundActive) {
+            spawnParticles(state.obby.finishPos.x, state.obby.finishPos.y + 2, state.obby.finishPos.z, 0xfacc15, 32, 13);
+            finishRound(`${p.name} conquered the Mega Sky Obby!`, p);
+          }
+        }
+      });
+    }
+
+    function respawnPlayerAtCheckpoint(p, hitLava = false) {
+      p.x = p.spawnPos.x; p.y = p.spawnPos.y + 1.2; p.z = p.spawnPos.z;
+      p.vx = 0; p.vy = 0; p.vz = 0;
+      spawnParticles(p.x, p.y, p.z, 0x38bdf8, 10, 5);
+      if (p.isLocal) {
+        SFX.fall();
+        if (hitLava) showToast('Touched lava bar — back to checkpoint!', 'bg-rose-900/95 border-rose-400 text-white');
+      }
+    }
+
+    // ==================== GAME 3: COLOR BLOCK DROP (ULTRA NEON) ====================
+    const BLOCK_COLORS = [
+      { key: 'RED',    hex: '#ef4444' },
+      { key: 'BLUE',   hex: '#3b82f6' },
+      { key: 'YELLOW', hex: '#facc15' },
+      { key: 'GREEN',  hex: '#22c55e' },
+      { key: 'PURPLE', hex: '#a855f7' },
+      { key: 'ORANGE', hex: '#f97316' }
+    ];
+
+    function buildColorGame() {
+      skyUniforms.topColor.value.set('#0f172a');
+      skyUniforms.bottomColor.value.set('#4c1d95');
+      scene.fog = new THREE.FogExp2('#1e1b4b', 0.008);
+      sunGroup.visible = false;
+
+      // Glowing Lava Pit below
+      const lava = new THREE.Mesh(
+        new THREE.BoxGeometry(110, 1, 110),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.9, roughness: 0.4 })
+      );
+      lava.position.set(0, -10.5, 0);
+      worldGroup.add(lava);
+      state.color.lavaMesh = lava;
+
+      // 4 Neon Stadium Pillars around the grid
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x312e81, metalness: 0.6, roughness: 0.3 });
+      const glowMat = new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0xd946ef, emissiveIntensity: 1.0 });
+      [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 22, 2.2), pillarMat);
+        p.position.set(px, 1, pz);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 2.6), glowMat);
+        cap.position.set(px, 12.2, pz);
+        worldGroup.add(p, cap);
+      });
+
+      const tileSize = 4.8;
+      const start = -((6 - 1) * tileSize) / 2;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const bc = BLOCK_COLORS[(r * 6 + c + Math.floor(Math.random() * 6)) % BLOCK_COLORS.length];
+          const plat = addPlatform(start + c * tileSize, 0, start + r * tileSize, tileSize - 0.2, 1.0, tileSize - 0.2, bc.hex, {
+            castShadow: true, colorKey: bc.key, roughness: 0.3, metalness: 0.15
+          });
+          state.color.tiles.push(plat);
+        }
+      }
+
+      const spawns = [
+        { x: -3, y: 2, z: -3 }, { x: 3, y: 2, z: -3 },
+        { x: -3, y: 2, z: 3 },  { x: 3, y: 2, z: 3 }
+      ];
+      spawnLocalAndBots(spawns, ['TileRunner', 'ColorBot', 'PixelDash']);
+
+      state.roundTimer = 95;
+      state.roundActive = true;
+      state.color.roundNum = 1;
+      startColorPhase('choose');
+
+      document.getElementById('hud-game-title').textContent = 'Color Block Drop';
+      document.getElementById('action-btn-label').textContent = 'DASH';
+      document.getElementById('color-progress-wrap').classList.remove('hidden');
+    }
+
+    function startColorPhase(phase) {
+      state.color.phase = phase;
+      const bar = document.getElementById('color-progress-bar');
+      if (phase === 'choose') {
+        state.color.tiles.forEach((t, idx) => {
+          t.active = true; t.falling = false; t.fallVel = 0;
+          t.x = t.baseX; t.y = t.baseY; t.z = t.baseZ;
+          t.mesh.visible = true;
+          t.mesh.position.set(t.baseX, t.baseY, t.baseZ);
+          if (state.color.roundNum > 1) {
+            const bc = BLOCK_COLORS[(idx + Math.floor(Math.random() * 6)) % BLOCK_COLORS.length];
+            t.colorKey = bc.key;
+            t.mesh.material.map = makeStudTexture(bc.hex, 2, 2);
+            t.mesh.material.needsUpdate = true;
+          }
+        });
+        const picked = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
+        state.color.targetColor = picked;
+        state.color.phaseTimer = Math.max(1.9, 3.6 - state.color.roundNum * 0.2);
+        state.color.maxTimer = state.color.phaseTimer;
+        document.getElementById('objective-main').innerHTML = `ROUND ${state.color.roundNum}: STAND ON <span style="color:${picked.hex}">${picked.key}</span>!`;
+        document.getElementById('objective-sub').textContent = 'Dash to the matching color before tiles shake & fall!';
+        bar.style.backgroundColor = picked.hex;
+      } else if (phase === 'drop') {
+        state.color.phaseTimer = 2.3;
+        state.color.maxTimer = 2.3;
+        SFX.bonk();
+        state.color.tiles.forEach((t) => {
+          if (t.colorKey !== state.color.targetColor.key) {
+            t.active = false;
+            t.falling = true;
+            t.fallVel = -2;
+          }
+        });
+        document.getElementById('objective-main').textContent = 'TILES FALLING! HOLD ON!';
+        document.getElementById('objective-sub').textContent = 'Survivors earn +10 points!';
+      }
+    }
+
+    function updateColorGame(dt) {
+      state.color.phaseTimer -= dt;
+      const pct = Math.max(0, Math.min(100, (state.color.phaseTimer / (state.color.maxTimer || 1)) * 100));
+      document.getElementById('color-progress-bar').style.width = pct + '%';
+
+      // Shake wrong tiles right before dropping, or animate falling tiles
+      state.color.tiles.forEach((t) => {
+        if (state.color.phase === 'choose' && state.color.phaseTimer < 0.75 && t.colorKey !== state.color.targetColor.key) {
+          t.mesh.position.x = t.baseX + (Math.random() - 0.5) * 0.22;
+          t.mesh.position.z = t.baseZ + (Math.random() - 0.5) * 0.22;
+        }
+        if (t.falling) {
+          t.fallVel -= 26 * dt;
+          t.mesh.position.y += t.fallVel * dt;
+          if (t.mesh.position.y < -12) t.mesh.visible = false;
+        }
+      });
+
+      if (state.color.phaseTimer <= 0) {
+        if (state.color.phase === 'choose') startColorPhase('drop');
+        else {
+          state.players.forEach((p) => { if (p.alive) p.score += 10; });
+          SFX.coin();
+          state.color.roundNum++;
+          startColorPhase('choose');
+        }
+      }
+
+      state.players.forEach((p) => {
+        if (!p.alive || p.isRemote) return;
+        if (p.y < -6.8) {
+          p.alive = false;
+          p.mesh.visible = false;
+          spawnParticles(p.x, -8, p.z, 0xf97316, 18, 9);
+          if (p.isLocal) {
+            SFX.fall();
+            showToast('You fell into the lava!', 'bg-rose-900/95 border-rose-400 text-white');
+          }
+        }
+      });
+
+      const remaining = state.players.filter((p) => p.alive);
+      if (state.roundActive && remaining.length <= 1 && state.players.length > 1) {
+        const winner = remaining[0] || [...state.players].sort((a, b) => b.score - a.score)[0];
+        if (winner) winner.score += 25;
+        finishRound(`${winner ? winner.name : 'Survivor'} is the Last Blox Standing!`, winner);
+      }
+    }
+
+    // ==================== AI BOT LOGIC ====================
+    function updateBotAI(bot, dt) {
+      if (!bot.alive) return;
+      let tx = bot.x, tz = bot.z, wantJump = false;
+
+      if (state.gameType === 'steal') {
+        if (bot.carrying) {
+          const home = state.steal.bases[bot.baseIdx];
+          tx = home.x; tz = home.z;
+        } else {
+          let best = null, bestDist = 999;
+          state.steal.items.forEach((it) => {
+            if (it.holderId || it.baseIdx === bot.baseIdx) return;
+            if (it.baseIdx !== null && state.steal.bases[it.baseIdx].lockedTimer > 0) return;
+            const d = Math.hypot(it.x - bot.x, it.z - bot.z);
+            if (d < bestDist) { bestDist = d; best = it; }
+          });
+          if (best) { tx = best.x; tz = best.z; } else { tx = 0; tz = 0; }
+        }
+      } else if (state.gameType === 'obby') {
+        const targetPlat = state.platforms.find((pl) => pl.z < bot.z - 1.5 && pl.z > bot.z - 12);
+        if (targetPlat) {
+          tx = targetPlat.x; tz = targetPlat.z;
+          if (Math.hypot(tx - bot.x, tz - bot.z) > 2.6 && bot.onGround) wantJump = true;
+        } else if (state.obby.finishPos) {
+          tx = state.obby.finishPos.x; tz = state.obby.finishPos.z;
+        }
+      } else if (state.gameType === 'color' && state.color.targetColor) {
+        let bestTile = null, bestD = 999;
+        state.color.tiles.forEach((t) => {
+          if (!t.active || t.colorKey !== state.color.targetColor.key) return;
+          const d = Math.hypot(t.x - bot.x, t.z - bot.z);
+          if (d < bestD) { bestD = d; bestTile = t; }
+        });
+        if (bestTile) { tx = bestTile.x; tz = bestTile.z; }
+      }
+
+      const dx = tx - bot.x, dz = tz - bot.z;
+      const dist = Math.hypot(dx, dz);
+      const botSpeed = (state.gameType === 'obby' ? 7.2 : 8.4) * (bot.boostTimer > 0 ? 1.45 : 1);
+      if (dist > 0.6) {
+        bot.vx = (dx / dist) * botSpeed;
+        bot.vz = (dz / dist) * botSpeed;
+        bot.yaw = Math.atan2(dx, dz);
+      } else {
+        bot.vx *= 0.8; bot.vz *= 0.8;
+      }
+      if (wantJump && bot.onGround) { bot.vy = 12.6; bot.onGround = false; }
+    }
+
+    // ==================== PHYSICS & MOVEMENT ====================
+    function stepPhysics(dt) {
+      const tNow = performance.now() * 0.001;
+      state.platforms.forEach((pl) => {
+        if (pl.moveAxis === 'x') {
+          const prevX = pl.x;
+          pl.x = pl.baseX + Math.sin(tNow * pl.moveSpeed + pl.movePhase) * pl.moveAmp;
+          pl.dx = pl.x - prevX;
+          pl.mesh.position.x = pl.x;
+        } else {
+          pl.dx = 0;
+        }
+      });
+
+      state.players.forEach((p) => {
+        if (!p.alive) return;
+        if (p.emoteTimer > 0) p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+        if (p.boostTimer > 0) p.boostTimer = Math.max(0, p.boostTimer - dt);
+
+        if (p.isRemote) {
+          p.x += (p.tx - p.x) * Math.min(1, dt * 12);
+          p.y += (p.ty - p.y) * Math.min(1, dt * 12);
+          p.z += (p.tz - p.z) * Math.min(1, dt * 12);
+          p.yaw += (p.tyaw - p.yaw) * Math.min(1, dt * 12);
+          p.mesh.position.set(p.x, p.y, p.z);
+          p.mesh.rotation.y = p.yaw;
+          animateBloxCharacter(p, Math.hypot(p.tx - p.x, p.tz - p.z) * 10, true, false, dt);
+          return;
+        }
+
+        if (p.isLocal) {
+          let ix = 0, iz = 0;
+          if (state.keys['KeyW'] || state.keys['ArrowUp']) iz -= 1;
+          if (state.keys['KeyS'] || state.keys['ArrowDown']) iz += 1;
+          if (state.keys['KeyA'] || state.keys['ArrowLeft']) ix -= 1;
+          if (state.keys['KeyD'] || state.keys['ArrowRight']) ix += 1;
+          if (state.joy.active) { ix += state.joy.dx; iz += state.joy.dy; }
+
+          const len = Math.hypot(ix, iz);
+          const sprint = state.keys['ShiftLeft'] || state.keys['ShiftRight'];
+          const boostMult = p.boostTimer > 0 ? 1.55 : 1.0;
+          const maxSpd = (sprint ? 13.4 : 10.0) * boostMult;
+          if (len > 0.05) {
+            const nx = ix / Math.max(1, len), nz = iz / Math.max(1, len);
+            const sinY = Math.sin(state.cameraYaw), cosY = Math.cos(state.cameraYaw);
+            const moveX = nx * cosY + nz * sinY;
+            const moveZ = -nx * sinY + nz * cosY;
+            p.vx = moveX * maxSpd;
+            p.vz = moveZ * maxSpd;
+            p.yaw = Math.atan2(moveX, moveZ);
+          } else {
+            p.vx *= Math.pow(0.001, dt);
+            p.vz *= Math.pow(0.001, dt);
+          }
+        } else if (p.isBot) {
+          updateBotAI(p, dt);
+        }
+
+        p.vy -= 30 * dt;
+        const prevY = p.y;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+
+        const wasGrounded = p.onGround;
+        p.onGround = false;
+        for (let i = 0; i < state.platforms.length; i++) {
+          const pl = state.platforms[i];
+          if (!pl.active) continue;
+          if (Math.abs(p.x - pl.x) <= pl.w / 2 + 0.36 && Math.abs(p.z - pl.z) <= pl.d / 2 + 0.36) {
+            const topY = pl.y + pl.h / 2;
+            if (prevY >= topY - 0.38 && p.y <= topY + 0.08 && p.vy <= 0) {
+              p.y = topY; p.vy = 0; p.onGround = true;
+              if (!wasGrounded) spawnParticles(p.x, p.y + 0.1, p.z, 0xffffff, 5, 3);
+              if (pl.dx) p.x += pl.dx;
+              break;
+            }
+          }
+        }
+
+        // Check Speed / Bounce Pads
+        state.pads.forEach((pad) => {
+          if (Math.hypot(p.x - pad.x, p.z - pad.z) < 1.8 && Math.abs(p.y - pad.y) < 1.2) {
+            if (pad.type === 'bounce' && p.vy <= 2) {
+              p.vy = 18.5;
+              p.onGround = false;
+              spawnParticles(pad.x, pad.y + 0.3, pad.z, 0x22d3ee, 14, 7);
+              if (p.isLocal) SFX.bounce();
+            } else if (pad.type === 'speed' && p.boostTimer < 0.5) {
+              p.boostTimer = 3.2;
+              spawnParticles(pad.x, pad.y + 0.3, pad.z, 0xfacc15, 12, 7);
+              if (p.isLocal) {
+                SFX.boost();
+                showToast('⚡ SPEED BOOST!', 'bg-amber-900/95 border-amber-400 text-white');
+              }
+            }
+          }
+        });
+
+        if (p.y < -12 && (state.gameType === 'obby' || state.gameType === 'steal')) {
+          respawnPlayerAtCheckpoint(p, false);
+        }
+
+        p.mesh.position.set(p.x, p.y, p.z);
+        p.mesh.rotation.y = p.yaw;
+        animateBloxCharacter(p, Math.hypot(p.vx, p.vz), p.onGround, !!p.carrying, dt);
+        if (p.isLocal) sendNetworkState(p);
+      });
+    }
+
+    // ==================== CAMERA & HUD ====================
+    function updateCamera() {
+      const lp = state.players.find((p) => p.isLocal);
+      if (!lp) {
+        const t = performance.now() * 0.0003;
+        camera.position.set(Math.sin(t) * 20, 11, Math.cos(t) * 20);
+        camera.lookAt(0, 2.2, 0);
+        return;
+      }
+      const targetX = lp.x, targetY = lp.y + 2.3, targetZ = lp.z;
+      const camX = targetX + Math.sin(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+      const camY = targetY + Math.sin(state.cameraPitch) * state.cameraDist;
+      const camZ = targetZ + Math.cos(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.18);
+      camera.lookAt(targetX, targetY, targetZ);
+    }
+
+    const projVec = new THREE.Vector3();
+    function updateNameplatesAndHUD() {
+      const layer = document.getElementById('nameplates-layer');
+      if (state.screen !== 'playing') { layer.innerHTML = ''; return; }
+      let html = '';
+      const w = window.innerWidth, h = window.innerHeight;
+      state.players.forEach((p) => {
+        if (!p.alive) return;
+        projVec.set(p.x, p.y + (p.carrying ? 4.5 : 3.4), p.z);
+        projVec.project(camera);
+        if (projVec.z < 1) {
+          const sx = (projVec.x * 0.5 + 0.5) * w;
+          const sy = (-projVec.y * 0.5 + 0.5) * h;
+          const tagColor = p.isLocal ? 'text-sky-300' : (p.isRemote ? 'text-emerald-300' : 'text-slate-200');
+          html += `<div class="bubble-label flex flex-col items-center gap-0.5" style="left:${sx}px;top:${sy}px;">`;
+          if (p.emoteTimer > 0 && p.emote) {
+            html += `<div class="px-2.5 py-0.5 rounded-full bg-white text-slate-950 font-extrabold text-[11px] shadow-md">${escapeHtml(p.emote)}</div>`;
+          }
+          html += `<div class="px-2 py-0.5 rounded-md bg-slate-950/75 border border-white/15 text-[11px] font-bold ${tagColor}">${escapeHtml(p.name)}</div>`;
+          html += `</div>`;
+        }
+      });
+      layer.innerHTML = html;
+
+      const mins = Math.floor(Math.max(0, state.roundTimer) / 60);
+      const secs = Math.floor(Math.max(0, state.roundTimer) % 60);
+      document.getElementById('hud-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      document.getElementById('leaderboard-list').innerHTML = sorted.map((p, idx) => {
+        const val = state.gameType === 'steal' ? `$${p.score}` : (state.gameType === 'obby' ? `Stg ${p.score}` : `${p.score} pts`);
+        const hi = p.isLocal ? 'bg-sky-500/25 text-white font-extrabold' : 'text-slate-200';
+        return `<div class="flex items-center justify-between px-2 py-1 rounded-lg ${hi}">
+          <span class="truncate pr-2">${idx + 1}. ${escapeHtml(p.name)}</span>
+          <span class="font-mono text-amber-300">${val}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ==================== GAME FLOW ====================
+    function startGame(type) {
+      SFX.init();
+      state.gameType = type;
+      state.screen = 'playing';
+      state.playerName = (document.getElementById('player-name-input').value || 'SideCrafter').trim().slice(0, 16) || 'SideCrafter';
+      writeSave({ name: state.playerName, avatarIdx: state.avatarIdx, wins: state.wins, bestCash: state.bestCash, ultraGfx: state.ultraGfx });
+
+      clearWorld();
+      document.getElementById('lobby-overlay').classList.add('hidden');
+      document.getElementById('roundover-modal').classList.add('hidden');
+      document.getElementById('hud-overlay').classList.remove('hidden');
+      document.getElementById('hud-mode-badge').textContent = state.mpMode === 'room' ? `ROOM: ${state.roomCode}` : 'OFFLINE';
+
+      if (type === 'steal') buildStealGame();
+      else if (type === 'obby') buildObbyGame();
+      else if (type === 'color') buildColorGame();
+
+      connectMultiplayer();
+      state.cameraYaw = 0; state.cameraPitch = 0.4;
+      SFX.checkpoint();
+    }
+
+    function returnToHub() {
+      disconnectMultiplayer();
+      state.screen = 'lobby';
+      state.roundActive = false;
+      state.gameType = null;
+      document.getElementById('hud-overlay').classList.add('hidden');
+      document.getElementById('roundover-modal').classList.add('hidden');
+      document.getElementById('lobby-overlay').classList.remove('hidden');
+      document.getElementById('stat-wins').textContent = state.wins;
+      document.getElementById('stat-cash').textContent = '$' + state.bestCash;
+      buildLobbyShowcase();
+    }
+
+    function finishRound(reasonText, winner) {
+      state.roundActive = false;
+      SFX.win();
+      const lp = state.players.find((p) => p.isLocal);
+      if (winner && lp && winner.id === lp.id) state.wins++;
+      if (state.gameType === 'steal' && lp && lp.score > state.bestCash) state.bestCash = lp.score;
+      writeSave({ name: state.playerName, avatarIdx: state.avatarIdx, wins: state.wins, bestCash: state.bestCash, ultraGfx: state.ultraGfx });
+
+      document.getElementById('roundover-title').textContent = winner && lp && winner.id === lp.id ? 'YOU WON!' : 'Round Complete!';
+      document.getElementById('roundover-desc').textContent = reasonText;
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      document.getElementById('roundover-scores').innerHTML = sorted.map((p, i) => {
+        const val = state.gameType === 'steal' ? `$${p.score}` : (state.gameType === 'obby' ? `Stage ${p.score}/12` : `${p.score} pts`);
+        return `<div class="flex justify-between py-1 border-b border-white/5 last:border-0">
+          <span class="${p.isLocal ? 'text-sky-300 font-bold' : 'text-slate-200'}">#${i + 1} ${escapeHtml(p.name)}</span>
+          <span class="font-mono text-amber-300 font-bold">${val}</span>
+        </div>`;
+      }).join('');
+      const modal = document.getElementById('roundover-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function buildLobbyShowcase() {
+      clearWorld();
+      skyUniforms.topColor.value.set('#0284c7');
+      skyUniforms.bottomColor.value.set('#bae6fd');
+      sunGroup.visible = true;
+      addPlatform(0, -0.5, 0, 34, 1.4, 34, '#4ade80');
+      addPlatform(0, 0.3, 0, 10, 0.5, 10, '#facc15', { metalness: 0.35, roughness: 0.25 });
+      const hero = createBloxCharacter(AVATARS[state.avatarIdx], state.playerName);
+      hero.position.set(0, 0.55, 0);
+      worldGroup.add(hero);
+      addBlockyTree(-10, 0.2, -9, 1.0);
+      addBlockyTree(11, 0.2, -8, 1.1);
+      addBlockyTree(-9, 0.2, 10, 0.9);
+      addPlatform(8, 1.8, 7, 3.2, 3.2, 3.2, '#ef4444', { castShadow: true });
+      addPlatform(-8, 2.2, 2, 3.0, 4.0, 3.0, '#3b82f6', { castShadow: true });
+    }
+
+    // ==================== INPUT HANDLERS ====================
+    function doLocalJump() {
+      if (state.screen !== 'playing' || !state.roundActive) return;
+      const lp = state.players.find((p) => p.isLocal);
+      if (lp && lp.alive && lp.onGround) {
+        lp.vy = 13.4; lp.onGround = false;
+        spawnParticles(lp.x, lp.y + 0.1, lp.z, 0xffffff, 7, 4);
+        SFX.jump();
+      }
+    }
+
+    function doLocalAction() {
+      if (state.screen !== 'playing' || !state.roundActive) return;
+      const lp = state.players.find((p) => p.isLocal);
+      if (!lp || !lp.alive) return;
+      if (state.gameType === 'steal') triggerStealAction(lp);
+      else {
+        lp.vx += Math.sin(lp.yaw) * 15;
+        lp.vz += Math.cos(lp.yaw) * 15;
+        spawnParticles(lp.x, lp.y + 1, lp.z, 0x38bdf8, 10, 6);
+        SFX.boost();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+      state.keys[e.code] = true;
+      if (e.code === 'Space') { e.preventDefault(); doLocalJump(); }
+      if (e.code === 'KeyE') { doLocalAction(); }
+    });
+    window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+    let isDraggingCam = false, lastCamX = 0, lastCamY = 0;
+    canvas.addEventListener('pointerdown', (e) => { SFX.init(); isDraggingCam = true; lastCamX = e.clientX; lastCamY = e.clientY; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingCam || state.screen !== 'playing') return;
+      const dx = e.clientX - lastCamX, dy = e.clientY - lastCamY;
+      lastCamX = e.clientX; lastCamY = e.clientY;
+      state.cameraYaw -= dx * 0.0075;
+      state.cameraPitch = Math.max(0.12, Math.min(1.2, state.cameraPitch + dy * 0.006));
+    });
+    window.addEventListener('pointerup', () => { isDraggingCam = false; });
+    canvas.addEventListener('wheel', (e) => {
+      state.cameraDist = Math.max(6, Math.min(24, state.cameraDist + e.deltaY * 0.01));
+    }, { passive: true });
+
+    // Virtual Joystick
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyPointerId = null;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.38;
+      let dx = clientX - cx, dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      state.joy.dx = dx / maxR; state.joy.dy = dy / maxR;
+    }
+
+    joyBase.addEventListener('pointerdown', (e) => {
+      e.stopPropagation(); SFX.init(); joyPointerId = e.pointerId;
+      joyBase.setPointerCapture(e.pointerId); state.joy.active = true; updateJoystick(e.clientX, e.clientY);
+    });
+    joyBase.addEventListener('pointermove', (e) => { if (e.pointerId === joyPointerId) { e.stopPropagation(); updateJoystick(e.clientX, e.clientY); } });
+    const endJoy = (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null; state.joy.active = false; state.joy.dx = 0; state.joy.dy = 0;
+      joyKnob.style.transform = 'translate(-50%, -50%)';
+    };
+    joyBase.addEventListener('pointerup', endJoy);
+    joyBase.addEventListener('pointercancel', endJoy);
+
+    document.getElementById('btn-touch-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); doLocalJump(); });
+    document.getElementById('btn-touch-action').addEventListener('pointerdown', (e) => { e.stopPropagation(); doLocalAction(); });
+
+    // ==================== UI WIRING ====================
+    function renderAvatarPresets() {
+      const wrap = document.getElementById('avatar-presets');
+      wrap.innerHTML = AVATARS.map((av, idx) => {
+        const active = idx === state.avatarIdx ? 'ring-2 ring-sky-400 bg-slate-800' : 'bg-slate-950/60 hover:bg-slate-800/70';
+        return `<button data-avatar-idx="${idx}" class="p-2 rounded-xl border border-white/10 flex flex-col items-center gap-1 ${active}">
+          <div class="flex flex-col items-center">
+            <div class="w-3.5 h-1.5 rounded-t-sm" style="background:${av.hatColor}"></div>
+            <div class="w-4 h-3.5 rounded-sm" style="background:${av.head}"></div>
+            <div class="w-6 h-3.5 rounded-sm mt-0.5" style="background:${av.torso}"></div>
+            <div class="w-5 h-2 rounded-sm mt-0.5" style="background:${av.legs}"></div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-200">${av.name}</span>
+        </button>`;
+      }).join('');
+
+      wrap.querySelectorAll('[data-avatar-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.avatarIdx = parseInt(btn.getAttribute('data-avatar-idx'), 10);
+          renderAvatarPresets();
+          if (state.screen === 'lobby') buildLobbyShowcase();
+        });
+      });
+    }
+
+    document.getElementById('player-name-input').value = state.playerName;
+    document.getElementById('stat-wins').textContent = state.wins;
+    document.getElementById('stat-cash').textContent = '$' + state.bestCash;
+    renderAvatarPresets();
+
+    document.querySelectorAll('[data-play-game]').forEach((btn) => {
+      btn.addEventListener('click', () => startGame(btn.getAttribute('data-play-game')));
+    });
+
+    document.getElementById('btn-gfx-toggle').addEventListener('click', () => {
+      state.ultraGfx = !state.ultraGfx;
+      applyGraphicsQuality();
+      writeSave({ name: state.playerName, avatarIdx: state.avatarIdx, wins: state.wins, bestCash: state.bestCash, ultraGfx: state.ultraGfx });
+      showToast(state.ultraGfx ? 'Graphics set to ULTRA (Shadows + High Particles)' : 'Graphics set to SMOOTH (Battery & Budget Phone Friendly)', 'bg-slate-900/95 border-amber-400 text-white');
+    });
+
+    document.getElementById('btn-back-hub').addEventListener('click', returnToHub);
+    document.getElementById('btn-round-hub').addEventListener('click', returnToHub);
+    document.getElementById('btn-play-again').addEventListener('click', () => { if (state.gameType) startGame(state.gameType); });
+    document.getElementById('btn-reset-cam').addEventListener('click', () => { state.cameraYaw = 0; state.cameraPitch = 0.4; state.cameraDist = 12.5; });
+
+    function toggleMute() {
+      SFX.muted = !SFX.muted;
+      document.getElementById('btn-lobby-mute').textContent = SFX.muted ? 'Sound: OFF' : 'Sound: ON';
+      document.getElementById('btn-hud-mute').textContent = SFX.muted ? '🔇' : '🔊';
+    }
+    document.getElementById('btn-lobby-mute').addEventListener('click', toggleMute);
+    document.getElementById('btn-hud-mute').addEventListener('click', toggleMute);
+
+    document.querySelectorAll('[data-emote]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lp = state.players.find((p) => p.isLocal);
+        if (lp) { lp.emote = btn.getAttribute('data-emote'); lp.emoteTimer = 2.8; SFX.coin(); }
+      });
+    });
+
+    // Multiplayer Modal
+    const mpModal = document.getElementById('mp-modal');
+    const mpRoomControls = document.getElementById('mp-room-controls');
+    let pendingMpMode = state.mpMode;
+
+    function syncMpModalUI() {
+      const btnOff = document.getElementById('btn-mode-offline');
+      const btnOn = document.getElementById('btn-mode-online');
+      if (pendingMpMode === 'offline') {
+        btnOff.className = 'py-2.5 px-3 rounded-xl border text-xs font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200';
+        btnOn.className = 'py-2.5 px-3 rounded-xl border text-xs font-bold bg-slate-800/80 border-white/15 text-slate-300';
+        mpRoomControls.classList.add('hidden');
+        document.getElementById('mp-status-text').textContent = 'Offline Mode: Play anywhere with 3 Smart AI Bots';
+      } else {
+        btnOn.className = 'py-2.5 px-3 rounded-xl border text-xs font-bold bg-indigo-500/25 border-indigo-400 text-indigo-200';
+        btnOff.className = 'py-2.5 px-3 rounded-xl border text-xs font-bold bg-slate-800/80 border-white/15 text-slate-300';
+        mpRoomControls.classList.remove('hidden');
+        document.getElementById('mp-status-text').textContent = 'Room Mode: Peer-to-peer WebRTC. Supabase is used only for room discovery.';
+      }
+    }
+
+    document.getElementById('btn-open-mp').addEventListener('click', () => {
+      pendingMpMode = state.mpMode;
+      document.getElementById('room-code-input').value = state.roomCode;
+      document.getElementById('firebase-url-input').value = '';
+      syncMpModalUI();
+      mpModal.classList.remove('hidden'); mpModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-mp').addEventListener('click', () => { mpModal.classList.add('hidden'); mpModal.classList.remove('flex'); });
+    document.getElementById('btn-mode-offline').addEventListener('click', () => { pendingMpMode = 'offline'; syncMpModalUI(); });
+    document.getElementById('btn-mode-online').addEventListener('click', () => { pendingMpMode = 'room'; syncMpModalUI(); });
+    document.getElementById('btn-gen-room').addEventListener('click', () => { document.getElementById('room-code-input').value = 'SC-' + Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X'); });
+    document.getElementById('btn-copy-room').addEventListener('click', () => {
+      const val = document.getElementById('room-code-input').value.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => {});
+      else {
+        const tmp = document.createElement('input'); tmp.value = val; document.body.appendChild(tmp); tmp.select();
+        try { document.execCommand('copy'); } catch (e) {} tmp.remove();
+      }
+      showToast(`Room code ${val} copied!`, 'bg-indigo-900/95 border-indigo-400 text-white');
+    });
+    document.getElementById('btn-apply-mp').addEventListener('click', () => {
+      state.mpMode = pendingMpMode;
+      state.roomCode = (document.getElementById('room-code-input').value || 'SC-7K4P9D').trim().toUpperCase();
+      state.firebaseUrl = '';
+      const pill = document.getElementById('hub-mode-pill');
+      if (state.mpMode === 'room') {
+        pill.textContent = `ONLINE ROOM: ${state.roomCode}`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40';
+        showToast(`Multiplayer Room ${state.roomCode} ready!`, 'bg-indigo-900/95 border-indigo-400 text-white');
+      } else {
+        pill.textContent = 'OFFLINE + BOTS';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        showToast('Switched to Offline Mode with Smart AI Bots', 'bg-emerald-900/95 border-emerald-400 text-white');
+      }
+      mpModal.classList.add('hidden'); mpModal.classList.remove('flex');
+    });
+
+    // ==================== MAIN LOOP ====================
+    let lastTime = performance.now();
+    let animId = null;
+
+    function tick(now) {
+      animId = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      cloudGroup.children.forEach((c) => {
+        c.position.x += dt * 0.65;
+        if (c.position.x > 95) c.position.x = -95;
+      });
+      updateParticles(dt);
+
+      if (state.screen === 'playing' && state.roundActive) {
+        state.roundTimer -= dt;
+        if (state.roundTimer <= 0) {
+          const sorted = [...state.players].sort((a, b) => b.score - a.score);
+          finishRound(`Time's up! ${sorted[0].name} leads the board!`, sorted[0]);
+        }
+
+        stepPhysics(dt);
+        if (state.gameType === 'steal') updateStealGame(dt);
+        else if (state.gameType === 'obby') updateObbyGame(dt);
+        else if (state.gameType === 'color') updateColorGame(dt);
+
+        const nowMs = performance.now();
+        Object.keys(state.remoteMap).forEach((pid) => {
+          if (nowMs - state.remoteMap[pid].lastSeen > 8000) removeRemotePlayer(pid);
+        });
+      }
+
+      updateCamera();
+      renderer.render(scene, camera);
+      updateNameplatesAndHUD();
+    }
+
+    window.addEventListener('load', () => {
+      buildLobbyShowcase();
+      if (animId) cancelAnimationFrame(animId);
+      lastTime = performance.now();
+      animId = requestAnimationFrame(tick);
+    });
+  })();
+  </script>
+</body>
+</html>
