@@ -53,5 +53,5 @@ document.addEventListener("keydown",e=>{
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
 document.querySelectorAll(".command-open").forEach(b=>b.addEventListener("click",open));
-if(!document.querySelector(".command-open")){const header=document.querySelector(".header"),btn=document.createElement("button");btn.type="button";btn.className="nav-cta command-open";btn.textContent="Search / Ctrl K";btn.addEventListener("click",open);header?.append(btn);}
+if(!document.querySelector(".command-open")){const header=document.querySelector(".header"),existing=header?.querySelector(".nav-cta"),btn=document.createElement("button");btn.type="button";btn.className="nav-cta command-open";btn.textContent="Search / Ctrl K";btn.addEventListener("click",open);if(existing)existing.replaceWith(btn);else header?.append(btn);}
 });
