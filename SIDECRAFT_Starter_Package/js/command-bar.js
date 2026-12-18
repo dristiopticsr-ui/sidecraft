@@ -34,8 +34,9 @@ const search=overlay.querySelector("input"),results=overlay.querySelector(".comm
 function close(){overlay.classList.remove("open");}
 function open(){overlay.classList.add("open");search.value="";render();search.focus();}
 function render(){
- const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems];
- items=all.filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
+ const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems],merged=new Map();
+ all.forEach(x=>{const key=x[0].toLowerCase();if(merged.has(key))merged.get(key)[2]+=" "+x[2];else merged.set(key,[...x]);});
+ items=[...merged.values()].filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
  if(q){items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"Ask anything"]);items.push(["Run in Flow Studio","/flow","Send this request to an AI workflow"]);}
  active=0;results.replaceChildren();
  if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);return;}
