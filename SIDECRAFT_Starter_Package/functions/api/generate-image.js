@@ -1,88 +1,77 @@
-const jsonHeaders = {
+const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff"
 };
 
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}
+
+const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const RATIOS = {
+  "1:1": "square composition, 1:1 aspect ratio",
+  "16:9": "wide landscape composition, 16:9 aspect ratio",
+  "9:16": "vertical portrait composition, 9:16 aspect ratio"
+};
+
 export async function onRequestGet({ env }) {
-  const configured = Boolean(
-    (env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN) &&
-    (env.CLOUDFLARE_ACCOUNT_ID || env.CF_ACCOUNT_ID)
-  );
-  return new Response(JSON.stringify({
+  const ready = Boolean(env.AI && typeof env.AI.run === "function");
+  return json({
     ok: true,
-    service: "SIDECRAFT AI Image Generator",
-    configured
-  }), { status: 200, headers: jsonHeaders });
+    service: "SIDECRAFT AI Image Studio",
+    provider: "Cloudflare Workers AI",
+    model: MODEL,
+    configured: ready,
+    message: ready ? "Image generation is connected." : "Workers AI binding AI is not available in this deployment. Redeploy after adding the binding."
+  }, ready ? 200 : 503);
 }
 
 export async function onRequestPost({ request, env }) {
-  const accountId = env.CLOUDFLARE_ACCOUNT_ID || env.CF_ACCOUNT_ID;
-  const token = env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN;
-  if (!accountId || !token) {
-    return new Response(JSON.stringify({
-      error: "Image Generator setup is incomplete. Add CLOUDFLARE_API_TOKEN as a Secret and CLOUDFLARE_ACCOUNT_ID as a variable in Cloudflare Pages."
-    }), { status: 503, headers: jsonHeaders });
-  }
   if (!request.headers.get("content-type")?.includes("application/json")) {
-    return new Response(JSON.stringify({ error: "Send a JSON request." }), { status: 415, headers: jsonHeaders });
+    return json({ error: "Send a JSON request." }, 415);
   }
 
+  let body;
   try {
-    const body = await request.json();
-    const prompt = String(body.prompt || "").trim().slice(0, 1200);
-    const ratio = String(body.aspectRatio || "1:1");
-    if (prompt.length < 8) {
-      return new Response(JSON.stringify({ error: "Please describe the image in at least 8 characters." }), { status: 400, headers: jsonHeaders });
-    }
-
-    const dimensions = {
-      "1:1": [1024, 1024],
-      "16:9": [1024, 576],
-      "9:16": [576, 1024]
-    };
-    const [width, height] = dimensions[ratio] || dimensions["1:1"];
-    const form = new FormData();
-    form.set("prompt", prompt);
-    form.set("width", String(width));
-    form.set("height", String(height));
-
-    const upstream = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
-      {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${token}` },
-        body: form
-      }
-    );
-
-    if (!upstream.ok) {
-      const providerError = await upstream.json().catch(() => null);
-      const providerMessage = Array.isArray(providerError?.errors)
-        ? providerError.errors.map((item) => item?.message).filter(Boolean).join("; ")
-        : "";
-      const safeDetail = providerMessage
-        ? providerMessage.slice(0, 300)
-        : "No additional details were returned by Cloudflare.";
-      const flagged = /output has been flagged|prompt.*flagged|safety/i.test(providerMessage);
-      return new Response(JSON.stringify({
-        error: flagged
-          ? "This prompt was blocked by the image provider's safety filter. Try a new prompt describing original, fictional characters without protected character names or sensitive content."
-          : upstream.status === 401 || upstream.status === 403
-            ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
-            : upstream.status === 429
-              ? "The current AI usage limit has been reached. Try again later."
-              : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
-      }), { status: upstream.status === 429 ? 429 : 502, headers: jsonHeaders });
-    }
-
-    const result = await upstream.json().catch(() => null);
-    const image = result?.result?.image || result?.image;
-    if (typeof image !== "string" || !image.length) {
-      return new Response(JSON.stringify({ error: "Cloudflare AI did not return an image. Please try again." }), { status: 502, headers: jsonHeaders });
-    }
-    return new Response(JSON.stringify({ image }), { status: 200, headers: jsonHeaders });
+    body = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: "Unable to generate the image right now. Please try again." }), { status: 500, headers: jsonHeaders });
+    return json({ error: "Invalid request. Please send a valid image prompt." }, 400);
+  }
+
+  const prompt = String(body.prompt || "").trim();
+  const ratio = String(body.aspectRatio || "1:1");
+  if (prompt.length < 8) {
+    return json({ error: "Please describe your image in at least 8 characters." }, 400);
+  }
+  if (prompt.length > 1800) {
+    return json({ error: "Please keep your image description under 1,800 characters." }, 400);
+  }
+
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return json({
+      error: "The Cloudflare Workers AI binding is not active on this deployment yet. Open Cloudflare → Workers & Pages → sidecraft → Settings → Bindings and add Workers AI with Variable name AI, then redeploy."
+    }, 503);
+  }
+
+  const finalPrompt = prompt + ". Composition: " + (RATIOS[ratio] || RATIOS["1:1"]) + ".";
+  try {
+    const result = await env.AI.run(MODEL, { prompt: finalPrompt, steps: 4 });
+    const image = result?.image;
+    if (typeof image !== "string" || !image.length) {
+      return json({ error: "Cloudflare Workers AI returned no image. Please try again with a clearer prompt." }, 502);
+    }
+    return json({
+      image: "data:image/jpeg;base64," + image,
+      mimeType: "image/jpeg",
+      model: MODEL,
+      provider: "Cloudflare Workers AI"
+    });
+  } catch (error) {
+    const message = String(error?.message || "");
+    if (/quota|limit|neuron|429/i.test(message)) {
+      return json({ error: "The Workers AI usage limit may have been reached. Please try again after the daily allowance resets." }, 429);
+    }
+    return json({ error: "Cloudflare image generation failed. Please try again with a shorter, clearer prompt." }, 502);
   }
 }
