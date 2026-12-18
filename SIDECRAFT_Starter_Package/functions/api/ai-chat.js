@@ -1,36 +1,44 @@
-const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 const LONG_OUTPUT_TOKENS = 8192;
 const STANDARD_OUTPUT_TOKENS = 2048;
 const MAX_CONTINUATIONS = 3;
 
-export async function onRequestGet({ env }) {
-  return new Response(JSON.stringify({
-    ok: true,
-    service: "SIDECRAFT Filex API",
-    route: "/api/ai-chat",
-    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
-    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
-    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function")
-  }), { status: 200, headers });
+export async function onRequestGet() {
+  return new Response(JSON.stringify({ ok: true, service: "SIDECRAFT Filex AI" }), { status: 200, headers });
 }
 
 export async function onRequestPost({ request, env }) {
   const key = env.GEMINI_API_KEY;
   if (!key) {
-    return new Response(JSON.stringify({ error: "AI is not configured yet. The site owner must add GEMINI_API_KEY as a Cloudflare Pages secret." }), { status: 503, headers });
+    return new Response(JSON.stringify({ error: "Filex is temporarily unavailable. Please try again shortly." }), { status: 503, headers });
   }
 
   try {
-    const body = await request.json();
-    if (!Array.isArray(body.contents) || body.contents.length === 0) {
-      return new Response(JSON.stringify({ error: "Please enter a message." }), { status: 400, headers });
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 48000) {
+      return new Response(JSON.stringify({ error: "This message is too large. Please shorten it and try again." }), { status: 413, headers });
+    }
+    let body;
+    try {
+      const rawBody = await request.text();
+      if (rawBody.length > 48000) return new Response(JSON.stringify({ error: "This message is too large. Please shorten it and try again." }), { status: 413, headers });
+      body = JSON.parse(rawBody || "{}");
+    } catch {
+      return new Response(JSON.stringify({ error: "Please send a valid message and try again." }), { status: 400, headers });
+    }
+    if (!Array.isArray(body.contents) || body.contents.length === 0 || body.contents.length > 12) {
+      return new Response(JSON.stringify({ error: "Please enter a valid message." }), { status: 400, headers });
     }
 
     const contents = body.contents.slice(-12).map(m => ({
-      role: m.role === "model" ? "model" : "user",
-      parts: [{ text: String(m.parts?.[0]?.text || "").slice(0, 18000) }]
+      role: m?.role === "model" ? "model" : "user",
+      parts: [{ text: String(m?.parts?.[0]?.text || "").replace(/\\u0000/g, "").slice(0, 8000) }]
     }));
+    const totalInputChars = contents.reduce((sum, item) => sum + item.parts[0].text.length, 0);
+    if (totalInputChars > 30000 || !contents.some(item => item.role === "user" && item.parts[0].text.trim())) {
+      return new Response(JSON.stringify({ error: "Please shorten your message and try again." }), { status: 413, headers });
+    }
     const outputMode = ["short", "standard", "long"].includes(body.outputMode) ? body.outputMode : "standard";
     const maxOutputTokens = outputMode === "long" ? LONG_OUTPUT_TOKENS : outputMode === "short" ? 1024 : 3072;
     const selectedMode = ["smart", "learn", "create", "code", "prompt", "reality"].includes(body.mode) ? body.mode : "smart";
@@ -77,7 +85,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
 
           const data = await response.json().catch(() => ({}));
           if (!response.ok) {
-            lastError = data.error?.message || "The AI provider returned an error.";
+            lastError = response.status === 429 ? "The AI service is busy. Please try again in a moment." : "The AI service is temporarily unavailable. Please try again.";
             if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
             return new Response(JSON.stringify({ error: lastError }), { status: 502, headers });
           }
@@ -105,7 +113,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
           ];
         }
       } catch (error) {
-        lastError = error?.message || "Unable to reach the AI provider.";
+        lastError = "The AI service took too long to respond. Please try again.";
       }
     }
 
@@ -145,9 +153,9 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
             fallback: true
           }), { status: 200, headers });
         }
-        if (!response.ok) lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+        if (!response.ok) lastError = "The backup AI service is temporarily unavailable. Please try again.";
       } catch (fallbackError) {
-        lastError = (lastError ? lastError + " | " : "") + "OpenRouter: " + (fallbackError?.message || "unavailable");
+        lastError = "The backup AI service is temporarily unavailable. Please try again.";
       }
     }
 
@@ -178,11 +186,11 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
           }), { status: 200, headers });
         }
       } catch (fallbackError) {
-        lastError = (lastError ? lastError + " | " : "") + "Cloudflare fallback: " + (fallbackError?.message || "unavailable");
+        lastError = "The backup AI service is temporarily unavailable. Please try again.";
       }
     }
 
-    return new Response(JSON.stringify({ error: lastError || "The AI provider is temporarily unavailable. Please try again." }), { status: 502, headers });
+    return new Response(JSON.stringify({ error: lastError || "Filex is temporarily unavailable. Please try again." }), { status: 502, headers });
   } catch {
     return new Response(JSON.stringify({ error: "Unable to process this request. Please try again." }), { status: 500, headers });
   }
