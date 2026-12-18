@@ -117,3 +117,9 @@ body.command-open{overflow:hidden}
   .header .nav-cta.sc-account-control { display:inline-flex!important; }
   .header #sc-global-search-trigger { display:inline-flex!important; margin-left:0!important; }
 }
+
+.command-item{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title action" "description action";align-items:center;column-gap:12px}
+.command-item>span{grid-area:title;min-width:0}
+.command-item>small:not(.command-action){grid-area:description;max-width:none;text-align:left;white-space:normal;overflow:visible}
+.command-item>.command-action{grid-area:action;display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #dce3d7;border-radius:7px;background:#f7f9f5;color:#526449;font:600 10px Manrope,Arial,sans-serif;white-space:nowrap}
+.command-item:hover>.command-action{background:#e8eee3;border-color:#c5d1bc}
