@@ -5,9 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const menuButton = document.querySelector(".mobile-menu");
   const nav = document.querySelector(".header .nav");
-  let accountIsSignedIn = false;
-  let accountIsAdmin = false;
-  let refreshGlobalSearch = null;
   if (menuButton && nav) {
     nav.id = nav.id || "sidecraft-main-nav";
     menuButton.type = "button";
@@ -97,15 +94,71 @@ document.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", closeAccountMenu);
     return link;
   }
-  function renderAccountNavigation(user, isAdmin) {
-    accountIsSignedIn = Boolean(user);
-    accountIsAdmin = Boolean(user && isAdmin);
-    if (!accountNavGroup) return;
-    accountNavGroup.querySelectorAll("a").forEach(link => link.remove());
-    accountNavGroup.querySelectorAll("button").forEach(button => button.remove());
-    const cta = document.querySelector(".header .nav-cta");
+  function accountInitials(name) {
+    const parts = String(name || "S").trim().split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase() || "S";
+  }
+  function setAccountControl(cta, user, profile) {
+    const header = document.querySelector(".header");
+    if (!cta && header) {
+      cta = document.createElement("a");
+      cta.className = "nav-cta";
+      const searchButton = header.querySelector(".command-open");
+      if (searchButton) header.insertBefore(cta, searchButton);
+      else header.append(cta);
+    }
+    if (!cta) return;
+    cta.classList.add("sc-account-control");
+    cta.classList.toggle("is-signed-in", Boolean(user));
+    cta.replaceChildren();
+    const label = document.createElement("span");
+    label.className = "sc-account-label";
     if (user) {
-      accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile", "◎"));
+      const displayName = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.name || user.email?.split("@")[0] || "SIDECRAFT";
+      const avatar = document.createElement("span");
+      avatar.className = "sc-account-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      const rawImage = profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.photo_url || "";
+      let imageUrl = "";
+      try {
+        const parsed = new URL(String(rawImage), location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") imageUrl = parsed.href;
+      } catch (_) {}
+      if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = "";
+        image.loading = "eager";
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", () => { avatar.textContent = accountInitials(displayName); }, { once: true });
+        avatar.append(image);
+      } else {
+        avatar.textContent = accountInitials(displayName);
+      }
+      label.textContent = "Manage Account";
+      cta.href = "/profile.html";
+      cta.setAttribute("aria-label", "Manage Account");
+      cta.setAttribute("title", "Manage Account");
+      cta.append(avatar, label);
+    } else {
+      label.textContent = "Sign in";
+      cta.href = "/login.html";
+      cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
+      cta.setAttribute("title", "Sign in to SIDECRAFT");
+      cta.append(label);
+    }
+  }
+  function renderAccountNavigation(user, profile) {
+    const isAdmin = Boolean(user && profile?.is_admin);
+    if (!accountNavGroup) {
+      setAccountControl(document.querySelector(".header .nav-cta"), user, profile);
+      return;
+    }
+    accountNavGroup.querySelectorAll("a,button").forEach(element => element.remove());
+    const cta = document.querySelector(".header .nav-cta.sc-account-control") || document.querySelector(".header .nav-cta");
+    if (user) {
+      accountNavGroup.append(accountLink("Manage Account", "/profile.html", "account-profile", "◎"));
       if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
       const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
       logout.addEventListener("click", async (event) => {
@@ -124,23 +177,13 @@ document.addEventListener("DOMContentLoaded", () => {
         location.replace("/login.html?signedout=1");
       });
       accountNavGroup.append(logout);
-      if (cta) {
-        cta.href = "/profile.html";
-        cta.textContent = "My account ↗";
-        cta.setAttribute("aria-label", "Manage your SIDECRAFT account");
-      }
     } else {
       accountNavGroup.append(
         accountLink("Sign in", "/login.html", "account-login", "↪"),
         accountLink("Create account", "/register.html", "account-register", "＋")
       );
-      if (cta) {
-        cta.href = "/login.html";
-        cta.textContent = "Sign in ↗";
-        cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
-      }
     }
-    if (refreshGlobalSearch) refreshGlobalSearch();
+    setAccountControl(cta, user, profile);
   }
   let accountClient = null;
   async function initializeAccountNavigation() {
@@ -171,12 +214,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const renderSession = async (session) => {
       const user = session?.user || null;
-      let isAdmin = false;
+      let profile = null;
       if (user) {
-        const { data: profile } = await accountClient.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
-        isAdmin = profile?.is_admin === true;
+        const { data } = await accountClient.from("profiles")
+          .select("is_admin,display_name,avatar_url")
+          .eq("id", user.id).maybeSingle();
+        profile = data || null;
       }
-      renderAccountNavigation(user, isAdmin);
+      renderAccountNavigation(user, profile);
     };
     const { data, error } = await accountClient.auth.getSession();
     if (error) throw error;
@@ -186,437 +231,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   initializeAccountNavigation().catch(() => renderAccountNavigation(null, false));
-  // SIDECRAFT global quick search: available from every page using the shared site script.
-  const header = document.querySelector(".header");
-  if (header && !document.getElementById("sc-global-search-trigger")) {
-    const trigger = document.createElement("button");
-    trigger.id = "sc-global-search-trigger";
-    trigger.className = "sc-search-trigger";
-    trigger.type = "button";
-    trigger.setAttribute("aria-label", "Search SIDECRAFT");
-    trigger.innerHTML = '<span aria-hidden="true">⌕</span><span>Search</span><kbd>/</kbd>';
-    const cta = header.querySelector(".nav-cta");
-    header.insertBefore(trigger, cta || null);
-
-    const overlay = document.createElement("div");
-    overlay.className = "sc-search-overlay";
-    overlay.id = "sc-search-overlay";
-    overlay.hidden = true;
-    overlay.innerHTML = '<div class="sc-search-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><div class="sc-search-head"><b>Search SIDECRAFT</b><button type="button" class="sc-search-close" aria-label="Close search">×</button></div><input class="sc-search-input" type="search" placeholder="Search tools, projects, AI, creator features…" autocomplete="off"><div class="sc-search-results" aria-live="polite"><p class="sc-search-hint">Type to find a tool or workspace.</p></div><div class="sc-search-foot"><span>ESC to close</span><span>Search across SIDECRAFT</span></div></div>';
-    document.body.appendChild(overlay);
-    const input = overlay.querySelector(".sc-search-input");
-    const results = overlay.querySelector(".sc-search-results");
-    const items = [
-          ["Paras", "Open the personal portfolio", "/portfolio.html", "Personal"],
-          ["About SIDECRAFT", "Why this workspace exists and what each area does", "/about.html", "Information"],
-          ["Login", "Sign in to your SIDECRAFT account", "/login.html", "Account"],
-          ["Create account", "Create a new SIDECRAFT account", "/register.html", "Account"],
-          ["Manage account", "Update your profile, email and password", "/profile.html", "Account"],
-          ["Scratchpad", "Save quick notes locally in this browser and export them as Markdown or text", "/creative-tools.html?search=Scratchpad", "Productivity"],
-          ["Admin Desk", "Open private website administration", "/admin.html", "Admin"],
-          ["Filex AI", "Chat with memory and saved conversation history", "/ai.html", "AI"],
-          [
-                "Home",
-                "SIDECRAFT workspace and latest areas",
-                "/",
-                "Workspace"
-          ],
-          [
-                "Tools",
-                "Quick everyday tools and shortcuts",
-                "/tools.html",
-                "Workspace"
-          ],
-          [
-                "Creative Workbench",
-                "Browse, search and filter all 46 browser tools",
-                "/creative-tools.html",
-                "Workspace"
-          ],
-          [
-                "Image Studio",
-                "Generate and download original AI images",
-                "/image-studio.html",
-                "Creative AI"
-          ],
-          [
-                "Creator Studio",
-                "Prompts, captions, scripts, hooks, titles and bios",
-                "/creator.html",
-                "Creator"
-          ],
-          [
-                "AI Lab / Filex",
-                "Chat with Filex for ideas and project support",
-                "/ai.html",
-                "AI"
-          ],
-          [
-                "Projects",
-                "Explore projects and experiments",
-                "/projects.html",
-                "Workspace"
-          ],
-          [
-                "Project Vault",
-                "Organise project notes, links and files",
-                "/vault.html",
-                "Workspace"
-          ],
-          [
-                "My Portfolio",
-                "Personal portfolio and work",
-                "/portfolio.html",
-                "Profile"
-          ],
-          [
-                "Prompt Builder",
-                "Turn an idea into a detailed ready-to-use prompt",
-                "/creator.html?tool=prompt",
-                "Creator"
-          ],
-          [
-                "Caption Generator",
-                "Create social captions and hashtags",
-                "/creator.html?tool=caption",
-                "Creator"
-          ],
-          [
-                "Script Generator",
-                "Write a video script with hook and CTA",
-                "/creator.html?tool=script",
-                "Creator"
-          ],
-          [
-                "Name Generator",
-                "Brainstorm brand and project names",
-                "/creator.html?tool=name",
-                "Creator"
-          ],
-          [
-                "Hook Generator",
-                "Create honest opening hooks for content",
-                "/creator.html?tool=hook",
-                "Creator"
-          ],
-          [
-                "Title & SEO Helper",
-                "Prepare titles, descriptions and keywords",
-                "/creator.html?tool=title",
-                "Creator"
-          ],
-          [
-                "Product Copy Generator",
-                "Write product descriptions for listings",
-                "/creator.html?tool=product",
-                "Creator"
-          ],
-          [
-                "Bio Generator",
-                "Create profile bios for different platforms",
-                "/creator.html?tool=bio",
-                "Creator"
-          ],
-          [
-                "Free Video Prompt Generator",
-                "Create a detailed prompt for free video-generation tools. Choose style, duration, camera and aspect ratio.",
-                "/creative-tools.html?search=Free%20Video%20Prompt%20Generator",
-                " "
-          ],
-          [
-                "Website Starter + ZIP Export",
-                "Build a simple responsive static website, preview it, and download a ZIP containing HTML, CSS, JS and README. Upload the ZIP conte",
-                "/creative-tools.html?search=Website%20Starter%20%2B%20ZIP%20Export",
-                " "
-          ],
-          [
-                "Photo to PDF",
-                "Combine one or more images into an A4 or Letter PDF. Everything happens in your browser.",
-                "/creative-tools.html?search=Photo%20to%20PDF",
-                " "
-          ],
-          [
-                "Image Compressor",
-                "Compress a photo to JPEG and compare its before/after size.",
-                "/creative-tools.html?search=Image%20Compressor",
-                " "
-          ],
-          [
-                "Image Resizer",
-                "Resize images to exact pixel dimensions for web and social media.",
-                "/creative-tools.html?search=Image%20Resizer",
-                " "
-          ],
-          [
-                "Image Converter",
-                "Convert image files to PNG, JPEG or WebP.",
-                "/creative-tools.html?search=Image%20Converter",
-                " "
-          ],
-          [
-                "Favicon & App Icon Maker",
-                "Turn a text initial or emoji into a square PNG icon for a website/app.",
-                "/creative-tools.html?search=Favicon%20%26%20App%20Icon%20Maker",
-                " "
-          ],
-          [
-                "Invoice & Estimate Maker",
-                "Create a simple printable invoice and save it as PDF using your browser's print-to-PDF.",
-                "/creative-tools.html?search=Invoice%20%26%20Estimate%20Maker",
-                " "
-          ],
-          [
-                "Social Caption & Hashtag Helper",
-                "Turn a topic and platform into a reusable caption draft and relevant hashtag ideas.",
-                "/creative-tools.html?search=Social%20Caption%20%26%20Hashtag%20Helper",
-                " "
-          ],
-          [
-                "Colour Palette Generator",
-                "Generate a coordinated set of colours from a base colour. Copy hex codes or CSS variables.",
-                "/creative-tools.html?search=Colour%20Palette%20Generator",
-                " "
-          ],
-          [
-                "HTML Live Playground",
-                "Write HTML/CSS/JS and preview it safely in a sandboxed frame.",
-                "/creative-tools.html?search=HTML%20Live%20Playground",
-                " "
-          ],
-          [
-                "URL Encoder & Decoder",
-                "Encode or decode URL components safely.",
-                "/creative-tools.html?search=URL%20Encoder%20%26%20Decoder",
-                " "
-          ],
-          [
-                "Reading Time & Text Cleaner",
-                "Remove extra spaces, blank lines and estimate reading time.",
-                "/creative-tools.html?search=Reading%20Time%20%26%20Text%20Cleaner",
-                " "
-          ],
-          [
-                "Regex Tester",
-                "Test a JavaScript regular expression against sample text.",
-                "/creative-tools.html?search=Regex%20Tester",
-                " "
-          ],
-          [
-                "Markdown Preview & Export",
-                "Write simple Markdown and preview it. Export the source as a .md file.",
-                "/creative-tools.html?search=Markdown%20Preview%20%26%20Export",
-                " "
-          ],
-          [
-                "Unix Timestamp Converter",
-                "Convert a Unix timestamp to a readable local date and time.",
-                "/creative-tools.html?search=Unix%20Timestamp%20Converter",
-                " "
-          ],
-          [
-                "Password & Passphrase Generator",
-                "Generate a random password locally. Nothing is sent to a server.",
-                "/creative-tools.html?search=Password%20%26%20Passphrase%20Generator",
-                "security password generator secure random passphrase strength"
-          ],
-          [
-                "UUID Generator",
-                "Create unique version 4 IDs for apps, databases and test data.",
-                "/creative-tools.html?search=UUID%20Generator",
-                "developer uuid guid unique id generator developer"
-          ],
-          [
-                "JSON Formatter & Validator",
-                "Validate JSON, format it for reading, or minify it for APIs.",
-                "/creative-tools.html?search=JSON%20Formatter%20%26%20Validator",
-                "developer json formatter validator beautify minify syntax developer"
-          ],
-          [
-                "CSV ↔ JSON Converter",
-                "Convert simple comma-separated tables to JSON and back. Quote-aware for common CSV fields.",
-                "/creative-tools.html?search=CSV%20%E2%86%94%20JSON%20Converter",
-                "data csv json converter spreadsheet data export import"
-          ],
-          [
-                "Base64 Encoder / Decoder",
-                "Encode text to Base64 or decode Base64 back to readable UTF-8 text.",
-                "/creative-tools.html?search=Base64%20Encoder%20%2F%20Decoder",
-                "developer base64 encoder decoder encode decode text developer"
-          ],
-          [
-                "Text Case Converter",
-                "Switch text between common writing and code naming formats.",
-                "/creative-tools.html?search=Text%20Case%20Converter",
-                "writing case converter uppercase lowercase title sentence camel snake kebab text"
-          ],
-          [
-                "GST Calculator",
-                "Calculate GST amount and inclusive or exclusive totals. Verify applicable rates before billing.",
-                "/creative-tools.html?search=GST%20Calculator",
-                "business gst calculator goods services tax inclusive exclusive india business"
-          ],
-          [
-                "Loan EMI Calculator",
-                "Estimate monthly EMI, total interest and total repayment. Results are illustrative.",
-                "/creative-tools.html?search=Loan%20EMI%20Calculator",
-                "finance emi loan calculator monthly payment interest principal finance"
-          ],
-          [
-                "Date Difference Calculator",
-                "Count calendar days between two dates, including weeks.",
-                "/creative-tools.html?search=Date%20Difference%20Calculator",
-                "planning date difference days between dates deadline duration date calculator"
-          ],
-          [
-                "Colour Contrast Checker",
-                "Check text/background contrast against WCAG AA guidance.",
-                "/creative-tools.html?search=Colour%20Contrast%20Checker",
-                "design color contrast accessibility wcag text background ratio readable design"
-          ],
-          [
-                "Robots.txt & Sitemap Builder",
-                "Create starter SEO files for a small static website. Review routes before publishing.",
-                "/creative-tools.html?search=Robots.txt%20%26%20Sitemap%20Builder",
-                "web robots txt sitemap xml seo website search engine crawler"
-          ],
-          [
-                "Campaign URL (UTM) Builder",
-                "Add tracking parameters to a link for campaign analytics.",
-                "/creative-tools.html?search=Campaign%20URL%20(UTM)%20Builder",
-                "marketing utm campaign url builder analytics source medium campaign tracking marketing"
-          ],
-          [
-                "Word, Character & Line Counter",
-                "Count words, characters, sentences and lines as you type.",
-                "/creative-tools.html?search=Word%2C%20Character%20%26%20Line%20Counter",
-                "writing word character line counter text writing content"
-          ],
-          [
-                "QR Code Generator",
-                "Create a QR code for a URL or short text. This feature sends the entered text to an external QR rendering service; do not enter pr",
-                "/creative-tools.html?search=QR%20Code%20Generator",
-                "web qr code generator website url wifi text share"
-          ],
-          [
-                "CSS Gradient Generator",
-                "Build linear or radial gradients and copy CSS.",
-                "/creative-tools.html?search=CSS%20Gradient%20Generator",
-                " css gradient generator build linear or radial gradients and copy css."
-          ],
-          [
-                "CSS Box Shadow Generator",
-                "Adjust and preview a reusable CSS box shadow.",
-                "/creative-tools.html?search=CSS%20Box%20Shadow%20Generator",
-                " css box shadow generator adjust and preview a reusable css box shadow."
-          ],
-          [
-                "Border Radius Playground",
-                "Preview corner radii and copy the CSS declaration.",
-                "/creative-tools.html?search=Border%20Radius%20Playground",
-                " border radius playground preview corner radii and copy the css declaration."
-          ],
-          [
-                "URL Slug Generator",
-                "Create clean lowercase URL slugs from page titles.",
-                "/creative-tools.html?search=URL%20Slug%20Generator",
-                " url slug generator create clean lowercase url slugs from page titles."
-          ],
-          [
-                "HTML Entity Encoder / Decoder",
-                "Encode special HTML characters or decode entities.",
-                "/creative-tools.html?search=HTML%20Entity%20Encoder%20%2F%20Decoder",
-                " html entity encoder / decoder encode special html characters or decode entities."
-          ],
-          [
-                "XML Formatter & Validator",
-                "Validate XML syntax and format it for easier reading.",
-                "/creative-tools.html?search=XML%20Formatter%20%26%20Validator",
-                " xml formatter & validator validate xml syntax and format it for easier reading."
-          ],
-          [
-                "Quick Unit Converter",
-                "Convert length, weight and temperature units locally.",
-                "/creative-tools.html?search=Quick%20Unit%20Converter",
-                " quick unit converter convert length, weight and temperature units locally."
-          ],
-          [
-                "Age Calculator",
-                "Calculate age in years, months and days.",
-                "/creative-tools.html?search=Age%20Calculator",
-                " age calculator calculate age in years, months and days."
-          ],
-          [
-                "Bill Split & Tip Calculator",
-                "Split a bill and calculate tip per person.",
-                "/creative-tools.html?search=Bill%20Split%20%26%20Tip%20Calculator",
-                " bill split & tip calculator split a bill and calculate tip per person."
-          ],
-          [
-                "Pomodoro Focus Timer",
-                "Focus and break countdown that runs in this browser tab.",
-                "/creative-tools.html?search=Pomodoro%20Focus%20Timer",
-                " pomodoro focus timer focus and break countdown that runs in this browser tab."
-          ],
-          [
-                "YouTube Metadata Helper",
-                "Draft title ideas, description and tags from a topic. Template-based, not AI.",
-                "/creative-tools.html?search=YouTube%20Metadata%20Helper",
-                " youtube metadata helper draft title ideas, description and tags from a topic. template-based, not ai."
-          ],
-          [
-                "SEO Meta Tag Generator",
-                "Create title, description, canonical and Open Graph tags.",
-                "/creative-tools.html?search=SEO%20Meta%20Tag%20Generator",
-                " seo meta tag generator create title, description, canonical and open graph tags."
-          ],
-          [
-                "Markdown Table Builder",
-                "Create Markdown tables from comma-separated rows.",
-                "/creative-tools.html?search=Markdown%20Table%20Builder",
-                " markdown table builder create markdown tables from comma-separated rows."
-          ],
-          [
-                "Colour Format Converter",
-                "Convert HEX colour to RGB and HSL values.",
-                "/creative-tools.html?search=Colour%20Format%20Converter",
-                " colour format converter convert hex colour to rgb and hsl values."
-          ],
-          [
-                "Duplicate Line Remover & Sorter",
-                "Remove duplicate lines, sort a list or reverse it.",
-                "/creative-tools.html?search=Duplicate%20Line%20Remover%20%26%20Sorter",
-                " duplicate line remover & sorter remove duplicate lines, sort a list or reverse it."
-          ],
-          [
-                "AI Image Generator",
-                "Turn a written idea into an original image. Choose a format, generate a preview and save the result.",
-                "/creative-tools.html?search=AI%20Image%20Generator",
-                " ai image generator text to image artwork illustration picture flux"
-          ]
-    ];
-    function renderSearch(query) {
-      const q = query.trim().toLowerCase();
-      results.replaceChildren();
-      if (!q) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="Try: PDF, image, website, JSON, caption or invoice.";results.append(p);return; }
-      const found=items.filter(x=>{
-        if ((x[0] === "Login" || x[0] === "Create account") && accountIsSignedIn) return false;
-        if (x[0] === "Manage account" && !accountIsSignedIn) return false;
-        if (x[0] === "Admin Desk" && !accountIsAdmin) return false;
-        return x.join(" ").toLowerCase().includes(q);
-      }).slice(0,8);
-      if (!found.length) { const p=document.createElement("p");p.className="sc-search-hint";p.textContent="No quick match. Search the complete tool library instead.";const a=document.createElement("a");a.className="sc-search-result";a.href="/creative-tools.html?search="+encodeURIComponent(query);const span=document.createElement("span");const b=document.createElement("b");b.textContent="Search all 47 tools for “"+query+"”";const small=document.createElement("small");small.textContent="Open the full Creative Workbench";span.append(b,small);a.append(span);results.append(p,a);return; }
-      found.forEach(x=>{const a=document.createElement("a");a.className="sc-search-result";a.href=x[2];const copy=document.createElement("span");const b=document.createElement("b");b.textContent=x[0];const small=document.createElement("small");small.textContent=x[1];copy.append(b,small);const tag=document.createElement("em");tag.textContent=x[3];a.append(copy,tag);results.append(a);});
-    }
-    refreshGlobalSearch = () => renderSearch(input.value);
-    const close=()=>{overlay.hidden=true;document.body.classList.remove("sc-search-open");trigger.focus();};
-    const open=()=>{overlay.hidden=false;document.body.classList.add("sc-search-open");input.value="";renderSearch("");setTimeout(()=>input.focus(),0);};
-    trigger.addEventListener("click",open);
-    overlay.querySelector(".sc-search-close").addEventListener("click",close);
-    overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-    input.addEventListener("input",()=>renderSearch(input.value));
-    input.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=results.querySelector("a");if(first)location.href=first.href;}});
-    document.addEventListener("keydown",e=>{if((e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))){e.preventDefault();open();}if(e.key==="Escape"&&!overlay.hidden)close();});
+  // One shared command palette is loaded across SIDECRAFT pages.
+  const commandPaletteLoaded = [...document.scripts].some(script => {
+    try { return new URL(script.src, location.href).pathname === "/js/command-bar.js"; }
+    catch (_) { return false; }
+  });
+  if (!commandPaletteLoaded) {
+    const commandScript = document.createElement("script");
+    commandScript.src = "/js/command-bar.js?v=20261218-1";
+    commandScript.defer = true;
+    document.body.append(commandScript);
   }
+
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
