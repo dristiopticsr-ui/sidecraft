@@ -9,8 +9,15 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Send a valid image prompt and try again." }, 415);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 8000) return json({ error: "Please shorten your image prompt and try again." }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 8000) return json({ error: "Please shorten your image prompt and try again." }, 413);
+    body = JSON.parse(raw || "{}");
+  } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
 
   const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the image you want Filex to create." }, 400);
