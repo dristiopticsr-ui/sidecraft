@@ -2,3 +2,5 @@
 .nav-icon svg,.mobile-menu svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.mobile-menu svg{width:18px;height:18px}
 
 .sc-launch-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-width:1100px){.header .command-open{display:inline-flex!important;margin-left:auto;position:relative;z-index:160}}
