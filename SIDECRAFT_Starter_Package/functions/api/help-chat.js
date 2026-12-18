@@ -149,6 +149,7 @@ export async function onRequestPost({ request, env }) {
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             {
               method: "POST",
+              signal: AbortSignal.timeout(15000),
               headers: { "Content-Type": "application/json", "x-goog-api-key": key },
               body: JSON.stringify({
                 systemInstruction: { parts: [{
