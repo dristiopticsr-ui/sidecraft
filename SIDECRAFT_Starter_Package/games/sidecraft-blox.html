@@ -258,7 +258,7 @@
           <div>
             <label for="room-code-input" class="block text-xs font-bold text-slate-300 mb-1">Room Code (Share with friends or open 2nd tab)</label>
             <div class="flex gap-2">
-              <input id="room-code-input" type="text" maxlength="10" value="CRAFT-101"
+              <input id="room-code-input" type="text" maxlength="10" value="SC-7K4P9D"
                 class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-sm uppercase" />
               <button id="btn-gen-room" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-white/10">New</button>
               <button id="btn-copy-room" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-white/10">Copy</button>
@@ -859,7 +859,7 @@
       screen: 'lobby',
       gameType: null,
       mpMode: 'offline',
-      roomCode: 'CRAFT-101',
+      roomCode: 'SC-7K4P9D',
       firebaseUrl: '',
       ultraGfx: saved.ultraGfx !== false,
       myId: 'p_' + Math.random().toString(36).slice(2, 8),
@@ -898,25 +898,74 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
     }
-    wi    function disconnectMultiplayer() { if (window.SideCraftBloxNet) window.SideCraftBloxNet.leave(); state.remoteMap = {}; }
-    async function connectMultiplayer() {
-      disconnectMultiplayer(); if(state.mpMode!=='room')return;
-      const net=window.SideCraftBloxNet;
-      if(!net||!navigator.onLine){state.mpMode='offline';document.getElementById('hub-mode-pill').textContent='OFFLINE + BOTS';showToast('Online unavailable. Offline AI mode started.','bg-emerald-900/95 border-emerald-400 text-white');return;}
-      net.setHandlers({onState:m=>{if(m&&m.id!==state.myId&&m.gameType===state.gameType)upsertRemotePlayer(m)},onLeave:id=>removeRemotePlayer(id),onStatus:s=>{}});
-      try{const result=await net.createOrJoin(state.roomCode);state.myId=net.playerId;document.getElementById('hub-mode-pill').textContent='ONLINE ROOM: '+state.roomCode;showToast(result.role==='host'?'Room created. Share the code!':'Joined room successfully!','bg-indigo-900/95 border-indigo-400 text-white');}
-      catch(e){net.leave();state.mpMode='offline';document.getElementById('hub-mode-pill').textContent='OFFLINE + BOTS';showToast('Online unavailable. Switched to Offline AI Bots.','bg-emerald-900/95 border-emerald-400 text-white');}
-    }
-    function sendNetworkState(localP) {
-      if(state.mpMode!=='room'||!localP||!window.SideCraftBloxNet?.connected)return;
-      const now=performance.now();if(now-state.lastNetSend<125)return;state.lastNetSend=now;
-      window.SideCraftBloxNet.send({type:'state',id:state.myId,gameType:state.gameType,name:localP.name,avatarIdx:localP.avatarIdx,x:+localP.x.toFixed(2),y:+localP.y.toFixed(2),z:+localP.z.toFixed(2),yaw:+localP.yaw.toFixed(2),score:Math.floor(localP.score),emote:localP.emoteTimer>0?localP.emote:''});
+
+    function disconnectMultiplayer() {
+      if (window.SideCraftBloxNet) window.SideCraftBloxNet.leave();
+      state.remoteMap = {};
     }
 
-te.myId)}.json`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(compact)
-        }).catch(() => {});
+    async function connectMultiplayer() {
+      disconnectMultiplayer();
+      if (state.mpMode !== 'room') return;
+
+      const net = window.SideCraftBloxNet;
+      if (!net || !navigator.onLine) {
+        state.mpMode = 'offline';
+        document.getElementById('hub-mode-pill').textContent = 'OFFLINE + BOTS';
+        showToast('Online unavailable. Offline AI mode started.', 'bg-emerald-900/95 border-emerald-400 text-white');
+        return;
       }
+
+      state.myId = net.playerId;
+      net.setHandlers({
+        onState: (message) => {
+          if (message && message.id !== state.myId && message.gameType === state.gameType) {
+            upsertRemotePlayer(message);
+          }
+        },
+        onLeave: removeRemotePlayer,
+        onStatus: (status) => {
+          const statusText = document.getElementById('mp-status-text');
+          if (statusText && status === 'connected') statusText.textContent = 'Connected • Peer-to-peer room';
+        }
+      });
+
+      try {
+        const result = await net.createOrJoin(state.roomCode);
+        document.getElementById('hub-mode-pill').textContent = 'ONLINE ROOM: ' + state.roomCode;
+        showToast(
+          result.role === 'host' ? 'Room created. Share the code!' : 'Joined room successfully!',
+          'bg-indigo-900/95 border-indigo-400 text-white'
+        );
+      } catch (error) {
+        net.leave();
+        state.mpMode = 'offline';
+        document.getElementById('hub-mode-pill').textContent = 'OFFLINE + BOTS';
+        const statusText = document.getElementById('mp-status-text');
+        if (statusText) statusText.textContent = 'Online unavailable • Offline AI Bots';
+        showToast('Online connection failed. Switched to Offline AI Bots.', 'bg-emerald-900/95 border-emerald-400 text-white');
+      }
+    }
+
+    function sendNetworkState(localPlayer) {
+      const net = window.SideCraftBloxNet;
+      if (state.mpMode !== 'room' || !localPlayer || !net?.connected) return;
+      const now = performance.now();
+      if (now - state.lastNetSend < 125) return;
+      state.lastNetSend = now;
+      net.send({
+        type: 'state',
+        id: state.myId,
+        gameType: state.gameType,
+        name: localPlayer.name,
+        avatarIdx: localPlayer.avatarIdx,
+        x: Number(localPlayer.x.toFixed(2)),
+        y: Number(localPlayer.y.toFixed(2)),
+        z: Number(localPlayer.z.toFixed(2)),
+        yaw: Number(localPlayer.yaw.toFixed(2)),
+        score: Math.floor(localPlayer.score),
+        emote: localPlayer.emoteTimer > 0 ? localPlayer.emote : ''
+      });
     }
 
     function upsertRemotePlayer(msg) {
@@ -1023,7 +1072,7 @@ te.myId)}.json`, {
       };
       state.players.push(localP);
 
-      const botCount = state.mpMode === 'offline' ? 3 : 2;
+      const botCount = state.mpMode === 'offline' ? 3 : 0;
       for (let i = 0; i < botCount; i++) {
         const sp = spawnPoints[(i + 1) % spawnPoints.length];
         const aIdx = (state.avatarIdx + i + 1) % AVATARS.length;
@@ -2046,7 +2095,7 @@ te.myId)}.json`, {
     document.getElementById('btn-close-mp').addEventListener('click', () => { mpModal.classList.add('hidden'); mpModal.classList.remove('flex'); });
     document.getElementById('btn-mode-offline').addEventListener('click', () => { pendingMpMode = 'offline'; syncMpModalUI(); });
     document.getElementById('btn-mode-online').addEventListener('click', () => { pendingMpMode = 'room'; syncMpModalUI(); });
-    document.getElementById('btn-gen-room').addEventListener('click', () => { document.getElementById('room-code-input').value = 'SC-' + Math.floor(1000 + Math.random() * 9000); });
+    document.getElementById('btn-gen-room').addEventListener('click', () => { document.getElementById('room-code-input').value = 'SC-' + Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X'); });
     document.getElementById('btn-copy-room').addEventListener('click', () => {
       const val = document.getElementById('room-code-input').value.trim();
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).catch(() => {});
@@ -2058,7 +2107,7 @@ te.myId)}.json`, {
     });
     document.getElementById('btn-apply-mp').addEventListener('click', () => {
       state.mpMode = pendingMpMode;
-      state.roomCode = (document.getElementById('room-code-input').value || 'CRAFT-101').trim().toUpperCase();
+      state.roomCode = (document.getElementById('room-code-input').value || 'SC-7K4P9D').trim().toUpperCase();
       state.firebaseUrl = '';
       const pill = document.getElementById('hub-mode-pill');
       if (state.mpMode === 'room') {
