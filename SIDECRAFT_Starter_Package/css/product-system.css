@@ -409,3 +409,9 @@ body.sc-search-open,body.sc-menu-open{overflow:hidden}
  .filex-chat-foot{display:grid;gap:6px;font-size:7px}
 }
 @media(max-width:390px){.filex-memory-grid{grid-template-columns:1fr}}
+
+/* Final responsive header and shared editorial accent overrides */
+.header .nav{margin:0!important}
+.header-actions .nav-cta{width:auto!important;max-width:none;flex:0 0 auto;white-space:nowrap}
+.header .nav-dropdown>summary{font-size:11px;line-height:1.2}
+h1 em,h2 em{font-family:Georgia,"Times New Roman",serif!important;font-style:italic!important;font-weight:400!important;color:var(--olive,#78836d)}

@@ -164,3 +164,12 @@
  .filex-depth-copy small{font-size:8.5px}
 }
 @media(max-width:420px){.filex-depth-picker{flex-basis:118px}.filex-depth-trigger b{font-size:10px}.filex-depth-trigger small{font-size:7px}}
+
+
+/* Mobile quick-tools popover: keep the full panel inside the viewport. */
+@media(max-width:760px){
+  /* Keep the positioned composer wrapper as the popover anchor. */
+  .filex-tools-menu{left:auto!important;right:0!important;width:min(340px,calc(100vw - 84px))!important;max-width:calc(100vw - 84px)!important;max-height:min(58vh,440px);overflow-y:auto;overscroll-behavior:contain}
+  .filex-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filex-tools-grid button{overflow-wrap:anywhere;min-width:0}
+}

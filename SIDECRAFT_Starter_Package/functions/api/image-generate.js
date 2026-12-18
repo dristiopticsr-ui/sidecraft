@@ -4,21 +4,20 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-export async function onRequestGet({ env }) {
-  return json({
-    ok: true,
-    service: "Filex Image Generation",
-    model: "@cf/black-forest-labs/flux-1-schnell",
-    workersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    cloudflareTokenConfigured: Boolean(env.CLOUDFLARE_API_TOKEN),
-    accountConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
-    freeAllowance: "Workers AI Free allocation is 10,000 Neurons per account per UTC day."
-  });
+export async function onRequestGet() {
+  return json({ ok: true, service: "SIDECRAFT Image Studio" });
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Send a valid image prompt and try again." }, 415);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 8000) return json({ error: "Please shorten your image prompt and try again." }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 8000) return json({ error: "Please shorten your image prompt and try again." }, 413);
+    body = JSON.parse(raw || "{}");
+  } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
 
   const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the image you want Filex to create." }, 400);
@@ -39,7 +38,7 @@ export async function onRequestPost({ request, env }) {
       const token = env.CLOUDFLARE_API_TOKEN;
       if (!accountId || !token) {
         return json({
-          error: "Image generation needs a Cloudflare Workers AI connection. In Cloudflare, open Workers & Pages → sidecraft → Settings → Bindings → Add → Workers AI. Set the Variable name to AI, save, and redeploy. No paid API key is required for the daily free allowance."
+          error: "Image creation is temporarily unavailable. Please try again shortly."
         }, 503);
       }
 
@@ -47,16 +46,17 @@ export async function onRequestPost({ request, env }) {
         "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/" + model,
         {
           method: "POST",
+          signal: AbortSignal.timeout(20000),
           headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
           body: JSON.stringify({ prompt, steps: 4 })
         }
       );
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.success === false) {
-        const reason = data.errors?.map(item => item.message).filter(Boolean).join("; ") || "Cloudflare rejected the image request.";
+        const reason = "The image service is temporarily unavailable. Please try again.";
         const status = response.status === 401 || response.status === 403 ? 503 : 502;
         return json({ error: response.status === 401 || response.status === 403
-          ? "Cloudflare AI access is not enabled for this API token. Add the Workers AI binding named AI in your Pages project settings, then redeploy."
+          ? "Image creation is temporarily unavailable. Please try again shortly."
           : reason }, status);
       }
       image = data.result?.image || data.image || "";

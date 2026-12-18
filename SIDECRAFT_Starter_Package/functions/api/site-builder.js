@@ -1,4 +1,4 @@
-const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 function json(data, status = 200) {
@@ -13,22 +13,21 @@ function extractHtml(text) {
   return value;
 }
 
-export async function onRequestGet({ env }) {
-  return json({
-    ok: true,
-    service: "Filex Site Builder",
-    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
-    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
-    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    primaryModel: MODELS[0],
-    fallbackModel: MODELS[1]
-  });
+export async function onRequestGet() {
+  return json({ ok: true, service: "SIDECRAFT Website Builder" });
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.GEMINI_API_KEY) return json({ error: "Website generation is not configured. Add GEMINI_API_KEY as a Cloudflare Pages secret." }, 503);
+  if (!env.GEMINI_API_KEY) return json({ error: "Website creation is temporarily unavailable. Please try again shortly." }, 503);
+  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Send a valid website brief and try again." }, 415);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 16000) return json({ error: "Please shorten your website brief and try again." }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 16000) return json({ error: "Please shorten your website brief and try again." }, 413);
+    body = JSON.parse(raw || "{}");
+  } catch { return json({ error: "Invalid website brief." }, 400); }
 
   const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
@@ -58,7 +57,8 @@ export async function onRequestPost({ request, env }) {
       for (let pass = 0; pass < 4; pass++) {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        signal: AbortSignal.timeout(16000),
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemBrief }] },
             contents: workingContents,
@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
         if (!response.ok) {
           lastError = "Gemini " + model + " HTTP " + response.status + ": " + String(data.error?.message || response.statusText || "The provider returned an unspecified error.").slice(0, 260);
           if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
-          return json({ error: lastError }, 502);
+          return json({ error: "Website creation is temporarily unavailable. Please try again." }, 502);
         }
 
         const candidate = data.candidates?.[0];
@@ -100,7 +100,7 @@ export async function onRequestPost({ request, env }) {
         ];
       }
     } catch (error) {
-      lastError = String(error?.message || "Unable to reach Gemini.");
+      lastError = "Website creation took too long. Please try again with a shorter brief.";
     }
   }
   // Optional third-party free-model fallback. The key is stored only as a server-side Pages secret.
@@ -108,6 +108,7 @@ export async function onRequestPost({ request, env }) {
     try {
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(16000),
         headers: {
           "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
           "Content-Type": "application/json",
@@ -132,10 +133,10 @@ export async function onRequestPost({ request, env }) {
           return json({ title: prompt.slice(0, 72), html, model: data.model || "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", bytes: html.length, fallback: true });
         }
       } else {
-        lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+        lastError = "Website creation is temporarily unavailable. Please try again.";
       }
     } catch (error) {
-      lastError = String(error?.message || lastError);
+      lastError = "Website creation is temporarily unavailable. Please try again.";
     }
   }
 
@@ -160,5 +161,5 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
+  return json({ error: "Website creation is temporarily unavailable. Please try again later." }, 502);
 }

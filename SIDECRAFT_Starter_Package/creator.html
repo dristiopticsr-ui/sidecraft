@@ -21,31 +21,28 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1">
+<link rel="stylesheet" href="/css/style.css?v=20261218-2"><link rel="stylesheet" href="/css/product-system.css?v=20261218-1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://sidecraft.devs.li/#website","url":"https://sidecraft.devs.li/","name":"SIDECRAFT","alternateName":["Sidecraft AI","Sidecraft Tools"]},{"@type":"SoftwareApplication","@id":"https://sidecraft.devs.li/#app","name":"SIDECRAFT","url":"https://sidecraft.devs.li/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","description":"Free AI tools and browser utilities including Filex AI, Creator Studio and Image Studio.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},{"@type":"WebPage","@id":"https://sidecraft.devs.li/creator#webpage","url":"https://sidecraft.devs.li/creator","name":"SIDECRAFT Creator Studio | AI Captions, Scripts & Ideas","description":"Create captions, hooks, scripts, titles and content ideas with SIDECRAFT Creator Studio, a practical workspace for faster creative workflows.","isPartOf":{"@id":"https://sidecraft.devs.li/#website"},"about":{"@id":"https://sidecraft.devs.li/#app"}}]}</script>
 </head>
 <body><div class="shell">
-<header class="header"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><button class="mobile-menu" aria-label="Toggle menu">☰</button><nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
-  <div class="nav-group">
-    <span class="nav-group-label">WORKSPACE</span>
-    <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
-    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true">▦</span>Projects</a>
-    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true">▣</span>Project Vault</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">CREATE</span>
-    <a href="/creator.html" data-nav="creator"><span class="nav-icon" aria-hidden="true">✎</span>Creator Studio</a>
-<a href="/ai.html" data-nav="filex-ai"><span class="nav-icon" aria-hidden="true">✧</span>Filex AI</a>
-    <a href="/image-studio.html" data-nav="image-studio"><span class="nav-icon" aria-hidden="true">✳</span>AI Image Studio</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">EXPLORE</span>
-    <a href="/creative-tools.html" data-nav="library"><span class="nav-icon" aria-hidden="true">▤</span>Tools Library</a>
-    <a href="/creative-tools.html" data-nav="search"><span class="nav-icon" aria-hidden="true">⌕</span>Search Tools</a>
-    <a href="/tools.html" data-nav="tools"><span class="nav-icon" aria-hidden="true">⌘</span>Tools Overview</a>
-    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true">↗</span>Useful Links</a>
-    <a href="/about.html" data-nav="about"><span class="nav-icon" aria-hidden="true">ⓘ</span>About</a>
-  </div>
-</nav><a class="nav-cta" href="/#contact">Contact ↗</a></header>
+<header class="header">
+  <a class="brand" href="/" aria-label="SIDECRAFT home"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <button class="mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="sidecraft-main-nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+    <a href="/" data-nav="home">Home</a>
+    <details class="nav-dropdown" id="tools-nav-dropdown"><summary>Tools</summary><div class="nav-dropdown-menu">
+      <a href="/creative-tools" data-nav="library">Creative Workbench</a>
+      <a href="/tools" data-nav="tools">Tools Overview</a>
+      <a href="/projects" data-nav="projects">Projects</a>
+      <a href="/useful-links" data-nav="useful-links">Useful Links</a>
+      <a href="/about" data-nav="about">About SIDECRAFT</a>
+    </div></details>
+    <a href="/ai" data-nav="filex-ai">Filex AI</a>
+    <a href="/image-studio" data-nav="image-studio">Image Studio</a>
+    <a href="/creator" data-nav="creator">Creator Studio</a>
+  </nav>
+  <div class="header-actions"><a class="nav-cta" href="/login.html">Sign in</a></div>
+</header>
 <main class="page-main creator-main">
 <p class="eyebrow"><i></i> SIDECRAFT / CREATOR STUDIO</p>
 <h1 class="page-title">Create with<br><em>intention.</em></h1>
@@ -114,5 +111,11 @@
 <div class="creator-output" aria-live="polite" hidden><div class="creator-output-head"><b>YOUR BIO</b><button class="line-link creator-copy" type="button">Copy ↗</button></div><div class="creator-result"></div><button class="btn small creator-again" type="button">Regenerate ↻</button></div>
 </section>
 <p class="hint creator-footnote">AI-generated results are suggestions. Review facts, trademarks and domain availability before using a name commercially.</p></main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>IDEAS INTO USEFUL CREATION.</span><a href="/">HOME ↑</a><span>© 2026 SIDECRAFT</span></footer>
-</div><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/creator.js" defer></script></body></html>
+<footer class="footer">
+  <a class="brand" href="/" aria-label="SIDECRAFT home"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <nav class="footer-links" aria-label="Footer navigation">
+    <a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a>
+    <a href="https://help.devs.li/">Help Centre</a><a href="/#contact">Contact / Request a Tool</a>
+  </nav>
+  <span>© <span id="year">2026</span> SIDECRAFT</span>
+</footer></div><script src="/js/config.js"></script><script src="/js/site.js?v=20261218-2" defer></script><script src="/js/creator.js?v=20261218-2" defer></script></body></html>

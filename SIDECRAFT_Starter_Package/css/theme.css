@@ -28,3 +28,23 @@ html[data-theme="dark"] .sc-theme-control{border-color:#42483d}
 .sc-theme-control{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 10px;border:1px solid #d9dbd2;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
 .sc-theme-control span:last-child{font-size:11px;opacity:.72}
 @media(prefers-reduced-motion:no-preference){body,.header,.nav,.sc-launch-card,.tool-card,.project-card{transition:background-color .2s ease,color .2s ease,border-color .2s ease}}
+
+/* Keep shared header controls compact in both themes. */
+.sc-theme-control{display:inline-flex!important;align-items:center;justify-content:center!important;gap:7px!important;width:auto!important;min-width:max-content!important;padding:9px 10px!important;white-space:nowrap!important;font-size:10px!important}
+.sc-theme-control>svg{width:17px;height:17px;flex:0 0 auto}
+.sc-theme-control .sc-theme-name{display:inline!important;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.nav-dropdown>summary{white-space:nowrap}
+.nav-dropdown-menu{background:#fbfcf9;border-color:#e0e4db}
+html[data-theme="dark"] .header{background:rgba(28,32,26,.97)!important;border-color:#30352d!important}
+html[data-theme="dark"] .header .nav{background:transparent}
+html[data-theme="dark"] .nav-dropdown-menu{background:#242a22;border-color:#3c4437}
+html[data-theme="dark"] .nav-dropdown-menu a{color:#d9ddd2}
+html[data-theme="dark"] .nav-dropdown-menu a:hover{background:#333c30}
+html[data-theme="dark"] .sc-theme-control{width:auto!important;min-width:max-content!important;background:#252b23!important;border-color:#42483d!important;color:#d9ddd2!important}
+html[data-theme="dark"] .sc-account-nav>summary{background:#252b23!important;border-color:#42483d!important;color:#d9ddd2!important}
+@media(max-width:760px){
+  .sc-theme-control{width:36px!important;min-width:36px!important;height:36px!important;padding:8px!important}
+  .sc-theme-control .sc-theme-name{display:none!important}
+  html[data-theme="dark"] .header .nav{background:rgba(28,32,26,.99)!important}
+}

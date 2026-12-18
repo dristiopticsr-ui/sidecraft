@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="shortcut icon" href="/favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=20261218-2">
 <link rel="stylesheet" href="/css/admin-profiles.css?v=20261217-3">
 </head>
 <body class="admin-body">
@@ -61,17 +61,17 @@
     <div class="admin-sidebar-caption">CONTROL CENTRE</div>
     <nav class="admin-nav" aria-label="Admin navigation">
       <button type="button" class="admin-nav-item active" data-view="overview"><span>◫</span> Overview</button>
-      <button type="button" class="admin-nav-item" data-view="website"><span>◎</span> Website control</button>
+      <button type="button" class="admin-nav-item" data-view="website"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span> Website control</button>
       <button type="button" class="admin-nav-item" data-view="notes"><span>▤</span> Private notes</button>
       <button type="button" class="admin-nav-item" data-view="projects"><span>▦</span> Project manager</button>
       <button type="button" class="admin-nav-item" data-view="links"><span>↗</span> Useful links</button>
-      <button type="button" class="admin-nav-item" data-view="profiles"><span>◎</span> Member profiles</button>
-      <button type="button" class="admin-nav-item" data-view="admin-ai"><span>✦</span> Admin AI / Inspector</button>
-      <button type="button" class="admin-nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
-      <button type="button" class="admin-nav-item" data-view="inbox"><span>✉</span> Feedback inbox</button>
+      <button type="button" class="admin-nav-item" data-view="profiles"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span> Member profiles</button>
+      <button type="button" class="admin-nav-item" data-view="admin-ai"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/></svg></span> Admin AI / Inspector</button>
+      <button type="button" class="admin-nav-item" data-view="analytics"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/></svg></span> Analytics</button>
+      <button type="button" class="admin-nav-item" data-view="inbox"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span> Feedback inbox</button>
     </nav>
     <div class="admin-sidebar-bottom">
-      <a href="/profile.html">◎ Manage my account</a>
+      <a href="/profile.html"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg> Manage my account</a>
       <a href="/vault.html">↗ Open Project Vault</a>
       <a href="/">↗ View live website</a>
       <span>PRIVATE ADMIN SESSION</span>
@@ -91,7 +91,7 @@
       <p class="admin-global-message" id="admin-global-message" role="status" aria-live="polite"></p>
 
       <section class="admin-view active" data-view-panel="overview">
-        <div class="admin-welcome"><div><p class="eyebrow">YOUR WEBSITE AT A GLANCE</p><h2>Good to have you<br><em>back.</em></h2><p>Manage the details, keep projects moving and see how SIDECRAFT is being used.</p></div><div class="admin-welcome-mark">S<span>✳</span></div></div>
+        <div class="admin-welcome"><div><p class="eyebrow">YOUR WEBSITE AT A GLANCE</p><h2>Good to have you<br><em>back.</em></h2><p>Manage the details, keep projects moving and see how SIDECRAFT is being used.</p></div><div class="admin-welcome-mark">S<span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/></svg></span></div></div>
         <div class="admin-stat-grid">
           <article class="admin-stat"><span>PROJECTS</span><b id="stat-projects">—</b><small>Showcase records</small></article>
           <article class="admin-stat"><span>PRIVATE NOTES</span><b id="stat-notes">—</b><small>Saved admin notes</small></article>
@@ -102,12 +102,12 @@
         <div class="admin-overview-grid">
           <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">QUICK ACCESS</span><h3>Workspace tools</h3></div></div>
             <div class="admin-quick-actions">
-              <button type="button" data-go="website"><span>◎</span><b>Update website</b><small>Homepage & announcement</small></button>
+              <button type="button" data-go="website"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><b>Update website</b><small>Homepage & announcement</small></button>
               <button type="button" data-go="notes"><span>▤</span><b>Write a note</b><small>Save private reminders</small></button>
               <button type="button" data-go="projects"><span>▦</span><b>Add a project</b><small>Manage public showcase</small></button>
-              <button type="button" data-go="analytics"><span>⌁</span><b>View analytics</b><small>Traffic & popular pages</small></button>
-              <button type="button" data-go="profiles"><span>◎</span><b>View member profiles</b><small>Search and export accounts</small></button>
-              <button type="button" data-go="admin-ai"><span>✦</span><b>Open Admin AI</b><small>Inspect public pages · read-only</small></button>
+              <button type="button" data-go="analytics"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/></svg></span><b>View analytics</b><small>Traffic & popular pages</small></button>
+              <button type="button" data-go="profiles"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><b>View member profiles</b><small>Search and export accounts</small></button>
+              <button type="button" data-go="admin-ai"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/></svg></span><b>Open Admin AI</b><small>Inspect public pages · read-only</small></button>
             </div>
           </article>
           <article class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">RECENT ACTIVITY</span><h3>Latest feedback</h3></div><button class="admin-inline-link" type="button" data-go="inbox">Open inbox ↗</button></div><div id="overview-feedback" class="admin-list-placeholder">Loading feedback…</div></article>

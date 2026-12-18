@@ -4,16 +4,8 @@ const jsonHeaders = {
   "X-Content-Type-Options": "nosniff"
 };
 
-export async function onRequestGet({ env }) {
-  const configured = Boolean(
-    (env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN) &&
-    (env.CLOUDFLARE_ACCOUNT_ID || env.CF_ACCOUNT_ID)
-  );
-  return new Response(JSON.stringify({
-    ok: true,
-    service: "SIDECRAFT AI Image Generator",
-    configured
-  }), { status: 200, headers: jsonHeaders });
+export async function onRequestGet() {
+  return new Response(JSON.stringify({ ok: true, service: "SIDECRAFT Image Generator" }), { status: 200, headers: jsonHeaders });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -21,15 +13,19 @@ export async function onRequestPost({ request, env }) {
   const token = env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN;
   if (!accountId || !token) {
     return new Response(JSON.stringify({
-      error: "Image Generator setup is incomplete. Add CLOUDFLARE_API_TOKEN as a Secret and CLOUDFLARE_ACCOUNT_ID as a variable in Cloudflare Pages."
+      error: "Image creation is temporarily unavailable. Please try again shortly."
     }), { status: 503, headers: jsonHeaders });
   }
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return new Response(JSON.stringify({ error: "Send a JSON request." }), { status: 415, headers: jsonHeaders });
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 8000) return new Response(JSON.stringify({ error: "Please shorten your image prompt and try again." }), { status: 413, headers: jsonHeaders });
   try {
-    const body = await request.json();
+    const raw = await request.text();
+    if (raw.length > 8000) return new Response(JSON.stringify({ error: "Please shorten your image prompt and try again." }), { status: 413, headers: jsonHeaders });
+    const body = JSON.parse(raw || "{}");
     const prompt = String(body.prompt || "").trim().slice(0, 1200);
     const ratio = String(body.aspectRatio || "1:1");
     if (prompt.length < 8) {
@@ -51,6 +47,7 @@ export async function onRequestPost({ request, env }) {
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: { "Authorization": `Bearer ${token}` },
         body: form
       }
@@ -61,18 +58,16 @@ export async function onRequestPost({ request, env }) {
       const providerMessage = Array.isArray(providerError?.errors)
         ? providerError.errors.map((item) => item?.message).filter(Boolean).join("; ")
         : "";
-      const safeDetail = providerMessage
-        ? providerMessage.slice(0, 300)
-        : "No additional details were returned by Cloudflare.";
+      const safeDetail = "Image creation is temporarily unavailable. Please try again.";
       const flagged = /output has been flagged|prompt.*flagged|safety/i.test(providerMessage);
       return new Response(JSON.stringify({
         error: flagged
           ? "This prompt was blocked by the image provider's safety filter. Try a new prompt describing original, fictional characters without protected character names or sensitive content."
           : upstream.status === 401 || upstream.status === 403
-            ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
+            ? "Image creation is temporarily unavailable. Please try again."
             : upstream.status === 429
               ? "The current AI usage limit has been reached. Try again later."
-              : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
+              : safeDetail
       }), { status: upstream.status === 429 ? 429 : 502, headers: jsonHeaders });
     }
 
