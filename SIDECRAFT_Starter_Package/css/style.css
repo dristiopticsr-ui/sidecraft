@@ -528,3 +528,9 @@ body.sc-search-open{overflow:hidden}
 .wb-tool-filters button{display:inline-flex;align-items:center;gap:6px}
 .wb-fav{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;float:right}
 .filex-retry svg{width:14px;height:14px}
+
+/* Final responsive header and shared editorial accent overrides */
+.header .nav{margin:0!important}
+.header-actions .nav-cta{width:auto!important;max-width:none;flex:0 0 auto;white-space:nowrap}
+.header .nav-dropdown>summary{font-size:11px;line-height:1.2}
+h1 em,h2 em{font-family:Georgia,"Times New Roman",serif!important;font-style:italic!important;font-weight:400!important;color:var(--olive,#78836d)}
