@@ -43,7 +43,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const submit = form.querySelector('button[type="submit"]');
     const again = output.querySelector(".creator-again");
     output.hidden = false;
+    output.dataset.result = "";
     result.textContent = "Filex is creating your result…";
+    if (again) again.textContent = "Retry ↻";
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
     submit.disabled = true;
     submit.textContent = "Creating…";
     again.disabled = true;
@@ -51,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({ outputMode: form.dataset.kind === "prompt" ? "long" : "standard", contents: [{ role: "user", parts: [{ text: instruction.slice(0, 4000) }] }] })
       });
       const raw = await response.text();
@@ -62,8 +67,10 @@ document.addEventListener("DOMContentLoaded", () => {
       result.textContent = data.text;
       output.dataset.result = data.text;
     } catch (error) {
-      result.textContent = error.message || "Creator Studio is temporarily unavailable. Please try again.";
+      result.textContent = error.name === "AbortError" ? "This is taking longer than expected. Please retry." : (error.message || "Creator Studio is temporarily unavailable. Please try again.");
+      output.dataset.result = "";
     } finally {
+      window.clearTimeout(timeoutId);
       submit.disabled = false;
       const labels = {
         prompt: "Build my prompt ↗",
