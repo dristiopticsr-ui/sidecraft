@@ -4,16 +4,8 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-export async function onRequestGet({ env }) {
-  return json({
-    ok: true,
-    service: "Filex Image Generation",
-    model: "@cf/black-forest-labs/flux-1-schnell",
-    workersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    cloudflareTokenConfigured: Boolean(env.CLOUDFLARE_API_TOKEN),
-    accountConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
-    freeAllowance: "Workers AI Free allocation is 10,000 Neurons per account per UTC day."
-  });
+export async function onRequestGet() {
+  return json({ ok: true, service: "SIDECRAFT Image Studio" });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -39,7 +31,7 @@ export async function onRequestPost({ request, env }) {
       const token = env.CLOUDFLARE_API_TOKEN;
       if (!accountId || !token) {
         return json({
-          error: "Image generation needs a Cloudflare Workers AI connection. In Cloudflare, open Workers & Pages → sidecraft → Settings → Bindings → Add → Workers AI. Set the Variable name to AI, save, and redeploy. No paid API key is required for the daily free allowance."
+          error: "Image creation is temporarily unavailable. Please try again shortly."
         }, 503);
       }
 
@@ -53,7 +45,7 @@ export async function onRequestPost({ request, env }) {
       );
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.success === false) {
-        const reason = data.errors?.map(item => item.message).filter(Boolean).join("; ") || "Cloudflare rejected the image request.";
+        const reason = "The image service is temporarily unavailable. Please try again.";
         const status = response.status === 401 || response.status === 403 ? 503 : 502;
         return json({ error: response.status === 401 || response.status === 403
           ? "Cloudflare AI access is not enabled for this API token. Add the Workers AI binding named AI in your Pages project settings, then redeploy."
