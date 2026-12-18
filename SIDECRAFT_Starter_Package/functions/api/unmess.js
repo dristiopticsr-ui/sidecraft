@@ -3,13 +3,14 @@ const LANGS=["English","Simple English","Hindi","Marathi","Hinglish"];
 const MODES=["Auto-Detect","Student","Business/Work","Creator"];
 function normalize(d) {
   const arr=(v)=>Array.isArray(v)?v.map(x=>cleanText(x,180)).filter(Boolean).slice(0,20):[];
-  const tasks=Array.isArray(d.tasks)?d.tasks.slice(0,30).map(t=>({
+  const tasks=Array.isArray(d.tasks)?d.tasks.slice(0,10).map(t=>({
     text:cleanText(t?.text,240),priority:["Do Now","Next","Later"].includes(t?.priority)?t.priority:"Next",
     due_date:(()=>{const v=t?.due_date||"";if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v?v:null;})(),
   })).filter(t=>t.text):[];
+  const summary=arr(d.summary).slice(0,3);while(summary.length<3)summary.push("No additional point identified.");
   return {
     title:cleanText(d.title,100)||"Your notes, clarified",
-    summary:arr(d.summary).slice(0,3),
+    summary,
     highlights:{dates:arr(d.highlights?.dates),amounts:arr(d.highlights?.amounts),people:arr(d.highlights?.people)},
     tasks,
     replies:{whatsapp:cleanText(d.replies?.whatsapp,1200),email:cleanText(d.replies?.email,1800),followup:cleanText(d.replies?.followup,1000)}
