@@ -1,4 +1,7 @@
-(()=>{\nconst init=()=>{\nif(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_READY=true;\n
+(()=>{
+const init=()=>{
+if(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_READY=true;
+
 const staticItems=[
 ["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
