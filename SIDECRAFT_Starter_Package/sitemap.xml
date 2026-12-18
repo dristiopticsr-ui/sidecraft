@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sidecraft.devs.li/</loc></url>
-  <url><loc>https://sidecraft.devs.li/about.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/tools.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/creative-tools.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/creator.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/ai.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/image-studio.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/projects.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/useful-links.html</loc></url>
-  <url><loc>https://sidecraft.devs.li/privacy.html</loc></url>
+  <url><loc>https://sidecraft.devs.li/</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sidecraft.devs.li/creative-tools</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://sidecraft.devs.li/ai</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://sidecraft.devs.li/image-studio</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://sidecraft.devs.li/creator</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
+  <url><loc>https://sidecraft.devs.li/tools</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://sidecraft.devs.li/projects</loc><lastmod>2026-12-18</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidecraft.devs.li/useful-links</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://sidecraft.devs.li/about</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.60</priority></url>
+  <url><loc>https://sidecraft.devs.li/privacy</loc><lastmod>2026-12-18</lastmod><changefreq>yearly</changefreq><priority>0.30</priority></url>
 </urlset>
