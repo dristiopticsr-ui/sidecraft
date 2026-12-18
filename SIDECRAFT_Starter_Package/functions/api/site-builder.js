@@ -1,4 +1,4 @@
-const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 function json(data, status = 200) {
@@ -13,24 +13,16 @@ function extractHtml(text) {
   return value;
 }
 
-export async function onRequestGet({ env }) {
-  return json({
-    ok: true,
-    service: "Filex Site Builder",
-    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
-    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
-    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    primaryModel: MODELS[0],
-    fallbackModel: MODELS[1]
-  });
+export async function onRequestGet() {
+  return json({ ok: true, service: "SIDECRAFT Website Builder" });
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.GEMINI_API_KEY) return json({ error: "Website generation is not configured. Add GEMINI_API_KEY as a Cloudflare Pages secret." }, 503);
+  if (!env.GEMINI_API_KEY) return json({ error: "Website creation is temporarily unavailable. Please try again shortly." }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
 
-  const prompt = String(body.prompt || "").trim();
+  const prompt = String(body.prompt || "").replace(/\\u0000/g, "").trim();
   if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
   if (prompt.length > 6000) return json({ error: "Please keep the website brief under 6,000 characters." }, 400);
 
@@ -100,7 +92,7 @@ export async function onRequestPost({ request, env }) {
         ];
       }
     } catch (error) {
-      lastError = String(error?.message || "Unable to reach Gemini.");
+      lastError = "Website creation took too long. Please try again with a shorter brief.";
     }
   }
   // Optional third-party free-model fallback. The key is stored only as a server-side Pages secret.
@@ -132,10 +124,10 @@ export async function onRequestPost({ request, env }) {
           return json({ title: prompt.slice(0, 72), html, model: data.model || "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", bytes: html.length, fallback: true });
         }
       } else {
-        lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+        lastError = "Website creation is temporarily unavailable. Please try again.";
       }
     } catch (error) {
-      lastError = String(error?.message || lastError);
+      lastError = "Website creation is temporarily unavailable. Please try again.";
     }
   }
 
@@ -160,5 +152,5 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
+  return json({ error: lastError || "Website creation is temporarily unavailable. Please try again later." }, 502);
 }
