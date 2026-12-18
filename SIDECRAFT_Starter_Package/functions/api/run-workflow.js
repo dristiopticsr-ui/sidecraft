@@ -7,7 +7,7 @@ export async function onRequestPost({request,env}) {
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({error:"Choose a valid workflow."},400);
     if(userInput.length<3 || String(body.userInput||"").length>4000) return json({error:"Enter up to 4,000 characters of input."},400);
     if(!await rateLimit(request,env,"flow")) return json({error:"You've reached today's free run limit (15). Please try again tomorrow."},429);
-    const base=env.SUPABASE_URL,anon=env.SUPABASE_ANON_KEY;
+    const base=env.SUPABASE_URL || request.headers.get("x-supabase-url"),anon=env.SUPABASE_ANON_KEY || request.headers.get("apikey");
     if(!base||!anon) return json({error:"Workflow service is not configured yet."},503);
     const auth=request.headers.get("Authorization")||"Bearer "+anon;
     const url=base.replace(/\/$/,"")+"/rest/v1/workflows?select=slug,title,steps&slug=eq."+encodeURIComponent(slug)+"&limit=1";
