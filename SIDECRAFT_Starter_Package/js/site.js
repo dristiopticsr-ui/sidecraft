@@ -727,7 +727,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const themeStyles = document.createElement("link");
     themeStyles.id = "sc-theme-styles";
     themeStyles.rel = "stylesheet";
-    themeStyles.href = "/css/theme.css?v=20261215-1";
+    themeStyles.href = "/css/theme.css?v=20261218-1";
     document.head.appendChild(themeStyles);
   }
   const siteHeader = document.querySelector(".header");
