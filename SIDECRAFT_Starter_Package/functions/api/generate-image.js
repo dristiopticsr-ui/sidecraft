@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const body = await request.json();
-    const prompt = String(body.prompt || "").replace(/\\u0000/g, "").trim().slice(0, 1200);
+    const prompt = String(body.prompt || "").trim().slice(0, 1200);
     const ratio = String(body.aspectRatio || "1:1");
     if (prompt.length < 8) {
       return new Response(JSON.stringify({ error: "Please describe the image in at least 8 characters." }), { status: 400, headers: jsonHeaders });
@@ -43,6 +43,7 @@ export async function onRequestPost({ request, env }) {
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: { "Authorization": `Bearer ${token}` },
         body: form
       }
@@ -53,15 +54,13 @@ export async function onRequestPost({ request, env }) {
       const providerMessage = Array.isArray(providerError?.errors)
         ? providerError.errors.map((item) => item?.message).filter(Boolean).join("; ")
         : "";
-      const safeDetail = providerMessage
-        ? providerMessage.slice(0, 300)
-        : "No additional details were returned by Cloudflare.";
+      const safeDetail = "Image creation is temporarily unavailable. Please try again.";
       const flagged = /output has been flagged|prompt.*flagged|safety/i.test(providerMessage);
       return new Response(JSON.stringify({
         error: flagged
           ? "This prompt was blocked by the image provider's safety filter. Try a new prompt describing original, fictional characters without protected character names or sensitive content."
           : upstream.status === 401 || upstream.status === 403
-            ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
+            ? "Image creation is temporarily unavailable. Please try again."
             : upstream.status === 429
               ? "The current AI usage limit has been reached. Try again later."
               : safeDetail
