@@ -68,8 +68,8 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-const cssUrl="/css/command-bar.css?v=20261218-1";
-if(!document.querySelector('link[href*="command-bar.css?v=20261218-1"]')){
+const cssUrl="/css/command-bar.css?v=20261218-2";
+if(!document.querySelector('link[href*="command-bar.css?v=20261218-2"]')){
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
 const header=document.querySelector(".header");
