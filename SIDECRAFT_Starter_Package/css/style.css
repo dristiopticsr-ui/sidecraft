@@ -514,3 +514,17 @@ body.sc-search-open{overflow:hidden}
   .header-actions .nav-cta{padding:7px 7px;font-size:9px}
   .mobile-menu{width:34px;height:34px;flex-basis:34px}
 }
+
+/* Consistent treatment for inline Lucide-style SVG icons */
+.sc-launch-icon svg,.manifesto>span svg,.project-art>span svg,.filex-image-icon svg,
+.filex-workspace-menu summary svg,.filex-mode-switch svg,.filex-start-card svg,
+.filex-chat-foot svg,.admin-nav-item>span svg,.admin-welcome-mark>span svg,
+.profile-heading-mark>span svg,.vault-empty>span svg,.wb-tool-filters button svg,
+.wb-fav svg{display:inline-block;width:18px;height:18px;flex:0 0 auto;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-launch-icon svg{width:21px;height:21px}
+.manifesto>span svg{width:26px;height:26px}
+.project-art>span svg{width:22px;height:22px}
+.filex-image-icon svg{width:20px;height:20px}
+.wb-tool-filters button{display:inline-flex;align-items:center;gap:6px}
+.wb-fav{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;float:right}
+.filex-retry svg{width:14px;height:14px}
