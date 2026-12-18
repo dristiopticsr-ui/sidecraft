@@ -20,7 +20,7 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
   const target=card.querySelector("[id]")?.id;
   const href="/creative-tools"+(target?"#"+encodeURIComponent(target):"");
   const desc=card.querySelector("p")?.textContent?.trim()||"";
-  dynamicItems.push([title,href,("Utility · "+desc).slice(0,110)]);
+  dynamicItems.push([title,href,("Utility · "+card.textContent).slice(0,1600)]);
   card.querySelectorAll("h3").forEach(h=>{
    const sub=h.textContent.trim();if(sub)dynamicItems.push([sub,href,"Utility · "+title]);
   });
