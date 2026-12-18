@@ -1,6 +1,6 @@
 import {json,cleanText,rateLimit,generateText,parseJson} from "../_shared/ai.js";
 const LANGS=["English","Simple English","Hindi","Marathi","Hinglish"];
-export async function onRequestPost({request,env}) {
+export async function onRequestPost({request,env,context}) {
   try {
     const body=await request.json(),slug=cleanText(body.slug,80),userInput=cleanText(body.userInput,4000),language=LANGS.includes(body.language)?body.language:"English";
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return json({error:"Choose a valid workflow."},400);
@@ -40,7 +40,7 @@ ${JSON.stringify(userInput)}`;
     const raw=await generateText(prompt,env,3500),parsed=parseJson(raw);
     const results=Array.isArray(parsed.results)?parsed.results:[];
     const normalized=safeSteps.map(s=>{const r=results.find(x=>x.id===s.id)||{};return{id:s.id,title:s.title,content:cleanText(r.content,12000)||"No content returned for this step."};});
-    if(isSavedWorkflow) fetch(base.replace(/\/$/,"")+"/rest/v1/rpc/increment_workflow_runs",{method:"POST",headers:{apikey:anon,Authorization:"Bearer "+anon,"Content-Type":"application/json"},body:JSON.stringify({workflow_slug:slug})}).catch(()=>{});
+    if(isSavedWorkflow){const increment=fetch(base.replace(/\/$/,"")+"/rest/v1/rpc/increment_workflow_runs",{method:"POST",headers:{apikey:anon,Authorization:"Bearer "+anon,"Content-Type":"application/json"},body:JSON.stringify({workflow_slug:slug})}).catch(()=>{});if(context?.waitUntil)context.waitUntil(increment);}
     return json({results:normalized});
   } catch(e) {
     const timeout=e?.name==="AbortError";
