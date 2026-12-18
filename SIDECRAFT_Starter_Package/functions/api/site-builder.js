@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
 
-  const prompt = String(body.prompt || "").replace(/\\u0000/g, "").trim();
+  const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
   if (prompt.length > 6000) return json({ error: "Please keep the website brief under 6,000 characters." }, 400);
 
@@ -50,7 +50,8 @@ export async function onRequestPost({ request, env }) {
       for (let pass = 0; pass < 4; pass++) {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        signal: AbortSignal.timeout(16000),
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemBrief }] },
             contents: workingContents,
@@ -61,7 +62,7 @@ export async function onRequestPost({ request, env }) {
         if (!response.ok) {
           lastError = "Gemini " + model + " HTTP " + response.status + ": " + String(data.error?.message || response.statusText || "The provider returned an unspecified error.").slice(0, 260);
           if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
-          return json({ error: lastError }, 502);
+          return json({ error: "Website creation is temporarily unavailable. Please try again." }, 502);
         }
 
         const candidate = data.candidates?.[0];
@@ -100,6 +101,7 @@ export async function onRequestPost({ request, env }) {
     try {
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(16000),
         headers: {
           "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
           "Content-Type": "application/json",
@@ -152,5 +154,5 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  return json({ error: lastError || "Website creation is temporarily unavailable. Please try again later." }, 502);
+  return json({ error: "Website creation is temporarily unavailable. Please try again later." }, 502);
 }
