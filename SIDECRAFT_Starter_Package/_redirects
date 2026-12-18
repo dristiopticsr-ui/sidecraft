@@ -1,2 +1,2 @@
-/flow /flow.html 200
-/unmess-ai /unmess-ai.html 200
+# Cloudflare Pages Pretty URLs automatically maps /flow to flow.html and /unmess-ai to unmess-ai.html.
+# Do not add extensionless-to-.html rewrites here; they create redirect loops.
