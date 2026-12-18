@@ -1,14 +1,55 @@
 document.addEventListener("DOMContentLoaded",()=>{
-const tools=[["Home","/","Studio"],["Projects","/projects.html","Projects"],["Word Counter","/tools.html#word-input","Utility"],["Case Converter","/tools.html#case-input","Utility"],["Percentage Calculator","/tools.html#percent","Utility"],["JSON Formatter","/tools.html#json-input","Utility"],["QR Code Generator","/tools.html#qr-text","Utility"],["Length Converter","/tools.html#unit-value","Utility"],["Code Generator","/tools.html#code-prompt","AI tool"],["AI Lab — Filex","/ai.html","AI"],["Creator Studio","/creator.html","AI tools"],["Unmess AI","/unmess-ai","AI tool"],["Flow Studio","/flow","Workflow"],["Portfolio","/portfolio.html","Studio"]];
-let workflows=[];fetch("/api/workflows").then(r=>r.json()).then(d=>{workflows=(d.workflows||[]).map(w=>[w.title,"/flow?id="+encodeURIComponent(w.slug),w.category+" workflow"]);}).catch(()=>{});
-const overlay=document.createElement("div");overlay.className="command-overlay";overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><input class="command-search" type="search" placeholder="Search tools, pages and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint">↑ ↓ to navigate · Enter to open · Esc to close</div></div>';document.body.append(overlay);
+const staticItems=[
+["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
+["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
+["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],
+["Unmess AI","/unmess-ai","AI workspace"],["Flow Studio","/flow","AI workflows"],["About SIDECRAFT","/about","Information"],
+["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
+["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
+["Small Business Promo Pack","/flow?id=small-business-promo-pack","Business workflow"],
+["Job & Resume Booster","/flow?id=job-resume-booster","Productivity workflow"],
+["Idea to Startup Blueprint","/flow?id=idea-to-startup-blueprint","Business workflow"],
+["Messy Notes to Action Kit","/flow?id=messy-notes-action-kit","Productivity workflow"]
+];
+let dynamicItems=[];
+fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
+ if(!html)return;
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ doc.querySelectorAll("#workbenchGrid .wb-card").forEach(card=>{
+  const title=card.querySelector("h2")?.textContent?.trim();if(!title)return;
+  const target=card.querySelector("[id]")?.id;
+  const href="/creative-tools"+(target?"#"+encodeURIComponent(target):"");
+  const desc=card.querySelector("p")?.textContent?.trim()||"";
+  dynamicItems.push([title,href,("Utility · "+desc).slice(0,110)]);
+  card.querySelectorAll("h3").forEach(h=>{
+   const sub=h.textContent.trim();if(sub)dynamicItems.push([sub,href,"Utility · "+title]);
+  });
+ });
+}).catch(()=>{});
+const overlay=document.createElement("div");overlay.className="command-overlay";overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><input class="command-search" type="search" placeholder="Search 47 tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint">Ctrl / Cmd + K to open · ↑ ↓ navigate · Enter select · Esc close</div></div>';document.body.append(overlay);
 const search=overlay.querySelector("input"),results=overlay.querySelector(".command-results");let active=0,items=[];
 function close(){overlay.classList.remove("open");}
 function open(){overlay.classList.add("open");search.value="";render();search.focus();}
-function render(){const q=search.value.trim().toLowerCase();items=[...tools,...workflows].filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));if(q){items.push(["Ask Filex AI","/ai.html?prompt="+encodeURIComponent(search.value),"Ask anything"]);items.push(["Run in Flow Studio","/flow","Build an output with a workflow"]);}active=0;results.replaceChildren();items.forEach((item,i)=>{const b=document.createElement("button");b.className="command-item";b.type="button";const title=document.createElement("span");title.textContent=item[0];const tag=document.createElement("small");tag.textContent=item[2];b.append(title,tag);b.addEventListener("click",()=>choose(item));b.addEventListener("mouseenter",()=>{active=i;highlight();});results.append(b);});if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);}}
+function render(){
+ const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems];
+ items=all.filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
+ if(q){items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"Ask anything"]);items.push(["Run in Flow Studio","/flow","Send this request to an AI workflow"]);}
+ active=0;results.replaceChildren();
+ if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);return;}
+ items.slice(0,60).forEach((item,i)=>{const b=document.createElement("button");b.className="command-item";b.type="button";const title=document.createElement("span");title.textContent=item[0];const tag=document.createElement("small");tag.textContent=item[2];b.append(title,tag);b.addEventListener("click",()=>choose(item));b.addEventListener("mouseenter",()=>{active=i;highlight();});results.append(b);});highlight();
+}
 function highlight(){[...results.children].forEach((x,i)=>x.style.background=i===active?"#eef1ea":"transparent");}
-function choose(item){if(item[0]==="Run in Flow Studio"){try{localStorage.setItem("sidecraft-flow-prefill",search.value);}catch{}location.href="/flow";return;}location.href=item[1];}
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}else if(e.key==="Escape")close();else if(overlay.classList.contains("open")&&e.key==="ArrowDown"){e.preventDefault();active=Math.min(active+1,items.length-1);highlight();}else if(overlay.classList.contains("open")&&e.key==="ArrowUp"){e.preventDefault();active=Math.max(active-1,0);highlight();}else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);});
+function choose(item){
+ if(item[0]==="Run in Flow Studio"){try{localStorage.setItem("sidecraft-flow-prefill",search.value);}catch{}location.href="/flow";return;}
+ location.href=item[1];
+}
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}
+ else if(e.key==="Escape")close();
+ else if(overlay.classList.contains("open")&&e.key==="ArrowDown"){e.preventDefault();active=Math.min(active+1,Math.min(items.length,60)-1);highlight();}
+ else if(overlay.classList.contains("open")&&e.key==="ArrowUp"){e.preventDefault();active=Math.max(active-1,0);highlight();}
+ else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
+});
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
 document.querySelectorAll(".command-open").forEach(b=>b.addEventListener("click",open));
 if(!document.querySelector(".command-open")){const header=document.querySelector(".header"),btn=document.createElement("button");btn.type="button";btn.className="nav-cta command-open";btn.textContent="Search / Ctrl K";btn.addEventListener("click",open);header?.append(btn);}
