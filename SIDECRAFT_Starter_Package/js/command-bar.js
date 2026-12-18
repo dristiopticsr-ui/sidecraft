@@ -73,16 +73,30 @@ if(!document.querySelector('link[href*="command-bar.css?v=20261218-1"]')){
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
 const header=document.querySelector(".header");
-let trigger=header?.querySelector(".command-open");
+let trigger=header?.querySelector("#sc-global-search-trigger");
 if(!trigger&&header){
- trigger=document.createElement("button");trigger.id="sc-global-search-trigger";trigger.type="button";
- trigger.className="sc-search-trigger command-open";trigger.setAttribute("aria-label","Search SIDECRAFT");
- trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-controls","sc-command-overlay");
+ trigger=document.createElement("button");
+ trigger.id="sc-global-search-trigger";
+ trigger.type="button";
+ trigger.className="sc-search-trigger";
+ trigger.setAttribute("aria-label","Search SIDECRAFT");
+ trigger.setAttribute("title","Search tools and workspaces");
+ trigger.setAttribute("aria-haspopup","dialog");
+ trigger.setAttribute("aria-controls","sc-command-overlay");
  trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span>';
- const account=header.querySelector(".nav-cta.sc-account-control")||header.querySelector(".nav-cta");
- if(account)account.insertAdjacentElement("afterend",trigger);else header.append(trigger);
+ const account=header.querySelector("a.sc-account-control[href='/profile.html']")||header.querySelector(".nav-cta.sc-account-control");
+ if(account) account.insertAdjacentElement("afterend",trigger);
+ else header.append(trigger);
 }
-trigger?.addEventListener("click",e=>{e.preventDefault();open();});
+if(trigger && trigger.dataset.searchBound!=="true"){
+ trigger.dataset.searchBound="true";
+ trigger.addEventListener("click",e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   if(e.currentTarget.id!=="sc-global-search-trigger")return;
+   open();
+ });
+}
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
