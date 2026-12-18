@@ -21,13 +21,13 @@
 }
 .sc-account-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .sc-account-label{display:inline-block;font:700 11px Manrope,Arial,sans-serif;letter-spacing:0}
-.header .sc-search-trigger.command-open{
+.header #sc-global-search-trigger{
   display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
   min-width:42px;height:42px;padding:0 12px;border:1px solid #dce1d7;border-radius:10px;
   background:#fff;color:#343a31;cursor:pointer;font:650 11px Manrope,Arial,sans-serif;
 }
-.header .sc-search-trigger.command-open svg{display:block;width:19px;height:19px;fill:none;stroke:#596b50;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.header .sc-search-trigger.command-open:hover{background:#fbfcfa;border-color:#aebba4}
+.header #sc-global-search-trigger svg{display:block;width:19px;height:19px;fill:none;stroke:#596b50;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header #sc-global-search-trigger:hover{background:#fbfcfa;border-color:#aebba4}
 body.command-open{overflow:hidden}
 .command-overlay{
   z-index:10000;align-items:flex-start;justify-content:center;overflow-y:auto;
@@ -71,8 +71,8 @@ body.command-open{overflow:hidden}
     min-width:0;min-height:40px;padding:5px 10px 5px 6px;
   }
   .header .mobile-menu{display:grid!important;order:3!important;margin-left:0!important;flex:0 0 40px;width:40px;height:40px}
-  .header .sc-search-trigger.command-open{order:4!important;margin-left:0!important;flex:0 0 40px;width:40px;height:40px;min-width:40px;padding:0!important}
-  .header .sc-search-trigger.command-open>span{display:none!important}
+  .header #sc-global-search-trigger{order:4!important;margin-left:0!important;flex:0 0 40px;width:40px;height:40px;min-width:40px;padding:0!important}
+  .header #sc-global-search-trigger>span{display:none!important}
   .header .nav-cta:not(.sc-account-control):not(.sc-account-control){display:none!important}
 }
 @media(max-width:420px){
@@ -82,7 +82,7 @@ body.command-open{overflow:hidden}
   .header .nav-cta.sc-account-control{gap:6px;padding:4px 7px 4px 5px;font-size:9px}
   .sc-account-avatar{width:25px;height:25px;flex-basis:25px;font-size:9px}
   .sc-account-label{font-size:9px}
-  .header .mobile-menu,.header .sc-search-trigger.command-open{width:36px;height:36px;flex-basis:36px;min-width:36px}
+  .header .mobile-menu,.header #sc-global-search-trigger{width:36px;height:36px;flex-basis:36px;min-width:36px}
   .command-overlay{padding:calc(env(safe-area-inset-top,0px) + 10px) 9px 12px}
   .command-dialog{max-height:calc(100dvh - 22px);border-radius:14px}
   .command-head{padding:14px 14px 7px}
@@ -93,7 +93,7 @@ body.command-open{overflow:hidden}
   .command-hint{gap:9px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){
-  .header .nav-cta.sc-account-control,.header .sc-search-trigger.command-open{transition:none}
+  .header .nav-cta.sc-account-control,.header #sc-global-search-trigger{transition:none}
 }
 
 /* Account and search are separate controls: never share hit areas or click classes. */
