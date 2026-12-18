@@ -29,14 +29,14 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.remove("sc-menu-open");
       menuButton.setAttribute("aria-expanded", "false");
       menuButton.setAttribute("aria-label", "Open navigation menu");
-      menuButton.textContent = "☰";
+      menuButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     };
     const openMenu = () => {
       nav.classList.add("open");
       document.body.classList.add("sc-menu-open");
       menuButton.setAttribute("aria-expanded", "true");
       menuButton.setAttribute("aria-label", "Close navigation menu");
-      menuButton.textContent = "×";
+      menuButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     };
     menuButton.setAttribute("aria-label", "Open navigation menu");
     menuButton.addEventListener("click", (event) => {
@@ -59,37 +59,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
   });
-  // Account navigation is rendered from the live Supabase session, never guessed from the current page.
+  // Account navigation uses one compact dropdown for signed-in sessions.
   let accountNavGroup = null;
   if (nav) {
-    accountNavGroup = document.createElement("div");
-    accountNavGroup.className = "nav-group sc-account-nav";
+    accountNavGroup = document.createElement("details");
+    accountNavGroup.className = "nav-dropdown sc-account-nav";
     accountNavGroup.dataset.accountNav = "true";
-    const title = document.createElement("span");
-    title.className = "nav-group-label";
-    title.textContent = "ACCOUNT";
-    accountNavGroup.append(title);
+    accountNavGroup.hidden = true;
+    const summary = document.createElement("summary");
+    summary.textContent = "Account";
+    accountNavGroup.append(summary);
     nav.append(accountNavGroup);
   }
   function closeAccountMenu() {
     if (!nav) return;
     nav.classList.remove("open");
     document.body.classList.remove("sc-menu-open");
+    if (accountNavGroup) accountNavGroup.open = false;
     if (menuButton) {
       menuButton.setAttribute("aria-expanded", "false");
       menuButton.setAttribute("aria-label", "Open navigation menu");
-      menuButton.textContent = "☰";
+      menuButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     }
   }
-  function accountLink(label, href, key, iconText) {
+  function accountLink(label, href, key) {
     const link = document.createElement("a");
     link.href = href;
     link.dataset.nav = key;
-    const icon = document.createElement("span");
-    icon.className = "nav-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = iconText;
-    link.append(icon, document.createTextNode(label));
+    link.textContent = label;
     if ((new URL(href, location.origin).pathname.replace(/\/$/, "") || "/") === currentPath) {
       link.classList.add("active");
       link.setAttribute("aria-current", "page");
@@ -102,12 +99,12 @@ document.addEventListener("DOMContentLoaded", () => {
     accountIsAdmin = Boolean(user && isAdmin);
     if (!accountNavGroup) return;
     accountNavGroup.querySelectorAll("a").forEach(link => link.remove());
-    accountNavGroup.querySelectorAll("button").forEach(button => button.remove());
     const cta = document.querySelector(".header .nav-cta");
     if (user) {
-      accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile", "◎"));
-      if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
-      const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
+      accountNavGroup.hidden = false;
+      accountNavGroup.append(accountLink("Manage account", "/profile.html", "account-profile"));
+      if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin"));
+      const logout = accountLink("Sign out", "#sign-out", "account-signout");
       logout.addEventListener("click", async (event) => {
         event.preventDefault();
         if (logout.getAttribute("aria-disabled") === "true") return;
@@ -116,27 +113,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const { error } = await accountClient.auth.signOut({ scope: "local" });
         if (error) {
           logout.removeAttribute("aria-disabled");
-          logout.textContent = "↪ Sign out";
-          logout.title = error.message || "Could not sign out";
+          logout.textContent = "Sign out";
+          logout.title = "Could not sign out. Please try again.";
           return;
         }
         closeAccountMenu();
         location.replace("/login.html?signedout=1");
       });
       accountNavGroup.append(logout);
-      if (cta) {
-        cta.href = "/profile.html";
-        cta.textContent = "My account ↗";
-        cta.setAttribute("aria-label", "Manage your SIDECRAFT account");
-      }
+      if (cta) cta.hidden = true;
     } else {
-      accountNavGroup.append(
-        accountLink("Sign in", "/login.html", "account-login", "↪"),
-        accountLink("Create account", "/register.html", "account-register", "＋")
-      );
+      accountNavGroup.hidden = true;
+      accountNavGroup.open = false;
       if (cta) {
+        cta.hidden = false;
         cta.href = "/login.html";
-        cta.textContent = "Sign in ↗";
+        cta.textContent = "Sign in";
         cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
       }
     }
@@ -194,9 +186,10 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.className = "sc-search-trigger";
     trigger.type = "button";
     trigger.setAttribute("aria-label", "Search SIDECRAFT");
-    trigger.innerHTML = '<span aria-hidden="true">⌕</span><span>Search</span><kbd>/</kbd>';
-    const cta = header.querySelector(".nav-cta");
-    header.insertBefore(trigger, cta || null);
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Search</span><kbd>/</kbd>';
+    const actions = header.querySelector(".header-actions") || header;
+    const cta = actions.querySelector(".nav-cta");
+    actions.insertBefore(trigger, cta || null);
 
     const overlay = document.createElement("div");
     overlay.className = "sc-search-overlay";
@@ -737,17 +730,19 @@ document.addEventListener("DOMContentLoaded", () => {
     themeStyles.href = "/css/theme.css?v=20261215-1";
     document.head.appendChild(themeStyles);
   }
-  if (nav && !document.getElementById("sc-theme-toggle")) {
-    const themeGroup = document.createElement("div");
-    themeGroup.className = "nav-group";
-    const themeLabel = document.createElement("span");
-    themeLabel.className = "nav-group-label";
-    themeLabel.textContent = "APPEARANCE";
+  const siteHeader = document.querySelector(".header");
+  let headerActions = siteHeader?.querySelector(".header-actions");
+  if (siteHeader && !headerActions) {
+    headerActions = document.createElement("div");
+    headerActions.className = "header-actions";
+    siteHeader.append(headerActions);
+  }
+  if (headerActions && !document.getElementById("sc-theme-toggle")) {
     const themeButton = document.createElement("button");
     themeButton.type = "button";
     themeButton.id = "sc-theme-toggle";
     themeButton.className = "sc-theme-control";
-    themeButton.innerHTML = '<span class="sc-theme-name"></span><span aria-hidden="true">◐</span>';
+    themeButton.innerHTML = '<span class="sc-theme-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
     const paintThemeButton = () => {
       const dark = document.documentElement.dataset.theme === "dark";
       themeButton.querySelector(".sc-theme-name").textContent = dark ? "Dark mode" : "Light mode";
@@ -760,8 +755,8 @@ document.addEventListener("DOMContentLoaded", () => {
       try { localStorage.setItem("sidecraft_theme", next); } catch (_) {}
       paintThemeButton();
     });
-    themeGroup.append(themeLabel, themeButton);
-    nav.append(themeGroup);
+    const cta = headerActions.querySelector(".nav-cta");
+    headerActions.insertBefore(themeButton, cta || null);
     paintThemeButton();
   }
   applyWebsiteSettings();loadUsefulLinks();recordPageView();
