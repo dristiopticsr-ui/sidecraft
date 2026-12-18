@@ -6,7 +6,9 @@ export function cleanText(value, max=4000) {
 export async function rateLimit(request, env, scope="ai") {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const day = new Date().toISOString().slice(0,10);
-  const key = scope + ":" + day + ":" + ip;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  const key = scope + ":" + day + ":" + ipHash;
   const limit = scope === "flow" ? 15 : 20;
   if (env.AI_RATE_LIMITS) {
     const count = Number(await env.AI_RATE_LIMITS.get(key)) || 0;
@@ -14,7 +16,7 @@ export async function rateLimit(request, env, scope="ai") {
     await env.AI_RATE_LIMITS.put(key, String(count + 1), { expirationTtl: 86400 });
     return true;
   }
-  const cacheKey = new Request(new URL("/__rate/"+scope+"/"+day+"/"+encodeURIComponent(ip), request.url).toString());
+  const cacheKey = new Request(new URL("/__rate/"+scope+"/"+day+"/"+ipHash, request.url).toString());
   const cache = caches.default;
   const old = await cache.match(cacheKey);
   const count = old ? Number(await old.text()) || 0 : 0;
