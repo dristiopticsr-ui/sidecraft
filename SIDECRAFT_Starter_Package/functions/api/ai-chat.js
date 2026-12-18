@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
 
     const contents = body.contents.slice(-12).map(m => ({
       role: m?.role === "model" ? "model" : "user",
-      parts: [{ text: String(m?.parts?.[0]?.text || "").replace(/\\u0000/g, "").slice(0, 8000) }]
+      parts: [{ text: String(m?.parts?.[0]?.text || "").slice(0, 8000) }]
     }));
     const totalInputChars = contents.reduce((sum, item) => sum + item.parts[0].text.length, 0);
     if (totalInputChars > 30000 || !contents.some(item => item.role === "user" && item.parts[0].text.trim())) {
@@ -75,6 +75,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
         for (let pass = 0; pass <= MAX_CONTINUATIONS; pass++) {
           const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: "POST",
+            signal: AbortSignal.timeout(15000),
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: profileContext }] },
@@ -129,6 +130,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
         ];
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
+          signal: AbortSignal.timeout(15000),
           headers: {
             "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
             "Content-Type": "application/json",
@@ -192,6 +194,6 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
 
     return new Response(JSON.stringify({ error: lastError || "Filex is temporarily unavailable. Please try again." }), { status: 502, headers });
   } catch {
-    return new Response(JSON.stringify({ error: "Unable to process this request. Please try again." }), { status: 500, headers });
+    return new Response(JSON.stringify({ error: "Filex could not complete that request. Please try again." }), { status: 500, headers });
   }
 }
