@@ -1,11 +1,18 @@
 User-agent: *
 Allow: /
 
-# Private/account-specific pages should not appear in search results.
+# Keep private account and management areas out of search.
+Disallow: /login
 Disallow: /login.html
+Disallow: /register
 Disallow: /register.html
+Disallow: /admin
 Disallow: /admin.html
-Disallow: /portfolio.html
+Disallow: /profile
+Disallow: /profile.html
+Disallow: /vault
 Disallow: /vault.html
+Disallow: /portfolio
+Disallow: /portfolio.html
 
 Sitemap: https://sidecraft.devs.li/sitemap.xml
