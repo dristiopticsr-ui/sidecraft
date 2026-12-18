@@ -20,8 +20,12 @@ export async function onRequestPost({ request, env }) {
     return new Response(JSON.stringify({ error: "Send a JSON request." }), { status: 415, headers: jsonHeaders });
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 8000) return new Response(JSON.stringify({ error: "Please shorten your image prompt and try again." }), { status: 413, headers: jsonHeaders });
   try {
-    const body = await request.json();
+    const raw = await request.text();
+    if (raw.length > 8000) return new Response(JSON.stringify({ error: "Please shorten your image prompt and try again." }), { status: 413, headers: jsonHeaders });
+    const body = JSON.parse(raw || "{}");
     const prompt = String(body.prompt || "").trim().slice(0, 1200);
     const ratio = String(body.aspectRatio || "1:1");
     if (prompt.length < 8) {
