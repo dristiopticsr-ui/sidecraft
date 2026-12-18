@@ -29,9 +29,7 @@ ${JSON.stringify(text)}`;
     const raw=await generateText(prompt,env,2400);
     return json({result:normalize(parseJson(raw))});
   } catch(e) {
-    console.error("SIDECRAFT_UNMESS_FAILURE",e?.message||e);
     const timeout=e?.name==="AbortError";
-    const diagnostic=request.url.includes("feature-flow-studio-live.sidecraft.pages.dev")?String(e?.message||"unknown").slice(0,300):null;
-    return json({error:timeout?"That took too long. Please retry.":"We couldn't organize that text just now. Please try again.",...(diagnostic?{diagnostic}:{})},timeout?504:502);
+    return json({error:timeout?"That took too long. Please retry.":"We couldn't organize that text just now. Please try again."},timeout?504:502);
   }
 }
