@@ -52,7 +52,20 @@
       border-color: rgba(56, 189, 248, 0.85);
       box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
     }
-    .scrollable { touch-action: pan-y; overflow-y: auto; }
+    .scrollable {
+      touch-action: pan-y;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      min-height: 0;
+    }
+    /* The global game canvas uses touch-action:none. Restore native vertical
+       scrolling for every lobby descendant so swipes work on cards, text and buttons. */
+    #lobby-overlay .scrollable,
+    #lobby-overlay .scrollable * {
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
     #joystick-base {
       width: 122px; height: 122px; border-radius: 50%;
       background: radial-gradient(circle, rgba(30,41,59,0.55) 0%, rgba(15,23,42,0.72) 100%);
@@ -378,7 +391,7 @@
         const raw = localStorage.getItem('sidecraft_blox_v2');
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { name: 'SideCrafter', avatarIdx: 0, wins: 0, bestCash: 0, ultraGfx: true };
+      return { name: 'SideCrafter', avatarIdx: 0, wins: 0, bestCash: 0, ultraGfx: null };
     }
     function writeSave(data) {
       try { localStorage.setItem('sidecraft_blox_v2', JSON.stringify(data)); } catch (e) {}
@@ -540,8 +553,13 @@
     }
 
     // ==================== 3D ULTRA ENGINE SETUP ====================
+    const isMobileViewport = window.matchMedia('(max-width: 768px)').matches;
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !isMobileViewport,
+      powerPreference: 'high-performance'
+    });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -861,7 +879,8 @@
       mpMode: 'offline',
       roomCode: 'SC-7K4P9D',
       firebaseUrl: '',
-      ultraGfx: saved.ultraGfx !== false,
+      // Mobile starts in Smooth mode unless the player has explicitly saved a preference.
+      ultraGfx: typeof saved.ultraGfx === 'boolean' ? saved.ultraGfx : !isMobileViewport,
       myId: 'p_' + Math.random().toString(36).slice(2, 8),
       playerName: saved.name || 'SideCrafter',
       avatarIdx: saved.avatarIdx || 0,
@@ -888,16 +907,23 @@
     };
 
     function applyGraphicsQuality() {
-      renderer.setPixelRatio(state.ultraGfx ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+      const devicePixelRatio = window.devicePixelRatio || 1;
+      const pixelRatioCap = isMobileViewport ? 1.35 : 2;
+      renderer.setPixelRatio(state.ultraGfx ? Math.min(devicePixelRatio, pixelRatioCap) : 1);
       renderer.shadowMap.enabled = state.ultraGfx;
       dirLight.castShadow = state.ultraGfx;
       document.getElementById('btn-gfx-toggle').textContent = state.ultraGfx ? 'GFX: ULTRA' : 'GFX: SMOOTH';
     }
     function resizeRenderer() {
       renderer.setSize(window.innerWidth, window.innerHeight, false);
-      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
       camera.updateProjectionMatrix();
     }
+    // Initialize the WebGL drawing buffer at the real viewport size and keep it
+    // correct after address-bar, orientation and window-size changes.
+    applyGraphicsQuality();
+    resizeRenderer();
+    window.addEventListener('resize', resizeRenderer, { passive: true });
 
     function disconnectMultiplayer() {
       if (window.SideCraftBloxNet) window.SideCraftBloxNet.leave();
@@ -2126,8 +2152,13 @@
     let lastTime = performance.now();
     let animId = null;
 
+    let lastIdleFrameAt = 0;
     function tick(now) {
       animId = requestAnimationFrame(tick);
+      const isActiveRound = state.screen === 'playing' && state.roundActive;
+      // Keep the lobby preview light on mobile; run full frame rate during gameplay.
+      if (!isActiveRound && now - lastIdleFrameAt < 1000 / 30) return;
+      lastIdleFrameAt = now;
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
