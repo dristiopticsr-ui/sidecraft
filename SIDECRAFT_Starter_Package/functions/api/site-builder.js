@@ -19,8 +19,15 @@ export async function onRequestGet() {
 
 export async function onRequestPost({ request, env }) {
   if (!env.GEMINI_API_KEY) return json({ error: "Website creation is temporarily unavailable. Please try again shortly." }, 503);
+  if (!request.headers.get("content-type")?.includes("application/json")) return json({ error: "Send a valid website brief and try again." }, 415);
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 16000) return json({ error: "Please shorten your website brief and try again." }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 16000) return json({ error: "Please shorten your website brief and try again." }, 413);
+    body = JSON.parse(raw || "{}");
+  } catch { return json({ error: "Invalid website brief." }, 400); }
 
   const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
