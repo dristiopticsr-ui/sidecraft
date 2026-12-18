@@ -6,7 +6,7 @@ const staticItems=[
 ["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
 ["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],
-["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["SideCraft Blox","https://game.devs.li/","Game · Open game"],["SIDECRAFT Game","https://game.devs.li/","Game · Open game"],["Blox Game","https://game.devs.li/","Game · Open game"],["About SIDECRAFT","/about","Information"],
+["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About SIDECRAFT","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
 ["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
 ["Small Business Promo Pack","/flow?id=small-business-promo-pack","Business workflow"],
