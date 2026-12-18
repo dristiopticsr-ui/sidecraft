@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded",()=>{
+(()=>{\nconst init=()=>{\nif(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_READY=true;\n
 const staticItems=[
 ["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
@@ -29,10 +29,20 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
  });
  if(overlay.classList.contains("open"))render();
 }).catch(()=>{});
-const overlay=document.createElement("div");overlay.className="command-overlay";overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><input class="command-search" type="search" placeholder="Search 47 tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint">Ctrl / Cmd + K to open · Up/Down navigate · Enter select · Esc close</div></div>';document.body.append(overlay);
+const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div><button class="command-close" type="button" aria-label="Close search">×</button></div><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
 const search=overlay.querySelector("input"),results=overlay.querySelector(".command-results");let active=0,items=[];
-function close(){overlay.classList.remove("open");}
-function open(){overlay.classList.add("open");search.value="";render();search.focus();}
+function close(){
+ if(!overlay.classList.contains("open"))return;
+ overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");document.body.classList.remove("command-open");
+ if(trigger)trigger.focus();
+}
+function open(){
+ const header=document.querySelector(".header"),nav=header?.querySelector(".nav"),menu=header?.querySelector(".mobile-menu");
+ nav?.classList.remove("open");document.body.classList.remove("sc-menu-open");
+ if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}
+ overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
+ search.value="";render();setTimeout(()=>search.focus(),0);
+}
 function render(){
  const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems],merged=new Map();
  all.forEach(x=>{const key=x[0].toLowerCase();if(merged.has(key))merged.get(key)[2]+=" "+x[2];else merged.set(key,[...x]);});
@@ -49,12 +59,27 @@ function choose(item){
 }
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}
- else if(e.key==="Escape")close();
+ else if(e.key==="Escape"&&overlay.classList.contains("open")){e.preventDefault();close();}
  else if(overlay.classList.contains("open")&&e.key==="ArrowDown"){e.preventDefault();active=Math.min(active+1,Math.min(items.length,60)-1);highlight();}
  else if(overlay.classList.contains("open")&&e.key==="ArrowUp"){e.preventDefault();active=Math.max(active-1,0);highlight();}
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-document.querySelectorAll(".command-open").forEach(b=>b.addEventListener("click",open));
-if(!document.querySelector(".command-open")){const header=document.querySelector(".header"),existing=header?.querySelector(".nav-cta"),btn=document.createElement("button");btn.type="button";btn.className="nav-cta command-open";btn.textContent="Search / Ctrl K";btn.addEventListener("click",open);if(existing)existing.replaceWith(btn);else header?.append(btn);}
-});
+const cssUrl="/css/command-bar.css?v=20261218-1";
+if(!document.querySelector('link[href*="command-bar.css?v=20261218-1"]')){
+ const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
+}
+const header=document.querySelector(".header");
+let trigger=header?.querySelector(".command-open");
+if(!trigger&&header){
+ trigger=document.createElement("button");trigger.id="sc-global-search-trigger";trigger.type="button";
+ trigger.className="sc-search-trigger command-open";trigger.setAttribute("aria-label","Search SIDECRAFT");
+ trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-controls","sc-command-overlay");
+ trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span>';
+ const account=header.querySelector(".nav-cta.sc-account-control")||header.querySelector(".nav-cta");
+ if(account)account.insertAdjacentElement("afterend",trigger);else header.append(trigger);
+}
+trigger?.addEventListener("click",e=>{e.preventDefault();open();});
+};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
