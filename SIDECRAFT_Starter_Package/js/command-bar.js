@@ -6,7 +6,7 @@ const staticItems=[
 ["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
 ["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],
-["Unmess AI","/unmess-ai","AI workspace"],["Flow Studio","/flow","AI workflows"],["About SIDECRAFT","/about","Information"],
+["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["SideCraft Blox","https://game.devs.li/","Game · Open game"],["SIDECRAFT Game","https://game.devs.li/","Game · Open game"],["Blox Game","https://game.devs.li/","Game · Open game"],["About SIDECRAFT","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
 ["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
 ["Small Business Promo Pack","/flow?id=small-business-promo-pack","Business workflow"],
@@ -50,10 +50,16 @@ function render(){
  const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems],merged=new Map();
  all.forEach(x=>{const key=x[0].toLowerCase();if(merged.has(key))merged.get(key)[2]+=" "+x[2];else merged.set(key,[...x]);});
  items=[...merged.values()].filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
- if(q){items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"Ask anything"]);items.push(["Run in Flow Studio","/flow","Send this request to an AI workflow"]);}
+ if(q){
+ const normalized=q.replace(/[^a-z0-9]+/g," ").trim();
+ if(["game","games","blox","sidecraft blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="SideCraft Blox")) items.unshift(["SideCraft Blox","https://game.devs.li/","Game · Open game"]);
+ items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"AI assistant · Open Filex AI"]);
+ items.push(["Run in Flow Studio","/flow","AI workflow · Open Flow Studio"]);
+ items.push(["Unmess AI","/unmess-ai?prompt="+encodeURIComponent(search.value),"AI workspace · Open Unmess AI"]);
+}
  active=0;results.replaceChildren();
  if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);return;}
- items.slice(0,60).forEach((item,i)=>{const b=document.createElement("button");b.className="command-item";b.type="button";const title=document.createElement("span");title.textContent=item[0];const tag=document.createElement("small");tag.textContent=item[2];b.append(title,tag);b.addEventListener("click",()=>choose(item));b.addEventListener("mouseenter",()=>{active=i;highlight();});results.append(b);});highlight();
+ items.slice(0,60).forEach((item,i)=>{const b=document.createElement("button");b.className="command-item";b.type="button";const title=document.createElement("span");title.textContent=item[0];const tag=document.createElement("small");tag.textContent=item[2];const action=document.createElement("small");action.className="command-action";action.textContent="Open ↗";b.append(title,tag,action);b.addEventListener("click",()=>choose(item));b.addEventListener("mouseenter",()=>{active=i;highlight();});results.append(b);});highlight();
 }
 function highlight(){[...results.children].forEach((x,i)=>x.style.background=i===active?"#eef1ea":"transparent");}
 function choose(item){
@@ -68,8 +74,8 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-const cssUrl="/css/command-bar.css?v=20261218-2";
-if(!document.querySelector('link[href*="command-bar.css?v=20261218-2"]')){
+const cssUrl="/css/command-bar.css?v=20261218-3";
+if(!document.querySelector('link[href*="command-bar.css?v=20261218-3"]')){
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
 const header=document.querySelector(".header");
