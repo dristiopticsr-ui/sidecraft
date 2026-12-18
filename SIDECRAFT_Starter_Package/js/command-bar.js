@@ -26,7 +26,7 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
   });
  });
 }).catch(()=>{});
-const overlay=document.createElement("div");overlay.className="command-overlay";overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><input class="command-search" type="search" placeholder="Search 47 tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint">Ctrl / Cmd + K to open · ↑ ↓ navigate · Enter select · Esc close</div></div>';document.body.append(overlay);
+const overlay=document.createElement("div");overlay.className="command-overlay";overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-label="Search SIDECRAFT"><input class="command-search" type="search" placeholder="Search 47 tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint">Ctrl / Cmd + K to open · Up/Down navigate · Enter select · Esc close</div></div>';document.body.append(overlay);
 const search=overlay.querySelector("input"),results=overlay.querySelector(".command-results");let active=0,items=[];
 function close(){overlay.classList.remove("open");}
 function open(){overlay.classList.add("open");search.value="";render();search.focus();}
