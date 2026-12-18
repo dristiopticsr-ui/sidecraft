@@ -5,13 +5,19 @@ function json(data, status = 200) {
 }
 
 export async function onRequestGet({ env }) {
+  const bindingReady = Boolean(env.AI && typeof env.AI.run === "function");
   return json({
     ok: true,
     service: "Filex Image Generation",
+    provider: "Cloudflare Workers AI",
     model: "@cf/black-forest-labs/flux-1-schnell",
-    workersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    cloudflareTokenConfigured: Boolean(env.CLOUDFLARE_API_TOKEN),
+    configured: bindingReady,
+    workersAiBinding: bindingReady,
     accountConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
+    apiTokenRequired: !bindingReady,
+    message: bindingReady
+      ? "Image generation is ready through the native Workers AI binding. A Cloudflare API token is not required."
+      : "Workers AI binding AI is not active in this deployment. Add the AI binding in Pages Settings and redeploy.",
     freeAllowance: "Workers AI Free allocation is 10,000 Neurons per account per UTC day."
   });
 }
