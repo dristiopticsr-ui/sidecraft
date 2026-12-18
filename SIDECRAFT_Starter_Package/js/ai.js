@@ -227,11 +227,14 @@ document.addEventListener("DOMContentLoaded", () => {
     bubble("user", prompt); history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt);
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is creating your result");
     const waiting = thinkingBubble();
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
     try {
       const endpoint = action === "image" ? "/api/image-generate" : "/api/site-builder";
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({ prompt })
       });
       const raw = await response.text(); let data = {};
@@ -249,11 +252,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (status) status.textContent = action === "image" ? "Image created. Download it from the result card." : "Website built. Preview it or download the HTML file.";
     } catch (error) {
-      waiting.remove(); bubble("assistant", error.message || "Filex could not complete this creation task.");
-      history.push({ role: "model", parts: [{ text: "Creation task failed: " + (error.message || "Unknown error") }] });
-      saveMessage("model", "Creation task failed: " + (error.message || "Unknown error"));
-      if (status) status.textContent = "The creation task did not complete.";
+      const message = error.name === "AbortError" ? "This creation is taking longer than expected. Please retry." : (error.message || "Filex could not complete this creation task.");
+      waiting.remove();
+      const errorNode = bubble("assistant", message);
+      const retry = document.createElement("button"); retry.type = "button"; retry.className = "filex-retry"; retry.textContent = "Retry ↻";
+      retry.addEventListener("click", () => runDirectAction(action, prompt)); errorNode.append(retry);
+      history.push({ role: "model", parts: [{ text: "Creation task failed: " + message }] });
+      saveMessage("model", "Creation task failed: " + message);
+      if (status) status.textContent = "The creation task did not complete. You can retry.";
     } finally {
+      window.clearTimeout(timeoutId);
       send.disabled = false; send.textContent = "↑"; send.setAttribute("aria-label", "Send message"); input.focus();
     }
   }
@@ -429,6 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch("/api/ai-chat", {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({ contents, mode: activeMode, outputMode: depth?.value || "standard" })
       });
       const raw = await response.text(); let data = {};
@@ -439,9 +448,16 @@ document.addEventListener("DOMContentLoaded", () => {
       history.push({ role: "model", parts: [{ text: data.text }] }); saveMessage("model", data.text);
       if (status) status.textContent = cloudUserId ? "Reply received. Saving to your SIDECRAFT account…" : "Reply received. Sign in to sync this conversation across devices.";
     } catch (error) {
-      waiting.remove(); bubble("assistant", error.message || "Filex is temporarily unavailable.");
-      history.pop(); if (status) status.textContent = "The request could not be completed. Check the AI service configuration.";
+      const message = error.name === "AbortError" ? "Filex is taking longer than expected. Please retry." : (error.message || "Filex is temporarily unavailable. Please try again.");
+      waiting.remove();
+      const errorNode = bubble("assistant", message);
+      if (!displayPrompt.includes("(attached:")) {
+        const retry = document.createElement("button"); retry.type = "button"; retry.className = "filex-retry"; retry.textContent = "Retry ↻";
+        retry.addEventListener("click", () => { input.value = prompt; form.requestSubmit(); }); errorNode.append(retry);
+      }
+      history.pop(); if (status) status.textContent = "Filex could not finish this request. Please retry.";
     } finally {
+      window.clearTimeout(timeoutId);
       send.disabled = false; send.textContent = "↑"; send.setAttribute("aria-label", "Send message"); input.focus();
     }
   });
