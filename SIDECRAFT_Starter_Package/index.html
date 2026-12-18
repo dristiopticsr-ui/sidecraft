@@ -39,31 +39,22 @@
 </head>
 <body><div class="shell">
 <header class="header">
-<a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
-<button class="mobile-menu" aria-label="Toggle menu">☰</button>
-<nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
-  <div class="nav-group">
-    <span class="nav-group-label">WORKSPACE</span>
-    <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
-    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true">▦</span>Projects</a>
-    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true">▣</span>Project Vault</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">CREATE</span>
-    <a href="/creator" data-nav="creator"><span class="nav-icon" aria-hidden="true">✎</span>Creator Studio</a>
-<a href="/ai" data-nav="filex-ai"><span class="nav-icon" aria-hidden="true">✧</span>Filex AI</a>
-    <a href="/image-studio" data-nav="image-studio"><span class="nav-icon" aria-hidden="true">✳</span>AI Image Studio</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">EXPLORE</span>
-    <a href="/creative-tools" data-nav="library"><span class="nav-icon" aria-hidden="true">▤</span>Tools Library</a>
-    <a href="/creative-tools" data-nav="search"><span class="nav-icon" aria-hidden="true">⌕</span>Search Tools</a>
-    <a href="/tools.html" data-nav="tools"><span class="nav-icon" aria-hidden="true">⌘</span>Tools Overview</a>
-    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true">↗</span>Useful Links</a>
-    <a href="/about.html" data-nav="about"><span class="nav-icon" aria-hidden="true">ⓘ</span>About</a>
-  </div>
-</nav>
-<a class="nav-cta" href="#contact">Start a project <span>↗</span></a>
+  <a class="brand" href="/" aria-label="SIDECRAFT home"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <button class="mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="sidecraft-main-nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+    <a href="/" data-nav="home">Home</a>
+    <details class="nav-dropdown" id="tools-nav-dropdown"><summary>Tools</summary><div class="nav-dropdown-menu">
+      <a href="/creative-tools" data-nav="library">Creative Workbench</a>
+      <a href="/tools" data-nav="tools">Tools Overview</a>
+      <a href="/projects" data-nav="projects">Projects</a>
+      <a href="/useful-links" data-nav="useful-links">Useful Links</a>
+      <a href="/about" data-nav="about">About SIDECRAFT</a>
+    </div></details>
+    <a href="/ai" data-nav="filex-ai">Filex AI</a>
+    <a href="/image-studio" data-nav="image-studio">Image Studio</a>
+    <a href="/creator" data-nav="creator">Creator Studio</a>
+  </nav>
+  <div class="header-actions"><a class="nav-cta" href="/login.html">Sign in</a></div>
 </header>
 <main>
 <section class="hero">
@@ -94,6 +85,12 @@
 <section class="section maker-preview"><div class="section-tag">05 / THE MAKER</div><div class="split"><div><p class="eyebrow">A LITTLE ABOUT THE STUDIO</p><h2>Built with<br><em>curiosity.</em></h2></div><div class="copy"><p>SIDECRAFT is an independent digital workspace for useful tools, thoughtful experiments and practical projects. Every feature is shaped around clarity, craft and real-world use.</p><span class="quiet-note">Independent ideas, thoughtfully built.</span></div></div></section>
 <section class="section contact" id="contact"><div class="section-tag">06 / GET IN TOUCH</div><div class="split"><div><p class="eyebrow">HAVE SOMETHING IN MIND?</p><h2>Let’s make<br><em>it real.</em></h2></div><div class="copy"><p>Have a project, a question, or just an idea you want to explore? Send a note. No big pitch required.</p><form id="feedback-form" class="feedback-form"><label>Your email (optional)<input type="email" id="feedback-email" maxlength="254" placeholder="you@example.com"></label><label>Your message<textarea id="feedback-message" rows="4" maxlength="3000" required placeholder="Tell us what you're thinking…"></textarea></label><button class="btn dark" type="submit" id="feedback-send">Send a message ↗</button><small id="feedback-status">Your message is sent securely to the SIDECRAFT inbox.</small></form></div></div></section>
 </main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/login.html">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy.html">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer>
-</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/feedback.js" defer></script>
+<footer class="footer">
+  <a class="brand" href="/" aria-label="SIDECRAFT home"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <nav class="footer-links" aria-label="Footer navigation">
+    <a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a>
+    <a href="https://help.devs.li/">Help Centre</a><a href="/#contact">Contact / Request a Tool</a>
+  </nav>
+  <span>© <span id="year">2026</span> SIDECRAFT</span>
+</footer></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/feedback.js" defer></script>
 </body></html>
