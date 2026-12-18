@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+  // Dedicated game subdomain: send its root directly to the Blox hub.
+  (function () {
+    if (window.location.hostname.toLowerCase() === "game.devs.li" && window.location.pathname === "/") {
+      window.location.replace("/games/sidecraft-blox.html");
+    }
+  })();
+</script>
 <meta name="description" content="Explore SIDECRAFT, a digital workspace with free online tools, Filex AI, an AI image studio, creator utilities and practical project spaces.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://sidecraft.devs.li/">
