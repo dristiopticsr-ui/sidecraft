@@ -39,6 +39,7 @@ export async function onRequestPost({ request, env }) {
         "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/" + model,
         {
           method: "POST",
+          signal: AbortSignal.timeout(20000),
           headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
           body: JSON.stringify({ prompt, steps: 4 })
         }
@@ -48,7 +49,7 @@ export async function onRequestPost({ request, env }) {
         const reason = "The image service is temporarily unavailable. Please try again.";
         const status = response.status === 401 || response.status === 403 ? 503 : 502;
         return json({ error: response.status === 401 || response.status === 403
-          ? "Cloudflare AI access is not enabled for this API token. Add the Workers AI binding named AI in your Pages project settings, then redeploy."
+          ? "Image creation is temporarily unavailable. Please try again shortly."
           : reason }, status);
       }
       image = data.result?.image || data.image || "";
