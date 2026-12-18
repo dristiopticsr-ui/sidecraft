@@ -6,13 +6,20 @@ export function cleanText(value, max=4000) {
 export async function rateLimit(request, env, scope="ai") {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const day = new Date().toISOString().slice(0,10);
-  const key = new Request(new URL("/__rate/"+scope+"/"+day+"/"+encodeURIComponent(ip), request.url).toString());
-  const cache = caches.default;
-  const old = await cache.match(key);
-  const count = old ? Number(await old.text()) || 0 : 0;
+  const key = scope + ":" + day + ":" + ip;
   const limit = scope === "flow" ? 15 : 20;
+  if (env.AI_RATE_LIMITS) {
+    const count = Number(await env.AI_RATE_LIMITS.get(key)) || 0;
+    if (count >= limit) return false;
+    await env.AI_RATE_LIMITS.put(key, String(count + 1), { expirationTtl: 86400 });
+    return true;
+  }
+  const cacheKey = new Request(new URL("/__rate/"+scope+"/"+day+"/"+encodeURIComponent(ip), request.url).toString());
+  const cache = caches.default;
+  const old = await cache.match(cacheKey);
+  const count = old ? Number(await old.text()) || 0 : 0;
   if (count >= limit) return false;
-  await cache.put(key, new Response(String(count+1), {headers:{"Cache-Control":"max-age=86400"}}));
+  await cache.put(cacheKey, new Response(String(count+1), {headers:{"Cache-Control":"max-age=86400"}}));
   return true;
 }
 export async function generateText(prompt, env, maxTokens=2600) {
