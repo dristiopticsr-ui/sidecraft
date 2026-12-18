@@ -37,7 +37,7 @@ returns void language plpgsql security definer set search_path=''
 as $$
 begin
  if workflow_slug is null or workflow_slug !~ '^[a-z0-9]+(?:-[a-z0-9]+)*$' then raise exception 'Invalid workflow slug'; end if;
- update public.workflows set runs_count=least(runs_count+1,2147483647)
+ update public.workflows set runs_count=least(runs_count::bigint+1,2147483647)::integer
  where slug=workflow_slug and is_public=true;
 end;
 $$;
