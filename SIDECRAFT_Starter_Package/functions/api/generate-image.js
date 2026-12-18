@@ -4,16 +4,8 @@ const jsonHeaders = {
   "X-Content-Type-Options": "nosniff"
 };
 
-export async function onRequestGet({ env }) {
-  const configured = Boolean(
-    (env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN) &&
-    (env.CLOUDFLARE_ACCOUNT_ID || env.CF_ACCOUNT_ID)
-  );
-  return new Response(JSON.stringify({
-    ok: true,
-    service: "SIDECRAFT AI Image Generator",
-    configured
-  }), { status: 200, headers: jsonHeaders });
+export async function onRequestGet() {
+  return new Response(JSON.stringify({ ok: true, service: "SIDECRAFT Image Generator" }), { status: 200, headers: jsonHeaders });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -21,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   const token = env.CLOUDFLARE_API_TOKEN || env.CF_AI_TOKEN;
   if (!accountId || !token) {
     return new Response(JSON.stringify({
-      error: "Image Generator setup is incomplete. Add CLOUDFLARE_API_TOKEN as a Secret and CLOUDFLARE_ACCOUNT_ID as a variable in Cloudflare Pages."
+      error: "Image creation is temporarily unavailable. Please try again shortly."
     }), { status: 503, headers: jsonHeaders });
   }
   if (!request.headers.get("content-type")?.includes("application/json")) {
@@ -30,7 +22,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const body = await request.json();
-    const prompt = String(body.prompt || "").trim().slice(0, 1200);
+    const prompt = String(body.prompt || "").replace(/\\u0000/g, "").trim().slice(0, 1200);
     const ratio = String(body.aspectRatio || "1:1");
     if (prompt.length < 8) {
       return new Response(JSON.stringify({ error: "Please describe the image in at least 8 characters." }), { status: 400, headers: jsonHeaders });
@@ -72,7 +64,7 @@ export async function onRequestPost({ request, env }) {
             ? "Cloudflare rejected this token. Check that the token has Workers AI Read or Workers AI Write permission."
             : upstream.status === 429
               ? "The current AI usage limit has been reached. Try again later."
-              : `Cloudflare image generation failed (HTTP ${upstream.status}): ${safeDetail}`
+              : safeDetail
       }), { status: upstream.status === 429 ? 429 : 502, headers: jsonHeaders });
     }
 
