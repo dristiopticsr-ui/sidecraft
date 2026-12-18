@@ -61,7 +61,7 @@ export async function generateText(prompt, env, maxTokens=2600) {
     }
     if(env.GEMINI_API_KEY) {
       // Try the primary fast model, then its lighter sibling if the first is unavailable/quota-limited.
-      for (const model of ["gemini-2.5-flash","gemini-2.5-flash-lite"]) {
+      for (const model of ["gemini-3.5-flash-lite","gemini-3.8-flash"]) {
         try {
           const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
             method:"POST",signal:controller.signal,
