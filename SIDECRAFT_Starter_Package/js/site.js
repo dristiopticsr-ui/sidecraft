@@ -229,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ],
           [
                 "Creative Workbench",
-                "Browse, search and filter all 46 browser tools",
+                "Browse, search and filter all 47 browser tools",
                 "/creative-tools.html",
                 "Workspace"
           ],
