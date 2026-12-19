@@ -31,7 +31,7 @@ try {
           waitUntil: "domcontentloaded",
           timeout: 35000
         });
-        await page.waitForTimeout(1100);
+        await page.waitForTimeout(500);
 
         const metrics = await page.evaluate(() => {
           const visible = element => {
@@ -79,22 +79,25 @@ try {
             fontSize:parseFloat(getComputedStyle(element).fontSize)
           })).filter(item=>item.fontSize<16);
           const hasSiteNav=Boolean(header?.querySelector(".nav"));
-          const overflowingElements=[...document.querySelectorAll("body *")].filter(visible).map(element=>{
-            const rect=rectOf(element);
-            return {
-              tag:element.tagName.toLowerCase(),
-              id:element.id||"",
-              className:String(element.className||"").slice(0,100),
-              text:(element.innerText||element.getAttribute("aria-label")||"").trim().replace(/\\s+/g," ").slice(0,70),
-              left:Math.round(rect.left*10)/10,
-              right:Math.round(rect.right*10)/10,
-              width:Math.round(rect.width*10)/10,
-              height:Math.round(rect.height*10)/10,
-              scrollWidth:element.scrollWidth||0,
-              clientWidth:element.clientWidth||0
-            };
-          }).filter(item=>item.right>innerWidth+1 || item.left < -1)
-            .sort((a,b)=>b.right-a.right).slice(0,20);
+          const hasHorizontalOverflow=document.documentElement.scrollWidth>innerWidth+1 || (document.body?.scrollWidth||0)>innerWidth+1;
+          const overflowingElements=hasHorizontalOverflow
+            ? [...document.querySelectorAll("body *")].filter(visible).map(element=>{
+                const rect=rectOf(element);
+                return {
+                  tag:element.tagName.toLowerCase(),
+                  id:element.id||"",
+                  className:String(element.className||"").slice(0,100),
+                  text:(element.innerText||element.getAttribute("aria-label")||"").trim().replace(/\\s+/g," ").slice(0,70),
+                  left:Math.round(rect.left*10)/10,
+                  right:Math.round(rect.right*10)/10,
+                  width:Math.round(rect.width*10)/10,
+                  height:Math.round(rect.height*10)/10,
+                  scrollWidth:element.scrollWidth||0,
+                  clientWidth:element.clientWidth||0
+                };
+              }).filter(item=>item.right>innerWidth+1 || item.left < -1)
+                .sort((a,b)=>b.right-a.right).slice(0,20)
+            : [];
           return {
             title:document.title,
             viewport:innerWidth,
