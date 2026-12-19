@@ -72,3 +72,10 @@
 .admin-ai-foot{flex-wrap:wrap}
 .admin-ai-chat-log{scroll-behavior:smooth}
 .admin-ai-quick button:focus-visible,.admin-ai-message-actions button:focus-visible,.admin-ai-foot button:focus-visible{outline:2px solid #829273;outline-offset:3px}
+
+/* Admin sign-in mobile accessibility */
+@media(max-width:1024px){
+  .admin-text-button{min-height:44px!important;padding:12px 10px!important}
+  .admin-auth-form input{min-height:44px!important;font-size:16px!important}
+  .admin-auth-form button{min-height:44px!important}
+}
