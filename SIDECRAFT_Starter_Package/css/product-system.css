@@ -451,3 +451,44 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:767px){.password-options{gap:6px 12px}.password-options label{font-size:12px;min-height:44px}}
 
 .resource-image .resource-placeholder{width:64px;height:64px;display:grid;place-items:center;border:1px solid #dfe4da;border-radius:18px;background:#fff;color:#69765f;font:26px Georgia,serif;letter-spacing:0}
+
+
+/* Mobile interaction sizing: enforce accessible hit areas across every tool surface. */
+@media(max-width:1024px){
+  button,
+  [role="button"],
+  .btn,
+  .line-link,
+  .creator-tab,
+  .creator-quick-links a,
+  .filex-secondary,
+  .filex-prompt-grid button,
+  .workspace-pill,
+  .wb-card button,
+  .wb-card .wb-btn,
+  .wb-actions button,
+  .wb-fav,
+  .wb-search button,
+  .tool-filter,
+  .filter-pill,
+  .command-close,
+  .nav a,
+  .header .mobile-menu,
+  .header .sc-account-control,
+  .header .sc-theme-header-control,
+  .header #sc-global-search-trigger {
+    min-height:44px!important;
+  }
+  .header .nav a{display:flex;align-items:center}
+  .workspace-pill{padding-block:10px!important}
+}
+@media(max-width:767px){
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select{
+    font-size:16px!important;
+  }
+  .wb-card input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+  .wb-card textarea,
+  .wb-card select{font-size:16px!important}
+}
