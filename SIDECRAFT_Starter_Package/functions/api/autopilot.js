@@ -23,6 +23,7 @@ const CATALOG = {
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
+function timedSignal(parent,ms){const c=new AbortController(),abort=()=>c.abort();if(parent?.aborted)c.abort();else parent?.addEventListener("abort",abort,{once:true});const timer=setTimeout(abort,ms);return {signal:c.signal,close(){clearTimeout(timer);parent?.removeEventListener("abort",abort);}};}
 function parseJson(text){
   const value=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
   try{return JSON.parse(value);}catch{}
@@ -43,22 +44,24 @@ async function rateLimit(request,env){
 }
 async function askGroq(prompt,env,signal){
   if(!env.GROQ_API_KEY)throw new Error("Groq key not configured");
-  const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal,headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})});
+  const timeout=timedSignal(signal,7500);
+  try{const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:timeout.signal,headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("Groq HTTP "+response.status);
-  return data.choices?.[0]?.message?.content||"";
+  return data.choices?.[0]?.message?.content||"";}finally{timeout.close();}
 }
 async function askGemini(prompt,env,signal){
   if(!env.GEMINI_API_KEY)throw new Error("Gemini key not configured");
-  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})});
+  const timeout=timedSignal(signal,9000);
+  try{const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal:timeout.signal,headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("Gemini HTTP "+response.status);
-  return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
+  return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";}finally{timeout.close();}
 }
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
-  const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true});
-  return result?.response||"";
+  const timeout=timedSignal(signal,8000);
+  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);return result?.response||"";}finally{timeout.close();}
 }
 export async function onRequestGet({env}){
   return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
@@ -66,7 +69,7 @@ export async function onRequestGet({env}){
 export async function onRequestPost({request,env}){
   if(request.method!=="POST")return json({error:"Method not allowed"},405);
   if(!await rateLimit(request,env))return json({error:"Autopilot daily limit reached. Try again tomorrow."},429);
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000);
   try{
     const body=await request.json();
     const task=String(body.task||"").trim().slice(0,5000);
