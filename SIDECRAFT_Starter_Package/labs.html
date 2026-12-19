@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SIDECRAFT Labs: send files peer-to-peer, stress-test ideas with Roast or Hype, explore What If scenarios and request useful new tools.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sidecraft.devs.li/labs.html">
+<meta property="og:title" content="SIDECRAFT Labs | Ideas into experiments">
+<meta property="og:description" content="SideDrop, Roast/Hype, What If and community tool requests in one practical workspace.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261219-2"><link rel="stylesheet" href="/css/command-bar.css"><link rel="stylesheet" href="/css/labs.css">
+<script src="/js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/site.js" defer></script><script src="/js/labs.js" defer></script>
+<title>SIDECRAFT Labs | Ideas into experiments</title>
+</head>
+<body><div class="shell">
+<header class="header">
+<a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+<button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+<div class="nav-group"><span class="nav-group-label">WORKSPACE</span><a href="/" data-nav="home">Home</a><a href="/projects.html" data-nav="projects">Projects</a><a href="/vault.html" data-nav="vault">Project Vault</a></div>
+<div class="nav-group"><span class="nav-group-label">CREATE</span><a href="/creator" data-nav="creator">Creator Studio</a><a href="/ai" data-nav="filex-ai">Filex AI</a><a href="/image-studio" data-nav="image-studio">AI Image Studio</a><a href="/flow" data-nav="flow">Flow Studio</a><a href="/unmess-ai" data-nav="unmess-ai">Unmess AI</a></div>
+<div class="nav-group"><span class="nav-group-label">EXPLORE</span><a href="/creative-tools" data-nav="library">Tools Library</a><a href="/blox.html" data-nav="blox">Blox Arcade</a><a href="/labs.html" data-nav="labs">SIDECRAFT Labs</a><a href="/useful-links.html" data-nav="useful-links">Useful Links</a></div>
+</nav>
+<a class="nav-cta" href="#tool-requests">Suggest a tool <span>↗</span></a>
+</header>
+<main class="labs-main">
+<section class="labs-hero">
+<div><p class="eyebrow"><i></i> SIDECRAFT / EXPERIMENTS — 04</p><h1>Good ideas<br>need <em>a playground.</em></h1><p class="labs-lead">Move files between devices, test an idea without the sugar-coating, explore alternate futures and help shape the next useful tool.</p><div class="labs-hero-meta"><span>01 / PEER-TO-PEER</span><span>02 / FILEX INTELLIGENCE</span><span>03 / COMMUNITY BUILT</span></div></div>
+<div class="labs-hero-art" aria-hidden="true"><div class="lab-grid"></div><div class="lab-orbit l1"></div><div class="lab-orbit l2"></div><div class="lab-orbit-core">04<span>✳</span></div><small>THINK / TEST / REFINE</small></div>
+</section>
+<section class="labs-intro"><div><span class="section-tag">THE LAB / FOUR SMALL EXPERIMENTS</span><h2>Useful by design.<br><em>Curious by nature.</em></h2></div><p>These tools are designed to be direct and lightweight. SideDrop keeps file contents on the devices. AI experiments send only the text you submit to the SIDECRAFT AI endpoint. Tool ideas go to the existing Admin Desk feedback inbox.</p></section>
+
+<section class="lab-feature sidedrop-section" id="sidedrop">
+<div class="lab-section-heading"><div><span class="lab-index">01 / SIDEDROP</span><h2>Send it.<br><em>Don't upload it.</em></h2><p>Move a file directly between two browsers with an encrypted WebRTC data channel.</p></div><span class="lab-chip">PEER-TO-PEER</span></div>
+<div class="drop-workspace">
+<div class="drop-mode-switch" role="group" aria-label="SideDrop mode"><button type="button" class="is-active" data-drop-mode="send" aria-pressed="true">Send a file</button><button type="button" data-drop-mode="receive" aria-pressed="false">Receive with code</button></div>
+<div id="drop-send-panel" class="drop-panel">
+<div class="drop-file-pick"><span class="drop-file-icon">↥</span><div><b>Choose one file</b><small>Up to 50 MB · PDF, image, video or any file type</small></div><input id="drop-file" type="file" aria-label="Choose a file to send"></div>
+<div class="drop-action-row"><button id="drop-create" class="btn dark" type="button">Create drop room <span>↗</span></button><button id="drop-send" class="btn" type="button" disabled>Send file</button></div>
+<div class="drop-code-wrap" id="drop-code-wrap" hidden><span>YOUR ONE-TIME ROOM CODE</span><div><strong id="drop-code">SC-XXXXXXXX</strong><button id="drop-copy-code" type="button">Copy code</button></div><small>Share this code with the receiving device. Keep this page open until the transfer completes.</small></div>
+</div>
+<div id="drop-receive-panel" class="drop-panel" hidden>
+<label class="field-label" for="drop-join-code">ROOM CODE FROM SENDER</label><div class="drop-join-row"><input id="drop-join-code" maxlength="11" autocomplete="off" spellcheck="false" placeholder="SC-XXXXXXXX"><button id="drop-join" class="btn dark" type="button">Connect ↗</button></div>
+<p class="field-note">The sender must have created a room and be waiting for a connection.</p>
+</div>
+<div class="drop-progress-wrap"><div class="drop-status-line"><span id="drop-status" role="status" aria-live="polite">Choose a file, create a room, then share its code.</span><b id="drop-progress-label">0%</b></div><div class="drop-progress"><span id="drop-progress"></span></div></div>
+<div id="drop-download" class="drop-download" hidden><div><b id="drop-download-name">File received</b><small id="drop-download-size"></small></div><a id="drop-download-link" class="btn dark" download>Download file ↧</a></div>
+<button id="drop-reset" class="text-action" type="button" hidden>End this drop and clear the room ↻</button>
+<div class="drop-footnotes"><span><b>01</b> File data travels device-to-device.</span><span><b>02</b> Supabase Realtime carries temporary connection signals only.</span><span><b>03</b> Files are not stored by SIDECRAFT.</span></div>
+</div>
+<p class="labs-disclaimer">Both devices need to stay online with this page open. Direct peer connections can fail on restrictive networks because this free setup does not include a TURN relay. The temporary room code is not a substitute for sharing it privately.</p>
+</section>
+
+<section class="lab-feature ai-labs-section" id="roast-hype">
+<div class="lab-section-heading"><div><span class="lab-index">02 / ROAST OR HYPE</span><h2>Honest feedback.<br><em>Choose the energy.</em></h2><p>Put a project, idea, profile or first draft in front of Filex.</p></div><span class="lab-chip">FILEX AI</span></div>
+<div class="ai-lab-card">
+<form id="roast-form" class="lab-form">
+<div class="choice-row" role="group" aria-label="Choose response style"><label class="choice-pill"><input type="radio" name="roast-mode" value="roast" checked><span>Roast it</span></label><label class="choice-pill"><input type="radio" name="roast-mode" value="hype"><span>Hype it</span></label></div>
+<label class="field-label" for="roast-input">WHAT SHOULD FILEX REVIEW?</label>
+<textarea id="roast-input" maxlength="3500" required placeholder="My idea is a website that helps local shops create simple product catalogues…"></textarea>
+<div class="ai-form-bottom"><small>Friendly, constructive feedback. No personal attacks or empty praise.</small><button id="roast-submit" class="btn dark" type="submit">Get feedback ↗</button></div>
+</form>
+<div class="ai-result" id="roast-result" hidden><div class="ai-result-top"><span>FILEX / FEEDBACK</span><button type="button" data-copy-target="roast-output">Copy</button></div><pre id="roast-output"></pre></div>
+<p id="roast-status" class="form-status" role="status" aria-live="polite">Your text is sent to the SIDECRAFT AI endpoint for this response. It is not saved by this page.</p>
+</div>
+</section>
+
+<section class="lab-feature whatif-section" id="what-if">
+<div class="lab-section-heading"><div><span class="lab-index">03 / WHAT IF</span><h2>Change one thing.<br><em>Explore the ripple.</em></h2><p>Think through a hypothetical before you spend time building it.</p></div><span class="lab-chip">SCENARIO ENGINE</span></div>
+<div class="whatif-grid">
+<form id="whatif-form" class="lab-form whatif-form">
+<label class="field-label" for="whatif-question">THE “WHAT IF” QUESTION</label>
+<textarea id="whatif-question" maxlength="3500" required placeholder="What if I launched a free tool directory just for small businesses in my town?"></textarea>
+<label class="field-label" for="whatif-constraint">ONE DETAIL TO CHANGE (OPTIONAL)</label>
+<input id="whatif-constraint" maxlength="300" placeholder="Example: I only have 5 hours a week">
+<div class="ai-form-bottom"><small>Scenarios are hypotheses, not predictions or market research.</small><button id="whatif-submit" class="btn dark" type="submit">Explore scenarios ↗</button></div>
+</form>
+<div class="ai-result whatif-result" id="whatif-result" hidden><div class="ai-result-top"><span>FILEX / WHAT IF ANALYSIS</span><button type="button" data-copy-target="whatif-output">Copy</button></div><pre id="whatif-output"></pre></div>
+</div>
+<p id="whatif-status" class="form-status" role="status" aria-live="polite">Filex will separate assumptions, plausible scenarios and the cheapest experiment to test them.</p>
+</section>
+
+<section class="lab-feature requests-section" id="tool-requests">
+<div class="lab-section-heading"><div><span class="lab-index">04 / TOOL REQUESTS</span><h2>What should we<br><em>build next?</em></h2><p>Tell us about a repetitive task or a tool you wish existed.</p></div><span class="lab-chip">COMMUNITY INPUT</span></div>
+<form id="tool-request-form" class="request-form">
+<div class="request-fields"><label class="field-label" for="request-name">TOOL NAME / SHORT IDEA<input id="request-name" maxlength="70" required placeholder="Example: Smart invoice maker"></label><label class="field-label" for="request-category">CATEGORY<select id="request-category"><option>Productivity</option><option>Files & documents</option><option>AI & writing</option><option>Image & design</option><option>Developer</option><option>Business</option><option>Education</option><option>Other</option></select></label></div>
+<label class="field-label" for="request-problem">WHAT PROBLEM WOULD IT SOLVE?<textarea id="request-problem" maxlength="650" required placeholder="Describe the task that takes too much time or is difficult today."></textarea></label>
+<label class="field-label" for="request-detail">HOW SHOULD IT WORK? <span class="optional-label">OPTIONAL</span><textarea id="request-detail" maxlength="1200" placeholder="Mention the main feature, input and the result you expect."></textarea></label>
+<label class="field-label" for="request-email">EMAIL FOR A FOLLOW-UP <span class="optional-label">OPTIONAL</span><input id="request-email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+<div class="request-trap" aria-hidden="true"><label>Leave this field empty<input id="request-website" tabindex="-1" autocomplete="off"></label></div>
+<div class="request-submit-row"><p>Requests are sent to the private Admin Desk feedback inbox. Don't include passwords, API keys or other secrets.</p><button id="request-submit" class="btn dark" type="submit">Send tool request ↗</button></div>
+<p id="request-status" class="form-status" role="status" aria-live="polite">A request is a suggestion, not a promise that the tool will be built.</p>
+</form>
+</section>
+</main>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/privacy.html">PRIVACY</a><a href="/">HOME ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer>
+</div></body></html>
