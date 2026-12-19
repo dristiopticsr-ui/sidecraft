@@ -430,6 +430,8 @@ html,body{max-width:100%;overflow-x:clip}
  .header .nav-cta.sc-account-control{display:inline-flex!important}
 }
 @media(max-width:1024px){
+ button,.btn,.line-link,.wb-tool-filters button,.creator-tab,.creator-quick-links a{min-height:44px}
+ .creator-output-head .creator-copy{margin-left:8px}
  .header{height:72px!important;min-height:72px!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;position:sticky!important;top:0!important;padding:0!important;z-index:180!important;overflow:visible!important}
  .header .brand{flex:0 1 auto;min-width:0;font-size:14px!important;white-space:nowrap}
  .header .nav{display:flex!important;position:fixed!important;top:80px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 94px)!important;overflow:auto!important;overscroll-behavior:contain;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;padding:12px!important;background:#fff!important;border:1px solid #e1e5dc!important;border-radius:15px!important;box-shadow:0 22px 65px rgba(24,29,20,.18)!important;z-index:200!important;opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
@@ -444,6 +446,7 @@ html,body{max-width:100%;overflow-x:clip}
  body.sc-menu-open .sc-nav-backdrop{opacity:1;visibility:visible;pointer-events:auto}
 }
 @media(max-width:767px){
+ .creator-output-head .creator-copy{margin-left:8px}
  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
  button,.btn,.line-link,.wb-tool-filters button,.creator-tab,.creator-quick-links a{min-height:44px}
  .brand{font-size:14px!important}
