@@ -15,7 +15,7 @@
   function run(task){
     if(!task)return;
     const target=new URL(task.tool_path||"/ai",location.origin);
-    if(target.pathname!==location.pathname){
+    if(target.pathname!==location.pathname||target.search!==location.search||target.hash!==location.hash){
       location.assign(target.pathname+target.search+target.hash);
       return;
     }
