@@ -234,7 +234,7 @@ try {
     });
     const autoData=await autoResponse.json().catch(()=>({}));
     if(!autoResponse.ok()||typeof autoData.tool_path!=="string"||typeof autoData.tool_id!=="string"||!autoData.fields||autoData.auto_run!==true||typeof autoData.assistant_message!=="string"){
-      report.failures.push({route:"/api/autopilot",width:"API",issues:["Autopilot POST response did not match its strict task schema (HTTP "+autoResponse.status()+"): "+String(autoData.error||"unknown error")]});
+      report.failures.push({route:"/api/autopilot",width:"API",issues:["Autopilot POST response did not match its strict task schema (HTTP "+autoResponse.status()+"): "+String(autoData.error||"unknown error")+" "+JSON.stringify(autoData.diagnostics||autoData.diagnostic||[])]});
     }else report.warnings.push({route:"/api/autopilot",width:"API",provider:autoData.provider,selectedTool:autoData.tool_id});
     const xrayResponse=await apiContext.request.post(new URL("/api/xray",base).toString(),{
       data:{text:"A new app will reach 10,000 users in its first month because the interface looks modern. The team has not interviewed users or tested demand.",lens:"Everyday",language:"English"},timeout:45000
