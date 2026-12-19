@@ -194,6 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const errorWrap = adminAiAddMessage(message, "assistant", true);
         const retry = node("button", "admin-inline-link", "Retry");
         retry.type = "button";
+        retry.style.minHeight = "44px";
         retry.addEventListener("click", () => { errorWrap.remove(); adminAiAsk(clean); });
         errorWrap.append(retry);
         showMessage(adminAiStatus, "No website changes were made. Retry the question or start a new chat.", true);
