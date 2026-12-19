@@ -9,6 +9,6 @@ window.SidecraftShareCard={create(result){
  c.fillStyle="#7a8275";c.font="20px Arial";c.fillText("/ 100  ·  "+String(result.score_label||"Signal score"),245,380);
  c.strokeStyle="#dfe4da";c.lineWidth=2;c.beginPath();c.moveTo(78,435);c.lineTo(1122,435);c.stroke();
  c.fillStyle="#4e5749";c.font="22px Arial";const traps=(result.hidden_traps||[]).slice(0,2);traps.forEach((t,i)=>c.fillText("• "+String(t).replace(/\s+/g," ").slice(0,80),78,490+i*38));
- c.fillStyle="#92998d";c.font="16px Arial";c.fillText("AI-generated analysis · Verify important claims independently",78,590);
+ c.fillStyle="#92998d";c.font="16px Arial";c.fillText("Made on sidecraft.devs.li · AI-generated analysis, verify important claims independently",78,590);
  return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
 }};
