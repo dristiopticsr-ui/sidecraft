@@ -409,3 +409,47 @@ body.sc-search-open,body.sc-menu-open{overflow:hidden}
  .filex-chat-foot{display:grid;gap:6px;font-size:7px}
 }
 @media(max-width:390px){.filex-memory-grid{grid-template-columns:1fr}}
+
+/* SIDECRAFT responsive hardening — shared header and controls. */
+html,body{max-width:100%;overflow-x:clip}
+.shell,.page-main,.workbench,.image-studio{min-width:0;max-width:100%}
+.manifesto{max-width:100%;min-width:0;margin-inline:0;overflow-wrap:anywhere}
+.brand{font-size:max(14px,1em)}
+.vault-stat span{font-size:12px}
+.sc-account-label{font-size:12px}
+.header .nav-group{min-width:0}
+.header .nav a{min-width:0}
+.header .sc-theme-header-control{font-size:12px}
+@media(min-width:1025px){
+ .header{gap:clamp(8px,1vw,16px)}
+ .header .nav{justify-content:flex-end;gap:clamp(4px,.6vw,9px)}
+ .header .nav-group{gap:clamp(4px,.55vw,8px)}
+ .header .nav a{gap:4px;padding:9px 5px;font-size:10px}
+ .header .nav .nav-icon{width:19px;height:19px}
+ .header .mobile-menu{display:none!important}
+ .header .nav-cta.sc-account-control{display:inline-flex!important}
+}
+@media(max-width:1024px){
+ .header{height:72px!important;min-height:72px!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;position:sticky!important;top:0!important;padding:0!important;z-index:180!important;overflow:visible!important}
+ .header .brand{flex:0 1 auto;min-width:0;font-size:14px!important;white-space:nowrap}
+ .header .nav{display:flex!important;position:fixed!important;top:80px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 94px)!important;overflow:auto!important;overscroll-behavior:contain;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;padding:12px!important;background:#fff!important;border:1px solid #e1e5dc!important;border-radius:15px!important;box-shadow:0 22px 65px rgba(24,29,20,.18)!important;z-index:200!important;opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+ .header .nav.open{opacity:1!important;visibility:visible!important;transform:translateY(0)!important;pointer-events:auto!important}
+ .header .nav-group{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;padding:8px 2px 12px!important;border-bottom:1px solid #edf0e9!important}
+ .header .nav-group-label{display:block!important;grid-column:1/-1;padding:4px 9px 6px!important}
+ .header .nav a{display:flex!important;align-items:center;gap:9px!important;min-height:44px!important;padding:9px!important;border:0!important;border-radius:9px!important;font-size:12px!important;white-space:normal}
+ .header .nav .nav-icon{width:27px!important;height:27px!important;flex:0 0 27px}
+ .header .nav-cta:not(.sc-account-control){display:none!important}
+ .header .mobile-menu{display:inline-flex!important;align-items:center;justify-content:center}
+ .sc-nav-backdrop{display:block;position:fixed;inset:72px 0 0;z-index:170;border:0;background:rgba(25,29,22,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
+ body.sc-menu-open .sc-nav-backdrop{opacity:1;visibility:visible;pointer-events:auto}
+}
+@media(max-width:767px){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+ button,.btn,.line-link,.wb-tool-filters button,.creator-tab,.creator-quick-links a{min-height:44px}
+ .brand{font-size:14px!important}
+ .sc-account-label{font-size:12px!important}
+ .vault-stat span{font-size:12px!important}
+ .creator-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:8px;padding:3px 0 8px}
+ .creator-tab{flex:0 0 auto;min-width:max-content;padding:10px 14px!important;font-size:13px!important;white-space:nowrap}
+ .wb-card input:not([type=checkbox]):not([type=color]):not([type=range]),.wb-card textarea,.wb-card select,.creator-form textarea,.creator-form input,.creator-form select{font-size:16px!important}
+}
