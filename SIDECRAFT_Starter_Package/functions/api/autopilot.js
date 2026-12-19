@@ -85,7 +85,7 @@ export async function onRequestPost({request,env}){
         break;
       }catch(error){
         if(timedOut)throw error;
-        providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180)});
+        providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)});
       }
     }
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
@@ -98,6 +98,6 @@ export async function onRequestPost({request,env}){
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
     const timedOutNow=timedOut||error?.name==="AbortError";
-    return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);
+    return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)},timedOutNow?504:502);
   }finally{clearTimeout(timer);}
 }
