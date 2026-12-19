@@ -50,6 +50,9 @@ export async function onRequestPost({ request, env }) {
     "Return no Markdown fences and no explanation outside the HTML."
   ].join("\n");
 
+  const aiController = new AbortController();
+  const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+  try {
   let lastError = "";
   for (const model of MODELS) {
     let workingContents = [{ role: "user", parts: [{ text: prompt + "\n\nBuild a complete but efficient first version. Prefer concise code over excessive decoration. Aim for a complete HTML document under 35,000 characters." }] }];
@@ -63,7 +66,8 @@ export async function onRequestPost({ request, env }) {
             systemInstruction: { parts: [{ text: systemBrief }] },
             contents: workingContents,
             generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
-          })
+          }),
+          signal: aiController.signal
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -100,6 +104,9 @@ export async function onRequestPost({ request, env }) {
         ];
       }
     } catch (error) {
+      if (aiController.signal.aborted || error?.name === "AbortError") {
+        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
+      }
       lastError = String(error?.message || "Unable to reach Gemini.");
     }
   }
@@ -122,7 +129,8 @@ export async function onRequestPost({ request, env }) {
           ],
           max_tokens: 5000,
           temperature: 0.55
-        })
+        }),
+        signal: aiController.signal
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
@@ -135,6 +143,9 @@ export async function onRequestPost({ request, env }) {
         lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
       }
     } catch (error) {
+      if (aiController.signal.aborted || error?.name === "AbortError") {
+        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
+      }
       lastError = String(error?.message || lastError);
     }
   }
@@ -150,15 +161,21 @@ export async function onRequestPost({ request, env }) {
         ],
         max_tokens: 5000,
         temperature: 0.6
-      });
+      }, { signal: aiController.signal });
       const html = extractHtml(result?.response || "");
       if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
         return json({ title: prompt.slice(0, 72), html, model, provider: "Cloudflare Workers AI", bytes: html.length, fallback: true });
       }
     } catch (error) {
+      if (aiController.signal.aborted || error?.name === "AbortError") {
+        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
+      }
       lastError = String(error?.message || lastError);
     }
   }
 
   return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
+  } finally {
+    clearTimeout(aiTimeout);
+  }
 }
