@@ -23,3 +23,8 @@ jobs:
           NODE
           for f in /tmp/apex-*.js; do node --check "$f"; done
           ! grep -E "from\\(['\"]blox_rooms['\"]\\)\\.(insert|update|upsert)" SIDECRAFT_Starter_Package/games/blox/index.html
+          grep -q "SIDECRAFT_REQUEST_AUTH" SIDECRAFT_Starter_Package/games/blox/index.html
+          grep -q "sidecraft://auth/callback" SIDECRAFT_Starter_Package/sidecraft-blox.html
+          grep -q "void recordMatchScore(lp)" SIDECRAFT_Starter_Package/games/blox/index.html
+          grep -q "game_scores" SIDECRAFT_Starter_Package/js/games.js
+          grep -q "Color Sniper" SIDECRAFT_Starter_Package/games/index.html
