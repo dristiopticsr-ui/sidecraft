@@ -1,3 +1,12 @@
+function waitForAbortable(value, signal) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    const onAbort = () => { cleanup(); reject(Object.assign(new Error("AI request timed out."), { name: "AbortError" })); };
+    if (signal.aborted) return onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
+  });
+}
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
 export function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS }); }
 export function cleanText(value, max=4000) {
@@ -61,11 +70,11 @@ export async function generateText(prompt, env, maxTokens=2600) {
     // Prefer the Cloudflare Workers AI binding when the Pages project has it configured.
     if (env.AI && typeof env.AI.run === "function") {
       try {
-        const out=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages,max_tokens:maxTokens,temperature:0.25});
+        const out=await waitForAbortable(env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages,max_tokens:maxTokens,temperature:0.25},{rejectIfBusy:true}),controller.signal);
         const text=out?.response || out?.output || "";
         if(text) return text;
         failures.push("workers-ai-empty");
-      } catch(e) { failures.push("workers-ai:"+String(e?.message||"error").slice(0,120)); }
+      } catch(e) { if(e?.name==="AbortError") throw e; failures.push("workers-ai:"+String(e?.message||"error").slice(0,120)); }
     }
     // Account API credentials are optional in preview deployments.
     if (env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID) {
