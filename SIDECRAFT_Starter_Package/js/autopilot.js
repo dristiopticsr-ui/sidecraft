@@ -35,7 +35,7 @@
   }catch(error){status.textContent=error.name==="AbortError"?"Autopilot timed out. Please try again.":error.message||"Please try again.";}
   finally{clearTimeout(timer);send.disabled=false;send.textContent="Run task ↗";}
  });
- function runButtonFor(id){return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake"})[id]||null;}
+ function runButtonFor(id){return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake","image-studio":"generateImage","flow-studio":"flow-run-button","unmess-ai":"unmess-run"})[id]||null;}
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;install.hidden=false;});
  install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu and choose Add to Home screen.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;});
 }
