@@ -6,7 +6,7 @@ const routes = [
   "/", "/about", "/admin.html", "/ai", "/creative-tools", "/creator", "/flow",
   "/image-studio", "/login.html", "/portfolio.html", "/privacy.html", "/profile.html",
   "/projects.html", "/register.html", "/tools.html", "/useful-links.html",
-  "/unmess-ai", "/vault.html", "/help/", "/xray", "/labs.html", "/blox.html", "/blox-apex.html",
+  "/unmess-ai", "/vault.html", "/help/", "/xray", "/labs.html", "/blox.html", "/blox-apex.html", "/games/", "/games/blox/", "/sidecraft-blox.html",
   "/tools/gst-calculator", "/tools/image-compressor", "/tools/photo-to-pdf",
   "/tools/qr-code-generator", "/tools/youtube-metadata-helper"
 ];

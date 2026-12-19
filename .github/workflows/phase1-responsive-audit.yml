@@ -43,18 +43,19 @@ jobs:
         run: |
           node --check SIDECRAFT_Starter_Package/js/blox.js
           node --check SIDECRAFT_Starter_Package/js/labs.js
+          node --check SIDECRAFT_Starter_Package/js/games.js
           node --check SIDECRAFT_Starter_Package/js/site.js
           node <<'NODE'
           const fs = require('node:fs');
-          const html = fs.readFileSync('SIDECRAFT_Starter_Package/blox-apex.html', 'utf8');
-          const match = html.match(/<script>\s*([\s\S]*?)\s*<\/script>/);
-          if (!match) throw new Error('APEX inline game script was not found');
+          const html = fs.readFileSync('SIDECRAFT_Starter_Package/games/blox/index.html', 'utf8');
+          const scripts = html.split('<script').slice(1).map(x => { const end=x.indexOf('>'); const attrs=x.slice(0,end); const close=x.indexOf('</script>'); return attrs.includes('src=') || close<0 ? null : x.slice(end+1,close); }).filter(Boolean);
+          if (!scripts.length) throw new Error('New APEX inline game script was not found');
           const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(item => item[1]);
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-          if (duplicates.length) throw new Error('Duplicate APEX DOM ids: ' + [...new Set(duplicates)].join(', '));
-          fs.writeFileSync('/tmp/sidecraft-blox-apex-inline.js', match[1]);
+          if (duplicates.length) throw new Error('Duplicate new APEX DOM ids: ' + [...new Set(duplicates)].join(', '));
+          scripts.forEach((source, i) => fs.writeFileSync('/tmp/sidecraft-new-apex-' + i + '.js', source));
           NODE
-          node --check /tmp/sidecraft-blox-apex-inline.js
+          for file in /tmp/sidecraft-new-apex-*.js; do node --check "$file"; done
 
       - name: Install Playwright
         run: npm install --no-save --package-lock=false playwright@1.52.0
