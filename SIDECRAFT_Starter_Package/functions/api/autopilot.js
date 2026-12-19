@@ -47,7 +47,7 @@ async function askGroq(prompt,env,signal){
   const timeout=timedSignal(signal,7500);
   try{const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:timeout.signal,headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error("Groq HTTP "+response.status);
+  if(!response.ok)throw new Error("Groq HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
   return data.choices?.[0]?.message?.content||"";}finally{timeout.close();}
 }
 async function askGemini(prompt,env,signal){
@@ -55,13 +55,13 @@ async function askGemini(prompt,env,signal){
   const timeout=timedSignal(signal,9000);
   try{const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal:timeout.signal,headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error("Gemini HTTP "+response.status);
+  if(!response.ok)throw new Error("Gemini HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
   return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";}finally{timeout.close();}
 }
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
   const timeout=timedSignal(signal,8000);
-  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);return result?.response||result?.result?.response||"";}finally{timeout.close();}
+  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;}finally{timeout.close();}
 }
 export async function onRequestGet({env}){
   return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
@@ -90,6 +90,6 @@ export async function onRequestPost({request,env}){
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
     const timedOut=controller.signal.aborted||error?.name==="AbortError";
-    return json({error:timedOut?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again."},timedOut?504:502);
+    return json({error:timedOut?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOut?504:502);
   }finally{clearTimeout(timer);}
 }
