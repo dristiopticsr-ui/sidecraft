@@ -38,4 +38,6 @@
  function runButtonFor(id){return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake"})[id]||null;}
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;install.hidden=false;});
  install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu and choose Add to Home screen.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;});
-});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
