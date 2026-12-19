@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111612">
+<meta name="description" content="SIDECRAFT Blox — a free arcade of browser games. Play Neon Circuit solo or race friends in a live room.">
+<link rel="canonical" href="https://sidecraft.devs.li/blox.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<title>Blox Arcade — SIDECRAFT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/blox.css">
+</head>
+<body class="blox-page">
+<header class="blox-topbar"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><nav><a href="/projects.html">Projects</a><a href="/tools.html">Tools</a><a class="active" href="/blox.html">Blox Arcade</a></nav><a class="blox-back" href="/">Back to studio ↗</a></header>
+<main class="blox-wrap">
+<section class="blox-hero"><div><p class="blox-kicker"><span></span> SIDECRAFT / PLAY LAB — 001</p><h1>Press play.<br><em>Find your flow.</em></h1><p class="blox-lead">A small arcade built for quick escapes and friendly competition. No install. No paywall. Just play.</p><div class="blox-hero-meta"><span>01 / LIVE GAME</span><span>BUILT FOR WEB + MOBILE</span><span>FREE TO PLAY</span></div></div><div class="blox-orbit-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">B<span>✳</span></div><i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i><i class="orbit-dot dot-c"></i></div></section>
+<section class="arcade-section" id="arcade">
+<div class="arcade-heading"><div><p class="blox-kicker">THE ARCADE / 01</p><h2>Neon <em>Circuit</em></h2><p class="arcade-copy">Dodge the blocks. Keep your line. Beat your best run.</p></div><div class="game-status"><span class="status-dot"></span><span id="gameStatus">READY TO PLAY</span></div></div>
+<div class="game-layout">
+<div class="game-stage">
+<div class="game-hud"><div><small>SCORE</small><strong id="scoreValue">00000</strong></div><div><small>BEST · THIS DEVICE</small><strong id="bestValue">00000</strong></div><div><small>PACE</small><strong id="paceValue">1.0×</strong></div></div>
+<div class="canvas-wrap"><canvas id="gameCanvas" width="960" height="540" aria-label="Neon Circuit game area"></canvas><div class="game-overlay" id="gameOverlay"><div class="overlay-panel"><span class="overlay-index">SC / GAME 001</span><h3 id="overlayTitle">Ready when<br><em>you are.</em></h3><p id="overlayText">Move between lanes. Avoid the incoming blocks. How long can you last?</p><button id="startGame" class="play-button">Start run <span>↗</span></button><small>KEYBOARD: ← → / A D &nbsp; · &nbsp; MOBILE: SWIPE OR TAP</small></div></div></div>
+<div class="game-controls"><div class="control-hint"><span>←</span><span>MOVE LEFT</span></div><div class="touch-controls"><button id="leftControl" aria-label="Move left">←</button><button id="rightControl" aria-label="Move right">→</button></div><div class="control-hint right"><span>MOVE RIGHT</span><span>→</span></div></div>
+</div>
+<aside class="game-side">
+<div class="side-panel"><span class="panel-label">YOUR RUN</span><div class="stat-row"><span>Distance</span><strong id="distanceValue">0 m</strong></div><div class="stat-row"><span>Blocks dodged</span><strong id="dodgedValue">0</strong></div><div class="stat-row"><span>Run streak</span><strong id="streakValue">0</strong></div><button id="restartGame" class="quiet-game-button">Restart run ↻</button></div>
+<div class="side-panel room-panel"><span class="panel-label">PLAY WITH FRIENDS</span><h3>Same room.<br><em>Same race.</em></h3><p>Share a room code and see friends as live racers. Positions travel over Supabase Realtime Broadcast; game movement is not written to the database.</p><label for="roomCode">ROOM CODE</label><div class="room-input-row"><input id="roomCode" maxlength="16" value="SIDECRAFT" autocomplete="off"><button id="joinRoom">Join</button></div><div class="room-status" id="roomStatus">Solo mode · create or join a room</div><div class="players-list" id="playersList"><span class="you-player"><i></i> You</span></div></div>
+</aside>
+</div>
+</section>
+<section class="arcade-notes"><div><span class="panel-label">THE CONTROLS</span><h3>Easy to learn.<br><em>Hard to master.</em></h3></div><div class="controls-grid"><article><b>01</b><h4>Switch lanes</h4><p>Use the arrow keys, A / D, or the on-screen controls.</p></article><article><b>02</b><h4>Read the rhythm</h4><p>Obstacles arrive in patterns. Look ahead and choose a clear lane.</p></article><article><b>03</b><h4>Beat your record</h4><p>Your personal best stays on this device. Room races are live and temporary.</p></article></div></section>
+<section class="coming-soon"><div><span class="panel-label">NEXT IN THE PLAY LAB</span><h2>More worlds.<br><em>More ways to play.</em></h2></div><p>New arcade experiments are being shaped for the Blox collection. The hub will grow without turning the rest of SIDECRAFT into a heavy game download.</p><span class="coming-stamp">SC / PLAY LAB<br>IN PROGRESS</span></section>
+</main>
+<footer class="blox-footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>PLAY LIGHT. BUILD WITH CARE.</span><span>© 2026 SIDECRAFT</span></footer>
+<script src="/js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/blox.js" defer></script>
+</body></html>
