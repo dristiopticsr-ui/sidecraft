@@ -25,7 +25,7 @@ function init(){
  form.addEventListener("submit",async e=>{
   e.preventDefault();const task=input.value.trim();if(task.length<2){status.textContent="Describe what you want Autopilot to do.";input.focus();return;}
   send.disabled=true;send.textContent="Thinking…";status.textContent="Finding the right SIDECRAFT tool…";
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
    const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
