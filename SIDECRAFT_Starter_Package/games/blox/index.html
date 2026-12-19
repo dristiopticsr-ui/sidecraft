@@ -1936,7 +1936,7 @@
     document.getElementById('btn-google-signin').addEventListener('click', async () => {
       const sb = initSupabaseClient();
       if (!sb) { showToast('Enter Supabase URL & Key in SERVERS first to enable live Google Sign-In!', 'bg-amber-900/95 border-amber-400 text-white'); return; }
-      try { await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); } catch (e) { showToast('Google Sign-In works live on SideCraft/APK!', 'bg-sky-900/95 border-sky-400 text-white'); }
+      try { if (window.parent !== window) { window.parent.postMessage({ type: 'SIDECRAFT_REQUEST_AUTH' }, window.location.origin); showToast('Continue Google sign-in in the SIDECRAFT account window.', 'bg-sky-900/95 border-sky-400 text-white'); return; } await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); } catch (e) { showToast('Google Sign-In works live on SideCraft/APK!', 'bg-sky-900/95 border-sky-400 text-white'); }
     });
     document.getElementById('btn-save-account').addEventListener('click', () => {
       const nm = (document.getElementById('player-name-input').value || 'SideCrafter').trim().slice(0, 16) || 'SideCrafter', em = (document.getElementById('player-email-input').value || '').trim();
