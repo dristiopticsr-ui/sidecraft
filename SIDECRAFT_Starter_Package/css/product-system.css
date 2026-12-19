@@ -456,3 +456,10 @@ html,body{max-width:100%;overflow-x:clip}
  .creator-tab{flex:0 0 auto;min-width:max-content;padding:10px 14px!important;font-size:13px!important;white-space:nowrap}
  .wb-card input:not([type=checkbox]):not([type=color]):not([type=range]),.wb-card textarea,.wb-card select,.creator-form textarea,.creator-form input,.creator-form select{font-size:16px!important}
 }
+
+.percentage-calculator-panel{max-width:760px;margin:34px 0 55px}
+.percentage-calculator-panel>p{font-size:12px;line-height:1.7;color:var(--sc-muted)}
+.percentage-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.percentage-fields label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#525a4e}
+.percentage-fields input{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #dfe4da;border-radius:9px;background:#fafbf8;color:#30362d;font:12px Manrope,sans-serif}
+@media(max-width:767px){.percentage-fields{grid-template-columns:1fr}.percentage-fields input{font-size:16px}}
