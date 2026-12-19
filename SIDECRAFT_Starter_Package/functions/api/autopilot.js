@@ -74,7 +74,7 @@ export async function onRequestPost({request,env}){
     if(task.length<2)return json({error:"Tell Autopilot what you want to do."},400);
     const catalogText=Object.entries(CATALOG).map(([id,t])=>({tool_id:id,tool_path:t.path,tool_name:t.title,allowed_field_ids:t.fields,run_button_id:t.run}));
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
-    const attempts=[()=>askGroq(prompt,env,controller.signal),()=>askGemini(prompt,env,controller.signal),()=>askWorkers(prompt,env,controller.signal)];
+    const attempts=[()=>askGroq(prompt,env),()=>askGemini(prompt,env),()=>askWorkers(prompt,env)];
     let parsed=null,provider="";const providerErrors=[];
     for(let i=0;i<attempts.length;i++){
       try{
@@ -97,7 +97,7 @@ export async function onRequestPost({request,env}){
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
-    const timedOut=controller.signal.aborted||error?.name==="AbortError";
-    return json({error:timedOut?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);
+    const timedOutNow=timedOut||error?.name==="AbortError";
+    return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);
   }finally{clearTimeout(timer);}
 }
