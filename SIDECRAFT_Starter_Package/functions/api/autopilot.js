@@ -23,7 +23,6 @@ const CATALOG = {
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
-function raceTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}
 function parseJson(text){
   const value=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
   try{return JSON.parse(value);}catch{}
@@ -44,21 +43,21 @@ async function rateLimit(request,env){
 }
 async function askGroq(prompt,env,signal){
   if(!env.GROQ_API_KEY)throw new Error("Groq key not configured");
-  const response=await raceTimeout(fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})}),7500,"Groq");
+  const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"llama-3.3-70b-versatile",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("Groq HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
   return data.choices?.[0]?.message?.content||"";
 }
 async function askGemini(prompt,env,signal){
   if(!env.GEMINI_API_KEY)throw new Error("Gemini key not configured");
-  const response=await raceTimeout(fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})}),9000,"Gemini");
+  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("Gemini HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
   return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
 }
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
-  let timer;try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Workers AI timeout")),8000);})]);const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;}finally{clearTimeout(timer);}
+  const result=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true});const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;
 }
 export async function onRequestGet({env}){
   return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
