@@ -20,6 +20,7 @@ export async function onRequestPost({ request, env }) {
   const timeout = setTimeout(() => controller.abort(), 25000);
   const key = env.GEMINI_API_KEY;
   if (!key) {
+    clearTimeout(timeout);
     return new Response(JSON.stringify({ error: "AI is not configured yet. The site owner must add GEMINI_API_KEY as a Cloudflare Pages secret." }), { status: 503, headers });
   }
 
