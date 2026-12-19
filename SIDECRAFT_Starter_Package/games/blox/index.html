@@ -1061,7 +1061,7 @@
       screen: 'lobby', gameType: null, mpMode: 'offline', roomCode: 'CRAFT-101',
       sbUrl: saved.sbUrl || window.SIDECRAFT_CONFIG?.SUPABASE_URL || '', sbKey: saved.sbKey || window.SIDECRAFT_CONFIG?.SUPABASE_PUBLISHABLE_KEY || '', sbClient: null, sbChannel: null, roomIdleTimer: null,
       gfxPreset: saved.gfxPreset || 'extreme', camSens: saved.camSens || 1.0, showFps: saved.showFps !== false, dynFov: saved.dynFov !== false,
-      myId: 'p_' + Math.random().toString(36).slice(2, 8),
+      myId: 'p_' + Math.random().toString(36).slice(2, 8), matchId: null,
       playerName: saved.name || 'SideCrafter', playerEmail: saved.email || '', authProvider: saved.authProvider || 'guest',
       avatarIdx: saved.avatarIdx || 0, wins: saved.wins || 0, bestCash: saved.bestCash || 0, coins: saved.coins || 350, xp: saved.xp || 45, level: saved.level || 1,
       wingsEquipped: saved.wingsEquipped !== false, droneEquipped: saved.droneEquipped !== false, auraUnlocked: !!saved.auraUnlocked, auraEquipped: !!saved.auraEquipped,
@@ -1756,7 +1756,7 @@
       refreshAccountUI();
     }
     function startGame(type) {
-      SFX.init(); state.gameType = type; state.screen = 'playing'; persistSave(); clearWorld();
+      SFX.init(); state.gameType = type; state.matchId = crypto.randomUUID(); state.screen = 'playing'; persistSave(); clearWorld();
       document.getElementById('lobby-overlay').classList.add('hidden'); document.getElementById('roundover-modal').classList.add('hidden');
       document.getElementById('hud-overlay').classList.remove('hidden');
       document.getElementById('hud-mode-badge').textContent = state.mpMode === 'room' ? `ROOM: ${state.roomCode}` : 'OFFLINE';
@@ -1771,9 +1771,28 @@
       document.getElementById('hud-overlay').classList.add('hidden'); document.getElementById('roundover-modal').classList.add('hidden');
       document.getElementById('lobby-overlay').classList.remove('hidden'); refreshProfileStats(); buildLobbyShowcase();
     }
+    async function recordMatchScore(localPlayer) {
+      try {
+        if (!localPlayer || !state.matchId) return;
+        const sb = initSupabaseClient();
+        if (!sb) return;
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.user?.id) return;
+        const nickname = String(state.playerName || 'SideCrafter').trim().slice(0, 24) || 'SideCrafter';
+        const { error } = await sb.from('game_scores').insert({
+          user_id: session.user.id, nickname, game_slug: 'apex-' + state.gameType,
+          score: Math.max(0, Math.min(1000000, Math.floor(localPlayer.score || 0))),
+          match_id: state.matchId
+        });
+        if (error && error.code !== '23505') console.warn('Blox score was not saved:', error.message);
+      } catch (error) { console.warn('Blox leaderboard unavailable:', error); }
+    }
     function finishRound(reasonText, winner) {
+      if (!state.roundActive) return;
       state.roundActive = false; SFX.win();
-      const lp = state.players.find((p) => p.isLocal), isWin = winner && lp && winner.id === lp.id, earned = isWin ? 100 : 35;
+      const lp = state.players.find((p) => p.isLocal);
+      void recordMatchScore(lp);
+      const isWin = winner && lp && winner.id === lp.id, earned = isWin ? 100 : 35;
       state.coins += earned; state.xp += isWin ? 45 : 20; if (state.xp >= 100) { state.level += Math.floor(state.xp / 100); state.xp %= 100; }
       if (isWin) state.wins++; if (state.gameType === 'steal' && lp && lp.score > state.bestCash) state.bestCash = Math.floor(lp.score);
       persistSave(); refreshProfileStats();
