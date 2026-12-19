@@ -1,0 +1,18 @@
+#sc-autopilot{position:fixed;right:22px;bottom:22px;z-index:9999;font-family:Manrope,Arial,sans-serif;color:#20251d}
+.sc-auto-launch{width:48px;height:48px;min-width:48px;min-height:48px;border:1px solid #394234;border-radius:50%;background:#252b22;color:#fff;box-shadow:0 8px 28px #1e241d35;font-size:23px;cursor:pointer;display:grid;place-items:center}
+.sc-auto-panel{position:absolute;right:0;bottom:62px;width:min(370px,calc(100vw - 28px));padding:19px;background:#fbfcf9;border:1px solid #dfe4da;border-radius:16px;box-shadow:0 18px 65px #20251d28}
+.sc-auto-panel[hidden]{display:none}
+.sc-auto-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sc-auto-kicker{font:9px "DM Mono",monospace;letter-spacing:.13em;color:#74816b}
+.sc-auto-head h2{font:600 23px Georgia,serif;letter-spacing:-.04em;margin:7px 0 5px;color:#20251d}
+.sc-auto-head p{font-size:11px;line-height:1.6;color:#70786c;margin:0;max-width:260px}
+.sc-auto-close{width:36px;height:36px;border:1px solid #e1e5dc;border-radius:50%;background:#fff;color:#333;font-size:21px}
+.sc-auto-chips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:17px 0}
+.sc-auto-chips button{min-height:40px;padding:8px 10px;border:1px solid #e2e6de;border-radius:8px;background:#fff;color:#485044;text-align:left;font-size:10px;line-height:1.4}
+.sc-auto-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #dce2d8;border-radius:9px;background:#fff;color:#252b22;font:13px/1.5 Manrope,Arial,sans-serif;resize:vertical}
+.sc-auto-controls{display:flex;gap:7px;margin-top:8px;align-items:center}
+.sc-auto-controls select,.sc-auto-controls button{min-height:40px;border:1px solid #dfe4da;border-radius:8px;background:#fff;color:#30372d;padding:8px 10px;font-size:11px}
+.sc-auto-controls .sc-auto-send{margin-left:auto;background:#252b22;color:#fff;border-color:#252b22;padding-inline:14px}
+.sc-auto-status{min-height:18px;margin:10px 0 0;color:#7a8275;font-size:10px;line-height:1.5}
+.sc-auto-install{margin-top:10px;width:100%;min-height:40px;border:1px solid #dfe4da;border-radius:8px;background:#eef1e9;color:#34402e;font-size:11px}
+@media(max-width:600px){#sc-autopilot{right:14px;bottom:14px}.sc-auto-panel{right:-2px;width:min(360px,calc(100vw - 24px));padding:15px}.sc-auto-chips{gap:6px}.sc-auto-chips button{font-size:9px}}
