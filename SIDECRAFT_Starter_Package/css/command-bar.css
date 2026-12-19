@@ -1,4 +1,4 @@
-.command-overlay{position:fixed;inset:0;background:rgba(26,26,26,.52);z-index:10000;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 20px}.command-overlay.open{display:flex}.command-dialog{width:min(640px,100%);background:#FAF9F6;color:#1A1A1A;border:1px solid #E5E2DC;box-shadow:0 24px 80px rgba(0,0,0,.2);border-radius:4px;overflow:hidden}.command-search{display:block;width:100%;border:0;border-bottom:1px solid #E5E2DC;background:transparent;padding:20px;font:15px Manrope,Arial,sans-serif;color:#1A1A1A;outline:none}.command-results{max-height:55vh;overflow:auto;padding:8px}.command-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px;border:0;background:transparent;cursor:pointer;color:#1A1A1A;font:12px Manrope,Arial,sans-serif}.command-item:hover,.command-item:focus{background:#eef1ea}.command-item small{font:9px 'DM Mono',monospace;color:#7b8277;max-width:50%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.command-hint{padding:10px 18px;border-top:1px solid #E5E2DC;font:9px 'DM Mono',monospace;color:#7b8277}#sc-global-search-trigger{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;font:600 10px Manrope,Arial,sans-serif}#sc-global-search-trigger:hover{color:#5B7A62}@media(max-width:900px){.header .nav{display:none;position:absolute;top:72px;left:0;right:0;background:#FAF9F6;padding:18px 5%;z-index:100;flex-direction:column;align-items:stretch;gap:8px;border-bottom:1px solid #E5E2DC}.header .nav.open{display:flex}.header .mobile-menu{display:block}#sc-global-search-trigger{display:inline-flex!important;margin-left:auto}.header .nav-cta:not(.sc-account-control){display:none}}
+.command-overlay{position:fixed;inset:0;background:rgba(26,26,26,.52);z-index:10000;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 20px}.command-overlay.open{display:flex}.command-dialog{width:min(640px,100%);background:#FAF9F6;color:#1A1A1A;border:1px solid #E5E2DC;box-shadow:0 24px 80px rgba(0,0,0,.2);border-radius:4px;overflow:hidden}.command-search{display:block;width:100%;border:0;border-bottom:1px solid #E5E2DC;background:transparent;padding:20px;font:15px Manrope,Arial,sans-serif;color:#1A1A1A;outline:none}.command-results{max-height:55vh;overflow:auto;padding:8px}.command-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px;border:0;background:transparent;cursor:pointer;color:#1A1A1A;font:12px Manrope,Arial,sans-serif}.command-item:hover,.command-item:focus{background:#eef1ea}.command-item small{font:9px 'DM Mono',monospace;color:#7b8277;max-width:50%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.command-hint{padding:10px 18px;border-top:1px solid #E5E2DC;font:9px 'DM Mono',monospace;color:#7b8277}#sc-global-search-trigger{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;font:600 10px Manrope,Arial,sans-serif}#sc-global-search-trigger:hover{color:#5B7A62}@media(max-width:1024px){.header .nav{display:none;position:absolute;top:72px;left:0;right:0;background:#FAF9F6;padding:18px 5%;z-index:100;flex-direction:column;align-items:stretch;gap:8px;border-bottom:1px solid #E5E2DC}.header .nav.open{display:flex}.header .mobile-menu{display:block}#sc-global-search-trigger{display:inline-flex!important;margin-left:auto}.header .nav-cta:not(.sc-account-control){display:none}}
 .nav-icon svg,.mobile-menu svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.mobile-menu svg{width:18px;height:18px}
 
 .sc-launch-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -64,7 +64,7 @@ body.command-open{overflow:hidden}
   font:9px "DM Mono",monospace;color:#7b8476;
 }
 .command-hint span{white-space:nowrap}
-@media(max-width:900px){
+@media(max-width:1024px){
   .header{gap:8px!important}
   .header .nav-cta.sc-account-control{
     display:inline-flex!important;order:2!important;flex:0 1 auto;margin-left:auto!important;
@@ -113,7 +113,7 @@ body.command-open{overflow:hidden}
   outline:2px solid #788b70;
   outline-offset:3px;
 }
-@media(max-width:900px){
+@media(max-width:1024px){
   .header .nav-cta.sc-account-control { display:inline-flex!important; }
   .header #sc-global-search-trigger { display:inline-flex!important; margin-left:0!important; }
 }
