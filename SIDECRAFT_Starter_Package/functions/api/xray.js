@@ -36,7 +36,7 @@ export async function onRequestPost({request,env}){
     const raw=out?.response||out?.result?.response||out?.output||"";
     if(!raw)throw new Error("Workers AI returned an empty response");
     normalized=normalize(parseJson(raw),lens);provider="Cloudflare Workers AI";
-   }catch(e){if(controller.signal.aborted)throw e;lastError=e;normalized=null;}
+   }catch(e){if(timedOut)throw e;lastError=e;normalized=null;}
   }
   if(!normalized)throw lastError||new Error("No AI provider available");
   return json({result:normalized,provider});
