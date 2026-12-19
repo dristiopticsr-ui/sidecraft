@@ -37,8 +37,9 @@
       const first=document.querySelector("main input:not([type=hidden]),main textarea");
       if(first)fill(first,task.task);
     }
-    const targetField=Object.keys(fields)[0]&&document.getElementById(Object.keys(fields)[0]);
-    targetField?.scrollIntoView({behavior:"smooth",block:"center"});
+    const firstFields={"qr-code-generator":"qrText","gst-calculator":"gstAmount","emi-calculator":"emiPrincipal","json-formatter":"jsonInput","base64":"b64Input","text-case":"caseInput","utm-builder":"utmUrl","password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt","flow-studio":"flow-input","unmess-ai":"unmess-input"};
+    const targetField=(Object.keys(fields)[0]&&document.getElementById(Object.keys(fields)[0]))||document.getElementById(firstFields[task.tool_id]);
+    if(targetField){targetField.scrollIntoView({behavior:"smooth",block:"center"});if(!filled)targetField.focus();}
   }
   function boot(){const task=readTask();if(task)run(task);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else setTimeout(boot,80);
