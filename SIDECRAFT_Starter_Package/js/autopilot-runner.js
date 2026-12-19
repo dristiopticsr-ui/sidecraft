@@ -30,14 +30,15 @@
     Object.entries(fields).forEach(([id,value])=>{if(fill(document.getElementById(id),value))filled++;});
     const runId=task.run_button_id;
     if(runId){
-      if(runId.startsWith("data-case:")){
+      if(runId==="creator-submit"){document.querySelector(".creator-panel.active .creator-form button[type=submit]")?.click();}
+      else if(runId.startsWith("data-case:")){
         const button=document.querySelector('[data-case="'+CSS.escape(runId.split(":")[1])+'"]');button?.click();
       }else document.getElementById(runId)?.click();
     }else if(!filled&&task.task){
       const first=document.querySelector("main input:not([type=hidden]),main textarea");
       if(first)fill(first,task.task);
     }
-    const firstFields={"qr-code-generator":"qrText","gst-calculator":"gstAmount","emi-calculator":"emiPrincipal","json-formatter":"jsonInput","base64":"b64Input","text-case":"caseInput","utm-builder":"utmUrl","password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt","flow-studio":"flow-input","unmess-ai":"unmess-input"};
+    const firstFields={"qr-code-generator":"qrText","gst-calculator":"gstAmount","emi-calculator":"emiPrincipal","json-formatter":"jsonInput","base64":"b64Input","text-case":"caseInput","utm-builder":"utmUrl","password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt","flow-studio":"flow-input","unmess-ai":"unmess-input","creator-studio":"idea","creator-caption":"idea","creator-script":"idea","creator-hooks":"idea","creator-title":"idea","creator-product":"idea","creator-bio":"idea"};
     const targetField=(Object.keys(fields)[0]&&document.getElementById(Object.keys(fields)[0]))||document.getElementById(firstFields[task.tool_id]);
     if(targetField){targetField.scrollIntoView({behavior:"smooth",block:"center"});if(!filled)targetField.focus();}
   }
