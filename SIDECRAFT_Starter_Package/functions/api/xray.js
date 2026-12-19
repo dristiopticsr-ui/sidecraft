@@ -40,6 +40,6 @@ export async function onRequestPost({request,env}){
   }
   if(!normalized)throw lastError||new Error("No AI provider available");
   return json({result:normalized,provider});
- }catch(error){const timed=timedOut||error?.name==="AbortError";return json({error:timed?"X-Ray timed out. Please retry.":"X-Ray could not complete this analysis. Please try again."},timed?504:502);}
+ }catch(error){const timed=timedOut||error?.name==="AbortError";return json({error:timed?"X-Ray timed out. Please retry.":"X-Ray could not complete this analysis. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)},timed?504:502);}
  finally{clearTimeout(timer);}
 }
