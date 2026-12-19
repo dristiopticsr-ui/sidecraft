@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded",()=>{
+(() => {\nfunction init(){
  if(document.getElementById("sc-autopilot"))return;
  const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261219-1";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
