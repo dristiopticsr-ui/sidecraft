@@ -75,9 +75,9 @@ export async function onRequestPost({request,env}){
     const catalogText=Object.entries(CATALOG).map(([id,t])=>({tool_id:id,tool_path:t.path,tool_name:t.title,allowed_field_ids:t.fields,run_button_id:t.run}));
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     let parsed=null,provider="";const providerErrors=[];
-    try{const raw=await askGroq(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Groq";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Groq",reason:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)});}
-    if(!parsed){try{const raw=await askGemini(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Gemini";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Gemini",reason:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)});}}
-    if(!parsed){try{const raw=await askWorkers(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Cloudflare Workers AI";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Cloudflare Workers AI",reason:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)});}}
+    try{const raw=await askGroq(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Groq";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Groq",reason:String(error?.message||"request failed").slice(0,180)});}
+    if(!parsed){try{const raw=await askGemini(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Gemini";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Gemini",reason:String(error?.message||"request failed").slice(0,180)});}}
+    if(!parsed){try{const raw=await askWorkers(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Cloudflare Workers AI";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Cloudflare Workers AI",reason:String(error?.message||"request failed").slice(0,180)});}}
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
     const toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
@@ -88,6 +88,6 @@ export async function onRequestPost({request,env}){
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
     const timedOutNow=timedOut||error?.name==="AbortError";
-    return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180),stack:String(error?.stack||"").slice(0,450)},timedOutNow?504:502);
+    return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);
   }finally{clearTimeout(timer);}
 }
