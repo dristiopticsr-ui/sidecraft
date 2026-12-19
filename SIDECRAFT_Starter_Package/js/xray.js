@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   finally{button.disabled=false;}
  });
  $("xray-card").addEventListener("click",async()=>{if(!latest)return;const blob=await window.SidecraftShareCard?.create(latest);if(!blob){$("xray-share-status").textContent="Share card could not be generated.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sidecraft-xray.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
- $("xray-whatsapp").addEventListener("click",()=>{if(!latest)return;let link=shareUrl;if(!link){$("xray-share").click();await new Promise(resolve=>{const check=()=>{if(shareUrl||$("xray-share-status").textContent.startsWith("Could not"))resolve();else setTimeout(check,120);};check();});link=shareUrl||location.href;}const message="SIDECRAFT X-Ray: "+latest.verdict+" · Signal score "+latest.score+"/100. "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");});
+ $("xray-whatsapp").addEventListener("click",async()=>{if(!latest)return;let link=shareUrl;if(!link){$("xray-share").click();await new Promise(resolve=>{const check=()=>{if(shareUrl||$("xray-share-status").textContent.startsWith("Could not"))resolve();else setTimeout(check,120);};check();});link=shareUrl||location.href;}const message="SIDECRAFT X-Ray: "+latest.verdict+" · Signal score "+latest.score+"/100. "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");});
  async function loadShare(slug){
   if(!supabaseClient){status.textContent="Share storage is unavailable.";return;}
   status.textContent="Loading shared X-Ray report…";
