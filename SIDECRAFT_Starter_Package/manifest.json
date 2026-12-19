@@ -49,5 +49,12 @@
         }
       ]
     }
+  ,
+    {
+      "name": "SIDECRAFT Games",
+      "short_name": "Games",
+      "url": "/games/",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
   ]
 }
