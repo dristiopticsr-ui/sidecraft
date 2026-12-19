@@ -245,9 +245,15 @@ revoke all on public.xray_shares from public, anon, authenticated;
 grant select (slug, result_json, created_at, expires_at) on public.xray_shares to anon, authenticated;
 grant insert (result_json) on public.xray_shares to anon, authenticated;
 drop policy if exists "Public can read unexpired X-Ray shares" on public.xray_shares;
-create policy "Public can read unexpired X-Ray shares"
+create policy "Public can read unexpired X-Ray shares by slug"
 on public.xray_shares for select to anon, authenticated
-using (expires_at > now());
+using (
+  expires_at > now()
+  and (
+    current_setting('request.method', true) = 'POST'
+    or slug = coalesce(current_setting('request.headers', true)::jsonb ->> 'x-xray-share-slug', '')
+  )
+);
 drop policy if exists "Public can create bounded X-Ray shares" on public.xray_shares;
 create policy "Public can create bounded X-Ray shares"
 on public.xray_shares for insert to anon, authenticated
