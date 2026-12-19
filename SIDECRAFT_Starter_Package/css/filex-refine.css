@@ -164,3 +164,13 @@
  .filex-depth-copy small{font-size:8.5px}
 }
 @media(max-width:420px){.filex-depth-picker{flex-basis:118px}.filex-depth-trigger b{font-size:10px}.filex-depth-trigger small{font-size:7px}}
+
+
+/* Phase 1 accessibility: preserve 44px mobile touch targets in Filex. */
+@media(max-width:1024px){
+  .filex-mode-switch button{min-width:44px;min-height:44px;padding:10px 12px}
+  .filex-chat-column .chat-form{grid-template-columns:44px minmax(0,1fr) 49px}
+  .filex-plus{width:44px;min-width:44px;min-height:49px}
+}
+@media(max-width:760px){.filex-chat-column .chat-form{grid-template-columns:44px minmax(0,1fr) 49px}.filex-plus{width:44px;min-width:44px}}
+@media(max-width:390px){.filex-chat-column .chat-form{grid-template-columns:44px minmax(0,1fr) 46px}.filex-plus{width:44px;min-width:44px}}
