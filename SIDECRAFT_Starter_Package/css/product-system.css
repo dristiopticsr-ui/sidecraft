@@ -468,3 +468,5 @@ html,body{max-width:100%;overflow-x:clip}
 .password-options label{display:inline-flex;align-items:center;gap:7px;margin:0;min-height:44px;white-space:nowrap}
 .password-options input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0}
 @media(max-width:767px){.password-options{gap:6px 12px}.password-options label{font-size:12px;min-height:44px}}
+
+.resource-image .resource-placeholder{width:64px;height:64px;display:grid;place-items:center;border:1px solid #dfe4da;border-radius:18px;background:#fff;color:#69765f;font:26px Georgia,serif;letter-spacing:0}
