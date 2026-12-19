@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(!supabaseClient)throw new Error("Share storage is not configured.");
    const {data,error}=await supabaseClient.from("xray_shares").insert({result_json:latest}).select("slug").single();
    if(error)throw error;shareUrl=location.origin+"/xray?share="+encodeURIComponent(data.slug);const shareLocation=new URL(location.href);shareLocation.searchParams.set("share",data.slug);history.replaceState({}, "", shareLocation);
-   $("xray-share-status").textContent="Share link ready · expires in 30 days.";await navigator.clipboard.writeText(shareUrl).catch(()=>{});button.textContent="Link copied ✓";
+   $("xray-share-status").textContent="Share link ready · expires in 30 days: "+shareUrl;try{await navigator.clipboard.writeText(shareUrl);button.textContent="Link copied ✓";}catch(_){button.textContent="Copy link";}
   }catch(error){$("xray-share-status").textContent="Could not create a share link: "+(error.message||"storage unavailable");}
   finally{button.disabled=false;}
  });
