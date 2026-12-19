@@ -4,6 +4,17 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
+
+function waitForAbortable(value, signal) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    const onAbort = () => { cleanup(); reject(Object.assign(new Error("Image generation timed out."), { name: "AbortError" })); };
+    if (signal.aborted) return onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
+  });
+}
+
 export async function onRequestGet({ env }) {
   const bindingReady = Boolean(env.AI && typeof env.AI.run === "function");
   return json({
@@ -39,7 +50,7 @@ export async function onRequestPost({ request, env }) {
 
     // Prefer a native Workers AI binding when one is configured on the Pages project.
     if (env.AI && typeof env.AI.run === "function") {
-      const result = await env.AI.run(model, { prompt, steps: 4 }, { signal: aiController.signal });
+      const result = await waitForAbortable(env.AI.run(model, { prompt, steps: 4 }, { rejectIfBusy: true }), aiController.signal);
       image = result?.image || "";
     } else {
       // REST fallback uses a server-side Cloudflare API token; no secret is sent to the browser.
