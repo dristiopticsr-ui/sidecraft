@@ -161,6 +161,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
         }
         if (!response.ok) lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
       } catch (fallbackError) {
+        if (controller.signal.aborted || fallbackError?.name === "AbortError") throw fallbackError;
         lastError = (lastError ? lastError + " | " : "") + "OpenRouter: " + (fallbackError?.message || "unavailable");
       }
     }
@@ -192,6 +193,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
           }), { status: 200, headers });
         }
       } catch (fallbackError) {
+        if (controller.signal.aborted || fallbackError?.name === "AbortError") throw fallbackError;
         lastError = (lastError ? lastError + " | " : "") + "Cloudflare fallback: " + (fallbackError?.message || "unavailable");
       }
     }
