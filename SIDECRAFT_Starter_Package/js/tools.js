@@ -33,3 +33,19 @@ document.addEventListener("DOMContentLoaded",()=>{
  });
  document.getElementById("copy-password").addEventListener("click",async()=>{if(!out.value){status.textContent="Generate a password first.";return;}try{await navigator.clipboard.writeText(out.value);status.textContent="Password copied. Do not share it.";}catch(_){status.textContent="Clipboard unavailable; select and copy manually.";}});
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+ const rate=document.getElementById("percentage-rate"),base=document.getElementById("percentage-base");
+ const button=document.getElementById("percentage-calculate"),result=document.getElementById("percentage-result");
+ if(!rate||!base||!button||!result)return;
+ const calculate=()=>{
+  const percentage=Number(rate.value),number=Number(base.value);
+  if(rate.value.trim()===""||base.value.trim()===""||!Number.isFinite(percentage)||!Number.isFinite(number)){
+   result.textContent="Enter a valid percentage and number.";return;
+  }
+  const value=number*percentage/100;
+  result.textContent=new Intl.NumberFormat("en-IN",{maximumFractionDigits:4}).format(percentage)+"% of "+new Intl.NumberFormat("en-IN",{maximumFractionDigits:4}).format(number)+" = "+new Intl.NumberFormat("en-IN",{maximumFractionDigits:4}).format(value);
+ };
+ button.addEventListener("click",calculate);
+ [rate,base].forEach(input=>input.addEventListener("keydown",event=>{if(event.key==="Enter")calculate();}));
+});
