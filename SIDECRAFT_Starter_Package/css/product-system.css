@@ -276,7 +276,7 @@ body.sc-search-open,body.sc-menu-open{overflow:hidden}
 .header .nav .nav-icon{width:21px;height:21px;display:inline-grid;place-items:center;border:1px solid #dce0d5;border-radius:6px;color:#78836d;font-size:12px;line-height:1;flex:0 0 auto}
 .header .nav a:hover .nav-icon,.header .nav a.active .nav-icon{background:#e9ece4;border-color:#cbd2c3}
 .header .mobile-menu{display:none;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #dce0d5;border-radius:9px;background:#fff;color:#252920;font-size:22px;cursor:pointer;flex:0 0 auto}
-@media(max-width:1100px){
+@media(max-width:1024px){
  .header{gap:12px!important}
  .header .mobile-menu{display:inline-flex!important;margin-left:auto;position:relative;z-index:160}
  .header .nav-cta{display:none!important}
