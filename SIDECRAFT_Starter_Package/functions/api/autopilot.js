@@ -11,9 +11,9 @@ const CATALOG = {
   "password-generator": { path: "/creative-tools#pwLen", fields: ["pwLen","pwStyle"], run: "pwMake", title: "Password Generator" },
   "uuid-generator": { path: "/creative-tools#uuidCount", fields: ["uuidCount"], run: "uuidMake", title: "UUID Generator" },
   "image-studio": { path: "/image-studio", fields: ["imagePrompt"], run: null, title: "AI Image Studio" },
-  "creator-studio": { path: "/creator", fields: ["creatorPrompt"], run: null, title: "Creator Studio" },
-  "flow-studio": { path: "/flow", fields: ["flowPrompt"], run: null, title: "Flow Studio" },
-  "unmess-ai": { path: "/unmess-ai", fields: ["unmessPrompt"], run: null, title: "Unmess AI" },
+  "creator-studio": { path: "/creator", fields: [], run: null, title: "Creator Studio" },
+  "flow-studio": { path: "/flow#flow-input", fields: ["flow-input"], run: "flow-run-button", title: "Flow Studio" },
+  "unmess-ai": { path: "/unmess-ai#unmess-input", fields: ["unmess-input"], run: "unmess-run", title: "Unmess AI" },
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
