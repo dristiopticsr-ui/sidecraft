@@ -215,7 +215,7 @@ try {
           } else issues.push("Creative Tools search input is missing");
         }
 
-        if (pageErrors.length) report.warnings.push({route,width,pageErrors:pageErrors.slice(0,4)});
+        if (pageErrors.length) report.warnings.push({route,width,pageErrors:pageErrors.slice(0,4)});\n        if (pageErrors.some(message => /Invalid or unexpected token|SyntaxError/i.test(message))) issues.push("client-side JavaScript syntax error");
         const result={route,width,status:response?.status()??null,issues,metrics};
         report.checks.push(result);
         if (issues.length) report.failures.push({route,width,issues});
