@@ -6,7 +6,7 @@ const routes = [
   "/", "/about", "/admin.html", "/ai", "/creative-tools", "/creator", "/flow",
   "/image-studio", "/login.html", "/portfolio.html", "/privacy.html", "/profile.html",
   "/projects.html", "/register.html", "/tools.html", "/useful-links.html",
-  "/unmess-ai", "/vault.html", "/help/",
+  "/unmess-ai", "/vault.html", "/help/", "/xray",
   "/tools/gst-calculator", "/tools/image-compressor", "/tools/photo-to-pdf",
   "/tools/qr-code-generator", "/tools/youtube-metadata-helper"
 ];
@@ -112,7 +112,7 @@ try {
             hasThemeToggle:Boolean(document.querySelector("#sc-theme-toggle")),
             hasSearchTrigger:Boolean(document.querySelector("#sc-global-search-trigger")),
             hasCommandOverlay:Boolean(document.querySelector("#sc-command-overlay")),
-            hasMobileMenu:Boolean(document.querySelector(".mobile-menu"))
+            hasMobileMenu:Boolean(document.querySelector(".mobile-menu")),\n            hasAutopilot:Boolean(document.querySelector("#sc-autopilot .sc-auto-launch"))
           };
         });
 
@@ -164,6 +164,34 @@ try {
           await page.locator("#sc-theme-toggle").click();
           const restored=await page.locator("html").getAttribute("data-theme");
           if (restored!==before) issues.push("theme toggle did not restore original theme");
+        }
+
+        if (metrics.hasAutopilot) {
+          await page.locator("#sc-autopilot .sc-auto-launch").click({timeout:5000});
+          const autopilotState=await page.evaluate(()=>({
+            visible:!document.querySelector("#sc-autopilot .sc-auto-panel")?.hidden,
+            chips:document.querySelectorAll("#sc-autopilot .sc-auto-chips button").length,
+            input:Boolean(document.querySelector("#sc-autopilot textarea"))
+          }));
+          if(!autopilotState.visible||autopilotState.chips!==4||!autopilotState.input)issues.push("Autopilot panel/chips failed to open");
+          await page.locator("#sc-autopilot .sc-auto-close").click();
+        }
+        if (route==="/xray") {
+          const xrayState=await page.evaluate(()=>({
+            form:Boolean(document.querySelector("#xray-form")),
+            lens:document.querySelectorAll("#xray-lens option").length,
+            language:document.querySelectorAll("#xray-language option").length,
+            chips:document.querySelectorAll(".xray-chips button").length,
+            manifest:Boolean(document.querySelector('link[rel="manifest"]'))
+          }));
+          if(!xrayState.form||xrayState.lens!==5||xrayState.language!==5||xrayState.chips!==4||!xrayState.manifest)issues.push("X-Ray or PWA controls are incomplete");
+          const [autoApi,xrayApi]=await Promise.all([page.request.get(new URL("/api/autopilot",base).toString()),page.request.get(new URL("/api/xray",base).toString())]);
+          if(!autoApi.ok()||!xrayApi.ok())issues.push("Phase 2 API health route failed");
+          else {
+            const [autoHealth,xrayHealth]=await Promise.all([autoApi.json(),xrayApi.json()]);
+            if(!autoHealth.groqConfigured)report.warnings.push({route,width,warning:"GROQ_API_KEY is not available; Autopilot will use Gemini/Workers AI fallback."});
+            if(!xrayHealth.geminiConfigured)report.warnings.push({route,width,warning:"GEMINI_API_KEY is not available for X-Ray primary analysis."});
+          }
         }
 
         if (route==="/creative-tools" && metrics.hasSiteNav) {
