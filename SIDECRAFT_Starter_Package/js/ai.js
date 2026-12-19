@@ -222,17 +222,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return node;
   }
 
-  async function runDirectAction(action, prompt) {
+  async function runDirectAction(action, prompt, isRetry = false) {
     setStarterVisible(false); closeTools(); input.value = ""; resizeInput();
-    bubble("user", prompt); history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt);
+    if (!isRetry) { bubble("user", prompt); history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt); }
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is creating your result");
     const waiting = thinkingBubble();
+    const controller = new AbortController(), timeout = window.setTimeout(() => controller.abort(), 25000);
     try {
       const endpoint = action === "image" ? "/api/image-generate" : "/api/site-builder";
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ prompt })
+        body: JSON.stringify({ prompt }),
+        signal: controller.signal
       });
       const raw = await response.text(); let data = {};
       if (raw) { try { data = JSON.parse(raw); } catch { throw new Error("Filex returned an unreadable response (HTTP " + response.status + ")."); } }
@@ -249,11 +251,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (status) status.textContent = action === "image" ? "Image created. Download it from the result card." : "Website built. Preview it or download the HTML file.";
     } catch (error) {
-      waiting.remove(); bubble("assistant", error.message || "Filex could not complete this creation task.");
-      history.push({ role: "model", parts: [{ text: "Creation task failed: " + (error.message || "Unknown error") }] });
-      saveMessage("model", "Creation task failed: " + (error.message || "Unknown error"));
-      if (status) status.textContent = "The creation task did not complete.";
+      waiting.remove();
+      const message = error.name === "AbortError" ? "Filex took too long to create this result. Please retry." : (error.message || "Filex could not complete this creation task.");
+      const errorNode = bubble("assistant", message);
+      const retry = document.createElement("button"); retry.type = "button"; retry.className = "filex-secondary"; retry.textContent = "Retry";
+      retry.addEventListener("click", () => { errorNode.remove(); runDirectAction(action, prompt, true); });
+      errorNode.append(retry);
+      if (status) status.textContent = "The creation task did not complete. Retry when ready.";
     } finally {
+      window.clearTimeout(timeout);
       send.disabled = false; send.textContent = "↑"; send.setAttribute("aria-label", "Send message"); input.focus();
     }
   }
