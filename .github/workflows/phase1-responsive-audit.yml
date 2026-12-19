@@ -39,6 +39,23 @@ jobs:
           node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/autopilot.js
           node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/xray.js
 
+      - name: Check Phase 3 and 4 JavaScript and APEX inline script
+        run: |
+          node --check SIDECRAFT_Starter_Package/js/blox.js
+          node --check SIDECRAFT_Starter_Package/js/labs.js
+          node --check SIDECRAFT_Starter_Package/js/site.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('SIDECRAFT_Starter_Package/blox-apex.html', 'utf8');
+          const match = html.match(/<script>\\s*([\\s\\S]*?)\\s*<\\/script>/);
+          if (!match) throw new Error('APEX inline game script was not found');
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(item => item[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) throw new Error('Duplicate APEX DOM ids: ' + [...new Set(duplicates)].join(', '));
+          fs.writeFileSync('/tmp/sidecraft-blox-apex-inline.js', match[1]);
+          NODE
+          node --check /tmp/sidecraft-blox-apex-inline.js
+
       - name: Install Playwright
         run: npm install --no-save --package-lock=false playwright@1.52.0
 
