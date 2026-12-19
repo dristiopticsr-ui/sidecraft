@@ -1,0 +1,25 @@
+name: Phase 3 Games QA
+on:
+  push:
+    branches: [cloudflare-pages-migration]
+    paths: ['SIDECRAFT_Starter_Package/games/**','SIDECRAFT_Starter_Package/sidecraft-blox.html','SIDECRAFT_Starter_Package/js/games.js','.github/workflows/phase3-games-check.yml']
+  pull_request:
+    branches: [cloudflare-pages-migration]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Check JavaScript and iframe multiplayer policy
+        run: |
+          node --check SIDECRAFT_Starter_Package/js/games.js
+          node - <<'NODE'
+          const fs=require('fs'); const h=fs.readFileSync('SIDECRAFT_Starter_Package/games/blox/index.html','utf8');
+          const s=[...h.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if(!s.length) throw new Error('Inline APEX script missing');
+          s.forEach((m,i)=>fs.writeFileSync('/tmp/apex-'+i+'.js',m[1]));
+          NODE
+          for f in /tmp/apex-*.js; do node --check "$f"; done
+          ! grep -E "from\\(['\"]blox_rooms['\"]\\)\\.(insert|update|upsert)" SIDECRAFT_Starter_Package/games/blox/index.html
