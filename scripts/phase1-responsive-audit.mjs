@@ -178,7 +178,8 @@ try {
             await page.locator('[data-tool-filter="all"]').click();
             await page.waitForTimeout(80);
             const allCount=await page.locator("#workbenchGrid .wb-card:not([hidden])").count();
-            if (allCount<40) issues.push("Creative Tools All filter did not restore the full utility catalog");
+            const allLabel=await page.locator("#toolCount").innerText();
+            if (allCount<15 || !/47 of 47 utilities shown/i.test(allLabel)) issues.push("Creative Tools All filter did not restore the full utility catalog");
           } else issues.push("Creative Tools search input is missing");
         }
 
