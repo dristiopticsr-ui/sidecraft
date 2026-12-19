@@ -16,6 +16,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
   const key = env.GEMINI_API_KEY;
   if (!key) {
     return new Response(JSON.stringify({ error: "AI is not configured yet. The site owner must add GEMINI_API_KEY as a Cloudflare Pages secret." }), { status: 503, headers });
@@ -68,6 +70,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
           const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            signal: controller.signal,
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: profileContext }] },
               contents: workingContents,
@@ -121,6 +124,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
         ];
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
+          signal: controller.signal,
           headers: {
             "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
             "Content-Type": "application/json",
@@ -183,7 +187,10 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
     }
 
     return new Response(JSON.stringify({ error: lastError || "The AI provider is temporarily unavailable. Please try again." }), { status: 502, headers });
-  } catch {
-    return new Response(JSON.stringify({ error: "Unable to process this request. Please try again." }), { status: 500, headers });
+  } catch (error) {
+    const timedOut = error?.name === "AbortError";
+    return new Response(JSON.stringify({ error: timedOut ? "The AI request timed out after 25 seconds. Please retry." : "Unable to process this request. Please try again." }), { status: timedOut ? 504 : 500, headers });
+  } finally {
+    clearTimeout(timeout);
   }
 }
