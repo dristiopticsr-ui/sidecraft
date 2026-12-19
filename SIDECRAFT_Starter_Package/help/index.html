@@ -111,6 +111,7 @@
    }
    log.append(wrap);
    log.scrollTop=log.scrollHeight;
+   return wrap;
  }
  function setBusy(value){
    busy=value;widget.setAttribute("aria-busy",String(value));
@@ -128,8 +129,9 @@
    if(quick)quick.classList.add("hide");
    status.textContent="Finding a helpful answer…";
    setBusy(true);
+   const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),25000);
    try{
-     const res=await fetch("/api/help-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({messages,issueContext:{area:area?.value||"General",device:device?.value||"Not specified"}})});
+     const res=await fetch("/api/help-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({messages,issueContext:{area:area?.value||"General",device:device?.value||"Not specified"}}),signal:controller.signal});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.answer)throw new Error(data.error||"The Help Assistant could not answer right now.");
      messages.push({role:"model",text:data.answer});
@@ -137,9 +139,13 @@
      status.textContent=messages.length>=8?"This chat reached its message limit. Start a new chat to continue.":"";
    }catch(error){
      messages.pop();
-     addMessage(error.message||"Something went wrong. Please try again.","assistant",true);
-     status.textContent="You can retry your question or use the guides below.";
-   }finally{setBusy(false);input.focus();}
+     const message=error.name==="AbortError"?"Help AI timed out after 25 seconds. Please retry.":(error.message||"Something went wrong. Please try again.");
+     const wrap=addMessage(message,"assistant",true);
+     const retry=document.createElement("button");retry.type="button";retry.className="ai-chat-retry";retry.textContent="Retry";
+     retry.addEventListener("click",()=>{wrap.remove();ask(clean);});
+     wrap.append(retry);
+     status.textContent="The answer did not complete. Retry your question or use the guides below.";
+   }finally{window.clearTimeout(timeout);setBusy(false);input.focus();}
  }
  form.addEventListener("submit",event=>{event.preventDefault();ask(input.value);});
  quick?.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>ask(button.textContent)));
