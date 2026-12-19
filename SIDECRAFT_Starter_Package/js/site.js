@@ -241,6 +241,40 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.append(commandScript);
   }
 
+  // Global light/dark theme control, shared across all pages using site.js.
+  const savedTheme = (() => { try { return localStorage.getItem("sidecraft_theme"); } catch (_) { return null; } })();
+  const initialTheme = savedTheme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = initialTheme;
+  if (!document.getElementById("sc-theme-styles")) {
+    const themeStyles = document.createElement("link");
+    themeStyles.id = "sc-theme-styles";
+    themeStyles.rel = "stylesheet";
+    themeStyles.href = "/css/theme.css?v=20261215-1";
+    document.head.appendChild(themeStyles);
+  }
+  if (nav && !document.getElementById("sc-theme-toggle")) {
+    const themeButton = document.createElement("button");
+    themeButton.type = "button";
+    themeButton.id = "sc-theme-toggle";
+    themeButton.className = "sc-theme-control sc-theme-header-control";
+    themeButton.innerHTML = '<span class="sc-theme-name"></span><span aria-hidden="true">◐</span>';
+    const paintThemeButton = () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      themeButton.querySelector(".sc-theme-name").textContent = dark ? "Dark mode" : "Light mode";
+      themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      themeButton.setAttribute("aria-pressed", String(dark));
+    };
+    themeButton.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("sidecraft_theme", next); } catch (_) {}
+      paintThemeButton();
+    });
+    const header = document.querySelector(".header");
+    if (header) header.append(themeButton);
+    paintThemeButton();
+  }
+
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
@@ -349,39 +383,6 @@ document.addEventListener("DOMContentLoaded", () => {
         card.append(category,title,description,link);grid.append(card);
       });
     }catch(_){grid.replaceChildren(Object.assign(document.createElement("p"),{className:"useful-links-empty",textContent:"Useful resources are temporarily unavailable."}));}
-  }
-  // Global light/dark theme control, shared across all pages using site.js.
-  const savedTheme = (() => { try { return localStorage.getItem("sidecraft_theme"); } catch (_) { return null; } })();
-  const initialTheme = savedTheme === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = initialTheme;
-  if (!document.getElementById("sc-theme-styles")) {
-    const themeStyles = document.createElement("link");
-    themeStyles.id = "sc-theme-styles";
-    themeStyles.rel = "stylesheet";
-    themeStyles.href = "/css/theme.css?v=20261215-1";
-    document.head.appendChild(themeStyles);
-  }
-  if (nav && !document.getElementById("sc-theme-toggle")) {
-    const themeButton = document.createElement("button");
-    themeButton.type = "button";
-    themeButton.id = "sc-theme-toggle";
-    themeButton.className = "sc-theme-control sc-theme-header-control";
-    themeButton.innerHTML = '<span class="sc-theme-name"></span><span aria-hidden="true">◐</span>';
-    const paintThemeButton = () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      themeButton.querySelector(".sc-theme-name").textContent = dark ? "Dark mode" : "Light mode";
-      themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-      themeButton.setAttribute("aria-pressed", String(dark));
-    };
-    themeButton.addEventListener("click", () => {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem("sidecraft_theme", next); } catch (_) {}
-      paintThemeButton();
-    });
-    const header = document.querySelector(".header");
-    if (header) header.append(themeButton);
-    paintThemeButton();
   }
   applyWebsiteSettings();loadUsefulLinks();recordPageView();
 });
