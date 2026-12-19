@@ -14,7 +14,35 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(extra.items?.length){const box=block("PRACTICAL NOTES",extra.items.join("\n"));if(box)host.append(box);}
   if(extra.hooks?.length){const box=block("CONTENT HOOKS",extra.hooks.map((x,i)=>(i+1)+". "+x).join("\n"));if(box)host.append(box);}
   if(extra.code_fix)host.append(block("SUGGESTED CODE FIX",extra.code_fix));
-  (extra.mcq||[]).forEach((q,i)=>{const box=document.createElement("div");box.className="xray-mcq";const p=document.createElement("p");p.textContent=(i+1)+". "+escText(q.question||q.prompt||"Question");const ol=document.createElement("ol");(q.options||[]).forEach(option=>{const li=document.createElement("li");li.textContent=escText(option);ol.append(li);});box.append(p,ol);if(q.answer||q.correct_answer){const a=document.createElement("small");a.textContent="Answer: "+escText(q.answer||q.correct_answer);box.append(a);}host.append(box);});
+  const questions=(extra.mcq||[]);
+  if(questions.length){
+   const answers=[];
+   questions.forEach((q,i)=>{
+    const box=document.createElement("div");box.className="xray-mcq";
+    const p=document.createElement("p");p.textContent=(i+1)+". "+escText(q.question||q.prompt||"Question");
+    const options=document.createElement("div");options.className="xray-mcq-options";
+    (q.options||[]).forEach((option,index)=>{
+     const choice=document.createElement("button");choice.type="button";choice.className="xray-mcq-option";choice.textContent=String.fromCharCode(65+index)+". "+escText(option);choice.setAttribute("aria-pressed","false");
+     choice.addEventListener("click",()=>{answers[i]=index;options.querySelectorAll("button").forEach((b,n)=>b.setAttribute("aria-pressed",String(n===index)));});
+     options.append(choice);
+    });
+    box.append(p,options);host.append(box);
+   });
+   const check=document.createElement("button");check.type="button";check.className="xray-mcq-check";check.textContent="Check my score";
+   const score=document.createElement("p");score.className="xray-mcq-score";
+   check.addEventListener("click",()=>{
+    let correct=0,answered=0;
+    questions.forEach((q,i)=>{
+     if(answers[i]===undefined)return;answered++;
+     const options=q.options||[],answer=String(q.correct_answer??q.answer??"").trim();
+     const letter=answer.match(/^([A-E])(?:[.)]|$)/i);
+     const correctIndex=Number.isInteger(q.correct_index)?q.correct_index:(letter?letter[1].toUpperCase().charCodeAt(0)-65:options.findIndex(o=>String(o).trim().toLowerCase()===answer.toLowerCase()));
+     if(correctIndex>=0&&answers[i]===correctIndex)correct++;
+    });
+    score.textContent="Your score: "+correct+" / "+questions.length+" · Answered: "+answered+" / "+questions.length;
+   });
+   host.append(check,score);
+  }
   if(!host.childElementCount)host.append(block("NEXT USEFUL MOVE","Review the checklist and verify important details with reliable sources."));
  }
  function render(result){
