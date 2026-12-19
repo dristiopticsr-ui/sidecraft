@@ -144,10 +144,14 @@ document.addEventListener("DOMContentLoaded", () => {
       cta.append(avatar, label);
     } else {
       label.textContent = "Sign in";
+      const guestIcon = document.createElement("span");
+      guestIcon.className = "sc-account-avatar sc-account-guest";
+      guestIcon.setAttribute("aria-hidden", "true");
+      guestIcon.textContent = "◎";
       cta.href = "/login.html";
       cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
       cta.setAttribute("title", "Sign in to SIDECRAFT");
-      cta.append(label);
+      cta.append(guestIcon, label);
     }
   }
   function renderAccountNavigation(user, profile) {
