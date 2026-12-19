@@ -125,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       adminAiLog.append(wrapper);
       adminAiLog.scrollTop = adminAiLog.scrollHeight;
+      return wrapper;
     }
 
     function adminAiSetBusy(value) {
@@ -153,6 +154,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (adminAiQuick) adminAiQuick.hidden = true;
       showMessage(adminAiStatus, "Verifying your Admin session and inspecting the selected public page…", false);
       adminAiSetBusy(true);
+      const aiController = new AbortController();
+      const aiTimeout = window.setTimeout(() => aiController.abort(), 25000);
 
       try {
         const { data: sessionData, error: sessionError } = await sb.auth.getSession();
@@ -170,7 +173,8 @@ document.addEventListener("DOMContentLoaded", () => {
           body: JSON.stringify({
             page: adminAiPage.value,
             messages: adminAiMessages
-          })
+          }),
+          signal: aiController.signal
         });
         const data = await result.json().catch(() => ({}));
         if (!result.ok || !data.answer) throw new Error(data.error || "Admin AI could not inspect this page.");
@@ -186,9 +190,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } catch (error) {
         adminAiMessages.pop();
-        adminAiAddMessage(error.message || "Admin AI is temporarily unavailable.", "assistant", true);
-        showMessage(adminAiStatus, "No website changes were made. You can retry or start a new chat.", true);
+        const message = error.name === "AbortError" ? "Admin AI timed out after 25 seconds. Please retry." : (error.message || "Admin AI is temporarily unavailable.");
+        const errorWrap = adminAiAddMessage(message, "assistant", true);
+        const retry = node("button", "admin-inline-link", "Retry");
+        retry.type = "button";
+        retry.addEventListener("click", () => { errorWrap.remove(); adminAiAsk(clean); });
+        errorWrap.append(retry);
+        showMessage(adminAiStatus, "No website changes were made. Retry the question or start a new chat.", true);
       } finally {
+        window.clearTimeout(aiTimeout);
         adminAiSetBusy(false);
         adminAiInput.focus();
       }
