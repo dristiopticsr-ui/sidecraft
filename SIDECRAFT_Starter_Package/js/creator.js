@@ -48,11 +48,19 @@ document.addEventListener("DOMContentLoaded", () => {
     submit.textContent = "Creating…";
     again.disabled = true;
     try {
-      const response = await fetch("/api/ai-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ outputMode: form.dataset.kind === "prompt" ? "long" : "standard", contents: [{ role: "user", parts: [{ text: instruction.slice(0, 4000) }] }] })
-      });
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 25000);
+      let response;
+      try {
+        response = await fetch("/api/ai-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ outputMode: form.dataset.kind === "prompt" ? "long" : "standard", contents: [{ role: "user", parts: [{ text: instruction.slice(0, 4000) }] }] }),
+          signal: controller.signal
+        });
+      } finally {
+        window.clearTimeout(timeout);
+      }
       const raw = await response.text();
       let data = {};
       try { data = raw ? JSON.parse(raw) : {}; }
@@ -61,8 +69,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data.text || data.complete === false) throw new Error(data.error || "Filex could not complete this result. Please try again.");
       result.textContent = data.text;
       output.dataset.result = data.text;
+      again.textContent = "Regenerate ↻";
     } catch (error) {
-      result.textContent = error.message || "Creator Studio is temporarily unavailable. Please try again.";
+      result.textContent = error.name === "AbortError"
+        ? "Filex took too long to respond. Please retry."
+        : (error.message || "Creator Studio is temporarily unavailable. Please try again.");
+      again.textContent = "Retry ↻";
     } finally {
       submit.disabled = false;
       const labels = {
