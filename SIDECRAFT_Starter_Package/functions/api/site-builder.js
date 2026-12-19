@@ -13,6 +13,17 @@ function extractHtml(text) {
   return value;
 }
 
+
+function waitForAbortable(value, signal) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    const onAbort = () => { cleanup(); reject(Object.assign(new Error("Website generation timed out."), { name: "AbortError" })); };
+    if (signal.aborted) return onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
+  });
+}
+
 export async function onRequestGet({ env }) {
   return json({
     ok: true,
@@ -154,14 +165,14 @@ export async function onRequestPost({ request, env }) {
   if (env.AI && typeof env.AI.run === "function") {
     try {
       const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
-      const result = await env.AI.run(model, {
+      const result = await waitForAbortable(env.AI.run(model, {
         messages: [
           { role: "system", content: systemBrief },
           { role: "user", content: prompt + "\n\nReturn a compact but finished standalone HTML site. Keep the code efficient and below 18,000 characters." }
         ],
         max_tokens: 5000,
         temperature: 0.6
-      }, { signal: aiController.signal });
+      }, { rejectIfBusy: true }), aiController.signal);
       const html = extractHtml(result?.response || "");
       if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
         return json({ title: prompt.slice(0, 72), html, model, provider: "Cloudflare Workers AI", bytes: html.length, fallback: true });
