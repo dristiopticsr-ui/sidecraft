@@ -75,7 +75,8 @@ document.addEventListener("keydown",e=>{
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
 const cssUrl="/css/command-bar.css?v=20261219-1";
-if(!document.querySelector('link[rel="stylesheet"][href*="command-bar.css"]')){
+const existingCommandCss=document.querySelector('link[rel="stylesheet"][href*="command-bar.css"]');
+if(existingCommandCss){existingCommandCss.href=cssUrl;}else{
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
 const header=document.querySelector(".header");
