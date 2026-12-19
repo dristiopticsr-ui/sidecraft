@@ -39,7 +39,8 @@
       if(first)fill(first,task.task);
     }
     const firstFields={"qr-code-generator":"qrText","gst-calculator":"gstAmount","emi-calculator":"emiPrincipal","json-formatter":"jsonInput","base64":"b64Input","text-case":"caseInput","utm-builder":"utmUrl","password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt","flow-studio":"flow-input","unmess-ai":"unmess-input","creator-studio":"idea","creator-caption":"idea","creator-script":"idea","creator-hooks":"idea","creator-title":"idea","creator-product":"idea","creator-bio":"idea"};
-    const targetField=(Object.keys(fields)[0]&&document.getElementById(Object.keys(fields)[0]))||document.getElementById(firstFields[task.tool_id]);
+    const targetKey=Object.keys(fields)[0]||firstFields[task.tool_id];
+    const targetField=targetKey?(document.getElementById(targetKey)||[...document.querySelectorAll('[name="'+CSS.escape(targetKey)+'"]')].find(node=>node.getClientRects().length)||document.querySelector('[name="'+CSS.escape(targetKey)+'"]')):null;
     if(targetField){targetField.scrollIntoView({behavior:"smooth",block:"center"});if(!filled)targetField.focus();}
   }
   function boot(){const task=readTask();if(task)run(task);}
