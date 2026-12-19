@@ -84,7 +84,7 @@ export async function onRequestPost({request,env}){
         provider=["Groq","Gemini","Cloudflare Workers AI"][i];
         break;
       }catch(error){
-        if(controller.signal.aborted)throw error;
+        if(timedOut)throw error;
         providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180)});
       }
     }
