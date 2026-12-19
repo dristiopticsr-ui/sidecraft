@@ -30,6 +30,15 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check Phase 2 JavaScript syntax
+        run: |
+          node --check SIDECRAFT_Starter_Package/js/autopilot.js
+          node --check SIDECRAFT_Starter_Package/js/autopilot-runner.js
+          node --check SIDECRAFT_Starter_Package/js/xray.js
+          node --check SIDECRAFT_Starter_Package/js/xray-share-card.js
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/autopilot.js
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/xray.js
+
       - name: Install Playwright
         run: npm install --no-save --package-lock=false playwright@1.52.0
 
