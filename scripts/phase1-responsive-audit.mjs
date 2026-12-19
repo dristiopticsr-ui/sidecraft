@@ -47,11 +47,17 @@ try {
           const header = document.querySelector(".header");
           const headerSelectors = [".brand", ".nav", ".nav-cta", ".sc-account-control",
             ".sc-theme-header-control", ".sc-search-trigger", "#sc-global-search-trigger", ".mobile-menu"];
-          const headerItems = header ? headerSelectors.flatMap(selector =>
-            [...header.querySelectorAll(selector)].filter(visible).map(element => ({
-              selector, rect: rectOf(element), text:(element.innerText || element.getAttribute("aria-label") || "").trim().slice(0,40)
-            }))
-          ) : [];
+          const headerItemMap = new Map();
+          if (header) for (const selector of headerSelectors) {
+            for (const element of header.querySelectorAll(selector)) {
+              if (!visible(element) || headerItemMap.has(element)) continue;
+              headerItemMap.set(element, {
+                selector, rect: rectOf(element),
+                text:(element.innerText || element.getAttribute("aria-label") || "").trim().slice(0,40)
+              });
+            }
+          }
+          const headerItems = [...headerItemMap.values()];
           const overlaps = [];
           for (let i=0;i<headerItems.length;i++) for (let j=i+1;j<headerItems.length;j++) {
             const a=headerItems[i].rect,b=headerItems[j].rect;
