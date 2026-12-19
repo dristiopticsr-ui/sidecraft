@@ -213,9 +213,10 @@ out('imgGenerate').onclick = async () => {
   const btn=out('imgGenerate'); btn.disabled=true; btn.textContent='Generating…';
   put('imgStatus','Creating your image. This can take a little while…');
   out('imgPreviewWrap').hidden=true; out('imgDownload').hidden=true;
+  const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),25000);
   try {
     const style=out('imgStyle').value;
-    const response=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+(style?', '+style:''),aspectRatio:out('imgRatio').value})});
+    const response=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt+(style?', '+style:''),aspectRatio:out('imgRatio').value}),signal:controller.signal});
     const type=response.headers.get('content-type')||'';
     if(!response.ok){let message='Image generation failed. Please try again.';try{const data=await response.json();message=data.error||message}catch{}throw new Error(message)}
     let blob;
@@ -227,8 +228,12 @@ out('imgGenerate').onclick = async () => {
     out('imgPreview').src=generatedImageUrl;out('imgPreviewWrap').hidden=false;
     const link=out('imgDownload');link.href=generatedImageUrl;link.download='sidecraft-ai-image.'+(blob.type.includes('jpeg')?'jpg':'png');link.hidden=false;
     put('imgStatus','Image generated successfully. Preview it below or download it.');
-  } catch(error) { put('imgStatus',error.message||'Something went wrong. Please try again.'); }
-  finally {btn.disabled=false;btn.textContent='Generate image';}
+  } catch(error) {
+    put('imgStatus',error.name==='AbortError'?'Image generation timed out after 25 seconds. Please retry.':(error.message||'Something went wrong. Please try again.'));
+    const retry=document.createElement('button');retry.type='button';retry.className='btn small';retry.textContent='Retry';
+    retry.addEventListener('click',()=>{retry.remove();btn.click();});
+    out('imgStatus').append(retry);
+  } finally {window.clearTimeout(timeout);btn.disabled=false;btn.textContent='Generate image';}
 };
 out('imgClear').onclick=()=>{out('imgPrompt').value='';out('imgPreviewWrap').hidden=true;out('imgDownload').hidden=true;put('imgStatus','Ready when you are.');if(generatedImageUrl){URL.revokeObjectURL(generatedImageUrl);generatedImageUrl='';}};
 
