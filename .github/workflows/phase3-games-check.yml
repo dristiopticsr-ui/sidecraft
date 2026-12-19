@@ -17,9 +17,9 @@ jobs:
           node --check SIDECRAFT_Starter_Package/js/games.js
           node - <<'NODE'
           const fs=require('fs'); const h=fs.readFileSync('SIDECRAFT_Starter_Package/games/blox/index.html','utf8');
-          const s=[...h.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-          if(!s.length) throw new Error('Inline APEX script missing');
-          s.forEach((m,i)=>fs.writeFileSync('/tmp/apex-'+i+'.js',m[1]));
+          const blocks=h.split('<script').slice(1).map(x=>{const end=x.indexOf('>');const attrs=x.slice(0,end);const close=x.indexOf('</script>');return attrs.includes('src=')||close<0?null:x.slice(end+1,close)}).filter(Boolean);
+          if(!blocks.length) throw new Error('Inline APEX script missing');
+          blocks.forEach((body,i)=>fs.writeFileSync('/tmp/apex-'+i+'.js',body));
           NODE
           for f in /tmp/apex-*.js; do node --check "$f"; done
           ! grep -E "from\\(['\"]blox_rooms['\"]\\)\\.(insert|update|upsert)" SIDECRAFT_Starter_Package/games/blox/index.html
