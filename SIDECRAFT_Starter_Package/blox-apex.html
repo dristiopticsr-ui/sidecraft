@@ -699,7 +699,18 @@
 
     // ==================== AAA DRAMATIC THREE.JS ENGINE ====================
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    let renderer;
+    try {
+      if (!window.THREE || !window.THREE.WebGLRenderer) throw new Error('3D engine unavailable');
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch (error) {
+      const fallback = document.createElement('section');
+      fallback.style.cssText = 'position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;background:#040712;color:#f8fafc;text-align:center;font:600 15px/1.7 system-ui,sans-serif';
+      const title = document.createElement('h1'); title.textContent = 'APEX EXTREME needs WebGL'; title.style.cssText = 'font-size:clamp(26px,5vw,42px);margin:0';
+      const note = document.createElement('p'); note.textContent = 'This browser or device could not start the 3D graphics engine. Try a browser with hardware acceleration, or return to the Blox Arcade.'; note.style.maxWidth = '560px';
+      const back = document.createElement('a'); back.href = '/blox.html'; back.textContent = 'Return to Blox Arcade'; back.style.cssText = 'padding:11px 16px;background:#bdf47d;color:#142016;text-decoration:none;border-radius:5px;font-weight:800';
+      fallback.append(title,note,back); document.body.append(fallback); return;
+    }
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.24;
 
@@ -1155,7 +1166,7 @@
       if (![msg.x, msg.y, msg.z, msg.yaw, msg.score, msg.avatarIdx].every(numeric)) return;
       const existing = state.remoteMap[playerId];
       if (!existing && Object.keys(state.remoteMap).length >= 24) return;
-      const safeName = String(msg.name || 'Racer').replace(/[\\u0000-\\u001f\\u007f]/g, '').trim().slice(0, 16) || 'Racer';
+      const safeName = String(msg.name || 'Racer').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 16) || 'Racer';
       const avatarIdx = Math.max(0, Math.min(AVATARS.length - 1, Math.floor(Number(msg.avatarIdx))));
       const x = Math.max(-80, Math.min(80, Number(msg.x)));
       const y = Math.max(-20, Math.min(60, Number(msg.y)));
