@@ -2,6 +2,7 @@ const HEADERS={"content-type":"application/json; charset=utf-8","cache-control":
 const LENSES=["Auto","Everyday","Student","Creator","Developer"];
 const LANGUAGES=["English","Simple English","Hindi","Marathi","Hinglish"];
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
+function timedSignal(ms){const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms);return {signal:c.signal,close(){clearTimeout(timer);}};}
 function parseJson(text){const value=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();try{return JSON.parse(value)}catch{}const a=value.indexOf("{"),b=value.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(value.slice(a,b+1));throw new Error("Invalid JSON");}
 async function limit(request,env){if(!env.AI_RATE_LIMITS)return true;const ip=request.headers.get("CF-Connecting-IP")||"unknown";const day=new Date().toISOString().slice(0,10);const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));const h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).join("").slice(0,24);const key="xray:"+day+":"+h,n=Number(await env.AI_RATE_LIMITS.get(key))||0;if(n>=12)return false;await env.AI_RATE_LIMITS.put(key,String(n+1),{expirationTtl:86400});return true;}
 function normalize(data,lens){
@@ -21,11 +22,11 @@ export async function onRequestPost({request,env}){
   let normalized=null,lastError=null,provider="";
   if(env.GEMINI_API_KEY){
    try{
-    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal:AbortSignal.timeout(12000),headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:3000,responseMimeType:"application/json"}})});
+    const providerTimeout=timedSignal(12000);try{const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal:providerTimeout.signal,headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:3000,responseMimeType:"application/json"}})});
      const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error("Gemini HTTP "+res.status);
      const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
      if(!raw)throw new Error("Gemini returned an empty response");
-     normalized=normalize(parseJson(raw),lens);provider="Gemini";
+     normalized=normalize(parseJson(raw),lens);provider="Gemini";}finally{providerTimeout.close();}
    }catch(e){if(controller.signal.aborted)throw e;lastError=e;normalized=null;}
   }
   if(!normalized&&env.AI?.run){
