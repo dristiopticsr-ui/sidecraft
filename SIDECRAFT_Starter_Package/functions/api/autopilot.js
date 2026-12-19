@@ -61,7 +61,7 @@ async function askGemini(prompt,env,signal){
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
   const timeout=timedSignal(signal,8000);
-  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);return result?.response||"";}finally{timeout.close();}
+  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);return result?.response||result?.result?.response||"";}finally{timeout.close();}
 }
 export async function onRequestGet({env}){
   return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
