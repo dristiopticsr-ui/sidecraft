@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X-Ray — Read Between the Lines | SIDECRAFT</title>
+<meta name="description" content="Paste a message, claim, idea or code snippet. SIDECRAFT X-Ray finds hidden risks, weak assumptions and practical next steps.">
+<meta name="theme-color" content="#f7f7f4"><link rel="canonical" href="https://sidecraft.devs.li/xray">
+<meta property="og:title" content="X-Ray — Read Between the Lines | SIDECRAFT"><meta property="og:description" content="A clearer look at the details that matter."><meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261219-2"><link rel="stylesheet" href="/css/command-bar.css"><link rel="stylesheet" href="/css/xray.css?v=20261219-1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/xray-share-card.js" defer></script><script src="/js/xray.js" defer></script>
+</head>
+<body><div class="shell">
+<header class="header">
+<a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+<button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+<div class="nav-group"><span class="nav-group-label">WORKSPACE</span><a href="/" data-nav="home">Home</a><a href="/projects.html" data-nav="projects">Projects</a><a href="/vault.html" data-nav="vault">Project Vault</a></div>
+<div class="nav-group"><span class="nav-group-label">CREATE</span><a href="/creator" data-nav="creator">Creator Studio</a><a href="/ai" data-nav="filex-ai">Filex AI</a><a href="/image-studio" data-nav="image-studio">AI Image Studio</a><a href="/flow" data-nav="flow">Flow Studio</a><a href="/unmess-ai" data-nav="unmess-ai">Unmess AI</a></div>
+<div class="nav-group"><span class="nav-group-label">EXPLORE</span><a href="/creative-tools" data-nav="library">Tools Library</a><a href="/xray" data-nav="xray">X-Ray</a><a href="/useful-links.html" data-nav="useful-links">Useful Links</a></div>
+</nav><a class="nav-cta" href="/#contact">Start a project</a>
+</header>
+<main class="xray-main">
+<section class="xray-hero"><p class="eyebrow"><i></i> SIDECRAFT INTELLIGENCE / 01</p><h1>Read between<br><em>the lines.</em></h1><p class="xray-lead">Paste a message, claim, idea or code snippet. X-Ray surfaces hidden assumptions, weak signals and the next useful move.</p><div class="xray-meta"><span>NO EXTERNAL FACT-CHECK</span><span>PRIVATE BY DEFAULT</span><span>FREE TO TRY</span></div></section>
+<section class="xray-workspace">
+<form id="xray-form" class="xray-input-panel">
+<div class="xray-panel-top"><label for="xray-text">01 / YOUR MATERIAL</label><span id="xray-count">0 / 12,000</span></div>
+<textarea id="xray-text" maxlength="12000" required placeholder="Paste the message, offer, claim, plan or code you want to examine…"></textarea>
+<div class="xray-chips" aria-label="Example prompts"><button type="button">Check this claim</button><button type="button">Review this message</button><button type="button">Explain this code</button><button type="button">Find hidden risks</button></div>
+<div class="xray-options">
+<label>Lens<select id="xray-lens"><option>Auto</option><option>Everyday</option><option>Student</option><option>Creator</option><option>Developer</option></select></label>
+<label>Language<select id="xray-language"><option>English</option><option>Simple English</option><option>Hindi</option><option>Marathi</option><option>Hinglish</option></select></label>
+</div>
+<button class="xray-run" id="xray-run" type="submit">Run X-Ray <span>↗</span></button>
+<p id="xray-status" class="xray-status" role="status">Your pasted text is sent for analysis. It is not saved unless you create a share link.</p>
+</form>
+<section id="xray-results" class="xray-results" hidden aria-live="polite">
+<div class="xray-result-head"><div><span class="xray-overline">02 / ANALYSIS REPORT</span><h2 id="xray-verdict">Analysis complete</h2></div><div class="xray-score"><strong id="xray-score">—</strong><span>/ 100</span><small id="xray-score-label">Signal score</small></div></div>
+<div class="xray-score-track"><span id="xray-score-bar"></span></div>
+<div class="xray-report-grid">
+<section class="xray-report-card"><span class="xray-overline">HIDDEN TRAPS</span><h3>What needs a closer look</h3><ul id="xray-traps"></ul></section>
+<section class="xray-report-card"><span class="xray-overline">KEY BREAKDOWN</span><h3>Signal by signal</h3><div id="xray-breakdown"></div></section>
+<section class="xray-report-card xray-check-card"><span class="xray-overline">NEXT ACTIONS</span><h3>Verification checklist</h3><ol id="xray-checklist"></ol></section>
+<section class="xray-report-card xray-smart-card"><span class="xray-overline">03 / SMART EXTRA</span><h3 id="xray-extra-title">A useful next step</h3><div id="xray-extra"></div></section>
+</div>
+<p class="xray-disclaimer" id="xray-disclaimer"></p>
+<div class="xray-share-actions"><button type="button" id="xray-share">Create share link</button><button type="button" id="xray-card">Export share card</button><button type="button" id="xray-whatsapp">Share on WhatsApp</button></div>
+<p class="xray-share-status" id="xray-share-status" role="status"></p>
+</section>
+</section>
+</main>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/privacy.html">PRIVACY</a><span>© <span id="year"></span> SIDECRAFT</span></footer>
+</div></body></html>
