@@ -226,6 +226,28 @@ try {
       }
     }
   }
+  const apiContext=await browser.newContext();
+  try {
+    const autoResponse=await apiContext.request.post(new URL("/api/autopilot",base).toString(),{
+      data:{task:"Create a QR code for https://example.com",language:"en-IN"},timeout:45000
+    });
+    const autoData=await autoResponse.json().catch(()=>({}));
+    if(!autoResponse.ok()||typeof autoData.tool_path!=="string"||typeof autoData.tool_id!=="string"||!autoData.fields||autoData.auto_run!==true||typeof autoData.assistant_message!=="string"){
+      report.failures.push({route:"/api/autopilot",width:"API",issues:["Autopilot POST response did not match its strict task schema (HTTP "+autoResponse.status()+")"]});
+    }else report.warnings.push({route:"/api/autopilot",width:"API",provider:autoData.provider,selectedTool:autoData.tool_id});
+    const xrayResponse=await apiContext.request.post(new URL("/api/xray",base).toString(),{
+      data:{text:"A new app will reach 10,000 users in its first month because the interface looks modern. The team has not interviewed users or tested demand.",lens:"Everyday",language:"English"},timeout:45000
+    });
+    const xrayData=await xrayResponse.json().catch(()=>({}));
+    const result=xrayData.result;
+    if(!xrayResponse.ok()||!result||typeof result.verdict!=="string"||!(Number(result.score)>=0&&Number(result.score)<=100)||!Array.isArray(result.hidden_traps)||!Array.isArray(result.breakdown)||!Array.isArray(result.checklist)||!result.smart_extra){
+      report.failures.push({route:"/api/xray",width:"API",issues:["X-Ray POST response did not match the analysis dashboard schema (HTTP "+xrayResponse.status()+")"]});
+    }else report.warnings.push({route:"/api/xray",width:"API",provider:xrayData.provider,score:result.score});
+  } catch(error) {
+    report.failures.push({route:"Phase 2 API smoke",width:"API",issues:[String(error?.message||error)]});
+  } finally {
+    await apiContext.close();
+  }
 } finally {
   await browser.close();
 }
