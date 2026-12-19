@@ -112,7 +112,8 @@ try {
             hasThemeToggle:Boolean(document.querySelector("#sc-theme-toggle")),
             hasSearchTrigger:Boolean(document.querySelector("#sc-global-search-trigger")),
             hasCommandOverlay:Boolean(document.querySelector("#sc-command-overlay")),
-            hasMobileMenu:Boolean(document.querySelector(".mobile-menu")),\n            hasAutopilot:Boolean(document.querySelector("#sc-autopilot .sc-auto-launch"))
+            hasMobileMenu:Boolean(document.querySelector(".mobile-menu")),
+            hasAutopilot:Boolean(document.querySelector("#sc-autopilot .sc-auto-launch"))
           };
         });
 
