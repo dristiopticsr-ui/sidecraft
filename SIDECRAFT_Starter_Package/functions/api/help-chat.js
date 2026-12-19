@@ -139,6 +139,9 @@ export async function onRequestPost({ request, env }) {
       return response({ error: "Please send a new question to continue." }, 400);
     }
 
+    const aiController = new AbortController();
+    const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+    try {
     let providerError = false;
     for (const model of MODELS) {
       let workingMessages = messages.slice();
@@ -163,7 +166,8 @@ export async function onRequestPost({ request, env }) {
                   maxOutputTokens: 1200,
                   candidateCount: 1
                 }
-              })
+              }),
+              signal: aiController.signal
             }
           );
 
@@ -199,7 +203,10 @@ export async function onRequestPost({ request, env }) {
             { role: "user", parts: [{ text: "Continue your previous answer exactly where it stopped. Do not repeat completed steps. Finish the remaining safe troubleshooting steps in clear, natural language." }] }
           ];
         }
-      } catch (_) {
+      } catch (error) {
+        if (aiController.signal.aborted || error?.name === "AbortError") {
+          return response({ error: "Help AI timed out after 25 seconds. Please retry." }, 504);
+        }
         providerError = true;
       }
     }
@@ -209,6 +216,9 @@ export async function onRequestPost({ request, env }) {
         ? "Help AI is temporarily busy. Please try again shortly."
         : "Help AI is unavailable right now. Please use the guides or contact support."
     }, 502);
+    } finally {
+      clearTimeout(aiTimeout);
+    }
   } catch (error) {
     const message = error instanceof SyntaxError
       ? "The message could not be read. Please try again."
