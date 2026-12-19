@@ -1,3 +1,12 @@
+function waitForAbortable(value, signal) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    const onAbort = () => { cleanup(); reject(Object.assign(new Error("AI request timed out."), { name: "AbortError" })); };
+    if (signal.aborted) return onAbort();
+    signal.addEventListener("abort", onAbort, { once: true });
+    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
+  });
+}
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 const LONG_OUTPUT_TOKENS = 8192;
@@ -167,11 +176,11 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
             content: String(item.parts?.[0]?.text || "").slice(0, 12000)
           }))
         ];
-        const result = await env.AI.run(fallbackModel, {
+        const result = await waitForAbortable(env.AI.run(fallbackModel, {
           messages,
           max_tokens: outputMode === "short" ? 700 : outputMode === "long" ? 1800 : 1200,
           temperature: 0.65
-        });
+        }, { rejectIfBusy: true }), controller.signal);
         const fallbackText = result?.response || result?.result?.response || "";
         if (fallbackText) {
           return new Response(JSON.stringify({
