@@ -183,18 +183,18 @@ body.sc-search-open,body.sc-menu-open{overflow:hidden}
   .header{height:72px!important;min-height:72px!important;display:flex!important;flex-wrap:nowrap!important;gap:9px!important;position:sticky!important;top:0!important;padding:0!important;z-index:140!important;overflow:visible!important}
   .brand{font-size:12px;gap:8px}
   .brand-mark{width:31px;height:31px}
-  .mobile-menu{display:grid!important;place-items:center;order:2;width:40px;height:40px;margin-left:auto;border:1px solid #dce1d7!important;border-radius:10px!important;background:#fff!important;color:#252a22!important;font-size:21px!important;line-height:1;flex:0 0 auto}
-  .sc-search-trigger{order:3;width:40px;height:40px;min-width:40px;padding:0!important;border-radius:10px!important;font-size:0!important}
-  .sc-search-trigger>span:first-child{font-size:22px!important}
-  .sc-search-trigger>span:nth-child(2),.sc-search-trigger kbd{display:none!important}
-  .header .nav-cta{display:none!important}
-  .nav{display:flex!important;position:fixed!important;top:82px!important;left:12px!important;right:12px!important;width:auto!important;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:11px!important;background:#fff!important;border:1px solid #e1e5dc!important;border-radius:15px!important;box-shadow:0 22px 65px rgba(24,29,20,.18)!important;z-index:150!important;opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s}
-  .nav.open{display:flex!important;opacity:1!important;visibility:visible!important;transform:translateY(0)!important;pointer-events:auto!important}
-  .nav a{display:flex!important;align-items:center;gap:11px;padding:11px!important;border:0!important;border-radius:9px!important;font-size:12px!important;color:#454b41!important}
-  .nav a.active,.nav a[aria-current=page]{background:#edf1e9!important;color:#22271f!important}
-  .nav-icon{width:29px!important;height:29px!important;border-radius:8px!important;font-size:14px!important}
-  .sc-nav-backdrop{display:block;position:fixed;inset:72px 0 0;z-index:125;border:0;background:rgba(25,29,22,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
-  body.sc-menu-open .sc-nav-backdrop{opacity:1;visibility:visible;pointer-events:auto}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   .hero{min-height:0;grid-template-columns:1fr;gap:27px;padding:48px 0 68px}
   .hero h1{font-size:clamp(48px,13vw,68px)}
   .hero-art{height:265px;max-width:none}
