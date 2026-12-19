@@ -78,9 +78,9 @@ export async function onRequestPost({request,env}){
     const catalogText=Object.entries(CATALOG).map(([id,t])=>({tool_id:id,tool_path:t.path,tool_name:t.title,allowed_field_ids:t.fields,run_button_id:t.run}));
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     const attempts=[()=>askGroq(prompt,env,controller.signal),()=>askGemini(prompt,env,controller.signal),()=>askWorkers(prompt,env,controller.signal)];
-    let raw="",provider="";
-    for(let i=0;i<attempts.length;i++){try{raw=await attempts[i]();provider=["Groq","Gemini","Cloudflare Workers AI"][i];if(raw)break;}catch(error){if(controller.signal.aborted)throw error;}}
-    if(!raw)throw new Error("All Autopilot providers are unavailable.");
+    let raw="",provider="";const providerErrors=[];
+    for(let i=0;i<attempts.length;i++){try{raw=await attempts[i]();provider=["Groq","Gemini","Cloudflare Workers AI"][i];if(raw)break;providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:"empty model response"});}catch(error){if(controller.signal.aborted)throw error;providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180)});}}
+    if(!raw)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
     const parsed=parseJson(raw),toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
     if(parsed.fields&&typeof parsed.fields==="object"&&!Array.isArray(parsed.fields)){
