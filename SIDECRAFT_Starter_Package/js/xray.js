@@ -38,17 +38,18 @@ document.addEventListener("DOMContentLoaded",()=>{
   try{
    if(!supabaseClient)throw new Error("Share storage is not configured.");
    const {data,error}=await supabaseClient.from("xray_shares").insert({result_json:latest}).select("slug").single();
-   if(error)throw error;shareUrl=location.origin+"/xray?share="+encodeURIComponent(data.slug);
+   if(error)throw error;shareUrl=location.origin+"/xray?share="+encodeURIComponent(data.slug);const shareLocation=new URL(location.href);shareLocation.searchParams.set("share",data.slug);history.replaceState({}, "", shareLocation);
    $("xray-share-status").textContent="Share link ready · expires in 30 days.";await navigator.clipboard.writeText(shareUrl).catch(()=>{});button.textContent="Link copied ✓";
   }catch(error){$("xray-share-status").textContent="Could not create a share link: "+(error.message||"storage unavailable");}
   finally{button.disabled=false;}
  });
  $("xray-card").addEventListener("click",async()=>{if(!latest)return;const blob=await window.SidecraftShareCard?.create(latest);if(!blob){$("xray-share-status").textContent="Share card could not be generated.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sidecraft-xray.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
- $("xray-whatsapp").addEventListener("click",()=>{if(!latest)return;const link=shareUrl||location.href;const message="SIDECRAFT X-Ray: "+latest.verdict+" · Signal score "+latest.score+"/100. "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");});
+ $("xray-whatsapp").addEventListener("click",()=>{if(!latest)return;let link=shareUrl;if(!link){$("xray-share").click();await new Promise(resolve=>{const check=()=>{if(shareUrl||$("xray-share-status").textContent.startsWith("Could not"))resolve();else setTimeout(check,120);};check();});link=shareUrl||location.href;}const message="SIDECRAFT X-Ray: "+latest.verdict+" · Signal score "+latest.score+"/100. "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");});
  async function loadShare(slug){
   if(!supabaseClient){status.textContent="Share storage is unavailable.";return;}
   status.textContent="Loading shared X-Ray report…";
-  const {data,error}=await supabaseClient.from("xray_shares").select("result_json,created_at,expires_at").eq("slug",slug).gt("expires_at",new Date().toISOString()).maybeSingle();
+  const shareReadClient=window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY,{global:{headers:{"x-xray-share-slug":slug}}});
+  const {data,error}=await shareReadClient.from("xray_shares").select("result_json,created_at,expires_at").eq("slug",slug).gt("expires_at",new Date().toISOString()).maybeSingle();
   if(error||!data){status.textContent="This share link is invalid or has expired.";return;}
   render(data.result_json);form.hidden=true;status.textContent="Shared report · expires "+new Date(data.expires_at).toLocaleDateString();
   shareUrl=location.href;
