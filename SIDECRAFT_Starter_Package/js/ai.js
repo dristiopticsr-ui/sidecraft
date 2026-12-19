@@ -401,7 +401,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   renderHistory(); renderMemories();
-  if (chats.length) openChat(chats.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0].id); else newChat();
+  if (chats.length) {
+    const latest = chats.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+    const lastMessage = latest.messages?.[latest.messages.length - 1];
+    const removedPendingMessage = lastMessage?.role === "user";
+    if (removedPendingMessage) {
+      latest.messages.pop();
+      latest.updated = Date.now();
+      if (!latest.messages.length) latest.title = "New conversation";
+    }
+    openChat(latest.id);
+    if (removedPendingMessage) persist();
+  } else newChat();
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
