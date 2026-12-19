@@ -31,13 +31,15 @@ export async function onRequestPost({ request, env }) {
   if (prompt.length > 1400) return json({ error: "Please keep the image brief under 1,400 characters." }, 400);
 
   const model = "@cf/black-forest-labs/flux-1-schnell";
+  const aiController = new AbortController();
+  const aiTimeout = setTimeout(() => aiController.abort(), 25000);
   try {
     let image = "";
     let provider = "Cloudflare Workers AI";
 
     // Prefer a native Workers AI binding when one is configured on the Pages project.
     if (env.AI && typeof env.AI.run === "function") {
-      const result = await env.AI.run(model, { prompt, steps: 4 });
+      const result = await env.AI.run(model, { prompt, steps: 4 }, { signal: aiController.signal });
       image = result?.image || "";
     } else {
       // REST fallback uses a server-side Cloudflare API token; no secret is sent to the browser.
@@ -54,7 +56,8 @@ export async function onRequestPost({ request, env }) {
         {
           method: "POST",
           headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, steps: 4 })
+          body: JSON.stringify({ prompt, steps: 4 }),
+          signal: aiController.signal
         }
       );
       const data = await response.json().catch(() => ({}));
@@ -71,10 +74,15 @@ export async function onRequestPost({ request, env }) {
     if (!image || typeof image !== "string") return json({ error: "The image model returned no image. Please try a more specific prompt." }, 502);
     return json({ image, mimeType: "image/jpeg", model, provider });
   } catch (error) {
+    if (aiController.signal.aborted || error?.name === "AbortError") {
+      return json({ error: "Filex image generation timed out after 25 seconds. Please retry." }, 504);
+    }
     const message = String(error?.message || "");
     const safeMessage = /quota|limit|neuron|429/i.test(message)
       ? "The free daily image-generation allowance may be exhausted. It resets at 00:00 UTC; try again after reset."
       : "Image generation failed. Please shorten the prompt and try again.";
     return json({ error: safeMessage }, 502);
+  } finally {
+    clearTimeout(aiTimeout);
   }
 }
