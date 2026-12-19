@@ -52,7 +52,35 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
-  if (nav) nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
+  if (nav) {
+    nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
+    let exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group =>
+      group.querySelector(".nav-group-label")?.textContent?.trim().toUpperCase() === "EXPLORE"
+    );
+    if (!exploreGroup) {
+      exploreGroup = document.createElement("div");
+      exploreGroup.className = "nav-group";
+      const label = document.createElement("span");
+      label.className = "nav-group-label";
+      label.textContent = "EXPLORE";
+      exploreGroup.append(label);
+      nav.append(exploreGroup);
+    }
+    const addExploreLink = (label, href, key, iconText) => {
+      if (nav.querySelector(`a[data-nav="${key}"]`)) return;
+      const link = document.createElement("a");
+      link.href = href;
+      link.dataset.nav = key;
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = iconText;
+      link.append(icon, document.createTextNode(label));
+      exploreGroup.append(link);
+    };
+    addExploreLink("Blox Arcade", "/blox.html", "blox", "▦");
+    addExploreLink("SIDECRAFT Labs", "/labs.html", "labs", "✳");
+  }
   document.querySelectorAll(".nav a[data-nav]").forEach((link) => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
