@@ -2,7 +2,7 @@ const HEADERS={"content-type":"application/json; charset=utf-8","cache-control":
 const LENSES=["Auto","Everyday","Student","Creator","Developer"];
 const LANGUAGES=["English","Simple English","Hindi","Marathi","Hinglish"];
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
-function timedSignal(ms){const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms);return {signal:c.signal,close(){clearTimeout(timer);}};}
+function raceTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}
 function parseJson(text){const value=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();try{return JSON.parse(value)}catch{}const a=value.indexOf("{"),b=value.lastIndexOf("}");if(a>=0&&b>a)return JSON.parse(value.slice(a,b+1));throw new Error("Invalid JSON");}
 async function limit(request,env){if(!env.AI_RATE_LIMITS)return true;const ip=request.headers.get("CF-Connecting-IP")||"unknown";const day=new Date().toISOString().slice(0,10);const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));const h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).join("").slice(0,24);const key="xray:"+day+":"+h,n=Number(await env.AI_RATE_LIMITS.get(key))||0;if(n>=12)return false;await env.AI_RATE_LIMITS.put(key,String(n+1),{expirationTtl:86400});return true;}
 function normalize(data,lens){
@@ -14,7 +14,7 @@ function normalize(data,lens){
 export async function onRequestGet({env}){return json({ok:true,service:"SIDECRAFT X-Ray",geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});}
 export async function onRequestPost({request,env}){
  if(!await limit(request,env))return json({error:"X-Ray daily limit reached. Try again tomorrow."},429);
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+ let timedOut=false;const timer=setTimeout(()=>{timedOut=true;},25000);
  try{
   const body=await request.json(),text=String(body.text||"").trim().slice(0,12000),lens=LENSES.includes(body.lens)?body.lens:"Auto",language=LANGUAGES.includes(body.language)?body.language:"English";
   if(text.length<20)return json({error:"Paste at least 20 characters to analyse."},400);
@@ -22,12 +22,12 @@ export async function onRequestPost({request,env}){
   let normalized=null,lastError=null,provider="";
   if(env.GEMINI_API_KEY){
    try{
-    const providerTimeout=timedSignal(12000);try{const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",signal:providerTimeout.signal,headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:3000,responseMimeType:"application/json"}})});
+    const res=await raceTimeout(fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:3000,responseMimeType:"application/json"}})}),12000,"Gemini");
      const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error("Gemini HTTP "+res.status);
      const raw=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
      if(!raw)throw new Error("Gemini returned an empty response");
-     normalized=normalize(parseJson(raw),lens);provider="Gemini";}finally{providerTimeout.close();}
-   }catch(e){if(controller.signal.aborted)throw e;lastError=e;normalized=null;}
+     normalized=normalize(parseJson(raw),lens);provider="Gemini";
+   }catch(e){if(timedOut)throw e;lastError=e;normalized=null;}
   }
   if(!normalized&&env.AI?.run){
    try{
@@ -40,6 +40,6 @@ export async function onRequestPost({request,env}){
   }
   if(!normalized)throw lastError||new Error("No AI provider available");
   return json({result:normalized,provider});
- }catch(error){const timed=controller.signal.aborted||error?.name==="AbortError";return json({error:timed?"X-Ray timed out. Please retry.":"X-Ray could not complete this analysis. Please try again."},timed?504:502);}
+ }catch(error){const timed=timedOut||error?.name==="AbortError";return json({error:timed?"X-Ray timed out. Please retry.":"X-Ray could not complete this analysis. Please try again."},timed?504:502);}
  finally{clearTimeout(timer);}
 }
