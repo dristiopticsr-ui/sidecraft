@@ -1,5 +1,5 @@
 const CACHE_NAME = "sidecraft-shell-v2";
-const CORE_ASSETS = ["/", "/index.html", "/ai.html", "/tools.html", "/projects.html", "/css/style.css", "/css/product-system.css", "/css/filex-refine.css", "/js/site.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/xray.html", "/js/autopilot.js", "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js", "/css/autopilot.css", "/css/xray.css"];
+const CORE_ASSETS = ["/", "/index.html", "/ai.html", "/tools.html", "/projects.html", "/css/style.css", "/css/product-system.css", "/css/filex-refine.css", "/js/site.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/xray.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio", "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html", "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js", "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js", "/css/autopilot.css", "/css/xray.css"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
 });
