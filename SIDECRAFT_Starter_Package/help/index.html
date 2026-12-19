@@ -141,7 +141,7 @@
      messages.pop();
      const message=error.name==="AbortError"?"Help AI timed out after 25 seconds. Please retry.":(error.message||"Something went wrong. Please try again.");
      const wrap=addMessage(message,"assistant",true);
-     const retry=document.createElement("button");retry.type="button";retry.className="ai-chat-retry";retry.textContent="Retry";
+     const retry=document.createElement("button");retry.type="button";retry.className="btn ai-chat-retry";retry.style.minHeight="44px";retry.textContent="Retry";
      retry.addEventListener("click",()=>{wrap.remove();ask(clean);});
      wrap.append(retry);
      status.textContent="The answer did not complete. Retry your question or use the guides below.";
