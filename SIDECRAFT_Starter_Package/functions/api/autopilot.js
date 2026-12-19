@@ -61,7 +61,7 @@ async function askGemini(prompt,env,signal){
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
   const timeout=timedSignal(signal,8000);
-  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;}finally{timeout.close();}
+  try{const result=await Promise.race([env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),new Promise((_,reject)=>timeout.signal.addEventListener("abort",()=>reject(new Error("Workers AI timeout")),{once:true}))]);const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;}finally{timeout.close();}
 }
 export async function onRequestGet({env}){
   return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
@@ -78,10 +78,21 @@ export async function onRequestPost({request,env}){
     const catalogText=Object.entries(CATALOG).map(([id,t])=>({tool_id:id,tool_path:t.path,tool_name:t.title,allowed_field_ids:t.fields,run_button_id:t.run}));
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     const attempts=[()=>askGroq(prompt,env,controller.signal),()=>askGemini(prompt,env,controller.signal),()=>askWorkers(prompt,env,controller.signal)];
-    let raw="",provider="";const providerErrors=[];
-    for(let i=0;i<attempts.length;i++){try{raw=await attempts[i]();provider=["Groq","Gemini","Cloudflare Workers AI"][i];if(raw)break;providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:"empty model response"});}catch(error){if(controller.signal.aborted)throw error;providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180)});}}
-    if(!raw)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
-    const parsed=parseJson(raw),toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
+    let parsed=null,provider="";const providerErrors=[];
+    for(let i=0;i<attempts.length;i++){
+      try{
+        const candidate=await attempts[i()];
+        if(!candidate)throw new Error("empty model response");
+        parsed=parseJson(candidate);
+        provider=["Groq","Gemini","Cloudflare Workers AI"][i];
+        break;
+      }catch(error){
+        if(controller.signal.aborted)throw error;
+        providerErrors.push({provider:["Groq","Gemini","Cloudflare Workers AI"][i],reason:String(error?.message||"request failed").slice(0,180)});
+      }
+    }
+    if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
+    const toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
     if(parsed.fields&&typeof parsed.fields==="object"&&!Array.isArray(parsed.fields)){
       for(const key of tool.fields){if(parsed.fields[key]!==undefined)fields[key]=String(parsed.fields[key]).slice(0,5000);}
