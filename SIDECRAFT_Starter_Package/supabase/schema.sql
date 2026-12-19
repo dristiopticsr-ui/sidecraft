@@ -225,3 +225,30 @@ after update of last_sign_in_at on auth.users
 for each row
 when (old.last_sign_in_at is distinct from new.last_sign_in_at)
 execute procedure private.sync_profile_last_sign_in_from_auth();
+
+
+-- Public, expiring X-Ray report shares. Only result_json is insertable by clients.
+create table if not exists public.xray_shares (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique default lower(substr(encode(gen_random_bytes(12), 'hex'), 1, 18)),
+  result_json jsonb not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '30 days'),
+  constraint xray_shares_slug_format check (slug ~ '^[a-f0-9]{18}$'),
+  constraint xray_shares_result_object check (jsonb_typeof(result_json) = 'object'),
+  constraint xray_shares_result_size check (pg_column_size(result_json) <= 32768),
+  constraint xray_shares_expiry check (expires_at > created_at and expires_at <= created_at + interval '31 days')
+);
+create index if not exists xray_shares_expires_at_idx on public.xray_shares (expires_at);
+alter table public.xray_shares enable row level security;
+revoke all on public.xray_shares from public, anon, authenticated;
+grant select (slug, result_json, created_at, expires_at) on public.xray_shares to anon, authenticated;
+grant insert (result_json) on public.xray_shares to anon, authenticated;
+drop policy if exists "Public can read unexpired X-Ray shares" on public.xray_shares;
+create policy "Public can read unexpired X-Ray shares"
+on public.xray_shares for select to anon, authenticated
+using (expires_at > now());
+drop policy if exists "Public can create bounded X-Ray shares" on public.xray_shares;
+create policy "Public can create bounded X-Ray shares"
+on public.xray_shares for insert to anon, authenticated
+with check (jsonb_typeof(result_json) = 'object' and pg_column_size(result_json) <= 32768);
