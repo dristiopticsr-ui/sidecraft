@@ -463,3 +463,8 @@ html,body{max-width:100%;overflow-x:clip}
 .percentage-fields label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#525a4e}
 .percentage-fields input{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #dfe4da;border-radius:9px;background:#fafbf8;color:#30362d;font:12px Manrope,sans-serif}
 @media(max-width:767px){.percentage-fields{grid-template-columns:1fr}.percentage-fields input{font-size:16px}}
+
+.password-options{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+.password-options label{display:inline-flex;align-items:center;gap:7px;margin:0;min-height:44px;white-space:nowrap}
+.password-options input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0}
+@media(max-width:767px){.password-options{gap:6px 12px}.password-options label{font-size:12px;min-height:44px}}
