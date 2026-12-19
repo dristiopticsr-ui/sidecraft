@@ -28,18 +28,18 @@
   try{
    const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
-   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields)};
+   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task)};
    sessionStorage.setItem("sc_autopilot_task",JSON.stringify(taskState));
    status.textContent=data.assistant_message||"Opening "+data.tool_id+"…";
    location.assign(data.tool_path||"/ai");
   }catch(error){status.textContent=error.name==="AbortError"?"Autopilot timed out. Please try again.":error.message||"Please try again.";}
   finally{clearTimeout(timer);send.disabled=false;send.textContent="Run task ↗";}
  });
- function runButtonFor(id,fields){
+ function runButtonFor(id,fields,task){
  const f=fields||{},has=(...keys)=>keys.every(k=>String(f[k]||"").trim().length>0);
  const needs={"qr-code-generator":has("qrText"),"gst-calculator":has("gstAmount","gstRate"),"emi-calculator":has("emiPrincipal","emiRate","emiMonths"),"json-formatter":has("jsonInput"),"base64":has("b64Input"),"text-case":has("caseInput"),"utm-builder":has("utmUrl","utmSource","utmMedium","utmCampaign"),"image-studio":has("imagePrompt"),"flow-studio":has("flow-input"),"unmess-ai":has("unmess-input")};
  if(needs[id]===false)return null;
- return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake","image-studio":"generateImage","flow-studio":"flow-run-button","unmess-ai":"unmess-run"})[id]||null;
+ return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":/\\bdecode\\b/i.test(task||"")?"b64Decode":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake","image-studio":"generateImage","flow-studio":"flow-run-button","unmess-ai":"unmess-run"})[id]||null;
 }
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;install.hidden=false;});
  install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu and choose Add to Home screen.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;});
