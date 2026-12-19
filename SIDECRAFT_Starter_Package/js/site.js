@@ -47,11 +47,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (event.key === "Escape") closeMenu();
     });
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 760) closeMenu();
+      if (window.innerWidth > 1024) closeMenu();
     }, { passive: true });
   }
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
+  if (nav) nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
   document.querySelectorAll(".nav a[data-nav]").forEach((link) => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
     if (targetPath === currentPath) { link.classList.add("active"); link.setAttribute("aria-current", "page"); }
@@ -178,10 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       accountNavGroup.append(logout);
     } else {
-      accountNavGroup.append(
-        accountLink("Sign in", "/login.html", "account-login", "↪"),
-        accountLink("Create account", "/register.html", "account-register", "＋")
-      );
+      accountNavGroup.append(accountLink("Create account", "/register.html", "account-register", "＋"));
     }
     setAccountControl(cta, user, profile);
   }
@@ -364,15 +362,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.head.appendChild(themeStyles);
   }
   if (nav && !document.getElementById("sc-theme-toggle")) {
-    const themeGroup = document.createElement("div");
-    themeGroup.className = "nav-group";
-    const themeLabel = document.createElement("span");
-    themeLabel.className = "nav-group-label";
-    themeLabel.textContent = "APPEARANCE";
     const themeButton = document.createElement("button");
     themeButton.type = "button";
     themeButton.id = "sc-theme-toggle";
-    themeButton.className = "sc-theme-control";
+    themeButton.className = "sc-theme-control sc-theme-header-control";
     themeButton.innerHTML = '<span class="sc-theme-name"></span><span aria-hidden="true">◐</span>';
     const paintThemeButton = () => {
       const dark = document.documentElement.dataset.theme === "dark";
@@ -386,8 +379,8 @@ document.addEventListener("DOMContentLoaded", () => {
       try { localStorage.setItem("sidecraft_theme", next); } catch (_) {}
       paintThemeButton();
     });
-    themeGroup.append(themeLabel, themeButton);
-    nav.append(themeGroup);
+    const header = document.querySelector(".header");
+    if (header) header.append(themeButton);
     paintThemeButton();
   }
   applyWebsiteSettings();loadUsefulLinks();recordPageView();
