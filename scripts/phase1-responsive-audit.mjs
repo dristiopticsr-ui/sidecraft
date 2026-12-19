@@ -163,6 +163,25 @@ try {
           if (restored!==before) issues.push("theme toggle did not restore original theme");
         }
 
+        if (route==="/creative-tools" && metrics.hasSiteNav) {
+          const searchInput=page.locator("#toolSearch");
+          if (await searchInput.count()) {
+            await searchInput.fill("GST");
+            await page.waitForTimeout(80);
+            const searchCount=await page.locator("#workbenchGrid .wb-card:not([hidden])").count();
+            if (searchCount<1) issues.push("Creative Tools live search returned no GST matches");
+            await searchInput.fill("");
+            await page.locator('[data-tool-filter="developer"]').click();
+            await page.waitForTimeout(80);
+            const developerCount=await page.locator("#workbenchGrid .wb-card:not([hidden])").count();
+            if (developerCount<1) issues.push("Creative Tools Developer category filter is empty");
+            await page.locator('[data-tool-filter="all"]').click();
+            await page.waitForTimeout(80);
+            const allCount=await page.locator("#workbenchGrid .wb-card:not([hidden])").count();
+            if (allCount<40) issues.push("Creative Tools All filter did not restore the full utility catalog");
+          } else issues.push("Creative Tools search input is missing");
+        }
+
         if (pageErrors.length) report.warnings.push({route,width,pageErrors:pageErrors.slice(0,4)});
         const result={route,width,status:response?.status()??null,issues,metrics};
         report.checks.push(result);
