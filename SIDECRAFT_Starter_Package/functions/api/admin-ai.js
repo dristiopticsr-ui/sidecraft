@@ -238,6 +238,9 @@ ${page.text}
 `).join("\\n")}
 `;
 
+    const aiController = new AbortController();
+    const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+    try {
     let providerIssue = false;
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) {
       let workingMessages = messages.slice();
@@ -255,7 +258,8 @@ ${page.text}
                 maxOutputTokens: pageKey === "all-public" ? 2600 : 1100,
                 candidateCount: 1
               }
-            })
+            }),
+            signal: aiController.signal
           });
           const result = await upstream.json().catch(() => ({}));
           if (!upstream.ok) {
@@ -296,11 +300,17 @@ ${page.text}
             { role: "user", parts: [{ text: "Continue the same audit report exactly where you stopped. Do not repeat completed findings. Finish all remaining priority levels and the test checklist." }] }
           ];
         }
-      } catch (_) {
+      } catch (error) {
+        if (aiController.signal.aborted || error?.name === "AbortError") {
+          return respond({ error: "Admin AI timed out after 25 seconds. Please retry." }, 504);
+        }
         providerIssue = true;
       }
     }
     return respond({ error: providerIssue ? "Admin AI is temporarily busy. Please try again." : "Admin AI is unavailable right now." }, 502);
+    } finally {
+      clearTimeout(aiTimeout);
+    }
   } catch (error) {
     return respond({ error: error instanceof SyntaxError ? "The request could not be read." : error.message || "Unable to process this request." }, 400);
   }
