@@ -27,7 +27,7 @@
       return;
     }
     let filled=0;
-    Object.entries(fields).forEach(([id,value])=>{if(fill(document.getElementById(id),value))filled++;});
+    Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id)||[...document.querySelectorAll('[name="'+CSS.escape(id)+'"]')].find(node=>node.getClientRects().length)||document.querySelector('[name="'+CSS.escape(id)+'"]');if(fill(el,value))filled++;});
     const runId=task.run_button_id;
     if(runId){
       if(runId==="creator-submit"){document.querySelector(".creator-panel.active .creator-form button[type=submit]")?.click();}
