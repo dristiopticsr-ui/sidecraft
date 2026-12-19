@@ -282,6 +282,28 @@ document.addEventListener("DOMContentLoaded", () => {
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
+  // Phase 2: load the shared Autopilot and safe cross-page task runner before optional Supabase UI.
+  if (!document.querySelector('script[src*="/js/autopilot.js"]')) {
+    const autopilotScript = document.createElement("script");
+    autopilotScript.src = "/js/autopilot.js?v=20261219-1";
+    document.body.appendChild(autopilotScript);
+  }
+  if (!document.querySelector('script[src*="/js/autopilot-runner.js"]')) {
+    const runnerScript = document.createElement("script");
+    runnerScript.src = "/js/autopilot-runner.js?v=20261219-1";
+    document.body.appendChild(runnerScript);
+  }
+  if (nav && !nav.querySelector('[data-nav="xray"]')) {
+    const exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group => group.querySelector('[data-nav="library"]'));
+    if (exploreGroup) {
+      const link = document.createElement("a");
+      link.href = "/xray"; link.dataset.nav = "xray";
+      const icon = document.createElement("span"); icon.className = "nav-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "⌕";
+      link.append(icon, document.createTextNode("X-Ray"));
+      const libraryLink = exploreGroup.querySelector('[data-nav="library"]');
+      libraryLink.after(link);
+    }
+  }
   if (!projectUrl || !publishableKey) return;
 
   const api = projectUrl + "/rest/v1";
