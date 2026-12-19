@@ -1,0 +1,41 @@
+document.addEventListener("DOMContentLoaded",()=>{
+ if(document.getElementById("sc-autopilot"))return;
+ const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261219-1";document.head.append(css);
+ const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
+ <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true">✳</span></button>
+ <section class="sc-auto-panel" aria-label="SIDECRAFT Autopilot" hidden>
+  <div class="sc-auto-head"><div><span class="sc-auto-kicker">SIDECRAFT / AUTOPILOT</span><h2>What should I do?</h2><p>Tell me the outcome. I’ll open the right tool and prepare it.</p></div><button class="sc-auto-close" type="button" aria-label="Close">×</button></div>
+  <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
+  <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run task ↗</button></div></form>
+  <p class="sc-auto-status" role="status">Autopilot prepares the tool; review before using it.</p>
+  <button class="sc-auto-install" type="button" hidden>Install SIDECRAFT</button>
+ </section>`;
+ document.body.append(wrap);
+ const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
+ let installPrompt=null;
+ const open=()=>{panel.hidden=false;launcher.setAttribute("aria-expanded","true");input.focus();};
+ const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");};
+ launcher.addEventListener("click",()=>panel.hidden?open():shut());close.addEventListener("click",shut);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")shut();});
+ wrap.querySelectorAll(".sc-auto-chips button").forEach(b=>b.addEventListener("click",()=>{input.value=b.textContent.trim();form.requestSubmit();}));
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){mic.disabled=true;mic.title="Voice input is not supported in this browser.";}
+ else mic.addEventListener("click",()=>{const recognition=new Speech();recognition.lang=lang.value;recognition.interimResults=false;recognition.maxAlternatives=1;mic.disabled=true;mic.textContent="Listening…";recognition.onresult=e=>{input.value=(input.value+" "+e.results[0][0].transcript).trim();input.focus();};recognition.onerror=()=>{status.textContent="Voice input was unavailable. You can type your task instead.";};recognition.onend=()=>{mic.disabled=false;mic.textContent="Voice";};recognition.start();});
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const task=input.value.trim();if(task.length<2){status.textContent="Describe what you want Autopilot to do.";input.focus();return;}
+  send.disabled=true;send.textContent="Thinking…";status.textContent="Finding the right SIDECRAFT tool…";
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
+  try{
+   const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
+   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
+   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id)};
+   sessionStorage.setItem("sc_autopilot_task",JSON.stringify(taskState));
+   status.textContent=data.assistant_message||"Opening "+data.tool_id+"…";
+   location.assign(data.tool_path||"/ai");
+  }catch(error){status.textContent=error.name==="AbortError"?"Autopilot timed out. Please try again.":error.message||"Please try again.";}
+  finally{clearTimeout(timer);send.disabled=false;send.textContent="Run task ↗";}
+ });
+ function runButtonFor(id){return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake"})[id]||null;}
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;install.hidden=false;});
+ install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu and choose Add to Home screen.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;});
+});
