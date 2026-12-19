@@ -25,7 +25,7 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
   const target=card.querySelector("[id]")?.id;
   const href="/creative-tools"+(target?"#"+encodeURIComponent(target):"");
   const desc=card.querySelector("p")?.textContent?.trim()||"";
-  dynamicItems.push([title,href,("Utility · "+card.textContent).slice(0,1600)]);
+  dynamicItems.push([title,href,desc ? ("Utility · "+desc).slice(0,180) : "Open "+title]);
   card.querySelectorAll("h3").forEach(h=>{
    const sub=h.textContent.trim();if(sub)dynamicItems.push([sub,href,"Utility · "+title]);
   });
@@ -74,8 +74,8 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-const cssUrl="/css/command-bar.css?v=20261218-3";
-if(!document.querySelector('link[href*="command-bar.css?v=20261218-3"]')){
+const cssUrl="/css/command-bar.css?v=20261219-1";
+if(!document.querySelector('link[rel="stylesheet"][href*="command-bar.css"]')){
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
 const header=document.querySelector(".header");
