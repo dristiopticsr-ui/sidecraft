@@ -1,10 +1,10 @@
-const CACHE_NAME = "sidecraft-shell-v5";
+const CACHE_NAME = "sidecraft-shell-v6";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
   "/css/motion-system.css", "/js/site.js", "/js/global-runtime.js",
   "/js/motion-engine.js", "/js/config.js", "/manifest.json", "/favicon.svg",
-  "/xray.html", "/tools/photo-to-excel.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
+  "/xray.html", "/tools/photo-to-excel.html", "/tools/smart-compare.html", "/tools/passport-photo.html", "/tools/pdf-toolkit.html", "/tools/upi-qr-poster.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
   "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html",
   "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",
   "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js",
