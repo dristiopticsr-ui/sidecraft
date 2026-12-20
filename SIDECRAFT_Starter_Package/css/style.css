@@ -420,3 +420,12 @@ body.sc-search-open{overflow:hidden}
 }
 
 
+
+
+/* Global Filex launcher */
+.sc-filex-fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px));z-index:1200;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#22251f;color:#f7f7f4;border:1px solid #34382f;box-shadow:0 10px 30px #20231e26;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.sc-filex-fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sc-filex-fab:hover{transform:translateY(-3px);box-shadow:0 14px 34px #20231e35;background:#5b7a62}
+.sc-filex-fab:focus-visible{outline:3px solid #8b9a80;outline-offset:4px}
+@media(max-width:480px){.sc-filex-fab{width:58px;height:58px;right:16px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px))}}
+@media(prefers-reduced-motion:reduce){.sc-filex-fab{transition:none}}
