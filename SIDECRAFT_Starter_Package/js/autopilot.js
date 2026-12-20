@@ -9,12 +9,12 @@ function init(){
   <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
   <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run task ↗</button></div></form>
   <p class="sc-auto-status" role="status">Autopilot prepares the tool; review before using it.</p>
-  <button class="sc-auto-install" type="button" hidden>Install SIDECRAFT</button>
+  <div class="sc-auto-foot"><a class="sc-auto-filex" href="/ai">Open Filex AI ↗</a><button class="sc-auto-install" type="button" hidden>Install SIDECRAFT</button></div>
  </section>`;
  document.body.append(wrap);
  const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
  let installPrompt=null;
- const open=()=>{panel.hidden=false;launcher.setAttribute("aria-expanded","true");input.focus();};
+ const open=()=>{panel.hidden=false;launcher.setAttribute("aria-expanded","true");window.setTimeout(()=>input.focus(),80);};
  const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");};
  launcher.addEventListener("click",()=>panel.hidden?open():shut());close.addEventListener("click",shut);
  document.addEventListener("keydown",e=>{if(e.key==="Escape")shut();});
@@ -42,8 +42,12 @@ function init(){
  if(needs[id]===false)return null;
  return ({"qr-code-generator":"qrMake","gst-calculator":"gstCalc","emi-calculator":"emiCalc","json-formatter":"jsonPretty","base64":/\bdecode\b/i.test(task||"")?"b64Decode":"b64Encode","text-case":"data-case:upper","utm-builder":"utmMake","password-generator":"pwMake","uuid-generator":"uuidMake","image-studio":"generateImage","flow-studio":"flow-run-button","unmess-ai":"unmess-run","creator-studio":"creator-submit","creator-caption":"creator-submit","creator-script":"creator-submit","creator-hooks":"creator-submit","creator-title":"creator-submit","creator-product":"creator-submit","creator-bio":"creator-submit"})[id]||null;
 }
- window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;install.hidden=false;});
- install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu and choose Add to Home screen.";return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;});
+ const captureInstallPrompt=e=>{if(e?.preventDefault)e.preventDefault();installPrompt=e;install.hidden=false;};
+ window.addEventListener("beforeinstallprompt",captureInstallPrompt);
+ window.addEventListener("sidecraft:installprompt",e=>captureInstallPrompt(e.detail));
+ window.addEventListener("appinstalled",()=>{installPrompt=null;install.hidden=true;status.textContent="SIDECRAFT is installed on this device.";});
+ if(window.__SIDECRAFT_INSTALL_PROMPT__)captureInstallPrompt(window.__SIDECRAFT_INSTALL_PROMPT__);
+ install.addEventListener("click",async()=>{if(!installPrompt){status.textContent="For Android: open Chrome menu ⋮ and choose Install app or Add to Home screen.";return;}try{await installPrompt.prompt();const choice=await installPrompt.userChoice;status.textContent=choice?.outcome==="accepted"?"SIDECRAFT installation started.":"Installation was dismissed.";}catch(_){status.textContent="Open Chrome menu ⋮ and choose Install app or Add to Home screen.";}installPrompt=null;install.hidden=true;});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
