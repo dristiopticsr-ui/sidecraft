@@ -1,3 +1,4 @@
+import { routeChat } from "../_shared/router.js";
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
 const CATALOG = {
   "qr-code-generator": { path: "/creative-tools#qrText", fields: ["qrText"], run: "qrMake", title: "QR Code Generator" },
@@ -20,7 +21,17 @@ const CATALOG = {
   "creator-bio": { path: "/creator?tool=bio", fields: ["idea"], run: "creator-submit", title: "Creator Bio Studio" },
   "flow-studio": { path: "/flow#flow-input", fields: ["flow-input"], run: "flow-run-button", title: "Flow Studio" },
   "unmess-ai": { path: "/unmess-ai#unmess-input", fields: ["unmess-input"], run: "unmess-run", title: "Unmess AI" },
-  "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" }
+  "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" },
+  "xray": { path: "/xray", fields: ["text"], run: null, title: "SideCraft X-Ray" },
+  "smart-compare": { path: "/compare", fields: ["options","budget","priority"], run: null, title: "Smart Compare AI" },
+  "photo-to-excel": { path: "/snap-table", fields: ["image"], run: null, title: "Photo-to-Excel" },
+  "passport-photo": { path: "/passport-photo", fields: [], run: null, title: "Passport Photo Maker" },
+  "pdf-toolkit": { path: "/pdf-tools", fields: [], run: null, title: "Private PDF Toolkit" },
+  "upi-qr": { path: "/upi-qr", fields: ["upiId","shopName"], run: null, title: "UPI QR Poster Maker" },
+  "subtitles": { path: "/subtitles", fields: [], run: null, title: "Audio/Video Subtitles" },
+  "background-remover": { path: "/bg-remover", fields: [], run: null, title: "HD Background Remover" },
+  "resume-builder": { path: "/resume-builder", fields: [], run: null, title: "Resume & Bio-Data Builder" },
+  "creator-frame": { path: "/creator-frame", fields: [], run: null, title: "Thumbnail & Mockup Studio" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
 function withTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}
@@ -75,9 +86,11 @@ export async function onRequestPost({request,env}){
     const catalogText=Object.entries(CATALOG).map(([id,t])=>({tool_id:id,tool_path:t.path,tool_name:t.title,allowed_field_ids:t.fields,run_button_id:t.run}));
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     let parsed=null,provider="";const providerErrors=[];
-    try{const raw=await askGroq(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Groq";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Groq",reason:String(error?.message||"request failed").slice(0,180)});}
-    if(!parsed){try{const raw=await askGemini(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Gemini";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Gemini",reason:String(error?.message||"request failed").slice(0,180)});}}
-    if(!parsed){try{const raw=await askWorkers(prompt,env);if(!raw)throw new Error("empty model response");parsed=parseJson(raw);provider="Cloudflare Workers AI";}catch(error){if(timedOut)throw error;providerErrors.push({provider:"Cloudflare Workers AI",reason:String(error?.message||"request failed").slice(0,180)});}}
+    const routed=await routeChat([
+      {role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
+      {role:"user",content:prompt}
+    ],env,{task:"autopilot",maxTokens:1000,temperature:0.1});
+    parsed=parseJson(routed.text);provider=routed.provider;
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
     const toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
