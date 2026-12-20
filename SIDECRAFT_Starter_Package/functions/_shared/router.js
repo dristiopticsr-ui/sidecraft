@@ -1,9 +1,9 @@
 const ENDPOINTS = {
-  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"llama-3.3-70b-versatile" },
+  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b" },
   mistral: { url:"https://api.mistral.ai/v1/chat/completions", key:"MISTRAL_API_KEY", model:"mistral-small-latest" },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free" }
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free", fallbackModel:"openrouter/free" }
 };
-const GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash"];
+const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 function timeoutFetch(url,options,ms=25000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
@@ -18,12 +18,18 @@ async function openAI(provider,messages,env,maxTokens,temperature){
  const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
  const headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
  if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
- const res=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model:spec.model,messages,max_tokens:maxTokens,temperature})});
- const data=await res.json().catch(()=>({}));
- if(!res.ok)throw new Error(provider+" HTTP "+res.status);
- const text=data.choices?.[0]?.message?.content;
- if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
- return {text:text.trim(),provider:provider==="openrouter"?"OpenRouter":provider==="groq"?"Groq":"Mistral",model:data.model||spec.model};
+ const models=[spec.model,...(spec.fallbackModel?[spec.fallbackModel]:[])];let last;
+ for(const model of models){
+  try{
+   const res=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(provider+" HTTP "+res.status);
+   const text=data.choices?.[0]?.message?.content;
+   if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
+   return {text:text.trim(),provider:provider==="openrouter"?"OpenRouter":"Groq",model:data.model||model};
+  }catch(error){last=error;if(provider!=="openrouter"||!String(error?.message||"").includes("HTTP 429"))throw error;}
+ }
+ throw last||new Error(provider+" unavailable");
 }
 async function gemini(messages,env,maxTokens,temperature){
  if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
