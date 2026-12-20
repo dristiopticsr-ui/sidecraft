@@ -1,25 +1,42 @@
-const CACHE_NAME = "sidecraft-shell-v3";
-const CORE_ASSETS = ["/", "/index.html", "/ai.html", "/tools.html", "/projects.html", "/css/style.css", "/css/product-system.css", "/css/filex-refine.css", "/js/site.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/xray.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio", "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html", "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js", "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js", "/css/autopilot.css", "/css/xray.css"];
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
+const CACHE_NAME = "sidecraft-shell-v4";
+const CORE_ASSETS = [
+  "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
+  "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
+  "/css/motion-system.css", "/js/site.js", "/js/global-runtime.js",
+  "/js/motion-engine.js", "/js/config.js", "/manifest.json", "/favicon.svg",
+  "/xray.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
+  "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html",
+  "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",
+  "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js",
+  "/css/autopilot.css", "/css/xray.css"
+];
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) =>
+    Promise.all(CORE_ASSETS.map((url) => cache.add(url).catch(() => undefined)))
+  ).then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((keys) =>
+    Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+  ).then(() => self.clients.claim()));
 });
-self.addEventListener("fetch", event => {
+self.addEventListener("fetch", (event) => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    event.respondWith(fetch(request).then((response) => {
+      if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
       return response;
-    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || (await caches.match("/index.html")) || Response.error()));
+    }).catch(async () =>
+      (await caches.match(request, { ignoreSearch: true })) ||
+      (await caches.match("/index.html")) || Response.error()
+    ));
     return;
   }
   if (/\.(?:css|js|svg|png|webp|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(caches.match(request, { ignoreSearch: true }).then(cached => {
-      const fresh = fetch(request).then(response => {
-        if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    event.respondWith(caches.match(request, { ignoreSearch: true }).then((cached) => {
+      const fresh = fetch(request).then((response) => {
+        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
         return response;
       }).catch(() => cached);
       return cached || fresh;

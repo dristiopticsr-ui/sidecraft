@@ -1,2 +1,6 @@
-# Cloudflare Pages Pretty URLs automatically maps /flow to flow.html and /unmess-ai to unmess-ai.html.
-# Do not add extensionless-to-.html rewrites here; they create redirect loops.
+# Cloudflare Pages Pretty URLs maps HTML files to extensionless routes.
+# Keep these aliases pointed at the matching Labs sections.
+/sidedrop /labs#sidedrop 302
+/roast-hype /labs#roast-hype 302
+/what-if /labs#what-if 302
+/requests /labs#tool-requests 302

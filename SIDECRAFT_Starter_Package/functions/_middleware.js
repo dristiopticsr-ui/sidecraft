@@ -1,21 +1,35 @@
-// Serve a separate Help Centre on help.devs.li while keeping one Pages project.
+// Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
+const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-1">';
+const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-1" defer></script><script src="/js/motion-engine.js?v=20261220-1" defer></script>';
+
+function withGlobalRuntime(response, request) {
+  if (request.method !== "GET" || !response || response.status === 204) return response;
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("text/html")) return response;
+  return new HTMLRewriter().on("head", {
+    element(element) {
+      element.append(MOTION_STYLES, { html: true });
+      element.append(MOTION_RUNTIME, { html: true });
+    }
+  }).transform(response);
+}
+
 export async function onRequest(context) {
   const incoming = new URL(context.request.url);
   if (incoming.pathname.startsWith("/api/")) return context.next();
-  if (incoming.hostname.toLowerCase() !== "help.devs.li") {
-    return context.next();
-  }
 
-  const originalPath = incoming.pathname;
-  if (originalPath.startsWith("/help/")) return context.next();
-  const helpPath = (originalPath === "/" || originalPath === "/index.html") ? "/help/index.html" : "/help" + originalPath;
-  const rewritten = new URL(incoming);
-  rewritten.pathname = helpPath;
-
-  const response = await context.next(new Request(rewritten.toString(), context.request));
-  // Shared root assets (for example favicon.svg) remain available if no Help-specific copy exists.
-  if (response.status === 404 && !originalPath.startsWith("/help/")) {
-    return context.next();
+  let response;
+  if (incoming.hostname.toLowerCase() !== "help.devs.li" || incoming.pathname.startsWith("/help/")) {
+    response = await context.next();
+  } else {
+    const originalPath = incoming.pathname;
+    const helpPath = (originalPath === "/" || originalPath === "/index.html") ? "/help/index.html" : "/help" + originalPath;
+    const rewritten = new URL(incoming);
+    rewritten.pathname = helpPath;
+    response = await context.next(new Request(rewritten.toString(), context.request));
+    if (response.status === 404 && !originalPath.startsWith("/help/")) {
+      response = await context.next();
+    }
   }
-  return response;
+  return withGlobalRuntime(response, context.request);
 }
