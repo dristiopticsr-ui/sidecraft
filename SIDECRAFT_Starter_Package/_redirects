@@ -5,5 +5,3 @@
 /what-if /labs#what-if 302
 /requests /labs#tool-requests 302
 
-# Explicit clean route for the new nested browser utility.
-/tools/photo-to-excel /tools/photo-to-excel.html 200
