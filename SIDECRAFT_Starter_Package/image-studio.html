@@ -15,6 +15,8 @@
 <title>AI Image Studio | Create Images Free with SIDECRAFT</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f4"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="stylesheet" href="/css/style.css">
 <style>
 .image-studio{max-width:1040px;margin:0 auto;padding:48px 24px 90px}.studio-intro{max-width:720px}.studio-intro h1{font-size:clamp(40px,7vw,70px);line-height:1.02;letter-spacing:-.055em;margin:12px 0}.studio-intro p{color:var(--muted,#777)}.image-panel{margin-top:30px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:clamp(18px,4vw,30px)}.image-panel label{display:block;font-size:13px;font-weight:650;margin:14px 0 7px}.image-panel textarea,.image-panel select{width:100%;padding:13px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--bg,#f7f7f4);font:inherit}.image-panel textarea{min-height:145px;resize:vertical}.image-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.image-actions button,.image-actions a{border:0;border-radius:7px;padding:12px 17px;background:var(--ink,#252820);color:white;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}.image-actions .secondary{background:#e8eae2;color:#252820}.image-status{font-size:13px;color:var(--muted,#777);min-height:22px;margin:14px 0}.image-result{display:none;margin-top:20px;border:1px solid var(--line,#ddd);border-radius:10px;padding:12px;background:var(--bg,#f7f7f4)}.image-result img{display:block;max-width:100%;max-height:680px;object-fit:contain;margin:auto;border-radius:6px}.image-note{font-size:12px;color:var(--muted,#777);line-height:1.6;margin-top:18px}.image-loader{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:600px){.image-studio{padding:28px 16px 65px}}
+
+.image-prompt-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}.image-prompt-tools button{border:1px solid var(--line,#ddd);background:transparent;color:var(--ink,#252820);border-radius:7px;padding:9px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.image-prompt-tools button:disabled{opacity:.55;cursor:wait}.image-char-count{font-size:11px;color:var(--muted,#777)}.image-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.image-mode-card{border:1px solid var(--line,#ddd);border-radius:9px;padding:12px;background:var(--bg,#f7f7f4)}.image-mode-card label{margin:0 0 7px}.image-mode-card select{padding:10px}.image-mode-hint{font-size:11px;color:var(--muted,#777);line-height:1.5;margin:7px 0 0}.image-meta{font-size:11px;color:var(--muted,#777);margin-top:10px}@media(max-width:600px){.image-mode-row{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css"></head><body><div class="shell">
 <header class="header">
 <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
@@ -46,30 +48,55 @@
 <a class="nav-cta" href="/#contact">Start a project</a>
 </header>
 <main class="image-studio"><section class="studio-intro"><p class="eyebrow"><i></i> SIDECRAFT / CREATIVE AI</p><h1>Imagine it.<br><em>Make it visual.</em></h1><p>Describe what you want to see. SIDECRAFT will create an original image using Cloudflare Workers AI.</p></section>
-<section class="image-panel"><div class="panel-top"><span>IMAGE GENERATOR</span><span>FLUX.1 SCHNELL</span></div><label for="imagePrompt">Describe your image</label><textarea id="imagePrompt" maxlength="1200" placeholder="Example: A premium product photograph of a transparent glass perfume bottle on a warm stone surface, soft morning window light, elegant editorial composition, realistic details..."></textarea><label for="imageRatio">Image format</label><select id="imageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option></select><div class="image-actions"><button id="generateImage" type="button">Generate image ↗</button><button class="secondary" id="clearImage" type="button">Clear</button></div><p class="image-status" id="imageStatus" role="status" aria-live="polite">Write a clear prompt and generate your first image.</p><div class="image-result" id="imageResult"><img id="generatedImage" alt="AI-generated image"><div class="image-actions"><a id="downloadImage" class="secondary" download="sidecraft-ai-image.jpg">Download image ↓</a></div></div><p class="image-note">Images are generated through SIDECRAFT's image service. Avoid including private or sensitive information in your prompts.</p></section></main>
+<section class="image-panel"><div class="panel-top"><span>IMAGE GENERATOR</span><span>FLUX.1 SCHNELL</span></div><label for="imagePrompt">Describe your image</label><textarea id="imagePrompt" maxlength="1200" placeholder="Example: A premium product photograph of a transparent glass perfume bottle on a warm stone surface, soft morning window light, elegant editorial composition, realistic details..."></textarea><div class="image-prompt-tools"><button id="enhanceImagePrompt" type="button">✦ Enhance prompt</button><span class="image-char-count" id="imagePromptCount">0 / 1,200</span></div><div class="image-mode-row"><div class="image-mode-card"><label for="imageModelMode">Generation engine</label><select id="imageModelMode"><option value="fast">Fast · Cloudflare FLUX</option><option value="hd">HD Pro · Puter GPT Image</option></select><p class="image-mode-hint" id="imageModeHint">Fast generation using SIDECRAFT Workers AI. Subject to the daily free Workers AI allowance.</p></div><div class="image-mode-card"><label for="imageRatio">Image format</label><select id="imageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option></select><p class="image-mode-hint">Aspect ratio is applied to HD Pro output. FLUX Schnell uses its native square canvas.</p></div></div><label class="sr-only" for="imageRatio">Image format</label><select id="imageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option></select><div class="image-actions"><button id="generateImage" type="button">Generate image ↗</button><button class="secondary" id="clearImage" type="button">Clear</button></div><p class="image-status" id="imageStatus" role="status" aria-live="polite">Write a clear prompt and generate your first image.</p><div class="image-result" id="imageResult"><img id="generatedImage" alt="AI-generated image"><p class="image-meta" id="imageMeta"></p><div class="image-actions"><a id="downloadImage" class="secondary" download="sidecraft-ai-image.jpg">Download image ↓</a></div></div><p class="image-note">Images are generated through SIDECRAFT's image service. Avoid including private or sensitive information in your prompts.</p></section></main>
 <footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/tools.html">TOOLS ↑</a><span>© 2026 SIDECRAFT</span></footer></div>
-<script src="/js/site.js" defer></script><script>
+<script src="/js/site.js" defer></script><script src="https://js.puter.com/v2/"></script><script>
 (() => {
- const promptEl=document.getElementById("imagePrompt"), ratioEl=document.getElementById("imageRatio");
- const generate=document.getElementById("generateImage"), clear=document.getElementById("clearImage");
- const status=document.getElementById("imageStatus"), result=document.getElementById("imageResult");
- const image=document.getElementById("generatedImage"), download=document.getElementById("downloadImage");
+ const promptEl=document.getElementById("imagePrompt"),ratioEl=document.getElementById("imageRatio");
+ const modeEl=document.getElementById("imageModelMode"),modeHint=document.getElementById("imageModeHint");
+ const generate=document.getElementById("generateImage"),clear=document.getElementById("clearImage");
+ const enhance=document.getElementById("enhanceImagePrompt"),count=document.getElementById("imagePromptCount");
+ const status=document.getElementById("imageStatus"),result=document.getElementById("imageResult");
+ const image=document.getElementById("generatedImage"),download=document.getElementById("downloadImage"),meta=document.getElementById("imageMeta");
  let currentUrl="";
- generate.addEventListener("click", async () => {
-   const prompt=promptEl.value.trim();
-   if(prompt.length<8){status.textContent="Please enter a more detailed image description.";promptEl.focus();return;}
-   generate.disabled=true;delete generate.dataset.retry;generate.innerHTML='<span class="image-loader"></span>Creating image…';status.textContent="Generating your image. This may take a little while.";result.style.display="none";
-   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),25000);
-   try{
-     const response=await fetch("/api/generate-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,aspectRatio:ratioEl.value}),signal:controller.signal});
-     const data=await response.json().catch(()=>({}));
-     if(!response.ok) throw new Error(data.error||"Image generation failed. Please try again.");
-     const raw=data.image;
-     if(typeof raw!=="string"||!raw) throw new Error("The image service returned an empty result.");
-     currentUrl=raw.startsWith("data:")?raw:"data:image/jpeg;base64,"+raw;
-     image.src=currentUrl;download.href=currentUrl;result.style.display="block";status.textContent="Your image is ready. You can preview it and download it below.";
-   }catch(error){status.textContent=error.name==="AbortError"?"Image generation took too long. Please retry.":(error.message||"Something went wrong. Please try again.");generate.dataset.retry="true";}
-   finally{window.clearTimeout(timer);generate.disabled=false;generate.textContent=generate.dataset.retry==="true"?"Retry ↻":"Generate image ↗";} });
- clear.addEventListener("click",()=>{promptEl.value="";image.removeAttribute("src");download.removeAttribute("href");result.style.display="none";status.textContent="Cleared. Write a new prompt when you're ready.";promptEl.focus();});
+ const ratioMap={"1:1":{w:1,h:1},"16:9":{w:16,h:9},"9:16":{w:9,h:16}};
+ function updateMode(){const hd=modeEl.value==="hd";modeHint.textContent=hd?"High-quality GPT Image generation through Puter. Each visitor uses their own Puter account and may incur usage charges.":"Fast generation using SIDECRAFT Workers AI. Subject to the daily free Workers AI allowance.";generate.textContent=hd?"Generate HD image ↗":"Generate image ↗";}
+ function updateCount(){count.textContent=promptEl.value.length.toLocaleString()+" / 1,200";}
+ promptEl.addEventListener("input",updateCount);modeEl.addEventListener("change",updateMode);updateCount();updateMode();
+ enhance.addEventListener("click",async()=>{
+  const prompt=promptEl.value.trim();if(prompt.length<8){status.textContent="Add a little more detail before enhancing the prompt.";promptEl.focus();return;}
+  enhance.disabled=true;enhance.textContent="Enhancing…";status.textContent="Improving composition, lighting, camera and detail…";
+  try{
+   const response=await fetch("/api/image-prompt-enhance",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({prompt})});
+   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Prompt enhancement failed.");
+   if(typeof data.prompt!=="string"||data.prompt.trim().length<8)throw new Error("The enhancer returned an empty prompt.");
+   promptEl.value=data.prompt.slice(0,1200);updateCount();status.textContent="Prompt enhanced. Review it, then generate your image.";
+  }catch(error){status.textContent=error.message||"Could not enhance the prompt. Try again.";}
+  finally{enhance.disabled=false;enhance.textContent="✦ Enhance prompt";}
+ });
+ generate.addEventListener("click",async()=>{
+  const prompt=promptEl.value.trim();if(prompt.length<8){status.textContent="Please enter a more detailed image description.";promptEl.focus();return;}
+  generate.disabled=true;enhance.disabled=true;generate.innerHTML='<span class="image-loader"></span>Creating image…';status.textContent=modeEl.value==="hd"?"Starting HD image generation through Puter…":"Generating with Cloudflare FLUX…";result.style.display="none";
+  try{
+   if(modeEl.value==="hd"){
+    if(!window.puter?.ai?.txt2img)throw new Error("Puter image service did not load. Refresh the page and try again.");
+    const generated=await window.puter.ai.txt2img(prompt,{model:"openai/gpt-image-2.6-flare",quality:"high",ratio:ratioMap[ratioEl.value]||ratioMap["1:1"]});
+    const src=typeof generated==="string"?generated:generated?.src;
+    if(!src)throw new Error("Puter returned no image. Check your Puter sign-in or usage allowance.");
+    currentUrl=src;image.src=src;meta.textContent="HD Pro · GPT Image 2.6 Flare · Puter user-pays service";
+   }else{
+    const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),25000);
+    try{
+     const response=await fetch("/api/generate-image",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({prompt,aspectRatio:ratioEl.value}),signal:controller.signal});
+     const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Image generation failed. Please try again.");
+     if(typeof data.image!=="string"||!data.image)throw new Error("The image service returned an empty result.");
+     currentUrl=data.image.startsWith("data:")?data.image:"data:image/jpeg;base64,"+data.image;image.src=currentUrl;meta.textContent="Fast · Cloudflare Workers AI · FLUX.1 Schnell";
+    }finally{window.clearTimeout(timer);}
+   }
+   download.href=currentUrl;result.style.display="block";status.textContent="Your image is ready. Preview it and download it below.";
+  }catch(error){status.textContent=error.name==="AbortError"?"Image generation took too long. Please retry.":(error.message||"Something went wrong. Please try again.");}
+  finally{generate.disabled=false;enhance.disabled=false;updateMode();}
+ });
+ clear.addEventListener("click",()=>{promptEl.value="";image.removeAttribute("src");download.removeAttribute("href");result.style.display="none";meta.textContent="";updateCount();status.textContent="Cleared. Write a new prompt when you're ready.";promptEl.focus();});
 })();
 </script><script src="/js/command-bar.js" defer></script></body></html>
