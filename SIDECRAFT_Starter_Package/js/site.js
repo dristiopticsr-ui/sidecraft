@@ -217,18 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let accountClient = null;
   async function initializeAccountNavigation() {
-    // Persistent Filex launcher: available from every public page.
-  if (!document.querySelector(".sc-filex-fab")) {
-    const launcher = document.createElement("a");
-    launcher.className = "sc-filex-fab floating-autopilot";
-    launcher.href = "/ai";
-    launcher.setAttribute("aria-label", "Open Filex AI");
-    launcher.setAttribute("title", "Open Filex AI");
-    launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13"/><circle cx="12" cy="12" r="2.1"/></svg>';
-    document.body.appendChild(launcher);
-  }
-
-  const config = window.SIDECRAFT_CONFIG || {};
+    const config = window.SIDECRAFT_CONFIG || {};
     if (!config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY) {
       renderAccountNavigation(null, false);
       return;
@@ -272,6 +261,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   initializeAccountNavigation().catch(() => renderAccountNavigation(null, false));
+  // Persistent Filex launcher: available from every public page.
+  if (!document.querySelector(".sc-filex-fab")) {
+    const launcher = document.createElement("a");
+    launcher.className = "sc-filex-fab floating-autopilot";
+    launcher.href = "/ai";
+    launcher.setAttribute("aria-label", "Open Filex AI");
+    launcher.setAttribute("title", "Open Filex AI");
+    launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13"/><circle cx="12" cy="12" r="2.1"/></svg>';
+    document.body.appendChild(launcher);
+  }
+
   // One shared command palette is loaded across SIDECRAFT pages.
   const commandPaletteLoaded = [...document.scripts].some(script => {
     try { return new URL(script.src, location.href).pathname === "/js/command-bar.js"; }
