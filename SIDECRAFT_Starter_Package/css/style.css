@@ -418,3 +418,95 @@ body.sc-search-open{overflow:hidden}
   .vault-grid{grid-template-columns:minmax(0,1fr)}
   .vault-card{min-width:0}
 }
+
+
+/* SIDECRAFT Premium Motion System — shared, lightweight, accessible */
+:root{
+  --sc-motion-ease:cubic-bezier(.22,1,.36,1);
+  --sc-motion-fast:180ms;
+  --sc-motion-base:320ms;
+  --sc-motion-slow:560ms;
+}
+@keyframes sc-page-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sc-soft-pop{0%{opacity:0;transform:translateY(9px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sc-ring-breathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.68}50%{transform:translate(-50%,-50%) scale(1.055);opacity:1}}
+@keyframes sc-icon-nudge{0%{transform:translateX(0)}45%{transform:translateX(3px)}100%{transform:translateX(0)}}
+@keyframes sc-menu-item-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sc-focus-glow{0%{box-shadow:0 0 0 0 rgba(91,122,98,0)}100%{box-shadow:0 0 0 4px rgba(91,122,98,.12)}}
+@media(prefers-reduced-motion:no-preference){
+  body.sc-motion-ready main{animation:sc-page-enter .48s var(--sc-motion-ease) both}
+  .hero .hero-copy>*{animation:sc-soft-pop .62s var(--sc-motion-ease) both}
+  .hero .hero-copy>*:nth-child(2){animation-delay:70ms}
+  .hero .hero-copy>*:nth-child(3){animation-delay:130ms}
+  .hero .hero-copy>*:nth-child(4){animation-delay:190ms}
+  .hero-art .ring{animation:sc-ring-breathe 8s ease-in-out infinite}
+  .sc-motion-reveal{opacity:0;transform:translateY(16px);transition:opacity .62s var(--sc-motion-ease),transform .62s var(--sc-motion-ease);transition-delay:var(--sc-motion-delay,0ms)}
+  .sc-motion-reveal.is-visible{opacity:1;transform:translateY(0)}
+  .nav a,.footer a,.quiet-link,.line-link,.creator-quick-links a,.creator-tab,
+  .btn,.panel button,.panel select,.panel input,.panel textarea,.chat-form button,
+  .command-item,.command-close,.sc-search-result,.sc-search-close,
+  .header #sc-global-search-trigger,.header .sc-theme-header-control{
+    transition:color .2s ease,background-color .2s ease,border-color .2s ease,
+      box-shadow .24s ease,transform .24s var(--sc-motion-ease),opacity .2s ease;
+  }
+  .nav a{transform-origin:left center}
+  .nav a:hover{transform:translateX(4px)}
+  .nav a:hover .nav-icon{transform:scale(1.12);color:var(--sc-olive,#5B7A62)}
+  .nav-icon{transition:transform .24s var(--sc-motion-ease),color .2s ease}
+  .brand-mark{transition:transform .35s var(--sc-motion-ease),border-radius .35s ease,background .2s ease}
+  .brand:hover .brand-mark{transform:rotate(-9deg) scale(1.08);border-radius:9px}
+  .sc-launch-card:hover .sc-launch-icon,.tools-feature-card:hover .panel-top,
+  .project-card:hover .project-art{transform:translateY(-2px)}
+  .sc-launch-icon,.project-art,.tools-feature-card .panel-top{transition:transform .35s var(--sc-motion-ease)}
+  .sc-launch-card:hover>b i,.service-list article:hover>b,.work-row:hover>b{animation:sc-icon-nudge .42s ease}
+  .service-list article,.work-row{transition:padding .28s var(--sc-motion-ease),background-color .25s ease}
+  .service-list article:hover{padding-left:9px;padding-right:9px;background:rgba(91,122,98,.035)}
+  .work-row:hover{padding-left:10px;padding-right:10px;background:rgba(91,122,98,.035)}
+  .btn:active,.creator-tab:active,.command-close:active,.sc-search-close:active{transform:scale(.975)}
+  .panel:focus-within,.creator-panel:focus-within{border-color:#b9c7b1;box-shadow:0 12px 32px rgba(35,45,31,.055)}
+  .panel,.creator-panel,.chat-card,.project-card,.useful-link-card,.tools-feature-card{
+    transition:border-color .25s ease,box-shadow .3s var(--sc-motion-ease),transform .3s var(--sc-motion-ease);
+  }
+  .panel:hover,.project-card:hover,.useful-link-card:hover{border-color:#d2dacb}
+  .panel input:focus,.panel textarea:focus,.panel select:focus,
+  .creator-form input:focus,.creator-form textarea:focus,.creator-form select:focus,
+  .feedback-form input:focus,.feedback-form textarea:focus,.chat-form textarea:focus{
+    animation:sc-focus-glow .24s ease-out both
+  }
+  .command-overlay.open,.sc-search-overlay:not([hidden]){animation:sc-soft-pop .24s var(--sc-motion-ease) both}
+  .command-dialog,.sc-search-dialog{animation:sc-soft-pop .32s var(--sc-motion-ease) both}
+  .nav.open a{animation:sc-menu-item-in .32s var(--sc-motion-ease) both}
+  .nav.open a:nth-of-type(1){animation-delay:20ms}
+  .nav.open a:nth-of-type(2){animation-delay:45ms}
+  .nav.open a:nth-of-type(3){animation-delay:70ms}
+  .nav.open a:nth-of-type(4){animation-delay:95ms}
+  .nav.open a:nth-of-type(5){animation-delay:120ms}
+  .nav.open a:nth-of-type(6){animation-delay:145ms}
+  .nav.open a:nth-of-type(7){animation-delay:170ms}
+  .nav.open a:nth-of-type(8){animation-delay:195ms}
+  .nav.open a:nth-of-type(9){animation-delay:220ms}
+  .nav.open a:nth-of-type(10){animation-delay:245ms}
+  .nav.open a:nth-of-type(11){animation-delay:270ms}
+  .nav.open a:nth-of-type(12){animation-delay:295ms}
+  .nav.open a:nth-of-type(13){animation-delay:320ms}
+  .nav.open a:nth-of-type(14){animation-delay:345ms}
+  .nav.open a:nth-of-type(15){animation-delay:370ms}
+  .nav.open a:nth-of-type(16){animation-delay:395ms}
+  .nav.open a:nth-of-type(17){animation-delay:420ms}
+  .nav.open a:nth-of-type(18){animation-delay:445ms}
+  .nav.open a:nth-of-type(19){animation-delay:470ms}
+  .nav.open a:nth-of-type(20){animation-delay:495ms}
+}
+@media(max-width:1024px){
+  .nav a{min-height:42px}
+  .nav.open{transform-origin:top center}
+  .sc-nav-backdrop{transition:opacity .24s ease,visibility .24s ease}
+}
+@media(max-width:600px){
+  .sc-motion-reveal{transform:translateY(10px);transition-duration:.48s}
+  .hero-art .ring{animation-duration:10s}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .sc-motion-reveal{opacity:1!important;transform:none!important}
+}
