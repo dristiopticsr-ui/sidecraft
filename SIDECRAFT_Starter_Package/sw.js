@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidecraft-shell-v6";
+const CACHE_NAME = "sidecraft-shell-v7";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
@@ -34,12 +34,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (/\.(?:css|js|svg|png|webp|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(caches.match(request, { ignoreSearch: true }).then((cached) => {
-      const fresh = fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-        return response;
-      }).catch(() => cached);
-      return cached || fresh;
-    }));
+    event.respondWith(fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
+      }
+      return response;
+    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || Response.error()));
   }
 });
