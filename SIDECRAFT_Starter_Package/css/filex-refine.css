@@ -177,3 +177,30 @@
 
 /* Compact Filex provider selector */
 .filex-engine-picker{display:flex;align-items:center;gap:7px;min-width:0}.filex-engine-picker select{max-width:190px;min-height:38px;border:1px solid var(--line,#e5e2dc);border-radius:9px;background:var(--surface,#fff);color:var(--ink,#1a1a1a);padding:7px 28px 7px 10px;font:inherit;font-size:12px}.filex-engine-badge{font-size:9px;letter-spacing:.08em;font-weight:700;color:var(--sage,#5b7a62);white-space:nowrap}.filex-engine-badge[data-provider="Mistral"],.filex-engine-badge[data-provider="OpenRouter"]{color:var(--sage,#5b7a62)}@media(max-width:600px){.filex-engine-picker select{max-width:145px;font-size:11px}.filex-engine-badge{display:none}}
+
+
+/* Filex engine picker — custom animated menu, never the Android native select sheet */
+.filex-engine-picker{position:relative;display:flex;align-items:center;gap:7px;min-width:0;z-index:30}
+.filex-engine-picker select.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.filex-engine-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:142px;max-width:210px;min-height:42px;padding:7px 11px;border:1px solid var(--line,#e5e2dc);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1a1a1a);text-align:left;cursor:pointer;transition:border-color .2s ease,box-shadow .24s ease,transform .24s cubic-bezier(.22,1,.36,1)}
+.filex-engine-trigger:hover,.filex-engine-trigger[aria-expanded="true"]{border-color:#9eae95;box-shadow:0 5px 18px rgba(35,45,31,.08)}
+.filex-engine-trigger-copy{display:grid;gap:3px;min-width:0}
+.filex-engine-trigger-copy small{font:8px "DM Mono",monospace;letter-spacing:.12em;color:#858b80}
+.filex-engine-trigger-copy b{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filex-engine-chevron{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.filex-engine-trigger[aria-expanded="true"] .filex-engine-chevron{transform:rotate(180deg)}
+.filex-engine-menu{position:absolute;top:calc(100% + 9px);right:0;width:min(286px,calc(100vw - 36px));padding:6px;background:#fff;border:1px solid #e5e2dc;border-radius:14px;box-shadow:0 18px 48px rgba(25,30,23,.16);z-index:100;transform-origin:top right}
+.filex-engine-menu[hidden]{display:none!important}
+.filex-engine-menu:not([hidden]){animation:filex-engine-menu-in .24s cubic-bezier(.22,1,.36,1) both}
+@keyframes filex-engine-menu-in{from{opacity:0;transform:translateY(-7px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.filex-engine-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 10px;border:0;border-radius:9px;background:transparent;color:#252820;text-align:left;cursor:pointer}
+.filex-engine-option+ .filex-engine-option{margin-top:2px}
+.filex-engine-option>span{display:grid;gap:4px;min-width:0}
+.filex-engine-option b{font-size:12px;font-weight:700}
+.filex-engine-option small{font-size:10px;line-height:1.4;color:#7c8178}
+.filex-engine-option i{display:grid;place-items:center;width:19px;height:19px;border:1px solid #d7dbd2;border-radius:50%;font-size:11px;font-style:normal;color:transparent;flex:0 0 auto}
+.filex-engine-option:hover,.filex-engine-option:focus-visible{background:#f5f7f3;outline:none}
+.filex-engine-option.selected{background:#f0f4ee}
+.filex-engine-option.selected i{background:#5b7a62;border-color:#5b7a62;color:#fff}
+@media(max-width:600px){.filex-engine-picker{max-width:100%}.filex-engine-trigger{min-width:128px;max-width:164px;min-height:40px;padding:6px 9px}.filex-engine-menu{right:0;width:min(286px,calc(100vw - 28px))}}
+@media(prefers-reduced-motion:reduce){.filex-engine-menu:not([hidden]){animation:none}.filex-engine-trigger,.filex-engine-chevron{transition:none}}
