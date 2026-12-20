@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo to Excel — OCR Spreadsheet Converter | SIDECRAFT</title>
+<meta name="description" content="Convert table photos and screenshots into editable Excel spreadsheets with browser-based OCR. Files stay on your device with SIDECRAFT Photo to Excel.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://sidecraft.devs.li/tools/photo-to-excel">
+<meta property="og:title" content="Photo to Excel | SIDECRAFT"><meta property="og:description" content="Turn table photos into editable Excel spreadsheets using local OCR."><meta property="og:url" content="https://sidecraft.devs.li/tools/photo-to-excel"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Photo to Excel | SIDECRAFT"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css">
+<style>
+.p2e{max-width:1040px;margin:auto;padding:54px 24px 90px}.p2e-hero{max-width:760px;margin-bottom:30px}.p2e-hero h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.065em;line-height:1.02;margin:14px 0}.p2e-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#78856d}.p2e-hero p{color:var(--sc-muted,#74796f);font-size:13px;line-height:1.8}.p2e-panel{padding:clamp(18px,4vw,30px);background:var(--sc-paper,#fff);border:1px solid var(--sc-line,#e5e7df);border-radius:14px}.p2e-drop{display:grid;place-items:center;min-height:180px;padding:24px;border:1px dashed #aeb9a5;border-radius:11px;background:var(--sc-soft,#f6f7f3);text-align:center}.p2e-drop strong{font-size:14px}.p2e-drop p{font-size:11px;color:var(--sc-muted,#777);margin:7px 0 13px}.p2e-drop input{max-width:100%;font-size:12px}.p2e-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;margin:16px auto 0;border-radius:8px}.p2e-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.p2e-btn{min-height:43px;padding:11px 16px;border:1px solid #dce1d6;border-radius:8px;background:transparent;color:var(--sc-ink,#252820);font:700 11px Manrope,sans-serif;cursor:pointer}.p2e-btn.primary{background:#252820;color:white;border-color:#252820}.p2e-btn:disabled{opacity:.5;cursor:not-allowed}.p2e-status{min-height:22px;font-size:12px;color:var(--sc-muted,#777)}.p2e-progress{width:100%;height:5px;border-radius:8px;background:#e9ece5;overflow:hidden}.p2e-progress span{display:block;width:0;height:100%;background:#78856d;transition:width .2s}.p2e-editor{width:100%;min-height:210px;padding:13px;border:1px solid var(--sc-line,#ddd);border-radius:8px;background:var(--sc-soft,#fafbf8);font:12px/1.7 ui-monospace,monospace;resize:vertical;color:var(--sc-ink,#252820)}.p2e-hint{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}.p2e-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.p2e-step{padding:16px;border:1px solid var(--sc-line,#e5e7df);border-radius:10px}.p2e-step b{font:10px 'DM Mono',monospace;color:#78856d}.p2e-step p{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}@media(max-width:650px){.p2e{padding:30px 16px 60px}.p2e-steps{grid-template-columns:1fr}.p2e-panel{padding:16px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head><body><div class="shell"><header class="header">
+<a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+<button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+  <div class="nav-group">
+    <span class="nav-group-label">WORKSPACE</span>
+    <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home</a>
+    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
+    <a href="/games/" data-nav="blox"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></span>Games</a>
+    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
+  </div>
+  <div class="nav-group">
+    <span class="nav-group-label">CREATE</span>
+    <a href="/creator" data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 20 9-9-3-3-9 9-1 4zM18 8l3 3M2 22h20"/></svg></span>Creator Studio</a>
+<a href="/ai" data-nav="filex-ai"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg></span>Filex AI</a>
+    <a href="/image-studio" data-nav="image-studio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>AI Image Studio</a>
+    <a href="/flow" data-nav="flow"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h3a3 3 0 0 1 3 3v6"/></svg></span>Flow Studio</a>
+    <a href="/unmess-ai" data-nav="unmess-ai"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-4M12 6h9m-18 6 2 2 4-4m3 0h9m-18 6 2 2 4-4m3 0h9"/></svg></span>Unmess AI</a>
+  </div>
+  <div class="nav-group">
+    <span class="nav-group-label">EXPLORE</span>
+    <a href="/creative-tools" data-nav="library"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>Tools Library</a>
+    <a href="/creative-tools" data-nav="search"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>Search Tools</a>
+    
+    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
+    
+  </div>
+</nav>
+<a class="nav-cta" href="/#contact">Start a project</a>
+</header>
+<main class="p2e">
+<section class="p2e-hero"><p class="eyebrow"><i></i> SIDECRAFT / PRIVATE FILE TOOLS</p><h1>Photo to <em>Excel.</em></h1><p>Extract text from a table photo or screenshot, review and correct the rows, then export an editable Excel workbook. OCR runs in your browser; your image is not uploaded to SIDECRAFT.</p></section>
+<section class="p2e-panel">
+<div class="panel-top"><span>01 / SOURCE IMAGE</span><span>LOCAL OCR</span></div>
+<div class="p2e-drop" id="dropArea"><div><strong>Choose a table photo or screenshot</strong><p>JPG, PNG or WebP · Maximum 12 MB · Clear, straight images work best.</p><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
+<img id="photoPreview" class="p2e-preview" alt="Selected table image preview">
+<div class="p2e-actions"><button class="p2e-btn primary" id="runOcr" disabled>Extract text with OCR</button><button class="p2e-btn" id="clearAll" type="button">Clear</button></div>
+<div class="p2e-progress" aria-hidden="true"><span id="progressBar"></span></div><p class="p2e-status" id="status" role="status" aria-live="polite">Select an image to begin. OCR language: English.</p>
+<div class="panel-top" style="margin:24px 0 9px"><span>02 / REVIEW & EDIT</span><span>EDITABLE TEXT</span></div>
+<p class="p2e-hint">OCR is not perfect. Review names, dates and amounts before exporting. Separate columns with tabs, commas or multiple spaces. Each line becomes one spreadsheet row.</p>
+<textarea id="tableText" class="p2e-editor" placeholder="Your extracted rows will appear here. You can also paste or edit tab-separated data manually…"></textarea>
+<label style="display:flex;align-items:center;gap:8px;margin:13px 0;font-size:12px"><input type="checkbox" id="headerRow" checked> First row contains column headings</label>
+<div class="p2e-actions"><button class="p2e-btn primary" id="downloadXlsx" disabled>Download Excel (.xlsx)</button><button class="p2e-btn" id="downloadCsv" disabled>Download CSV</button></div>
+<p class="p2e-hint">Privacy: image processing and spreadsheet creation happen locally in this browser tab. External OCR/CDN libraries are loaded to run the tool, but your selected image is not sent to a SIDECRAFT server.</p>
+</section>
+<section class="p2e-steps"><article class="p2e-step"><b>01 / UPLOAD</b><p>Choose a clear image of a printed or digital table.</p></article><article class="p2e-step"><b>02 / CHECK</b><p>Run OCR and correct any misread values before exporting.</p></article><article class="p2e-step"><b>03 / EXPORT</b><p>Download an Excel workbook or CSV file to your device.</p></article></section>
+</main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/login.html">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy.html">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
+<script src="/js/config.js"></script><script src="/js/site.js?v=20261220-1" defer></script>
+<script>
+(()=>{const file=document.getElementById("photoFile"),preview=document.getElementById("photoPreview"),run=document.getElementById("runOcr"),clear=document.getElementById("clearAll"),text=document.getElementById("tableText"),status=document.getElementById("status"),bar=document.getElementById("progressBar"),xlsx=document.getElementById("downloadXlsx"),csv=document.getElementById("downloadCsv"),drop=document.getElementById("dropArea");let selected=null,objectUrl="";
+function setStatus(s){status.textContent=s}
+function updateExport(){const ready=text.value.trim().length>0;xlsx.disabled=!ready;csv.disabled=!ready}
+function choose(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){setStatus("Please choose a JPG, PNG or WebP image.");return}if(f.size>12*1024*1024){setStatus("This image is larger than 12 MB. Choose a smaller file.");return}selected=f;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);preview.src=objectUrl;preview.style.display="block";run.disabled=false;setStatus("Image ready. Select Extract text with OCR.");}
+file.addEventListener("change",()=>choose(file.files?.[0]));drop.addEventListener("dragover",e=>{e.preventDefault();drop.style.borderColor="#78856d"});drop.addEventListener("dragleave",()=>drop.style.borderColor="");drop.addEventListener("drop",e=>{e.preventDefault();drop.style.borderColor="";choose(e.dataTransfer.files?.[0])});
+function splitLine(line){const s=line.trim();if(!s)return null;if(s.includes("\t"))return s.split("\t").map(x=>x.trim());if(s.includes("|"))return s.split("|").map(x=>x.trim());if(/ {2,}/.test(s))return s.split(/\s{2,}/).map(x=>x.trim());if(s.includes(";"))return s.split(";").map(x=>x.trim());if(s.includes(","))return s.split(",").map(x=>x.trim());return [s];}
+function rows(){return text.value.split(/\r?\n/).map(splitLine).filter(Boolean)}
+run.addEventListener("click",async()=>{if(!selected)return;if(!window.Tesseract){setStatus("OCR library did not load. Refresh the page and try again.");return}run.disabled=true;bar.style.width="0%";setStatus("Preparing local OCR engine…");try{const worker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text"){bar.style.width=Math.round((m.progress||0)*100)+"%";setStatus("Reading image… "+Math.round((m.progress||0)*100)+"%")}}});try{const result=await worker.recognize(selected);text.value=(result.data.text||"").replace(/[ \t]+$/gm,"").trim();}finally{await worker.terminate()}updateExport();setStatus(text.value?"Text extracted. Review and correct the rows before exporting.":"No readable text found. Try a sharper, brighter image.");}catch(e){setStatus("OCR failed in this browser. Try a smaller or clearer image.");}finally{run.disabled=!selected}});
+text.addEventListener("input",updateExport);
+function workbook(){const data=rows();if(!data.length)throw new Error("Add or extract some table text first.");const max=Math.max(...data.map(r=>r.length));const normalized=data.map(r=>[...r,...Array(Math.max(0,max-r.length)).fill("")]);const sheet=XLSX.utils.aoa_to_sheet(normalized);const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"Extracted Table");return book}
+xlsx.addEventListener("click",()=>{try{const book=workbook();XLSX.writeFile(book,"sidecraft-photo-to-excel.xlsx")}catch(e){setStatus(e.message)}});
+csv.addEventListener("click",()=>{try{const data=rows();if(!data.length)throw new Error("Add or extract some table text first.");const csvText=data.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\uFEFF"+csvText],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sidecraft-photo-to-excel.csv";a.click();URL.revokeObjectURL(a.href)}catch(e){setStatus(e.message)}});
+clear.addEventListener("click",()=>{selected=null;file.value="";text.value="";preview.removeAttribute("src");preview.style.display="none";bar.style.width="0%";run.disabled=true;updateExport();setStatus("Cleared. Select a new image to begin.");if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=""});
+})();
+</script></body></html>
