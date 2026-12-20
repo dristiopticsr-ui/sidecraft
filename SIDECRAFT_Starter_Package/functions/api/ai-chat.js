@@ -19,7 +19,9 @@ export async function onRequestGet({ env }) {
     ok: true,
     service: "SIDECRAFT Filex API",
     route: "/api/ai-chat",
-    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),\n    groqKeyConfigured: Boolean(env.GROQ_API_KEY),\n    mistralKeyConfigured: Boolean(env.MISTRAL_API_KEY),
+    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
+    groqKeyConfigured: Boolean(env.GROQ_API_KEY),
+    mistralKeyConfigured: Boolean(env.MISTRAL_API_KEY),
     openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
     cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function")
   }), { status: 200, headers });
