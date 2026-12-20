@@ -261,17 +261,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   initializeAccountNavigation().catch(() => renderAccountNavigation(null, false));
-  // Persistent Filex launcher: available from every public page.
-  if (!document.querySelector(".sc-filex-fab")) {
-    const launcher = document.createElement("a");
-    launcher.className = "sc-filex-fab floating-autopilot";
-    launcher.href = "/ai";
-    launcher.setAttribute("aria-label", "Open Filex AI");
-    launcher.setAttribute("title", "Open Filex AI");
-    launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13"/><circle cx="12" cy="12" r="2.1"/></svg>';
-    document.body.appendChild(launcher);
-  }
-
   // One shared command palette is loaded across SIDECRAFT pages.
   const commandPaletteLoaded = [...document.scripts].some(script => {
     try { return new URL(script.src, location.href).pathname === "/js/command-bar.js"; }
@@ -321,17 +310,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const config = window.SIDECRAFT_CONFIG || {};
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
-  // Phase 2: load the shared Autopilot and safe cross-page task runner before optional Supabase UI.
-  if (!document.querySelector('script[src*="/js/autopilot.js"]')) {
-    const autopilotScript = document.createElement("script");
-    autopilotScript.src = "/js/autopilot.js?v=20261219-1";
-    document.body.appendChild(autopilotScript);
-  }
-  if (!document.querySelector('script[src*="/js/autopilot-runner.js"]')) {
-    const runnerScript = document.createElement("script");
-    runnerScript.src = "/js/autopilot-runner.js?v=20261219-1";
-    document.body.appendChild(runnerScript);
-  }
+  // Load Autopilot before its task runner; preserve execution order for dynamic scripts.
+  const loadSidecraftScript = (src) => new Promise((resolve, reject) => {
+    const existing = [...document.scripts].find(script => new URL(script.src || location.href, location.href).pathname === src.split("?")[0]);
+    if (existing) { if (existing.dataset.loaded === "true") resolve(); else { existing.addEventListener("load", resolve, { once: true }); existing.addEventListener("error", reject, { once: true }); } return; }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = false;
+    script.onload = () => { script.dataset.loaded = "true"; resolve(); };
+    script.onerror = reject;
+    document.body.appendChild(script);
+  });
+  loadSidecraftScript("/js/autopilot.js?v=20261220-2")
+    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261220-2"))
+    .catch(() => {});
   if (nav && !nav.querySelector('[data-nav="xray"]')) {
     const exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group => group.querySelector('[data-nav="library"]'));
     if (exploreGroup) {
