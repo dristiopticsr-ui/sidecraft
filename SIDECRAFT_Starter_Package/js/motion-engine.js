@@ -6,7 +6,7 @@
 
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   document.documentElement.dataset.scMotion = reduced ? "reduced" : "ready";
-  const revealSelector = "[data-sc-reveal],.tool-card,.project-card,.sc-launch-card,.service-list article,.panel,.card,.workspace-card,.creator-card,.useful-link-card,.image-panel,.account-card,.auth-card,.blox-card,.game-card";
+  const revealSelector = "[data-sc-reveal],.tool-card,.project-card,.sc-launch-card,.service-list article,.panel,.card,.workspace-card,.creator-card,.useful-link-card,.image-panel,.account-card,.auth-card,.blox-card,.game-card,.flow-card,.workspace-panel,.workspace-badgegroup,.workspace-reply,.workspace-taskgroup,.flow-step,.filex-memory-panel,.filex-sidebar-note,.filex-image-link,.filex-depth-option,.filex-secondary,.filex-mode-switch button,.workspace-chip,.workspace-pill,.workspace-tab,.creator-tab,.creator-quick-links a";
   let revealObserver = null;
   if (!reduced && "IntersectionObserver" in window) {
     revealObserver = new IntersectionObserver((entries) => {
@@ -229,7 +229,7 @@
       counters.set(parent, order + 1);
       reveal(element, order);
     });
-    const selector = "[data-magnetic],.btn.dark,.hero .btn,.sc-search-trigger,.autopilot-fab,.floating-autopilot,[data-hold-confirm],input[type='range'],.sc-segmented,[role='tablist'],[data-role-switcher]";
+    const selector = "[data-magnetic],.btn.dark,.hero .btn,.sc-search-trigger,.autopilot-fab,.floating-autopilot,[data-hold-confirm],input[type='range'],.sc-segmented,[role='tablist'],[data-role-switcher],.filex-mode-switch";
     const bindings = [];
     if (rootNode instanceof Element) bindings.push(rootNode);
     if (rootNode.querySelectorAll) bindings.push(...rootNode.querySelectorAll(selector));
