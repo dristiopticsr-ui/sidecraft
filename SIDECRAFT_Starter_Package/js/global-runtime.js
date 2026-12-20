@@ -2,6 +2,12 @@
 (() => {
   "use strict";
   if (window.__SIDECRAFT_GLOBAL_RUNTIME__) return;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    window.__SIDECRAFT_INSTALL_PROMPT__ = event;
+    window.dispatchEvent(new CustomEvent("sidecraft:installprompt", { detail: event }));
+  });
+
   window.__SIDECRAFT_GLOBAL_RUNTIME__ = true;
   if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
   const register = () => {
