@@ -1,6 +1,6 @@
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
-const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-1">';
-const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-1" defer></script><script src="/js/motion-engine.js?v=20261220-1" defer></script>';
+const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2">';
+const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script>';
 
 function withGlobalRuntime(response, request) {
   if (request.method !== "GET" || !response || response.status === 204) return response;
