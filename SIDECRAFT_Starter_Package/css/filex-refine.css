@@ -174,3 +174,6 @@
 }
 @media(max-width:760px){.filex-chat-column .chat-form{grid-template-columns:44px minmax(0,1fr) 49px}.filex-plus{width:44px;min-width:44px}}
 @media(max-width:390px){.filex-chat-column .chat-form{grid-template-columns:44px minmax(0,1fr) 46px}.filex-plus{width:44px;min-width:44px}}
+
+/* Compact Filex provider selector */
+.filex-engine-picker{display:flex;align-items:center;gap:7px;min-width:0}.filex-engine-picker select{max-width:190px;min-height:38px;border:1px solid var(--line,#e5e2dc);border-radius:9px;background:var(--surface,#fff);color:var(--ink,#1a1a1a);padding:7px 28px 7px 10px;font:inherit;font-size:12px}.filex-engine-badge{font-size:9px;letter-spacing:.08em;font-weight:700;color:var(--sage,#5b7a62);white-space:nowrap}.filex-engine-badge[data-provider="Mistral"],.filex-engine-badge[data-provider="OpenRouter"]{color:var(--sage,#5b7a62)}@media(max-width:600px){.filex-engine-picker select{max-width:145px;font-size:11px}.filex-engine-badge{display:none}}

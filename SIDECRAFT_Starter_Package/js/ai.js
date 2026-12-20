@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = $("chat-status"), send = $("chat-send"), menu = document.querySelector(".filex-workspace-menu"), starter = $("filex-start-panel"), plus = $("filex-plus"), toolsMenu = $("filex-tools-menu"), depth = $("filex-answer-depth"), fileInput = $("filex-file-input"), attachTrigger = $("filex-attach-trigger"), attachmentState = $("filex-attachment-state");
   if (!form || !input || !messages || !send) return;
 
+  const engineSelect = $("filex-engine"), engineBadge = $("filex-engine-badge");
   const depthTrigger = $("filex-depth-trigger"), depthMenu = $("filex-depth-menu"), depthCurrent = $("filex-depth-current");
   const depthOptions = [...document.querySelectorAll(".filex-depth-option[data-depth]")];
   const savedDepth = (() => { try { return localStorage.getItem("sidecraft.filex.depth.v1") || "standard"; } catch (_) { return "standard"; } })();
@@ -448,14 +449,14 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch("/api/ai-chat", {
         method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ contents, mode: activeMode, outputMode: depth?.value || "standard" }),
+        body: JSON.stringify({ contents, mode: activeMode, outputMode: depth?.value || "standard", provider: engineSelect?.value || "auto" }),
         signal: controller.signal
       });
       const raw = await response.text(); let data = {};
       if (raw) { try { data = JSON.parse(raw); } catch { throw new Error("AI service returned an unreadable response (HTTP " + response.status + ")."); } }
       if (!response.ok) throw new Error(data.error || ("AI request failed (HTTP " + response.status + ")."));
       if (!data.text) throw new Error(data.error || "AI service returned an empty answer.");
-      waiting.remove(); const answerNode = bubble("assistant", data.text); addResponseActions(answerNode, data.text);
+      waiting.remove(); if (engineBadge) { const names = { "Groq":"GROQ", "Gemini":"GEMINI", "Mistral":"MISTRAL", "OpenRouter":"OPENROUTER", "Cloudflare Workers AI":"CLOUDFLARE AI" }; engineBadge.textContent = names[data.provider] || "AUTO"; engineBadge.dataset.provider = data.provider || "auto"; } const answerNode = bubble("assistant", data.text); addResponseActions(answerNode, data.text);
       history.push({ role: "model", parts: [{ text: data.text }] }); saveMessage("model", data.text);
       if (status) status.textContent = cloudUserId ? "Reply received. Saving to your SIDECRAFT account…" : "Reply received. Sign in to sync this conversation across devices.";
     } catch (error) {
