@@ -87,7 +87,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
     });
     return new Response(JSON.stringify({
       text: result.text, complete: true, provider: result.provider, model: result.model,
-      fallback: result.fallback, requestedProvider: body.provider || "auto"
+      fallback: result.fallback, attempts: result.attempts, requestedProvider: body.provider || "auto"
     }), { status: 200, headers });
 
   } catch (error) {

@@ -62,7 +62,7 @@ export async function routeChat(messages,env,options={}){
    if(provider==="workers")result=await workersAI(messages,env,options.maxTokens||2048,options.temperature??0.4);
    else if(provider==="gemini")result=await gemini(messages,env,options.maxTokens||2048,options.temperature??0.4);
    else result=await openAI(provider,messages,env,options.maxTokens||2048,options.temperature??0.4);
-   return {...result,fallback:failures.length>0};
+   return {...result,fallback:failures.length>0,attempts:failures};
   }catch(error){failures.push(provider+":"+String(error?.message||"failed").slice(0,100));}
  }
  console.error("SIDECRAFT_AI_FAILOVER",failures.join(" | "));
