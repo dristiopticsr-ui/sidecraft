@@ -84,3 +84,35 @@ html[data-theme="dark"] .sc-range-value{background:#1a1e18;color:#edf0e8;border-
 .sc-theme-control,.sc-search-trigger,.command-close,.mobile-menu{min-height:44px;box-sizing:border-box}
 .command-close,.mobile-menu{min-width:44px}
 @media(max-width:1024px){.sc-theme-control,.sc-search-trigger,.command-close,.mobile-menu,.sc-account-control{min-width:44px;min-height:44px}}
+
+/* Universal interaction polish: menus, tabs, selectors, AI workspaces and utility controls */
+@keyframes sc-option-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+:where(button,a,[role="button"],[role="tab"],summary,select,input,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,a,[role="button"],[role="tab"],summary,select){transition:color 180ms ease,background-color 200ms ease,border-color 200ms ease,box-shadow 240ms ease,transform 240ms var(--ease-spring),opacity 180ms ease}
+:where(button:not(:disabled),[role="button"],[role="tab"]):active{transform:scale(.975)}
+:where(button:not(:disabled),[role="button"],[role="tab"]):focus-visible,:where(a,summary,select,input,textarea):focus-visible{outline:2px solid rgba(91,122,98,.62);outline-offset:3px}
+:where(select,input,textarea):focus{border-color:#87967a;box-shadow:0 0 0 3px rgba(120,134,108,.12)}
+:where(.filex-engine-picker select,.filex-depth-trigger,.filex-depth-option,.filex-mode-switch button,.filex-secondary,.creator-tab,.creator-quick-links a,.workspace-chip,.workspace-pill,.workspace-tab,.workspace-primary,.workspace-secondary,.flow-filter,.flow-card,.workspace-panel,.filex-memory-panel,.filex-sidebar-note,.filex-image-link,.filex-workspace-menu summary,.filex-history button,.filex-memory button){transition:color 180ms ease,background-color 220ms ease,border-color 220ms ease,box-shadow 240ms ease,transform 260ms var(--ease-spring),opacity 180ms ease}
+.filex-engine-picker select:hover,.filex-depth-trigger:hover,.filex-secondary:hover,.workspace-chip:hover,.workspace-pill:hover,.workspace-tab:hover,.flow-filter:hover{border-color:#aebba4;box-shadow:0 5px 16px rgba(32,40,29,.055)}
+.filex-depth-trigger[aria-expanded="true"] .filex-depth-chevron{transform:rotate(180deg)}
+.filex-depth-chevron{display:inline-block;transition:transform 240ms var(--ease-spring)}
+.filex-depth-menu:not([hidden]),.filex-workspace-menu[open] .filex-workspace-popover{animation:sc-option-enter 260ms var(--ease-smooth) both;transform-origin:top center}
+.filex-depth-option{position:relative}
+.filex-depth-option:hover{transform:translateX(3px);background:#f1f4ef}
+.filex-depth-option.selected,.filex-mode-switch button.active,.workspace-chip.active,.workspace-pill.active,.workspace-tab.active{box-shadow:inset 0 0 0 1px rgba(91,122,98,.18)}
+.filex-mode-switch button:hover,.creator-tab:hover{transform:translateY(-1px)}
+.filex-mode-switch button:active,.creator-tab:active,.workspace-tab:active{transform:scale(.97)}
+.filex-workspace-menu summary{cursor:pointer}
+.filex-workspace-menu summary:hover,.filex-workspace-menu[open] summary{color:#5b7a62}
+.filex-workspace-menu[open] summary span:first-child{display:inline-block;transform:rotate(90deg);transition:transform 220ms var(--ease-spring)}
+.flow-card:hover,.workspace-panel:hover,.filex-memory-panel:hover,.filex-image-link:hover{border-color:#cbd5c3;box-shadow:0 12px 28px rgba(32,40,29,.065);transform:translateY(-2px)}
+.flow-card:hover .category{color:#5b7a62}
+.workspace-primary:hover,.btn.dark:hover{box-shadow:0 9px 22px rgba(26,30,24,.14);transform:translateY(-2px)}
+.workspace-secondary:hover,.filex-secondary:hover{transform:translateY(-1px)}
+.filex-engine-picker select:focus,.filex-depth-trigger:focus-visible{outline-offset:2px}
+.filex-image-link .filex-image-icon{transition:transform 300ms var(--ease-spring),background-color 220ms ease}
+.filex-image-link:hover .filex-image-icon{transform:rotate(-8deg) scale(1.08)}
+.filex-depth-option[aria-selected="true"] .filex-depth-check{animation:sc-like-pop 360ms var(--ease-spring)}
+.workspace-faq details[open] summary{color:#5b7a62}
+.workspace-faq details[open] p{animation:sc-option-enter 280ms var(--ease-smooth) both}
+@media(prefers-reduced-motion:reduce){:where(button,a,[role="button"],[role="tab"],summary,select,input,textarea),.filex-depth-menu:not([hidden]),.filex-workspace-menu[open] .filex-workspace-popover,.workspace-faq details[open] p{animation:none!important;transition:none!important}}

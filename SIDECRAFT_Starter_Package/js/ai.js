@@ -5,6 +5,62 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form || !input || !messages || !send) return;
 
   const engineSelect = $("filex-engine"), engineBadge = $("filex-engine-badge");
+  const enginePicker = $("filex-engine-picker"), engineTrigger = $("filex-engine-trigger");
+  const engineMenu = $("filex-engine-menu"), engineCurrent = $("filex-engine-current");
+  const engineOptions = [...document.querySelectorAll(".filex-engine-option[data-engine]")];
+  function setEngine(value, close = true) {
+    if (!engineSelect || ![...engineSelect.options].some(option => option.value === value)) return;
+    engineSelect.value = value;
+    const selected = engineOptions.find(option => option.dataset.engine === value);
+    if (engineCurrent && selected) engineCurrent.textContent = selected.querySelector("b")?.textContent || "Auto Smart";
+    engineOptions.forEach(option => {
+      const active = option.dataset.engine === value;
+      option.classList.toggle("selected", active);
+      option.setAttribute("aria-selected", String(active));
+    });
+    engineSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    if (close) closeEngineMenu(false);
+  }
+  function closeEngineMenu(returnFocus = false) {
+    if (!engineMenu || !engineTrigger) return;
+    engineMenu.hidden = true;
+    engineTrigger.setAttribute("aria-expanded", "false");
+    if (returnFocus) engineTrigger.focus();
+  }
+  if (enginePicker && engineSelect && engineTrigger && engineMenu) {
+    setEngine(engineSelect.value || "auto", false);
+    engineTrigger.addEventListener("click", () => {
+      const opening = engineMenu.hidden;
+      engineMenu.hidden = !opening;
+      engineTrigger.setAttribute("aria-expanded", String(opening));
+      if (opening) engineOptions.find(option => option.dataset.engine === engineSelect.value)?.focus();
+    });
+    engineOptions.forEach((option, index) => {
+      option.addEventListener("click", () => setEngine(option.dataset.engine, true));
+      option.addEventListener("keydown", event => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const next = (index + (event.key === "ArrowDown" ? 1 : -1) + engineOptions.length) % engineOptions.length;
+          engineOptions[next].focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault(); closeEngineMenu(true);
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault(); engineOptions[event.key === "Home" ? 0 : engineOptions.length - 1].focus();
+        }
+      });
+    });
+    engineTrigger.addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        engineMenu.hidden = false;
+        engineTrigger.setAttribute("aria-expanded", "true");
+        engineOptions.find(option => option.dataset.engine === engineSelect.value)?.focus();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!engineMenu.hidden && !event.target.closest("#filex-engine-picker")) closeEngineMenu();
+    });
+  }
   const depthTrigger = $("filex-depth-trigger"), depthMenu = $("filex-depth-menu"), depthCurrent = $("filex-depth-current");
   const depthOptions = [...document.querySelectorAll(".filex-depth-option[data-depth]")];
   const savedDepth = (() => { try { return localStorage.getItem("sidecraft.filex.depth.v1") || "standard"; } catch (_) { return "standard"; } })();
