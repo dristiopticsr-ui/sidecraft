@@ -1,6 +1,6 @@
 const ENDPOINTS = {
   groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b" },
-  mistral: { url:"https://api.mistral.ai/v1/chat/completions", key:"MISTRAL_API_KEY", model:"mistral-small-latest" },
+  // Mistral is intentionally excluded from routing until billing is activated.
   openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free", fallbackModel:"openrouter/free" }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
@@ -56,9 +56,10 @@ async function workersAI(messages,env,maxTokens,temperature){
 }
 export async function routeChat(messages,env,options={}){
  const task=options.task||"creative",preferred=options.preferred||"auto";
- let order=task==="autopilot"?["groq","mistral","gemini","openrouter","workers"]:["gemini","openrouter","groq","mistral","workers"];
+ // Mistral is deliberately absent from every automatic and manual fallback path until billing is enabled.
+ let order=task==="autopilot"?["groq","gemini","openrouter","workers"]:["gemini","openrouter","groq","workers"];
  if(preferred!=="auto"){
-  const map={groq:["groq","gemini","openrouter","mistral","workers"],gemini:["gemini","openrouter","groq","mistral","workers"],mistral:["mistral","gemini","openrouter","groq","workers"],openrouter:["openrouter","gemini","groq","mistral","workers"]};
+  const map={groq:["groq","gemini","openrouter","workers"],gemini:["gemini","openrouter","groq","workers"],mistral:["gemini","openrouter","groq","workers"],openrouter:["openrouter","gemini","groq","workers"]};
   order=map[preferred]||order;
  }
  const failures=[];
