@@ -1,7 +1,7 @@
 const ENDPOINTS = {
   groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"llama-3.3-70b-versatile" },
   mistral: { url:"https://api.mistral.ai/v1/chat/completions", key:"MISTRAL_API_KEY", model:"mistral-small-latest" },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-3-27b-it:free" }
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free" }
 };
 const GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
