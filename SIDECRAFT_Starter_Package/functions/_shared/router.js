@@ -1,0 +1,70 @@
+const ENDPOINTS = {
+  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"llama-3.3-70b-versatile" },
+  mistral: { url:"https://api.mistral.ai/v1/chat/completions", key:"MISTRAL_API_KEY", model:"mistral-small-latest" },
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-3-27b-it:free" }
+};
+const GEMINI_MODELS=["gemini-2.5-flash","gemini-2.0-flash"];
+const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+function timeoutFetch(url,options,ms=25000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+ return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
+}
+function messagesForGemini(messages){
+ const system=messages.filter(m=>m.role==="system").map(m=>m.content).join("\n");
+ const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content||"").slice(0,18000)}]}));
+ return {systemInstruction:{parts:[{text:system||"You are a helpful assistant."}]},contents};
+}
+async function openAI(provider,messages,env,maxTokens,temperature){
+ const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
+ const headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
+ if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
+ const res=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model:spec.model,messages,max_tokens:maxTokens,temperature})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(provider+" HTTP "+res.status);
+ const text=data.choices?.[0]?.message?.content;
+ if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
+ return {text:text.trim(),provider:provider==="openrouter"?"OpenRouter":provider==="groq"?"Groq":"Mistral",model:data.model||spec.model};
+}
+async function gemini(messages,env,maxTokens,temperature){
+ if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
+ const payload=messagesForGemini(messages);let last;
+ for(const model of GEMINI_MODELS){
+  const res=await timeoutFetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({...payload,generationConfig:{temperature,maxOutputTokens:maxTokens}})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){last=new Error("Gemini HTTP "+res.status);continue;}
+  const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
+  if(text)return {text,provider:"Gemini",model};
+  last=new Error("Gemini empty response");
+ }
+ throw last||new Error("Gemini unavailable");
+}
+async function workersAI(messages,env,maxTokens,temperature){
+ if(!env.AI?.run)throw new Error("Workers AI binding unavailable");
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000);
+ try{
+  const result=await Promise.race([env.AI.run(CF_MODEL,{messages,max_tokens:maxTokens,temperature},{rejectIfBusy:true}),new Promise((_,reject)=>ctrl.signal.addEventListener("abort",()=>reject(Object.assign(new Error("Workers AI timeout"),{name:"AbortError"})),{once:true}))]);
+  const text=result?.response||result?.result?.response||result?.output||"";
+  if(!text.trim())throw new Error("Workers AI empty response");
+  return {text,provider:"Cloudflare Workers AI",model:CF_MODEL};
+ }finally{clearTimeout(timer);}
+}
+export async function routeChat(messages,env,options={}){
+ const task=options.task||"creative",preferred=options.preferred||"auto";
+ let order=task==="autopilot"?["groq","mistral","gemini","openrouter","workers"]:["gemini","openrouter","groq","mistral","workers"];
+ if(preferred!=="auto"){
+  const map={groq:["groq","gemini","openrouter","mistral","workers"],gemini:["gemini","openrouter","groq","mistral","workers"],mistral:["mistral","gemini","openrouter","groq","workers"],openrouter:["openrouter","gemini","groq","mistral","workers"]};
+  order=map[preferred]||order;
+ }
+ const failures=[];
+ for(const provider of order){
+  try{
+   let result;
+   if(provider==="workers")result=await workersAI(messages,env,options.maxTokens||2048,options.temperature??0.4);
+   else if(provider==="gemini")result=await gemini(messages,env,options.maxTokens||2048,options.temperature??0.4);
+   else result=await openAI(provider,messages,env,options.maxTokens||2048,options.temperature??0.4);
+   return {...result,fallback:failures.length>0};
+  }catch(error){failures.push(provider+":"+String(error?.message||"failed").slice(0,100));}
+ }
+ console.error("SIDECRAFT_AI_FAILOVER",failures.join(" | "));
+ throw new Error("All AI providers are temporarily unavailable. Please retry.");
+}
