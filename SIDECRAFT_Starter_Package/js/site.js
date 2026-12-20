@@ -450,3 +450,39 @@ document.addEventListener("DOMContentLoaded", () => {
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}), { once: true });
   }
+
+
+/* SIDECRAFT Premium Motion System — progressive enhancement */
+(() => {
+  const initMotion = () => {
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.body.classList.add("sc-motion-ready");
+    if (reduceMotion) return;
+    const targets = document.querySelectorAll(
+      "main>.section, main>.manifesto, .sc-launch-card, .tools-feature-card, .tool-grid>.panel, .creator-panel, .creator-tab, .project-card, .useful-link-card, .service-list article, .work-row, .portfolio-columns article"
+    );
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach(el => el.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      });
+    }, { root:null, rootMargin:"0px 0px -7% 0px", threshold:0.08 });
+    targets.forEach((el, index) => {
+      el.classList.add("sc-motion-reveal");
+      const delay = Math.min(index % 6, 5) * 55;
+      el.style.setProperty("--sc-motion-delay", delay + "ms");
+      observer.observe(el);
+    });
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMotion, { once:true });
+  } else {
+    initMotion();
+  }
+})();
