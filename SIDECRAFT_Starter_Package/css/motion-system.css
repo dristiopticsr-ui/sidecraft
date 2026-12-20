@@ -80,3 +80,7 @@ html[data-theme="dark"] .sc-range-value{background:#1a1e18;color:#edf0e8;border-
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
   [data-magnetic],.sc-magnetic{translate:none!important}
 }
+/* Header controls: enforce the minimum interactive target size. */
+.sc-theme-control,.sc-search-trigger,.command-close,.mobile-menu{min-height:44px;box-sizing:border-box}
+.command-close,.mobile-menu{min-width:44px}
+@media(max-width:1024px){.sc-theme-control,.sc-search-trigger,.command-close,.mobile-menu,.sc-account-control{min-width:44px;min-height:44px}}
