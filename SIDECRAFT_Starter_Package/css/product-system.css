@@ -492,3 +492,26 @@ html,body{max-width:100%;overflow-x:clip}
   .wb-card textarea,
   .wb-card select{font-size:16px!important}
 }
+
+
+/* Mobile header fit: keep all controls inside the viewport without browser zooming. */
+@media(max-width:767px){
+  .header{width:100%;min-width:0;gap:6px!important;padding-inline:0!important}
+  .header .brand{flex:1 1 auto!important;min-width:0!important;gap:7px!important;font-size:12px!important;letter-spacing:.09em!important}
+  .header .brand-mark{width:34px!important;height:34px!important;flex:0 0 34px!important}
+  .header .sc-theme-header-control,
+  .header #sc-global-search-trigger,
+  .header .mobile-menu{width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid var(--sc-line)!important;border-radius:11px!important;background:#fff!important;color:var(--sc-ink)!important}
+  .header .sc-theme-header-control .sc-theme-name,
+  .header #sc-global-search-trigger>span,
+  .header #sc-global-search-trigger kbd{display:none!important}
+  .header #sc-global-search-trigger svg{display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  .header .sc-theme-header-control>span:last-child{font-size:19px!important;line-height:1!important}
+  .header .mobile-menu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .header .nav-cta:not(.sc-account-control){display:none!important}
+}
+@media(max-width:360px){
+  .header .brand{font-size:11px!important;letter-spacing:.07em!important}
+  .header .brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+  .header .sc-theme-header-control,.header #sc-global-search-trigger,.header .mobile-menu{width:39px!important;min-width:39px!important;max-width:39px!important;flex-basis:39px!important}
+}
