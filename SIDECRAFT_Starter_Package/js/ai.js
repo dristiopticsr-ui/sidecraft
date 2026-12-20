@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isRetry) { bubble("user", prompt); history.push({ role: "user", parts: [{ text: prompt }] }); saveMessage("user", prompt); }
     send.disabled = true; send.textContent = "…"; send.setAttribute("aria-label", "Filex is creating your result");
     const waiting = thinkingBubble();
-    const controller = new AbortController(), timeout = window.setTimeout(() => controller.abort(), 25000);
+    const controller = new AbortController(), timeout = window.setTimeout(() => controller.abort(), 135000);
     try {
       const endpoint = action === "image" ? "/api/image-generate" : "/api/site-builder";
       const response = await fetch(endpoint, {

@@ -28,14 +28,6 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-  const key = env.GEMINI_API_KEY;
-  if (!key) {
-    clearTimeout(timeout);
-    return new Response(JSON.stringify({ error: "AI is not configured yet. The site owner must add GEMINI_API_KEY as a Cloudflare Pages secret." }), { status: 503, headers });
-  }
-
   try {
     const body = await request.json();
     if (!Array.isArray(body.contents) || body.contents.length === 0) {
@@ -93,7 +85,5 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
   } catch (error) {
     const timedOut = error?.name === "AbortError";
     return new Response(JSON.stringify({ error: timedOut ? "The AI request timed out after 25 seconds. Please retry." : "Unable to process this request. Please try again." }), { status: timedOut ? 504 : 500, headers });
-  } finally {
-    clearTimeout(timeout);
   }
 }
