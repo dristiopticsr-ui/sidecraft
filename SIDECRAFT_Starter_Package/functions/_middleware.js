@@ -31,7 +31,7 @@ export async function onRequest(context) {
 
   // Keep the service-worker update manifest and frontend assets from being pinned by
   // browser/CDN HTTP caches; the worker itself handles offline fallback.
-  if (incoming.pathname === "/sw.js" || /\\.(?:html|js|css|svg|png|webp|woff2?)$/i.test(incoming.pathname)) {
+  if (incoming.pathname === "/sw.js" || /\.(?:html|js|css|svg|png|webp|woff2?)$/i.test(incoming.pathname)) {
     const assetResponse = await context.next();
     const headers = new Headers(assetResponse.headers);
     headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
