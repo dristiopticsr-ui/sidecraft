@@ -6,12 +6,17 @@ function withGlobalRuntime(response, request) {
   if (request.method !== "GET" || !response || response.status === 204) return response;
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.toLowerCase().includes("text/html")) return response;
-  return new HTMLRewriter().on("head", {
+  const transformed = new HTMLRewriter().on("head", {
     element(element) {
       element.append(MOTION_STYLES, { html: true });
       element.append(MOTION_RUNTIME, { html: true });
     }
   }).transform(response);
+  const headers = new Headers(transformed.headers);
+  headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  headers.set("Pragma", "no-cache");
+  headers.set("Expires", "0");
+  return new Response(transformed.body, { status: transformed.status, statusText: transformed.statusText, headers });
 }
 
 export async function onRequest(context) {
@@ -23,6 +28,17 @@ export async function onRequest(context) {
     return Response.redirect(canonical.toString(), 308);
   }
   if (incoming.pathname.startsWith("/api/")) return context.next();
+
+  // Keep the service-worker update manifest and frontend assets from being pinned by
+  // browser/CDN HTTP caches; the worker itself handles offline fallback.
+  if (incoming.pathname === "/sw.js" || /\\.(?:html|js|css|svg|png|webp|woff2?)$/i.test(incoming.pathname)) {
+    const assetResponse = await context.next();
+    const headers = new Headers(assetResponse.headers);
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+    headers.set("Pragma", "no-cache");
+    headers.set("Expires", "0");
+    return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
+  }
 
   let response;
   if (incoming.hostname.toLowerCase() !== "help.devs.li" || incoming.pathname.startsWith("/help/")) {
