@@ -16,6 +16,12 @@ function withGlobalRuntime(response, request) {
 
 export async function onRequest(context) {
   const incoming = new URL(context.request.url);
+  // Keep the branded custom domain canonical; the Pages hostname is an alias only.
+  if (incoming.hostname.toLowerCase() === "sidecraft.pages.dev") {
+    const canonical = new URL(incoming);
+    canonical.hostname = "sidecraft.devs.li";
+    return Response.redirect(canonical.toString(), 308);
+  }
   if (incoming.pathname.startsWith("/api/")) return context.next();
 
   let response;
