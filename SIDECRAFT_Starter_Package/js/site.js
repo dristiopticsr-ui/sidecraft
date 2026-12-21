@@ -3,6 +3,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
+  const nav = document.querySelector(".sc-liquid-drawer .nav") || document.querySelector(".header .nav");
+  const menuButton = document.querySelector(".header .sc-menu-trigger, .header .mobile-menu");
+
   // Navigation drawer lifecycle is owned by global-header.js. Avoid duplicate menu handlers and stale scroll locks.
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   if (nav) {
