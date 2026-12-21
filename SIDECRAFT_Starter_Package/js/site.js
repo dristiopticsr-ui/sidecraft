@@ -50,7 +50,7 @@
     [
       ["Home","/","home"],["Filex AI","/ai","filex-ai"],
       ["Image Studio","/image-studio","image-studio"],
-      ["Tools","/creative-tools","library"],["Games","/blox.html","blox"]
+      ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
     brand.insertAdjacentElement("afterend", quick);
 
@@ -66,7 +66,7 @@
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
-    addGroupLink(nav,"SIDECRAFT Labs","/labs.html","labs");
+    addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
     addGroupLink(nav,"SideDrop","/labs.html#sidedrop","sidedrop");
     addGroupLink(nav,"Roast / Hype","/labs.html#roast-hype","roast-hype");
     addGroupLink(nav,"What If","/labs.html#what-if","what-if");
@@ -92,7 +92,7 @@
 
     const actions=document.createElement("div");actions.className="sc-header-actions";
     const menu=header.querySelector(".mobile-menu")||document.createElement("button");
-    menu.className="mobile-menu sc-menu-trigger";menu.type="button";menu.textContent="☰ Menu";
+    menu.className="mobile-menu sc-menu-trigger";menu.type="button";menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';
     menu.setAttribute("aria-label","Open menu");menu.setAttribute("aria-controls",drawer.id);menu.setAttribute("aria-expanded","false");
     const moveControls=()=>{
       const controls=[header.querySelector(".sc-account-control"),header.querySelector(".sc-theme-header-control"),header.querySelector("#sc-global-search-trigger"),menu].filter(Boolean);
@@ -190,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exploreGroup.append(label);
       nav.append(exploreGroup);
     }
+    const setNavSvg=(icon,key)=>{const paths={blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",labs:"M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12z","account-profile":"M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8","account-admin":"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4","account-signout":"M10 17l5-5-5-5 M15 12H3 M21 3v18",xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5"};const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",paths[key]||"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18");svg.append(path);icon.append(svg);};
     const addExploreLink = (label, href, key, iconText) => {
       if (nav.querySelector(`a[data-nav="${key}"]`)) return;
       const link = document.createElement("a");
@@ -198,12 +199,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const icon = document.createElement("span");
       icon.className = "nav-icon";
       icon.setAttribute("aria-hidden", "true");
-      icon.textContent = iconText;
+      setNavSvg(icon,key);
       link.append(icon, document.createTextNode(label));
       exploreGroup.append(link);
     };
-    addExploreLink("Blox Arcade", "/blox.html", "blox", "▦");
-    addExploreLink("SIDECRAFT Labs", "/labs.html", "labs", "✳");
+    addExploreLink("Blox Arcade", "/games/", "blox", "");
+    addExploreLink("SIDECRAFT Labs", "/labs", "labs", "");
   }
   document.querySelectorAll(".nav a[data-nav]").forEach((link) => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
@@ -228,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (menuButton) {
       menuButton.setAttribute("aria-expanded", "false");
       menuButton.setAttribute("aria-label", "Open navigation menu");
-      menuButton.textContent = "☰";
+      menuButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';
     }
   }
   function accountLink(label, href, key, iconText) {
@@ -290,7 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
         avatar.textContent = accountInitials(displayName);
       }
       label.textContent = "Manage Account";
-      cta.href = "/profile.html";
+      cta.href = "/profile";
       cta.setAttribute("aria-label", "Manage Account");
       cta.setAttribute("title", "Manage Account");
       cta.append(avatar, label);
@@ -299,8 +300,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const guestIcon = document.createElement("span");
       guestIcon.className = "sc-account-avatar sc-account-guest";
       guestIcon.setAttribute("aria-hidden", "true");
-      guestIcon.textContent = "◎";
-      cta.href = "/login.html";
+      guestIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>';
+      cta.href = "/login";
       cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
       cta.setAttribute("title", "Sign in to SIDECRAFT");
       cta.append(guestIcon, label);
@@ -316,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cta = document.querySelector(".header .nav-cta.sc-account-control") || document.querySelector(".header .nav-cta");
     if (user) {
       accountNavGroup.append(accountLink("Manage Account", "/profile.html", "account-profile", "◎"));
-      if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin.html", "account-admin", "⌘"));
+      if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin", "account-admin", "⌘"));
       const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
       logout.addEventListener("click", async (event) => {
         event.preventDefault();
@@ -432,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
     themeButton.type = "button";
     themeButton.id = "sc-theme-toggle";
     themeButton.className = "sc-theme-control sc-theme-header-control";
-    themeButton.innerHTML = '<span class="sc-theme-name"></span><span aria-hidden="true">◐</span>';
+    themeButton.innerHTML = '<span class="sc-theme-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2z"/></svg>';
     const paintThemeButton = () => {
       const dark = document.documentElement.dataset.theme === "dark";
       themeButton.querySelector(".sc-theme-name").textContent = dark ? "Dark mode" : "Light mode";
@@ -472,7 +473,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (exploreGroup) {
       const link = document.createElement("a");
       link.href = "/xray"; link.dataset.nav = "xray";
-      const icon = document.createElement("span"); icon.className = "nav-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "⌕";
+      const icon = document.createElement("span"); icon.className = "nav-icon"; icon.setAttribute("aria-hidden", "true"); setNavSvg(icon,"xray");
       link.append(icon, document.createTextNode("X-Ray"));
       const libraryLink = exploreGroup.querySelector('[data-nav="library"]');
       libraryLink.after(link);
