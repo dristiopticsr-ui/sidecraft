@@ -50,7 +50,7 @@
     [
       ["Home","/","home"],["Filex AI","/ai","filex-ai"],
       ["Image Studio","/image-studio","image-studio"],
-      ["Tools","/creative-tools","library"],["Games","/blox.html","blox"]
+      ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
     brand.insertAdjacentElement("afterend", quick);
 
@@ -71,7 +71,7 @@
     addGroupLink(nav,"Roast / Hype","/labs.html#roast-hype","roast-hype");
     addGroupLink(nav,"What If","/labs.html#what-if","what-if");
     addGroupLink(nav,"Tool Requests","/labs.html#tool-requests","tool-requests");
-    addGroupLink(nav,"Blox Arcade","/blox.html","blox");
+    addGroupLink(nav,"Blox Arcade","/games/","blox");
     addGroupLink(nav,"Projects","/projects.html","projects");
     addGroupLink(nav,"Project Vault","/vault.html","vault");
     addGroupLink(nav,"Useful Links","/useful-links.html","useful-links");
