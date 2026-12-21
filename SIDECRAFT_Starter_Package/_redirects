@@ -5,3 +5,6 @@
 /what-if /labs#what-if 302
 /requests /labs#tool-requests 302
 
+# Canonical public entry points for existing tools.
+/compare /tools/smart-compare.html 200
+/blox /games/ 302
