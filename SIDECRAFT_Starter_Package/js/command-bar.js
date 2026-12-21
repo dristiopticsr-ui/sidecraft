@@ -42,7 +42,13 @@ function close(){
 overlay.querySelector(".command-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();close();});
 function open(){
  const header=document.querySelector(".header"),nav=header?.querySelector(".nav"),menu=header?.querySelector(".mobile-menu");
- nav?.classList.remove("open");document.body.classList.remove("sc-menu-open");
+ nav?.classList.remove("open");
+ const drawer=document.querySelector(".sc-liquid-drawer"),backdrop=document.querySelector(".sc-liquid-backdrop");
+ drawer?.classList.remove("is-open");backdrop?.classList.remove("is-open");
+ drawer?.setAttribute("aria-hidden","true");
+ const menu=document.querySelector(".sc-menu-trigger");
+ if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");}
+ document.body.classList.remove("sc-menu-open","sc-drawer-open");
  if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}
  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
  search.value="";render();setTimeout(()=>search.focus(),0);
@@ -75,7 +81,7 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-const cssUrl="/css/command-bar.css?v=20261219-1";
+const cssUrl="/css/command-bar.css?v=20261221-2";
 const existingCommandCss=[...document.querySelectorAll('link[rel="stylesheet"][href*="command-bar.css"]')];
 if(existingCommandCss.length){
  existingCommandCss[0].href=cssUrl;
