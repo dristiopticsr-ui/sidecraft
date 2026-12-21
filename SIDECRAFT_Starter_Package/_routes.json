@@ -1,7 +1,6 @@
 {
   "version": 1,
   "include": [
-    "/api/_debug",
     "/api/admin-ai",
     "/api/ai-chat",
     "/api/autopilot",
