@@ -1,3 +1,4 @@
+import * as health from "./health.js";
 import * as adminAi from "./api/admin-ai.js";
 import * as aiChat from "./api/ai-chat.js";
 import * as autopilot from "./api/autopilot.js";
@@ -12,6 +13,7 @@ import * as workflows from "./api/workflows.js";
 import * as xray from "./api/xray.js";
 
 const API_ROUTES = {
+  "/api/health": health,
   "/api/admin-ai": adminAi, "/api/ai-chat": aiChat, "/api/autopilot": autopilot,
   "/api/generate-image": generateImage, "/api/help-chat": helpChat,
   "/api/image-generate": imageGenerate, "/api/image-prompt-enhance": imagePromptEnhance,
@@ -54,6 +56,10 @@ export async function onRequest(context) {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
     });
   }
+  if (incoming.pathname === "/api" || incoming.pathname.startsWith("/api/")) {
+    return new Response(JSON.stringify({ error: "API route not found", path: apiPath }), { status: 404, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  }
+
   // Keep the branded custom domain canonical; the Pages hostname is an alias only.
   if (incoming.hostname.toLowerCase() === "sidecraft.pages.dev") {
     const canonical = new URL(incoming);

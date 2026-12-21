@@ -1,3 +1,4 @@
+import * as health from "./health.js";
 import * as adminAi from "./admin-ai.js";
 import * as aiChat from "./ai-chat.js";
 import * as autopilot from "./autopilot.js";
@@ -12,6 +13,7 @@ import * as workflows from "./workflows.js";
 import * as xray from "./xray.js";
 
 const API_ROUTES = {
+  "/api/health": health,
   "/api/admin-ai": adminAi,
   "/api/ai-chat": aiChat,
   "/api/autopilot": autopilot,

@@ -500,3 +500,11 @@ html[data-theme="dark"] .command-hint{background:var(--sc-surface-2)!important;c
 .command-head>.command-close{position:relative!important;inset:auto!important;z-index:20!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin-left:auto!important;pointer-events:auto!important}
 .command-dialog{pointer-events:auto!important}
 .command-dialog>*{pointer-events:auto!important}
+
+/* Keep the shared drawer's intrinsic grid inside its fixed viewport on narrow screens. */
+@media(max-width:820px){
+  .sc-liquid-drawer{overflow-x:hidden!important;overflow-y:auto!important;max-width:calc(100vw - 20px)!important}
+  .sc-liquid-drawer .nav{display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  .sc-liquid-drawer .nav-group{width:100%!important;min-width:0!important;max-width:100%!important}
+  .sc-liquid-drawer .nav-group>a{width:100%!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+}

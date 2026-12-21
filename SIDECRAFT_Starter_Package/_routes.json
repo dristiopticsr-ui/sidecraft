@@ -1,6 +1,7 @@
 {
   "version": 1,
   "include": [
+    "/api/health",
     "/api/admin-ai",
     "/api/ai-chat",
     "/api/autopilot",
