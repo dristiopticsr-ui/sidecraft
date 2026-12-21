@@ -204,3 +204,11 @@ html[data-theme="dark"] .command-item small{color:#c1cbb8!important}
 .command-dialog>*{pointer-events:auto!important}
 .command-dialog::before,.command-dialog::after{pointer-events:none!important}
 .command-dialog>.command-close{position:absolute!important;top:12px!important;right:12px!important;z-index:2147483647!important;pointer-events:auto!important}
+
+/* Final, deterministic command-dialog hit testing. */
+.command-dialog{pointer-events:auto!important}
+.command-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;position:relative!important;z-index:2!important;min-height:60px!important;padding:12px 14px 8px 18px!important;pointer-events:auto!important;box-sizing:border-box!important}
+.command-head>div{min-width:0!important;pointer-events:auto!important}
+.command-head>.command-close{position:relative!important;inset:auto!important;z-index:10!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin-left:auto!important;pointer-events:auto!important;touch-action:manipulation!important}
+.command-dialog>.command-close{display:none!important}
+@media(max-width:480px){.command-head{padding:12px 12px 8px 14px!important}.command-head>.command-close{position:relative!important;inset:auto!important}}

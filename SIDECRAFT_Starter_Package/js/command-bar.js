@@ -79,7 +79,7 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});search.addEventListener("input",render);
-const cssUrl="/css/command-bar.css?v=20261221-6";
+const cssUrl="/css/command-bar.css?v=20261221-7";
 const existingCommandCss=[...document.querySelectorAll('link[rel="stylesheet"][href*="command-bar.css"]')];
 if(existingCommandCss.length){
  existingCommandCss[0].href=cssUrl;
