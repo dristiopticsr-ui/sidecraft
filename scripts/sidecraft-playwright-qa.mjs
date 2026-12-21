@@ -25,9 +25,22 @@ try{
    if(s.menu){
     await page.locator(".sc-menu-trigger").first().click({timeout:6000});
     if(!await page.locator(".sc-liquid-drawer.is-open").count())issues.push("menu drawer did not open");
-    else{const links=await page.locator(".sc-liquid-drawer a[href]").count();if(!links)issues.push("menu drawer has no links");await page.keyboard.press("Escape");if(await page.locator(".sc-liquid-drawer.is-open").count())issues.push("menu drawer did not close on Escape");}
+    else{
+      const drawer=page.locator(".sc-liquid-drawer");
+      const links=await drawer.locator("a[href]").count();if(!links)issues.push("menu drawer has no links");
+      const icons=await drawer.locator("a[href] .nav-icon").count();if(icons<links-3)issues.push("menu options are missing icons ("+icons+"/"+links+")");
+      const drawerState=await drawer.evaluate(el=>({height:el.clientHeight,scrollHeight:el.scrollHeight,overflow:getComputedStyle(el).overflowY}));
+      if(drawerState.scrollHeight>drawerState.height+8){await drawer.evaluate(el=>{el.scrollTop=el.scrollHeight;});await page.waitForTimeout(100);if(await drawer.evaluate(el=>el.scrollTop+el.clientHeight<el.scrollHeight-2))issues.push("menu drawer cannot scroll to its last item");}
+      await page.keyboard.press("Escape");if(await drawer.count()&&await drawer.evaluate(el=>el.classList.contains("is-open")))issues.push("menu drawer did not close on Escape");
+      if(await page.locator("body").evaluate(el=>el.classList.contains("sc-drawer-open")||el.classList.contains("sc-menu-open")))issues.push("menu left page scroll locked after close");
+    }
    }
-   if(s.search){await page.locator("#sc-global-search-trigger").first().click({timeout:6000});if(!await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not open");else{const close=page.locator(".command-close").first();if(await close.count())await close.click({timeout:4000});else await page.keyboard.press("Escape");if(await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not close");}}
+   if(s.search){await page.locator("#sc-global-search-trigger").first().click({timeout:6000});if(!await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not open");else{const close=page.locator(".command-close").first();if(await close.count())await close.click({timeout:4000});else await page.keyboard.press("Escape");if(await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not close");if(await page.locator("body").evaluate(el=>el.classList.contains("sc-drawer-open")||el.classList.contains("sc-menu-open")))issues.push("Search left navigation scroll lock active");}}
+   if(route==="/"||route==="/projects.html"){
+    const before=await page.evaluate(()=>window.scrollY);
+    const canScroll=await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight+120);
+    if(canScroll){await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));await page.waitForTimeout(250);const after=await page.evaluate(()=>window.scrollY);if(after<=before+20)issues.push("vertical page scrolling is blocked");await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));}
+   }
    if(s.theme){const before=await page.locator("html").getAttribute("data-theme");await page.locator("#sc-theme-toggle").first().click({timeout:6000});if(before===await page.locator("html").getAttribute("data-theme"))issues.push("theme toggle did not change state");}
    if(errors.length)issues.push(...errors.slice(0,4));
    report.checks.push({profile:profile.name,route,status:response?.status()??null,issues,state:s});if(issues.length)report.failures.push({profile:profile.name,route,issues});
