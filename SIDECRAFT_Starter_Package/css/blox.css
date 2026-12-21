@@ -20,3 +20,6 @@
 @media(max-width:700px){.blox-topbar nav{gap:10px}.blox-topbar nav a{font-size:9px}.apex-feature{grid-template-columns:1fr;gap:6px;padding:20px}.apex-feature-art{height:180px;order:-1}.apex-mode-list span{font-size:7px}}
 
 .blox-page button{min-height:44px}.touch-controls button{height:44px}
+
+/* Prevent browser auto-zoom on the arcade's compact text field. */
+@media(max-width:767px){.blox-page input:not([type=checkbox]):not([type=radio]):not([type=range]),.blox-page textarea,.blox-page select,input.blox-input{font-size:16px!important}}
