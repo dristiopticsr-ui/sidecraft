@@ -14,6 +14,8 @@ try{
    const response=await page.goto(new URL(route,base).href,{waitUntil:"domcontentloaded",timeout:35000});
    await page.waitForTimeout(250);if(!response||response.status()>=400)issues.push("HTTP "+(response?.status()??"no response"));
    await page.evaluate(t=>{document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;},profile.theme);
+   const rebuildStylesheetInjected = await page.locator('link[rel="stylesheet"][href*="/css/rebuild.css"]').count() > 0;
+   if(!rebuildStylesheetInjected)issues.push("site-wide rebuild stylesheet was not injected");
    const s=await page.evaluate(()=>{
     const vis=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=="none"&&c.visibility!=="hidden"&&+c.opacity!==0&&r.width>0&&r.height>0};
     const controls=[...document.querySelectorAll(".header .brand,.header .sc-top-links a,.header .sc-header-actions button,.header .sc-account-control,.header .sc-theme-header-control")].filter(vis),overlap=[];
