@@ -3,8 +3,8 @@ const init=()=>{
 if(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_READY=true;
 
 const staticItems=[
-["Home","/","Studio"],["Projects","/projects.html","Workspace"],["Project Vault","/vault.html","Workspace"],
-["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools.html","Utilities"],
+["Home","/","Studio"],["Projects","/projects","Workspace"],["Project Vault","/vault","Workspace"],
+["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools","Utilities"],
 ["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],
 ["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About SIDECRAFT","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
@@ -57,7 +57,7 @@ function render(){
  items=[...merged.values()].filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
  if(q){
  const normalized=q.replace(/[^a-z0-9]+/g," ").trim();
- if(["game","games","blox","sidecraft blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="SideCraft Blox")) items.unshift(["SideCraft Blox","https://game.devs.li/","Game · Open game"]);
+ if(["game","games","blox","sidecraft blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="SideCraft Blox")) items.unshift(["SIDECRAFT Games","/games/","Game · Open games"]);
  items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"AI assistant · Open Filex AI"]);
  items.push(["Run in Flow Studio","/flow","AI workflow · Open Flow Studio"]);
  items.push(["Unmess AI","/unmess-ai?prompt="+encodeURIComponent(search.value),"AI workspace · Open Unmess AI"]);
