@@ -1,4 +1,5 @@
 import * as health from "./api/health.js";
+import * as rootHealth from "./health.js";
 import * as adminAi from "./api/admin-ai.js";
 import * as aiChat from "./api/ai-chat.js";
 import * as autopilot from "./api/autopilot.js";
@@ -13,6 +14,7 @@ import * as workflows from "./api/workflows.js";
 import * as xray from "./api/xray.js";
 
 const API_ROUTES = {
+  "/health": rootHealth,
   "/api/health": health,
   "/api/admin-ai": adminAi, "/api/ai-chat": aiChat, "/api/autopilot": autopilot,
   "/api/generate-image": generateImage, "/api/help-chat": helpChat,
@@ -50,11 +52,30 @@ export async function onRequest(context) {
     const method = context.request.method.toLowerCase();
     const handlerName = "onRequest" + method.charAt(0).toUpperCase() + method.slice(1);
     const handler = apiRoute[handlerName];
-    if (typeof handler === "function") return await handler(context);
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-    });
+    if (typeof handler !== "function") {
+      return new Response(JSON.stringify({ error: "Method not allowed", path: apiPath, method }), {
+        status: 405,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
+      });
+    }
+    try {
+      const response = await handler(context);
+      if (!(response instanceof Response)) throw new TypeError("API handler did not return a Response");
+      const headers = new Headers(response.headers);
+      headers.set("x-sidecraft-function", "middleware-api-dispatch");
+      headers.set("cache-control", "no-store");
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    } catch (error) {
+      console.error("[SIDECRAFT_FUNCTION_DISPATCH]", apiPath, error?.stack || error);
+      return new Response(JSON.stringify({
+        error: "API handler failed",
+        path: apiPath,
+        requestId: context.request.headers.get("CF-Ray") || null
+      }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-sidecraft-function": "middleware-api-error" }
+      });
+    }
   }
   if (incoming.pathname === "/api" || incoming.pathname.startsWith("/api/")) {
     return new Response(JSON.stringify({ error: "API route not found", path: apiPath }), { status: 404, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
