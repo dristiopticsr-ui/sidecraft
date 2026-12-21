@@ -105,3 +105,5 @@ body.sc-drawer-open,body.sc-menu-open{overflow:hidden!important;overscroll-behav
 
 .header .sc-theme-header-control svg{display:block;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sc-account-guest svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.header .sc-search-trigger,.header .sc-theme-header-control{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;box-sizing:border-box!important}
