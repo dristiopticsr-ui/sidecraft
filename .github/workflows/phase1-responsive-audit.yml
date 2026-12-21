@@ -74,7 +74,7 @@ jobs:
 
       - name: Test V2 preview pages at five viewport widths
         env:
-          SIDECRAFT_BASE_URL: https://974381cc.sidecraft.pages.dev
+          SIDECRAFT_BASE_URL: https://f84158c3.sidecraft.pages.dev
         run: node scripts/phase1-responsive-audit.mjs
 
       - name: Upload responsive QA report
