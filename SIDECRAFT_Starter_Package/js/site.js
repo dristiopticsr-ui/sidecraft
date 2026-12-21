@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   if (!commandPaletteLoaded) {
     const commandScript = document.createElement("script");
-    commandScript.src = "/js/command-bar.js?v=20261218-1";
+    commandScript.src = "/js/command-bar.js?v=20261221-2";
     commandScript.defer = true;
     document.body.append(commandScript);
   }
