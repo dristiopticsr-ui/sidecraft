@@ -33,6 +33,21 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
  if(overlay.classList.contains("open"))render();
 }).catch(()=>{});
 const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div></div><button class="command-close" type="button" aria-label="Close search">×</button><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><div class="command-results"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
+const commandHead=overlay.querySelector(".command-head");
+if(commandHead){
+  commandHead.style.setProperty("pointer-events","none","important");
+  commandHead.style.setProperty("position","relative","important");
+  commandHead.style.setProperty("z-index","0","important");
+  commandHead.style.setProperty("max-width","calc(100% - 58px)","important");
+}
+const closeButton=overlay.querySelector(".command-close");
+if(closeButton){
+  closeButton.style.setProperty("position","absolute","important");
+  closeButton.style.setProperty("top","15px","important");
+  closeButton.style.setProperty("right","15px","important");
+  closeButton.style.setProperty("z-index","2147483647","important");
+  closeButton.style.setProperty("pointer-events","auto","important");
+}
 const search=overlay.querySelector("input"),results=overlay.querySelector(".command-results");let active=0,items=[];
 function close(){
  if(!overlay.classList.contains("open"))return;
