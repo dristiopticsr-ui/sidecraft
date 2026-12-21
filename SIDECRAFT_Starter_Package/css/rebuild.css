@@ -471,3 +471,23 @@ html[data-theme="dark"] .compare-btn.primary,html[data-theme="dark"] .p2e-btn.pr
   .passport,.pdf,.p2e,.qr{padding:35px 0 60px!important}
   .lab-section-heading{flex-direction:column!important}
 }
+
+/* Quick Search and Autopilot follow the same tactile control language. */
+.command-overlay{background:rgba(20,24,18,.42)!important;backdrop-filter:blur(5px)!important;padding-top:10vh!important}
+.command-dialog{width:min(680px,100%)!important;max-height:min(78vh,720px)!important;border:1px solid var(--sc-line)!important;border-radius:15px!important;background:var(--sc-surface)!important;color:var(--sc-ink)!important;box-shadow:0 28px 90px rgba(0,0,0,.18)!important}
+.command-head{padding:18px 20px 8px!important}
+.command-head h2{font-size:18px!important;color:var(--sc-ink)!important}
+.command-search{width:calc(100% - 32px)!important;margin:10px 16px 0!important;min-height:48px!important;border:1px solid var(--sc-line)!important;border-radius:9px!important;background:var(--sc-paper)!important;color:var(--sc-ink)!important}
+.command-results{max-height:55vh!important;padding:9px!important}
+.command-item{min-height:48px!important;border-bottom:1px solid var(--sc-line)!important;border-radius:8px!important;color:var(--sc-ink)!important}
+.command-item:hover,.command-item:focus,.command-item[aria-selected="true"],.command-item[data-active="true"]{background:var(--sc-sage-2)!important;color:var(--sc-ink)!important}
+.command-item small{color:var(--sc-soft)!important}
+.command-close{width:38px!important;height:38px!important;border:1px solid var(--sc-line)!important;border-radius:9px!important;background:var(--sc-paper-2)!important;color:var(--sc-ink)!important;pointer-events:auto!important}
+.command-hint{border-color:var(--sc-line)!important;background:var(--sc-paper-2)!important;color:var(--sc-soft)!important}
+.footer{padding-bottom:max(100px,calc(env(safe-area-inset-bottom) + 90px))!important}
+html[data-theme="dark"] .command-overlay{background:rgba(0,0,0,.68)!important}
+html[data-theme="dark"] .command-dialog,html[data-theme="dark"] .command-search{background:var(--sc-surface)!important;color:var(--sc-ink)!important;border-color:var(--sc-line)!important}
+html[data-theme="dark"] .command-item:hover,html[data-theme="dark"] .command-item:focus,html[data-theme="dark"] .command-item[aria-selected="true"],html[data-theme="dark"] .command-item[data-active="true"]{background:#354331!important;color:#F4F6F0!important}
+html[data-theme="dark"] .command-item small{color:#C3CCBA!important}
+html[data-theme="dark"] .command-hint{background:var(--sc-surface-2)!important;color:var(--sc-muted)!important}
+@media(max-width:560px){.command-overlay{padding:10px!important}.command-dialog{max-height:calc(100dvh - 20px)!important}.command-item{min-height:46px!important}}
