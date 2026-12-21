@@ -66,3 +66,13 @@ html[data-theme="dark"] .filex-image-icon{background:#303b2c!important;color:#dc
 html[data-theme="dark"] .sc-top-links a:hover,html[data-theme="dark"] .sc-top-links a[aria-current="page"]{background:#30392d!important;color:#f4f5f0!important}
 html[data-theme="dark"] #enhanceImagePrompt:disabled{background:#30392d!important;color:#dce3d5!important;border-color:#505a49!important;opacity:1!important;cursor:not-allowed}
 html[data-theme="dark"] .image-studio .header .nav a:hover{background:#30392d!important;color:#f4f5f0!important}
+
+
+/* Consistent inline SVG sizing for Filex and Image Studio controls. */
+:is(.filex-image-icon,.filex-workspace-menu summary,.filex-mode-picker button,.filex-depth-chevron,.filex-shortcuts button,.filex-depth-check,.filex-engine-option i,#chat-send,#filex-attach-trigger,#enhanceImagePrompt,#generateImage,.image-actions a) svg{display:inline-block;width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.filex-image-icon svg{width:21px;height:21px;flex-basis:21px}
+.filex-workspace-menu summary svg{width:15px;height:15px}
+.filex-depth-chevron svg{width:13px;height:13px}
+.filex-engine-option i svg,.filex-depth-check svg{width:14px;height:14px}
+#enhanceImagePrompt,#generateImage,.image-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html[data-theme="dark"] :is(.filex-shortcuts button,.filex-mode-picker button,#filex-attach-trigger){background:#22281f!important;color:#e9ede4!important;border-color:#4a5443!important}
