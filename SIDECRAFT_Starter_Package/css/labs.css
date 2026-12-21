@@ -21,3 +21,10 @@
 @media(max-width:760px){.labs-hero,.labs-intro,.ai-lab-card,.whatif-grid,.request-fields{grid-template-columns:minmax(0,1fr)}.labs-main{padding-inline:16px}.labs-main .drop-join-row>*{flex:1 1 100%;max-width:100%}}
 
 html,body{max-width:100%!important;overflow-x:clip!important}
+
+/* Prevent Labs content from widening the page canvas on wide screens. */
+html:has(body[data-sc-page="labs"]){width:100%!important;max-width:100vw!important;overflow-x:hidden!important}
+body[data-sc-page="labs"]{width:100%!important;max-width:100vw!important;overflow-x:hidden!important;position:relative!important}
+body[data-sc-page="labs"] .labs-main{width:100%!important;max-width:1220px!important;min-width:0!important;overflow-x:hidden!important;contain:layout paint}
+body[data-sc-page="labs"] .labs-main :is(.labs-hero,.labs-intro,.lab-feature,.drop-workspace,.ai-labs-section,.whatif-section,.requests-section){max-width:100%!important;min-width:0!important}
+body[data-sc-page="labs"] .labs-main :is(.drop-workspace,.ai-lab-card,.whatif-grid,.request-form,.request-fields,.request-submit-row,.drop-action-row,.drop-join-row){min-width:0!important;max-width:100%!important}
