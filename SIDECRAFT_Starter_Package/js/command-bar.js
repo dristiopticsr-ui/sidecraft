@@ -49,21 +49,6 @@ if(closeButton){
   closeButton.style.setProperty("pointer-events","auto","important");
 }
 
-const commandHead=overlay.querySelector(".command-head");
-if(commandHead){
-  commandHead.style.setProperty("pointer-events","none","important");
-  commandHead.style.setProperty("position","relative","important");
-  commandHead.style.setProperty("z-index","0","important");
-  commandHead.style.setProperty("max-width","calc(100% - 58px)","important");
-}
-const closeButton=overlay.querySelector(".command-close");
-if(closeButton){
-  closeButton.style.setProperty("position","absolute","important");
-  closeButton.style.setProperty("top","15px","important");
-  closeButton.style.setProperty("right","15px","important");
-  closeButton.style.setProperty("z-index","2147483647","important");
-  closeButton.style.setProperty("pointer-events","auto","important");
-}
 const search=overlay.querySelector("input"),results=overlay.querySelector(".command-results");let active=0,items=[];
 function close(){
  if(!overlay.classList.contains("open"))return;
