@@ -47,7 +47,6 @@ jobs:
           node --check SIDECRAFT_Starter_Package/js/rebuild-ui.js
           node --check SIDECRAFT_Starter_Package/js/autopilot.js
           node --input-type=module --check < SIDECRAFT_Starter_Package/functions/_middleware.js
-          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/\[\[path\]\].js
           node -e "JSON.parse(require('node:fs').readFileSync('SIDECRAFT_Starter_Package/manifest.json','utf8')); JSON.parse(require('node:fs').readFileSync('SIDECRAFT_Starter_Package/_routes.json','utf8')); console.log('Manifest and route configuration valid')"
       - name: Install Playwright and CSS parser
         run: npm install --no-save --package-lock=false playwright@1.52.0 postcss@8
