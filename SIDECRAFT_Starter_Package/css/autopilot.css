@@ -37,3 +37,18 @@ body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
 #sc-autopilot .sc-auto-launch{position:relative!important;z-index:2147483647!important;pointer-events:auto!important}
 
 #sc-autopilot .sc-auto-launch{position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px))!important;z-index:2147483647!important}
+
+/* Editorial rebuild surface and theme support. */
+#sc-autopilot{font-family:var(--sc-font,Manrope,Arial,sans-serif)!important}
+#sc-autopilot .sc-auto-launch{background:var(--sc-ink,#1A1A1A)!important;color:var(--sc-paper,#FAF9F6)!important;border:1px solid var(--sc-sage,#5B7A62)!important;box-shadow:0 8px 28px rgba(0,0,0,.18)!important}
+#sc-autopilot .sc-auto-panel{background:var(--sc-surface,#fff)!important;color:var(--sc-ink,#1A1A1A)!important;border:1px solid var(--sc-line,#E5E2DC)!important;border-radius:15px!important;box-shadow:0 20px 65px rgba(0,0,0,.16)!important}
+#sc-autopilot .sc-auto-head h2{font-family:var(--sc-serif,Georgia,serif)!important;color:var(--sc-ink,#1A1A1A)!important;font-size:24px!important}
+#sc-autopilot .sc-auto-head p,#sc-autopilot .sc-auto-status{color:var(--sc-muted,#686B63)!important}
+#sc-autopilot .sc-auto-chips button,#sc-autopilot .sc-auto-controls select,#sc-autopilot .sc-auto-controls button,#sc-autopilot .sc-auto-form textarea{border:1px solid var(--sc-line-strong,#D5D1C8)!important;border-radius:8px!important;background:var(--sc-paper,#FAF9F6)!important;color:var(--sc-ink,#1A1A1A)!important}
+#sc-autopilot .sc-auto-controls .sc-auto-send{background:var(--sc-ink,#1A1A1A)!important;color:var(--sc-paper,#FAF9F6)!important;border-color:var(--sc-ink,#1A1A1A)!important}
+#sc-autopilot .sc-auto-filex{color:var(--sc-sage,#5B7A62)!important}
+#sc-autopilot .sc-auto-launch svg{display:block;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] #sc-autopilot .sc-auto-panel{background:#1A1E18!important;color:#F0F1EB!important;border-color:#41483C!important}
+html[data-theme="dark"] #sc-autopilot .sc-auto-panel h2,html[data-theme="dark"] #sc-autopilot .sc-auto-panel p{color:#E8EDE2!important}
+html[data-theme="dark"] #sc-autopilot .sc-auto-chips button,html[data-theme="dark"] #sc-autopilot .sc-auto-controls select,html[data-theme="dark"] #sc-autopilot .sc-auto-controls button,html[data-theme="dark"] #sc-autopilot .sc-auto-form textarea{background:#151914!important;color:#F0F1EB!important;border-color:#485043!important}
+html[data-theme="dark"] #sc-autopilot .sc-auto-controls .sc-auto-send{background:#DCE5D7!important;color:#182018!important;border-color:#DCE5D7!important}
