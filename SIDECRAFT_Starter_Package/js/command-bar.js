@@ -46,8 +46,6 @@ function open(){
  const drawer=document.querySelector(".sc-liquid-drawer"),backdrop=document.querySelector(".sc-liquid-backdrop");
  drawer?.classList.remove("is-open");backdrop?.classList.remove("is-open");
  drawer?.setAttribute("aria-hidden","true");
- const menu=document.querySelector(".sc-menu-trigger");
- if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");}
  document.body.classList.remove("sc-menu-open","sc-drawer-open");
  if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}
  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
