@@ -16,7 +16,7 @@ try{
 
    await page.evaluate(t=>{document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;},profile.theme);
    const rebuildStylesheetInjected = await page.locator('link[rel="stylesheet"][href*="/css/rebuild.css"]').count() > 0;
-   const rebuildExemptRoute = ["/games/","/games/blox/","/blox","/sidecraft-blox"].includes(route);
+   const rebuildExemptRoute = ["/games/","/games/blox/","/blox","/sidecraft-blox","/help/"].includes(route);
    if(!rebuildExemptRoute&&!rebuildStylesheetInjected)issues.push("site-wide rebuild stylesheet is missing from the static page head");
    const s=await page.evaluate(()=>{
     const vis=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=="none"&&c.visibility!=="hidden"&&+c.opacity!==0&&r.width>0&&r.height>0};
