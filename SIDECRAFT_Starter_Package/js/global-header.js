@@ -82,9 +82,10 @@
     const shut=()=>{
       drawer.classList.remove("is-open");backdrop.classList.remove("is-open");
       drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");
-      menu.setAttribute("aria-label","Open menu");document.body.classList.remove("sc-drawer-open");
+      menu.setAttribute("aria-label","Open menu");document.body.classList.remove("sc-drawer-open","sc-menu-open");
     };
     menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut():open();},true);
+    window.addEventListener("pageshow",()=>{if(!drawer.classList.contains("is-open"))document.body.classList.remove("sc-drawer-open","sc-menu-open");});
     close.addEventListener("click",shut);backdrop.addEventListener("click",shut);
     drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
