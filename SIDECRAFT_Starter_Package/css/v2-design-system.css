@@ -571,3 +571,24 @@ html[data-theme="dark"] .sc-auto-send{background:var(--sc-ink)!important;color:v
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* V2 homepage artwork: a typographic studio sheet instead of a generated-looking orb. */
+.v2-hero-art{display:flex;align-items:center;justify-content:center;padding:32px}
+.v2-hero-art .art-grid{opacity:.35;background-size:28px 28px}
+.v2-hero-art .art-meta{z-index:2}
+.v2-hero-art .art-vertical{z-index:2}
+.v2-hero-sheet{position:relative;z-index:1;width:min(100%,370px);padding:25px 27px;background:var(--sc-paper);border:1px solid var(--sc-line-strong);box-shadow:0 18px 38px rgba(26,26,26,.08);transform:rotate(-1.5deg)}
+.v2-sheet-top{display:flex;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--sc-line);font:8px "DM Mono",monospace;letter-spacing:.12em;color:var(--sc-sage)}
+.v2-hero-sheet>strong{display:block;margin:24px 0 21px;font-size:clamp(28px,3.4vw,42px);line-height:1.03;letter-spacing:-.065em}
+.v2-hero-sheet>strong em{font:italic 400 1em Georgia,serif;color:var(--sc-sage)}
+.v2-sheet-rule{height:1px;background:var(--sc-line)}
+.v2-sheet-list{display:grid;gap:10px;padding-top:17px}
+.v2-sheet-list span{display:flex;gap:13px;align-items:center;color:var(--sc-muted);font-size:10px}
+.v2-sheet-list i{font:8px "DM Mono",monospace;color:var(--sc-sage);font-style:normal}
+html[data-theme="dark"] .v2-hero-sheet{background:#20231F;border-color:#4A5147;box-shadow:0 18px 38px rgba(0,0,0,.28)}
+.v2-hero-art .ring,.v2-hero-art .art-core{display:none}
+.sc-v2-main{animation:scV2Enter .24s ease both}
+@keyframes scV2Enter{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.v2-hero-art{max-width:600px}.v2-hero-sheet{transform:none}}
+@media(max-width:640px){.v2-hero-art{padding:22px;height:235px}.v2-hero-sheet{width:min(100%,330px);padding:19px 20px}.v2-hero-sheet>strong{margin:17px 0;font-size:32px}.v2-sheet-list{gap:7px;padding-top:12px}}
