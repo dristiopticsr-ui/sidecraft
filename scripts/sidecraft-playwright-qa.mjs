@@ -1,8 +1,8 @@
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
 const base=process.env.SIDECRAFT_BASE_URL||"https://sidecraft.devs.li";
-const routes=["/","/ai","/image-studio","/creator","/flow","/unmess-ai","/xray","/creative-tools","/labs.html","/tools.html","/games/","/blox.html","/projects.html","/vault.html","/useful-links.html","/about","/privacy.html","/login.html"];
-const profiles=[{name:"mobile-390-light",width:390,theme:"light"},{name:"mobile-390-dark",width:390,theme:"dark"},{name:"desktop-1280-light",width:1280,theme:"light"},{name:"desktop-1280-dark",width:1280,theme:"dark"}];
+const routes=["/","/creative-tools","/ai","/image-studio","/creator","/flow","/unmess-ai","/xray","/compare","/blox","/games/","/labs","/tools","/projects","/vault","/useful-links","/about","/privacy","/tools/gst-calculator","/tools/image-compressor","/tools/passport-photo","/tools/pdf-toolkit","/tools/photo-to-excel","/tools/photo-to-pdf","/tools/qr-code-generator","/tools/smart-compare","/tools/upi-qr-poster","/tools/youtube-metadata-helper"];
+const profiles=[{name:"mobile-390-light",width:390,theme:"light"},{name:"mobile-390-dark",width:390,theme:"dark"},{name:"desktop-1440-light",width:1440,theme:"light"},{name:"desktop-1440-dark",width:1440,theme:"dark"}];
 const report={base,startedAt:new Date().toISOString(),profiles,routes,checks:[],failures:[],warnings:[],api:[]};
 const browser=await chromium.launch({headless:true});
 try{
@@ -19,9 +19,9 @@ try{
     const controls=[...document.querySelectorAll(".header .brand,.header .sc-top-links a,.header .sc-header-actions button,.header .sc-account-control,.header .sc-theme-header-control")].filter(vis),overlap=[];
     for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){const a=controls[i].getBoundingClientRect(),b=controls[j].getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)overlap.push("header controls");}
     const fields=[...document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select")].filter(vis);
-    return{docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+1||document.body.scrollWidth>innerWidth+1,header:!!document.querySelector(".header"),overlap,smallFields:fields.filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).length,menu:!!document.querySelector(".sc-menu-trigger"),search:!!document.querySelector("#sc-global-search-trigger"),theme:!!document.querySelector("#sc-theme-toggle")};
+    return{docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+1||document.body.scrollWidth>innerWidth+1,brokenImages:[...document.images].filter(img=>img.currentSrc&&img.complete&&img.naturalWidth===0).map(img=>img.currentSrc),header:!!document.querySelector(".header"),overlap,smallFields:fields.filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).length,menu:!!document.querySelector(".sc-menu-trigger"),search:!!document.querySelector("#sc-global-search-trigger"),theme:!!document.querySelector("#sc-theme-toggle")};
    });
-   if(s.overflow)issues.push("horizontal overflow ("+s.docWidth+"/"+profile.width+")");if(s.overlap.length)issues.push("header controls overlap");if(profile.width<500&&s.smallFields)issues.push(s.smallFields+" text inputs below 16px");
+   if(s.overflow)issues.push("horizontal overflow ("+s.docWidth+"/"+profile.width+")");if(s.brokenImages?.length)issues.push("broken images: "+s.brokenImages.join(", "));if(s.overlap.length)issues.push("header controls overlap");if(profile.width<500&&s.smallFields)issues.push(s.smallFields+" text inputs below 16px");
    if(s.menu){
     await page.locator(".sc-menu-trigger").first().click({timeout:6000});
     if(!await page.locator(".sc-liquid-drawer.is-open").count())issues.push("menu drawer did not open");
@@ -36,12 +36,27 @@ try{
     }
    }
    if(s.search){await page.locator("#sc-global-search-trigger").first().click({timeout:6000});if(!await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not open");else{const close=page.locator(".command-close").first();if(await close.count())await close.click({timeout:4000});else await page.keyboard.press("Escape");if(await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not close");if(await page.locator("body").evaluate(el=>el.classList.contains("sc-drawer-open")||el.classList.contains("sc-menu-open")))issues.push("Search left navigation scroll lock active");}}
-   if(route==="/"||route==="/projects.html"){
+   if(route==="/"||route==="/projects"){
     const before=await page.evaluate(()=>window.scrollY);
     const canScroll=await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight+120);
     if(canScroll){await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));await page.waitForTimeout(250);const after=await page.evaluate(()=>window.scrollY);if(after<=before+20)issues.push("vertical page scrolling is blocked");await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));}
    }
    if(s.theme){const before=await page.locator("html").getAttribute("data-theme");await page.locator("#sc-theme-toggle").first().click({timeout:6000});if(before===await page.locator("html").getAttribute("data-theme"))issues.push("theme toggle did not change state");}
+   
+   if(route==="/"&&profile.name==="desktop-1440-light"){
+    const form=page.locator("#feedback-form");
+    if(await form.count()){
+     await form.scrollIntoViewIfNeeded();
+     const message="SIDECRAFT automated QA verification "+(process.env.GITHUB_RUN_ID||Date.now())+" — no reply required.";
+     await page.locator("#feedback-email").fill("qa@sidecraft.devs.li");
+     await page.locator("#feedback-message").fill(message);
+     await page.locator("#feedback-send").click({timeout:10000});
+     await page.waitForFunction(()=>document.querySelector("#feedback-status")?.textContent?.includes("sent")||document.querySelector("#feedback-status")?.textContent?.includes("Could not send")||document.querySelector("#feedback-status")?.textContent?.includes("not configured"),null,{timeout:15000}).catch(()=>{});
+     const feedbackStatus=await page.locator("#feedback-status").textContent();
+     if(!feedbackStatus?.includes("Thanks"))issues.push("feedback form submission failed: "+(feedbackStatus||"no status"));
+     report.api.push({endpoint:"feedback-form",status:feedbackStatus,submitted:!!feedbackStatus?.includes("Thanks")});
+    }else issues.push("homepage feedback form missing");
+   }
    if(errors.length)issues.push(...errors.slice(0,4));
    report.checks.push({profile:profile.name,route,status:response?.status()??null,issues,state:s});if(issues.length)report.failures.push({profile:profile.name,route,issues});
   }catch(e){report.failures.push({profile:profile.name,route,issues:["test exception: "+String(e?.message||e)]});}finally{await page.close();}
