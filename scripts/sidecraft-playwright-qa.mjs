@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { writeFileSync } from "node:fs";
 const base=process.env.SIDECRAFT_BASE_URL||"https://sidecraft.devs.li";
-const routes=["/","/creative-tools","/ai","/image-studio","/creator","/flow","/unmess-ai","/xray","/compare","/blox","/games/","/labs","/tools","/projects","/vault","/useful-links","/about","/privacy","/tools/gst-calculator","/tools/image-compressor","/tools/passport-photo","/tools/pdf-toolkit","/tools/photo-to-excel","/tools/photo-to-pdf","/tools/qr-code-generator","/tools/smart-compare","/tools/upi-qr-poster","/tools/youtube-metadata-helper"];
+const routes=["/","/about","/admin","/ai","/blox","/compare","/creative-tools","/creator","/flow","/games/","/games/blox/","/help/","/image-studio","/labs","/login","/portfolio","/privacy","/profile","/projects","/register","/sidecraft-blox","/tools","/tools/gst-calculator","/tools/image-compressor","/tools/passport-photo","/tools/pdf-toolkit","/tools/photo-to-excel","/tools/photo-to-pdf","/tools/qr-code-generator","/tools/smart-compare","/tools/upi-qr-poster","/tools/youtube-metadata-helper","/unmess-ai","/useful-links","/vault","/xray"];
 const profiles=[{name:"mobile-390-light",width:390,theme:"light"},{name:"mobile-390-dark",width:390,theme:"dark"},{name:"desktop-1440-light",width:1440,theme:"light"},{name:"desktop-1440-dark",width:1440,theme:"dark"}];
 const report={base,startedAt:new Date().toISOString(),profiles,routes,checks:[],failures:[],warnings:[],api:[]};
 const browser=await chromium.launch({headless:true});
@@ -43,7 +43,7 @@ try{
    }
    if(s.theme){const before=await page.locator("html").getAttribute("data-theme");await page.locator("#sc-theme-toggle").first().click({timeout:6000});if(before===await page.locator("html").getAttribute("data-theme"))issues.push("theme toggle did not change state");}
    
-   if(route==="/"&&profile.name==="desktop-1440-light"){
+   if(route==="/"&&profile.name==="desktop-1440-light"&&process.env.SIDECRAFT_SKIP_FEEDBACK_TEST!=="true"){
     const form=page.locator("#feedback-form");
     if(await form.count()){
      await form.scrollIntoViewIfNeeded();
