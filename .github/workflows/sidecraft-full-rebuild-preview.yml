@@ -29,16 +29,18 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const base="https://sidecraft-full-rebuild.sidecraft.pages.dev";
+          const marker="sidecraft-preview-20261221-racefix-01";
           let ready=false;
-          for(let i=0;i<36;i++){
+          for(let i=0;i<48;i++){
             try{
-              const r=await fetch(base,{redirect:"follow",signal:AbortSignal.timeout(10000)});
-              if(r.ok){ready=true;console.log("Preview returned",r.status);break;}
-              console.log("Preview status",r.status);
+              const r=await fetch(base+"?build-check="+encodeURIComponent(marker),{redirect:"follow",cache:"no-store",signal:AbortSignal.timeout(10000)});
+              const html=await r.text();
+              if(r.ok&&html.includes(marker)){ready=true;console.log("Latest preview marker confirmed",marker);break;}
+              console.log("Waiting for this deployment marker; HTTP",r.status,"marker present:",html.includes(marker));
             }catch(e){console.log("Waiting:",e.message);}
             await new Promise(r=>setTimeout(r,10000));
           }
-          if(!ready)throw new Error("Cloudflare Pages preview was not ready.");
+          if(!ready)throw new Error("Cloudflare Pages latest preview did not publish the expected build marker.");
           NODE
       - name: Check rebuilt JavaScript and configuration
         run: |
