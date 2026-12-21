@@ -598,3 +598,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+
+/* Prevent footer back-to-top links from leaving a bare hash in the URL. */
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll('.footer a[href="#"]').forEach(a=>{if(/BACK TO TOP/i.test(a.textContent)){a.addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});});}});});
