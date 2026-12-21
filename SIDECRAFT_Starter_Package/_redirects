@@ -6,5 +6,5 @@
 /requests /labs#tool-requests 302
 
 # Canonical public entry points for existing tools.
-/compare /tools/smart-compare.html 200
+/compare /compare.html 200
 /blox /games/ 302
