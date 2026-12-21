@@ -29,3 +29,6 @@ body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
 
 
 .sc-auto-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%;margin-top:10px}.sc-auto-filex,.sc-auto-install{min-width:0;max-width:100%;white-space:normal}.sc-auto-install{flex:1 1 180px}
+
+#sc-autopilot{isolation:isolate;pointer-events:auto}
+#sc-autopilot .sc-auto-launch{touch-action:manipulation;pointer-events:auto}
