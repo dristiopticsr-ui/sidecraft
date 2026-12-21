@@ -95,3 +95,10 @@ html[data-theme="dark"] .sc-liquid-drawer .nav-group>a .nav-icon{background:rgba
 .sc-liquid-drawer .nav-group>a{overflow-wrap:anywhere}
 body.sc-drawer-open,body.sc-menu-open{overflow:hidden!important;overscroll-behavior:none}
 @media(max-width:600px){.sc-liquid-drawer{left:12px;right:12px;top:12px;bottom:12px;width:auto;max-height:none;padding-bottom:max(22px,env(safe-area-inset-bottom))}}
+
+
+/* A closed drawer must not expose its descendants to hit-testing. */
+.sc-liquid-drawer:not(.is-open),
+.sc-liquid-drawer:not(.is-open) .nav,
+.sc-liquid-drawer:not(.is-open) .nav *{visibility:hidden!important;pointer-events:none!important}
+.sc-liquid-drawer.is-open,.sc-liquid-drawer.is-open .nav,.sc-liquid-drawer.is-open .nav *{visibility:visible!important}
