@@ -40,8 +40,18 @@ jobs:
           }
           if(!ready)throw new Error("Cloudflare Pages preview was not ready.");
           NODE
-      - name: Install Playwright
-        run: npm install --no-save --package-lock=false playwright@1.52.0
+      - name: Check rebuilt JavaScript and configuration
+        run: |
+          node --check SIDECRAFT_Starter_Package/js/rebuild-ui.js
+          node --check SIDECRAFT_Starter_Package/js/autopilot.js
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/_middleware.js
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/\[\[path\]\].js
+          node -e "JSON.parse(require('node:fs').readFileSync('SIDECRAFT_Starter_Package/manifest.json','utf8')); JSON.parse(require('node:fs').readFileSync('SIDECRAFT_Starter_Package/_routes.json','utf8')); console.log('Manifest and route configuration valid')"
+      - name: Install Playwright and CSS parser
+        run: npm install --no-save --package-lock=false playwright@1.52.0 postcss@8
+      - name: Parse rebuilt CSS
+        run: node -e "require('postcss').parse(require('node:fs').readFileSync('SIDECRAFT_Starter_Package/css/rebuild.css','utf8')); console.log('Rebuild CSS parsed successfully')"
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run full route and theme checks
