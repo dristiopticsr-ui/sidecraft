@@ -169,3 +169,12 @@ html[data-theme="dark"] .command-close,html[data-theme="dark"] .command-item>.co
 .command-item{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
 .command-item>.command-action{position:relative;z-index:1;min-width:52px;white-space:nowrap}
 @media(max-width:480px){.command-head{min-height:58px;padding:12px 62px 7px 14px!important}.command-head>.command-close{top:8px!important;right:8px!important}}
+
+
+/* Dark mode must override both the default and JS-applied active row fill. */
+html[data-theme="dark"] .command-item:hover,
+html[data-theme="dark"] .command-item:focus,
+html[data-theme="dark"] .command-item[aria-selected="true"],
+html[data-theme="dark"] .command-item[data-active="true"]{background:#35412f!important;color:#f5f7f1!important}
+html[data-theme="dark"] .command-item[style*="background"]{background:#35412f!important;color:#f5f7f1!important}
+html[data-theme="dark"] .command-item small{color:#c1cbb8!important}
