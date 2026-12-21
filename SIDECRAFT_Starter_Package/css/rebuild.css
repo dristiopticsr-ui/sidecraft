@@ -491,3 +491,12 @@ html[data-theme="dark"] .command-item:hover,html[data-theme="dark"] .command-ite
 html[data-theme="dark"] .command-item small{color:#C3CCBA!important}
 html[data-theme="dark"] .command-hint{background:var(--sc-surface-2)!important;color:var(--sc-muted)!important}
 @media(max-width:560px){.command-overlay{padding:10px!important}.command-dialog{max-height:calc(100dvh - 20px)!important}.command-item{min-height:46px!important}}
+
+/* Rebuild QA corrections: keep Labs content inside its layout and command close target clickable. */
+.labs-main{width:min(1120px,calc(100% - 52px))!important;margin-inline:auto!important;overflow-x:clip!important}
+.labs-main :is(.labs-hero,.labs-intro,.lab-feature,.drop-workspace,.ai-lab-card,.whatif-grid,.request-form,.request-fields,.drop-file-pick,.drop-status-line,.ai-result){min-width:0!important;max-width:100%!important}
+.labs-main :is(input,textarea,select,button,pre,code){max-width:100%;overflow-wrap:anywhere}
+.command-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;pointer-events:auto!important;padding-right:18px!important}
+.command-head>.command-close{position:relative!important;inset:auto!important;z-index:20!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin-left:auto!important;pointer-events:auto!important}
+.command-dialog{pointer-events:auto!important}
+.command-dialog>*{pointer-events:auto!important}

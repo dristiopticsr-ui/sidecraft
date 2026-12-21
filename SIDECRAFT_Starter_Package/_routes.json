@@ -1,6 +1,8 @@
 {
   "version": 1,
   "include": [
+    "/games/blox/*",
+    "/api/*",
     "/api/admin-ai",
     "/api/ai-chat",
     "/api/autopilot",
