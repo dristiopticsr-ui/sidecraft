@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+
+
 <title>Photo to Excel — OCR Spreadsheet Converter | SIDECRAFT</title>
 <meta name="description" content="Convert table photos and screenshots into editable Excel spreadsheets with browser-based OCR. Files stay on your device with SIDECRAFT Photo to Excel.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://sidecraft.devs.li/tools/photo-to-excel">
 <meta property="og:title" content="Photo to Excel | SIDECRAFT"><meta property="og:description" content="Turn table photos into editable Excel spreadsheets using local OCR."><meta property="og:url" content="https://sidecraft.devs.li/tools/photo-to-excel"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Photo to Excel | SIDECRAFT"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Photo to Excel | SIDECRAFT"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css">
 <style>
 .p2e{max-width:1040px;margin:auto;padding:54px 24px 90px}.p2e-hero{max-width:760px;margin-bottom:30px}.p2e-hero h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.065em;line-height:1.02;margin:14px 0}.p2e-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#78856d}.p2e-hero p{color:var(--sc-muted,#74796f);font-size:13px;line-height:1.8}.p2e-panel{padding:clamp(18px,4vw,30px);background:var(--sc-paper,#fff);border:1px solid var(--sc-line,#e5e7df);border-radius:14px}.p2e-drop{display:grid;place-items:center;min-height:180px;padding:24px;border:1px dashed #aeb9a5;border-radius:11px;background:var(--sc-soft,#f6f7f3);text-align:center}.p2e-drop strong{font-size:14px}.p2e-drop p{font-size:11px;color:var(--sc-muted,#777);margin:7px 0 13px}.p2e-drop input{max-width:100%;font-size:12px}.p2e-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;margin:16px auto 0;border-radius:8px}.p2e-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.p2e-btn{min-height:43px;padding:11px 16px;border:1px solid #dce1d6;border-radius:8px;background:transparent;color:var(--sc-ink,#252820);font:700 11px Manrope,sans-serif;cursor:pointer}.p2e-btn.primary{background:#252820;color:white;border-color:#252820}.p2e-btn:disabled{opacity:.5;cursor:not-allowed}.p2e-status{min-height:22px;font-size:12px;color:var(--sc-muted,#777)}.p2e-progress{width:100%;height:5px;border-radius:8px;background:#e9ece5;overflow:hidden}.p2e-progress span{display:block;width:0;height:100%;background:#78856d;transition:width .2s}.p2e-editor{width:100%;min-height:210px;padding:13px;border:1px solid var(--sc-line,#ddd);border-radius:8px;background:var(--sc-soft,#fafbf8);font:12px/1.7 ui-monospace,monospace;resize:vertical;color:var(--sc-ink,#252820)}.p2e-hint{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}.p2e-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.p2e-step{padding:16px;border:1px solid var(--sc-line,#e5e7df);border-radius:10px}.p2e-step b{font:10px 'DM Mono',monospace;color:#78856d}.p2e-step p{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}@media(max-width:650px){.p2e{padding:30px 16px 60px}.p2e-steps{grid-template-columns:1fr}.p2e-panel{padding:16px}}
@@ -20,9 +24,9 @@
   <div class="nav-group">
     <span class="nav-group-label">WORKSPACE</span>
     <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home</a>
-    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
+    <a href="/projects" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
     <a href="/games/" data-nav="blox"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></span>Games</a>
-    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
+    <a href="/vault" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
   </div>
   <div class="nav-group">
     <span class="nav-group-label">CREATE</span>
@@ -37,7 +41,7 @@
     <a href="/creative-tools" data-nav="library"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>Tools Library</a>
     <a href="/creative-tools" data-nav="search"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>Search Tools</a>
     
-    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
+    <a href="/useful-links" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
     
   </div>
 </nav>
@@ -59,7 +63,7 @@
 <p class="p2e-hint">Privacy: image processing and spreadsheet creation happen locally in this browser tab. External OCR/CDN libraries are loaded to run the tool, but your selected image is not sent to a SIDECRAFT server.</p>
 </section>
 <section class="p2e-steps"><article class="p2e-step"><b>01 / UPLOAD</b><p>Choose a clear image of a printed or digital table.</p></article><article class="p2e-step"><b>02 / CHECK</b><p>Run OCR and correct any misread values before exporting.</p></article><article class="p2e-step"><b>03 / EXPORT</b><p>Download an Excel workbook or CSV file to your device.</p></article></section>
-</main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/login.html">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy.html">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
+</main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/login">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js?v=20261220-1" defer></script>
 <script>
 (()=>{const file=document.getElementById("photoFile"),preview=document.getElementById("photoPreview"),run=document.getElementById("runOcr"),clear=document.getElementById("clearAll"),text=document.getElementById("tableText"),status=document.getElementById("status"),bar=document.getElementById("progressBar"),xlsx=document.getElementById("downloadXlsx"),csv=document.getElementById("downloadCsv"),drop=document.getElementById("dropArea");let selected=null,objectUrl="";
