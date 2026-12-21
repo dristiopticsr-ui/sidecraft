@@ -96,6 +96,7 @@ async function openProviderStream(provider,messages,env,maxTokens,temperature,si
   const aborted=new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(Object.assign(new Error("Workers AI timeout"),{name:"AbortError"})),{once:true}));
   const result=await Promise.race([env.AI.run(CF_MODEL,{messages,max_tokens:maxTokens,temperature,stream:true},{rejectIfBusy:true}),aborted]);
   if(result instanceof Response){if(!result.ok||!result.body)throw new Error("Workers AI stream unavailable");return {body:result.body,provider,model:CF_MODEL};}
+  if(result&&typeof result.getReader==="function")return {body:result,provider,model:CF_MODEL};
   const body=result?.body||result?.stream;
   if(body&&typeof body.getReader==="function")return {body,provider,model:CF_MODEL};
   const text=result?.response||result?.result?.response||result?.output||"";
