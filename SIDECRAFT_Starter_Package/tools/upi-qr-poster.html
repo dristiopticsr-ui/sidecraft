@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+
 <title>UPI QR Poster Maker — Print-ready QR | SIDECRAFT</title><meta name="description" content="Create a clean UPI payment QR poster with optional name, UPI ID and amount. QR is generated locally in your browser.">
 <link rel="canonical" href="https://sidecraft.devs.li/tools/upi-qr-poster"><meta name="robots" content="index,follow">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css"><link rel="stylesheet" href="/css/command-bar.css">
@@ -15,7 +19,7 @@
 <div class="two"><label>QR foreground<select id="fg"><option value="#1a1a1a">Charcoal</option><option value="#243c2d">Deep green</option><option value="#17324d">Navy</option></select></label><label>Poster accent<select id="accent"><option value="#78856d">Sage</option><option value="#b28b52">Champagne</option><option value="#17324d">Navy</option></select></label></div>
 <div class="actions"><button class="btn primary" id="generate">Generate QR poster</button><button class="btn" id="reset">Reset</button></div><p class="note">The QR is generated in this browser. Verify the UPI ID and scan-test the final QR with your own payment app before displaying it. Never share your UPI PIN or OTP.</p></div></section>
 <section class="panel"><h2>Live poster preview</h2><div class="preview"><div class="poster" id="poster"><div class="brandline">SIDECRAFT / UPI</div><h3 id="pHeading">SCAN TO PAY</h3><div class="sub" id="pPayee">Your business name</div><div class="qrbox" id="qrbox"><span style="font:11px Arial;color:#777">Enter a UPI ID to create QR</span></div><div class="pay" id="pAmount"></div><div class="upi" id="pUpi"></div><div class="foot" id="pNote">THANK YOU</div></div></div><div class="actions"><button class="btn primary" id="download" disabled>Download PNG</button><button class="btn" id="print" disabled>Print poster</button></div><div class="note" id="status" aria-live="polite"></div></section></div></main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/privacy.html">PRIVACY</a><a href="https://help.devs.li/">HELP</a></footer></div>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/privacy">PRIVACY</a><a href="https://help.devs.li/">HELP</a></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js?v=20261220-2" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);let valid=false;function payload(){const id=$('upi').value.trim(),name=$('payee').value.trim(),amount=$('amount').value.trim(),note=$('note').value.trim();if(!/^[\w.\-]{2,256}@[\w.-]{2,64}$/.test(id))throw Error('Enter a valid UPI ID (example: name@bank).');if(amount&&(Number(amount)<=0||Number(amount)>1000000))throw Error('Amount must be between ₹1 and ₹10,00,000.');const p=new URLSearchParams({pa:id,pn:name||'Payee',cu:'INR'});if(amount)p.set('am',Number(amount).toFixed(2));if(note)p.set('tn',note);return 'upi://pay?'+p.toString()}
