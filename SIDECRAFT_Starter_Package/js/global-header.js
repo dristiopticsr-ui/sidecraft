@@ -29,7 +29,8 @@
     const addGroupLink = (group,label,href,key) => {
       if (nav.querySelector('a[data-nav="'+key+'"]')) return;
       nav.querySelector(".nav-group-label")?.closest(".nav-group");
-      let target = [...nav.querySelectorAll(".nav-group")].find(g => /EXPLORE|CREATE|WORKSPACE/i.test(g.querySelector(".nav-group-label")?.textContent||""));
+      const groupName = ["flow","unmess-ai"].includes(key) ? "CREATE" : ["projects","vault"].includes(key) ? "WORKSPACE" : "EXPLORE";
+      let target = [...nav.querySelectorAll(".nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent||"").trim().toUpperCase() === groupName);
       if (!target) { target=document.createElement("div");target.className="nav-group";nav.append(target); }
       const a=makeLink(label,href,key);target.append(a);
     };
@@ -101,9 +102,15 @@
     sync();
     new MutationObserver(sync).observe(header,{childList:true,subtree:true});
     new MutationObserver(sync).observe(nav,{childList:true,subtree:true});
-    document.querySelectorAll("body *").forEach(el=>{
-      if(el.children.length===0&&el.textContent.trim()==="EWC"&&!["SCRIPT","STYLE"].includes(el.tagName))el.remove();
-    });
+    const removeEwc = root => {
+      root.querySelectorAll?.("body *").forEach(el=>{
+        if(el.children.length===0&&el.textContent.trim()==="EWC"&&!["SCRIPT","STYLE"].includes(el.tagName))el.remove();
+      });
+    };
+    removeEwc(document);
+    new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+      if(node instanceof Element)removeEwc(node);
+    }))).observe(document.body,{childList:true,subtree:true});
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
 })();
