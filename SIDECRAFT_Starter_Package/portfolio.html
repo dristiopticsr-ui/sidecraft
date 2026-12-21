@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+
 <meta name="description" content="View a personal portfolio of digital projects, web experiments and learning interests. This page is not part of the public SIDECRAFT tools directory.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://sidecraft.devs.li/portfolio">
@@ -9,11 +13,11 @@
 <meta property="og:url" content="https://sidecraft.devs.li/portfolio">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SIDECRAFT">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Personal Portfolio | Digital Projects &amp; Learning Journey">
 <meta name="twitter:description" content="View a personal portfolio of digital projects, web experiments and learning interests. This page is not part of the public SIDECRAFT tools directory.">
 <title>Personal Portfolio | Digital Projects & Learning Journey</title>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
 <meta name="theme-color" content="#f7f7f4">
 
 
@@ -33,8 +37,8 @@
   <div class="nav-group">
     <span class="nav-group-label">WORKSPACE</span>
     <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home</a>
-    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
-    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
+    <a href="/projects" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
+    <a href="/vault" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
   </div>
   <div class="nav-group">
     <span class="nav-group-label">CREATE</span>
@@ -49,7 +53,7 @@
     <a href="/creative-tools" data-nav="library"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>Tools Library</a>
     <a href="/creative-tools" data-nav="search"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>Search Tools</a>
     
-    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
+    <a href="/useful-links" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
     
   </div>
 </nav>
@@ -60,7 +64,7 @@
 <div class="portfolio-hero">
 <div><h1 class="page-title">Hello, I'm<br><em>Paras.</em></h1>
 <p class="lead narrow">An independent learner and aspiring digital creator, interested in building useful things with technology.</p>
-<div class="actions"><a class="btn dark" href="/projects.html">Explore my work <span>↗</span></a><a class="quiet-link" href="/#contact">Say hello ↓</a></div></div>
+<div class="actions"><a class="btn dark" href="/projects">Explore my work <span>↗</span></a><a class="quiet-link" href="/#contact">Say hello ↓</a></div></div>
 <div class="portfolio-monogram" aria-label="Paras monogram"><span>P</span><small>IDEAS → EXPERIMENTS → BUILDS</small><i>PD / 2026</i></div>
 </div>
 <section class="portfolio-section">
@@ -77,8 +81,8 @@
 <section class="portfolio-section">
 <div class="section-tag">03 / SELECTED WORK</div><div class="portfolio-work">
 <a class="work-row" href="/"><span>01</span><div><h3>SIDECRAFT</h3><p>An independent digital space for useful tools, experiments and ideas.</p></div><b>↗</b></a>
-<a class="work-row" href="/tools.html"><span>02</span><div><h3>Browser Toolkit</h3><p>A growing collection of simple utilities for everyday digital tasks.</p></div><b>↗</b></a>
-<a class="work-row" href="/ai.html"><span>03</span><div><h3>Filex Assistant</h3><p>An AI experiment for brainstorming, explanations and creative problem-solving.</p></div><b>↗</b></a>
+<a class="work-row" href="/tools"><span>02</span><div><h3>Browser Toolkit</h3><p>A growing collection of simple utilities for everyday digital tasks.</p></div><b>↗</b></a>
+<a class="work-row" href="/ai"><span>03</span><div><h3>Filex Assistant</h3><p>An AI experiment for brainstorming, explanations and creative problem-solving.</p></div><b>↗</b></a>
 </div></section>
 <section class="portfolio-section">
 <div class="section-tag">04 / INTERESTS & DIRECTION</div><div class="split"><h2>Always learning.<br><em>Always making.</em></h2><div class="copy"><p>I'm especially interested in AI, web development, computers, app ideas and the small details that make a digital product genuinely useful.</p><p>My goal is to strengthen my development skills, build and launch useful projects, and keep a public record of what I create and learn along the way.</p></div></div>
