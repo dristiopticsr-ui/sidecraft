@@ -133,14 +133,14 @@ try {
             await menu.click({timeout:5000});
             await page.waitForTimeout(180);
             const opened=await page.evaluate(()=>({
-              navOpen:Boolean(document.querySelector(".header .nav.open")),
+              navOpen:Boolean(document.querySelector(".sc-liquid-drawer.is-open")),
               locked:document.body.classList.contains("sc-menu-open")
             }));
             if (!opened.navOpen || !opened.locked) issues.push("mobile drawer did not open/body lock missing");
             await page.keyboard.press("Escape");
             await page.waitForTimeout(120);
             const closed=await page.evaluate(()=>({
-              navOpen:Boolean(document.querySelector(".header .nav.open")),
+              navOpen:Boolean(document.querySelector(".sc-liquid-drawer.is-open")),
               locked:document.body.classList.contains("sc-menu-open")
             }));
             if (closed.navOpen || closed.locked) issues.push("mobile drawer did not close on Escape");
