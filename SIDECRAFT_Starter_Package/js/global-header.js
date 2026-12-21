@@ -67,15 +67,15 @@
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
     addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
-    addGroupLink(nav,"SideDrop","/labs.html#sidedrop","sidedrop");
-    addGroupLink(nav,"Roast / Hype","/labs.html#roast-hype","roast-hype");
-    addGroupLink(nav,"What If","/labs.html#what-if","what-if");
-    addGroupLink(nav,"Tool Requests","/labs.html#tool-requests","tool-requests");
+    addGroupLink(nav,"SideDrop","/labs#sidedrop","sidedrop");
+    addGroupLink(nav,"Roast / Hype","/labs#roast-hype","roast-hype");
+    addGroupLink(nav,"What If","/labs#what-if","what-if");
+    addGroupLink(nav,"Tool Requests","/labs#tool-requests","tool-requests");
     addGroupLink(nav,"Blox Arcade","/games/","blox");
     addGroupLink(nav,"Projects","/projects","projects");
     addGroupLink(nav,"Project Vault","/vault","vault");
-    addGroupLink(nav,"Useful Links","/useful-links.html","useful-links");
-    addGroupLink(nav,"All Tools","/tools.html","all-tools");
+    addGroupLink(nav,"Useful Links","/useful-links","useful-links");
+    addGroupLink(nav,"All Tools","/tools","all-tools");
 
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
