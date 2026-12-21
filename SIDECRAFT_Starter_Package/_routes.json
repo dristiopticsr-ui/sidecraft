@@ -1,7 +1,35 @@
 {
   "version": 1,
   "include": [
-    "/*"
+    "/api/*",
+    "/",
+    "/about",
+    "/admin",
+    "/ai",
+    "/blox",
+    "/compare",
+    "/creative-tools",
+    "/creator",
+    "/flow",
+    "/games/",
+    "/games/*",
+    "/help",
+    "/help/*",
+    "/image-studio",
+    "/labs",
+    "/login",
+    "/portfolio",
+    "/privacy",
+    "/profile",
+    "/projects",
+    "/register",
+    "/sidecraft-blox",
+    "/tools",
+    "/tools/*",
+    "/unmess-ai",
+    "/useful-links",
+    "/vault",
+    "/xray"
   ],
   "exclude": []
 }
