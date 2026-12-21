@@ -47,7 +47,7 @@ function open(){
  drawer?.classList.remove("is-open");backdrop?.classList.remove("is-open");
  drawer?.setAttribute("aria-hidden","true");
  document.body.classList.remove("sc-menu-open","sc-drawer-open");
- if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.textContent="☰";}
+ if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';}
  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
  search.value="";render();setTimeout(()=>search.focus(),0);
 }
