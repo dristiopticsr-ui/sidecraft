@@ -25,6 +25,7 @@ function renderResults(){const host=$("flow-result-cards");host.replaceChildren(
 $("flow-run-button").addEventListener("click",async()=>{
 const userInput=$("flow-input").value.trim();if(userInput.length<3){$("flow-status").textContent="Add a little context before running this flow.";return;}
 const btn=$("flow-run-button");btn.disabled=true;btn.innerHTML='<span class="workspace-spinner"></span> Running…';$("flow-status").textContent="Preparing your workflow…";$("flow-results").hidden=true;results=[];
+const skeleton=$("flow-loading-skeleton");if(skeleton)skeleton.hidden=false;
 const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),105000);
 try{
 let token="";if(sb){const {data}=await sb.auth.getSession();token=data.session?.access_token||"";}
@@ -34,6 +35,7 @@ if((res.headers.get("content-type")||"").includes("text/event-stream")){
 let complete=false;
 await readFlowEvents(res,(event,payload)=>{
 if(event==="status")$("flow-status").textContent=payload.message||"Your workflow is running…";
+else if(event==="progress")$("flow-status").textContent=payload.provider?("Generating workflow results with "+payload.provider+(payload.characters?" · "+payload.characters.toLocaleString()+" characters":"")+"…"):(payload.message||"Generating workflow results…");
 else if(event==="result"){results.push(payload);renderResults();}
 else if(event==="done")complete=true;
 else if(event==="error")throw new Error(payload.error||"Workflow failed. Please retry.");
@@ -46,7 +48,7 @@ $("flow-status").textContent="Workflow complete. Review the results before using
 }catch(e){
 $("flow-status").textContent=e.name==="AbortError"?"This run took too long. Please retry.":(e.message||"Workflow failed. Please retry.");
 const retry=el("button","workspace-secondary","Retry");retry.type="button";retry.addEventListener("click",()=>btn.click());$("flow-status").append(" ",retry);
-}finally{clearTimeout(timer);btn.disabled=false;btn.textContent="Run Flow";}
+}finally{clearTimeout(timer);if(skeleton)skeleton.hidden=true;btn.disabled=false;btn.textContent="Run Flow";}
 });
 $("flow-copy-all").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(fullMarkdown());$("flow-status").textContent="Full kit copied.";showToast("Full kit copied.");}catch{$("flow-status").textContent="Clipboard unavailable.";}});
 $("flow-download").addEventListener("click",()=>{const blob=new Blob([fullMarkdown()],{type:"text/markdown;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(selected.slug||"flow")+".md";a.click();URL.revokeObjectURL(url);});

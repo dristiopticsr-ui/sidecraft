@@ -1,6 +1,6 @@
 const ENDPOINTS = {
-  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:["llama-3.3-70b-versatile"] },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free", fallbackModels:["openrouter/free"] }
+  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:[] },
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"openrouter/free", fallbackModels:[] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -126,9 +126,14 @@ async function openProviderStream(provider,messages,env,maxTokens,temperature,si
  }
  throw lastError||new Error(provider+" stream unavailable");
 }
-async function consumeProviderStream(body,provider,onText){
+async function consumeProviderStream(body,provider,onText,signal){
  if(!body||typeof body.getReader!=="function")throw new Error("Provider returned an unreadable stream");
- const reader=body.getReader(),decoder=new TextDecoder();let buffer="",emitted=0;
+ const reader=body.getReader(),decoder=new TextDecoder();let buffer="",emitted=0,abortHandler=null;
+ const aborted=new Promise((_,reject)=>{
+  abortHandler=()=>reject(Object.assign(new Error("Provider stream timed out"),{name:"AbortError"}));
+  if(signal?.aborted)abortHandler();
+  else signal?.addEventListener("abort",abortHandler,{once:true});
+ });
  const processLine=line=>{
   line=line.trim();if(!line||line.startsWith(":")||line.startsWith("event:")||line.startsWith("id:"))return;
   if(line.startsWith("data:"))line=line.slice(5).trim();if(!line||line==="[DONE]")return;
@@ -137,13 +142,22 @@ async function consumeProviderStream(body,provider,onText){
   if(typeof text==="string"&&text.length){emitted+=text.length;onText(text);}
  };
  try{
-  while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});let pos;
+  while(true){
+   const part=await Promise.race([reader.read(),aborted]);
+   if(part.done)break;
+   buffer+=decoder.decode(part.value,{stream:true});
+   let pos;
    while((pos=buffer.indexOf("\n"))>=0){processLine(buffer.slice(0,pos));buffer=buffer.slice(pos+1);}
   }
   buffer+=decoder.decode();if(buffer.trim())processLine(buffer);
- }finally{try{reader.releaseLock();}catch(_){}}
+ }finally{
+  if(signal&&abortHandler)signal.removeEventListener("abort",abortHandler);
+  if(signal?.aborted){try{await reader.cancel();}catch(_){}}
+  try{reader.releaseLock();}catch(_){}
+ }
  if(!emitted)throw new Error("Provider returned an empty stream");
 }
+
 export function createRoutedChatStream(messages,env,options={}){
  const encoder=new TextEncoder(),order=providerOrder(options.task||"chat",options.preferred||"auto");
  const deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
@@ -163,7 +177,7 @@ export function createRoutedChatStream(messages,env,options={}){
       const opened=await openProviderStream(provider,messages,env,options.maxTokens||3072,options.temperature??0.7,activeController.signal);
       send(controller,"meta",{provider:providerName(provider),model:opened.model});
       if(opened.text){emitted=opened.text.length;send(controller,"delta",{text:opened.text});}
-      else await consumeProviderStream(opened.body,provider,chunk=>{emitted+=chunk.length;send(controller,"delta",{text:chunk});});
+      else await consumeProviderStream(opened.body,provider,chunk=>{emitted+=chunk.length;send(controller,"delta",{text:chunk});},activeController.signal);
       send(controller,"done",{provider:providerName(provider),model:opened.model,fallback:failures.length>0,attempts:failures});
       if(!canceled)controller.close();return;
      }catch(error){

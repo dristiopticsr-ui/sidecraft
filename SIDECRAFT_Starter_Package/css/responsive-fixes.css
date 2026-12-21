@@ -29,6 +29,17 @@ main.page-main,main.workspace,main.image-studio,.flow-runner,.flow-gallery,.flow
 @keyframes sc-output-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .bubble.assistant,.flow-step,.image-result,.filex-artifact{animation:sc-output-arrive 260ms cubic-bezier(.2,.8,.2,1) both}
 
+/* Flow Studio loading skeleton: reserve space while the model generates results. */
+.flow-loading-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.flow-skeleton-card{display:grid;gap:11px;min-width:0;min-height:128px;padding:18px;border:1px solid #e5e2dc;border-radius:13px;background:#fff}
+.flow-skeleton-heading,.flow-skeleton-line{display:block;height:11px;border-radius:8px;background:linear-gradient(90deg,#efeee9 20%,#f8f7f3 42%,#efeee9 64%);background-size:220% 100%;animation:sc-skeleton-shimmer 1.35s linear infinite}
+.flow-skeleton-heading{width:42%;height:14px}
+.flow-skeleton-line{width:100%}
+.flow-skeleton-line.short{width:68%}
+@keyframes sc-skeleton-shimmer{to{background-position:-220% 0}}
+@media(max-width:560px){.flow-loading-skeleton{grid-template-columns:minmax(0,1fr)}.flow-skeleton-card{min-height:94px}}
+@media(prefers-reduced-motion:reduce){.flow-skeleton-heading,.flow-skeleton-line{animation:none;background:#efeee9}}
+
 /* Flow Studio actions remain equal-size and stable on narrow phones. */
 .flow-run-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin-top:12px}
 .flow-run-actions>button{width:100%;min-width:0;min-height:48px;height:48px;justify-content:center;white-space:nowrap}
