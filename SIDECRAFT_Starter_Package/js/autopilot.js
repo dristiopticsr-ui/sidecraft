@@ -1,7 +1,7 @@
 (() => {
 function init(){
  if(document.getElementById("sc-autopilot"))return;
- const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261221-1";document.head.append(css);
+ const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261221-2";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
  <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true">✳</span></button>
  <section class="sc-auto-panel" aria-label="SIDECRAFT Autopilot" hidden>
