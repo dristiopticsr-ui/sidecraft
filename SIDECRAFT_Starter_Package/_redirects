@@ -7,4 +7,5 @@
 
 # Canonical public entry points for existing tools.
 /compare /compare.html 200
+/labs.html /labs 301
 /blox /games/ 302
