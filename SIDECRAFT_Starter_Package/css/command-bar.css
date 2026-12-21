@@ -135,3 +135,10 @@ body.command-open{overflow:hidden}
   .header .sc-account-avatar{width:28px;height:28px;flex:0 0 28px}
   .header .sc-account-guest{font-size:17px;line-height:1}
 }
+
+.command-close{position:relative;z-index:50;pointer-events:auto;cursor:pointer;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+html[data-theme="dark"] .command-dialog,html[data-theme="dark"] .command-hint{background:rgba(20,24,18,.94)!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.16)!important}
+html[data-theme="dark"] .command-head h2,html[data-theme="dark"] .command-item,html[data-theme="dark"] .command-search{color:#f4f5f0!important}
+html[data-theme="dark"] .command-search{background:rgba(10,14,10,.7)!important;border-color:rgba(255,255,255,.2)!important}
+html[data-theme="dark"] .command-close{background:#252c23!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.2)!important}
+html[data-theme="dark"] .command-item:hover,html[data-theme="dark"] .command-item:focus{background:#30392d!important}

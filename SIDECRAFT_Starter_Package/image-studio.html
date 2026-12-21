@@ -48,11 +48,11 @@
 <a class="nav-cta" href="/#contact">Start a project</a>
 </header>
 <main class="image-studio"><section class="studio-intro"><p class="eyebrow"><i></i> SIDECRAFT / CREATIVE AI</p><h1>Imagine it.<br><em>Make it visual.</em></h1><p>Describe what you want to see. SIDECRAFT will create an original image using Cloudflare Workers AI.</p></section>
-<section class="image-panel"><div class="panel-top"><span>IMAGE GENERATOR</span><span>FLUX.1 SCHNELL</span></div><label for="imagePrompt">Describe your image</label><textarea id="imagePrompt" maxlength="1200" placeholder="Example: A premium product photograph of a transparent glass perfume bottle on a warm stone surface, soft morning window light, elegant editorial composition, realistic details..."></textarea><div class="image-prompt-tools"><button id="enhanceImagePrompt" type="button">✦ Enhance prompt</button><span class="image-char-count" id="imagePromptCount">0 / 1,200</span></div><div class="image-mode-row"><div class="image-mode-card image-format-card"><label for="imageRatio">Image format</label><select id="imageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option></select><p class="image-mode-hint">Choose the composition for your image.</p></div></div><div class="image-actions"><button id="generateImage" type="button">Generate image ↗</button><button class="secondary" id="clearImage" type="button">Clear</button></div><p class="image-status" id="imageStatus" role="status" aria-live="polite">Write a clear prompt and generate your first image.</p><div class="image-result" id="imageResult"><img id="generatedImage" alt="AI-generated image"><p class="image-meta" id="imageMeta"></p><div class="image-actions"><a id="downloadImage" class="secondary" download="sidecraft-ai-image.jpg">Download image ↓</a></div></div><p class="image-note">Images are generated through SIDECRAFT's image service. Avoid including private or sensitive information in your prompts.</p></section></main>
+<section class="image-panel"><div class="panel-top"><span>IMAGE GENERATOR</span><span>FLUX.1 SCHNELL</span></div><label for="imagePrompt">Describe your image</label><textarea id="imagePrompt" maxlength="1200" placeholder="Example: A premium product photograph of a transparent glass perfume bottle on a warm stone surface, soft morning window light, elegant editorial composition, realistic details..."></textarea><div class="image-prompt-tools"><button id="enhanceImagePrompt" type="button">✦ Enhance prompt</button><span class="image-char-count" id="imagePromptCount">0 / 1,200</span></div><div class="image-mode-row"><div class="image-mode-card image-format-card"><label for="imageRatio">Image format</label><select id="imageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option></select><p class="image-mode-hint">Choose the composition for your image.</p></div><div class="image-mode-card"><label for="imageMode">Generation quality</label><select id="imageMode"><option value="fast">Fast · FLUX.1 Schnell</option><option value="pro">Pro realistic · DSLR</option></select><p class="image-mode-hint">Pro enhances your prompt and uses the strongest available FLUX model.</p></div></div><div class="image-actions"><button id="generateImage" type="button">Generate image ↗</button><button class="secondary" id="clearImage" type="button">Clear</button></div><p class="image-status" id="imageStatus" role="status" aria-live="polite">Write a clear prompt and generate your first image.</p><div class="image-result" id="imageResult"><img id="generatedImage" alt="AI-generated image"><p class="image-meta" id="imageMeta"></p><div class="image-actions"><a id="downloadImage" class="secondary" download="sidecraft-ai-image.jpg">Download image ↓</a></div></div><p class="image-note">Images are generated through SIDECRAFT's image service. Avoid including private or sensitive information in your prompts.</p></section></main>
 <footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/tools.html">TOOLS ↑</a><span>© 2026 SIDECRAFT</span></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js" defer></script><script>
 (() => {
- const promptEl=document.getElementById("imagePrompt"),ratioEl=document.getElementById("imageRatio");
+ const promptEl=document.getElementById("imagePrompt"),ratioEl=document.getElementById("imageRatio"),modeEl=document.getElementById("imageMode");
  const generate=document.getElementById("generateImage"),clear=document.getElementById("clearImage");
  const enhance=document.getElementById("enhanceImagePrompt"),count=document.getElementById("imagePromptCount");
  const status=document.getElementById("imageStatus"),result=document.getElementById("imageResult");
@@ -87,25 +87,26 @@
   const prompt=promptEl.value.trim();
   if(prompt.length<8){status.textContent="Please enter a more detailed image description.";promptEl.focus();return;}
   generate.disabled=true;enhance.disabled=true;
+  generate.setAttribute("aria-busy","true");
   generate.innerHTML='<span class="image-loader"></span>Creating image…';
   status.textContent="Generating with SIDECRAFT Cloudflare Workers AI…";result.style.display="none";
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),70000);
   try{
    const response=await fetch("/api/generate-image",{
     method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({prompt,aspectRatio:ratioEl.value}),signal:controller.signal
+    body:JSON.stringify({prompt,aspectRatio:ratioEl.value,mode:modeEl?.value||"fast"}),signal:controller.signal
    });
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"Image generation failed. Please try again.");
    if(typeof data.image!=="string"||!data.image)throw new Error("The image service returned an empty result.");
    currentUrl=data.image.startsWith("data:")?data.image:"data:"+(data.mimeType||"image/jpeg")+";base64,"+data.image;
-   image.src=currentUrl;meta.textContent="Cloudflare Workers AI · FLUX.1 Schnell · "+ratioEl.value;
+   image.src=currentUrl;meta.textContent="Cloudflare Workers AI · "+(data.model||"FLUX.1 Schnell")+" · "+(data.mode||"fast")+" · "+ratioEl.value;
    download.href=currentUrl;result.style.display="block";
    status.textContent="Your image is ready. Preview it and download it below.";
   }catch(error){
    status.textContent=error.name==="AbortError"?"Image generation took too long. Please retry.":(error.message||"Something went wrong. Please try again.");
   }finally{
-   window.clearTimeout(timer);generate.disabled=false;enhance.disabled=false;generate.textContent="Generate image ↗";
+   window.clearTimeout(timer);generate.disabled=false;enhance.disabled=false;generate.removeAttribute("aria-busy");generate.textContent="Generate image ↗";
   }
  });
 

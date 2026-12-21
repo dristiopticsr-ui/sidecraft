@@ -173,11 +173,22 @@
       const progress = target.closest("[data-progress-btn]");
       if (progress && !progress.hasAttribute("disabled")) {
         progress.classList.add("sc-progress-active");
-        window.setTimeout(() => progress.classList.remove("sc-progress-active"), 1600);
+        window.setTimeout(() => progress.dispatchEvent(new CustomEvent("sc:done", {bubbles:true})), 1600);
       }
       const like = target.closest("[data-like],[data-upvote],.sc-like-btn");
       if (like && !reduced) {
         like.classList.add("sc-like-btn", "sc-like-pop");
+        const rect = like.getBoundingClientRect();
+        for (let i=0;i<6;i++) {
+          const particle=document.createElement("i");
+          particle.style.cssText="position:absolute;width:5px;height:5px;border-radius:50%;background:#8a9a7d;pointer-events:none;z-index:4;left:"+(rect.width/2)+"px;top:"+(rect.height/2)+"px;animation:sc-like-particle 520ms ease-out forwards";
+          particle.style.setProperty("--sc-px",Math.round(Math.cos(i*Math.PI/3)*22)+"px");
+          particle.style.setProperty("--sc-py",Math.round(Math.sin(i*Math.PI/3)*22)+"px");
+          like.append(particle);particle.addEventListener("animationend",()=>particle.remove(),{once:true});
+        }
+        if (!document.getElementById("sc-like-particle-style")) {
+          const style=document.createElement("style");style.id="sc-like-particle-style";style.textContent="@keyframes sc-like-particle{to{opacity:0;transform:translate(var(--sc-px),var(--sc-py)) scale(.2)}}";document.head.append(style);
+        }
         if (navigator.vibrate) navigator.vibrate(8);
         window.setTimeout(() => like.classList.remove("sc-like-pop"), 560);
       }
@@ -229,11 +240,13 @@
       counters.set(parent, order + 1);
       reveal(element, order);
     });
-    const selector = "[data-magnetic],.btn.dark,.hero .btn,.sc-search-trigger,.autopilot-fab,.floating-autopilot,[data-hold-confirm],input[type='range'],.sc-segmented,[role='tablist'],[data-role-switcher],.filex-mode-switch";
+    const selector = "button,a,[role='button'],[data-magnetic],.btn.dark,.hero .btn,.sc-search-trigger,.autopilot-fab,.floating-autopilot,[data-hold-confirm],input[type='range'],.sc-segmented,[role='tablist'],[data-role-switcher],.filex-mode-switch";
     const bindings = [];
     if (rootNode instanceof Element) bindings.push(rootNode);
     if (rootNode.querySelectorAll) bindings.push(...rootNode.querySelectorAll(selector));
     bindings.forEach((element) => {
+      if (element instanceof HTMLButtonElement && /^(clear|reset|delete|remove)(\b|\s)/i.test(element.textContent.trim())) element.setAttribute("data-hold-confirm", "");
+      if (element instanceof HTMLButtonElement && /^(generate|run|submit|create|enhance)(\b|\s)/i.test(element.textContent.trim())) element.setAttribute("data-progress-btn", "");
       magnetic(element);
       holdConfirm(element);
       rangePill(element);

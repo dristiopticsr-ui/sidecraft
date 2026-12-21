@@ -27,3 +27,5 @@ body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
 .sc-auto-controls{flex-wrap:wrap}
 @media(max-width:600px){#sc-autopilot{right:max(14px,env(safe-area-inset-right));bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}.sc-auto-panel{right:0;width:min(360px,calc(100vw - 28px));padding:15px;max-height:min(68dvh,560px)}.sc-auto-chips{gap:6px}.sc-auto-chips button{font-size:10px}.sc-auto-controls select{min-width:0;max-width:42%}}
 
+
+.sc-auto-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%;margin-top:10px}.sc-auto-filex,.sc-auto-install{min-width:0;max-width:100%;white-space:normal}.sc-auto-install{flex:1 1 180px}

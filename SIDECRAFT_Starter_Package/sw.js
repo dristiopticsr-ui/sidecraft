@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidecraft-shell-v16";
+const CACHE_NAME = "sidecraft-shell-v17";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html",
   "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",
   "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js",
-  "/css/autopilot.css", "/css/xray.css", "/js/autopilot.js?v=20261221-1", "/js/autopilot-runner.js?v=20261221-1"
+  "/css/autopilot.css", "/css/xray.css", "/css/global-header.css?v=20261221-1", "/js/global-header.js?v=20261221-1", "/js/autopilot.js?v=20261221-1", "/js/autopilot-runner.js?v=20261221-1"
 ];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) =>

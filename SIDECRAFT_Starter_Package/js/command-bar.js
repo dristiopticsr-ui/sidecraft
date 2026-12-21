@@ -39,6 +39,7 @@ function close(){
  overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");document.body.classList.remove("command-open");
  if(trigger)trigger.focus();
 }
+overlay.querySelector(".command-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();close();});
 function open(){
  const header=document.querySelector(".header"),nav=header?.querySelector(".nav"),menu=header?.querySelector(".mobile-menu");
  nav?.classList.remove("open");document.body.classList.remove("sc-menu-open");

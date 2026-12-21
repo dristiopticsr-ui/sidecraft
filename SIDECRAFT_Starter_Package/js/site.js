@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (year) year.textContent = new Date().getFullYear();
 
   const menuButton = document.querySelector(".mobile-menu");
-  const nav = document.querySelector(".header .nav");
+  const nav = document.querySelector(".header .nav") || document.querySelector(".sc-liquid-drawer .nav");
   if (menuButton && nav) {
     nav.id = nav.id || "sidecraft-main-nav";
     menuButton.type = "button";
