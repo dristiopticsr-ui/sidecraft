@@ -102,3 +102,6 @@ body.sc-drawer-open,body.sc-menu-open{overflow:hidden!important;overscroll-behav
 .sc-liquid-drawer:not(.is-open) .nav,
 .sc-liquid-drawer:not(.is-open) .nav *{visibility:hidden!important;pointer-events:none!important}
 .sc-liquid-drawer.is-open,.sc-liquid-drawer.is-open .nav,.sc-liquid-drawer.is-open .nav *{visibility:visible!important}
+
+.header .sc-theme-header-control svg{display:block;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc-account-guest svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
