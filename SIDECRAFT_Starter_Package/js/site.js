@@ -3,54 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
-  const menuButton = document.querySelector(".mobile-menu");
-  const nav = document.querySelector(".header .nav") || document.querySelector(".sc-liquid-drawer .nav");
-  if (menuButton && nav) {
-    nav.id = nav.id || "sidecraft-main-nav";
-    menuButton.type = "button";
-    menuButton.setAttribute("aria-controls", nav.id);
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-haspopup", "true");
-
-    let backdrop = document.querySelector(".sc-nav-backdrop");
-    if (!backdrop) {
-      backdrop = document.createElement("button");
-      backdrop.type = "button";
-      backdrop.className = "sc-nav-backdrop";
-      backdrop.setAttribute("aria-label", "Close navigation menu");
-      document.body.appendChild(backdrop);
-    }
-
-    const closeMenu = () => {
-      nav.classList.remove("open");
-      document.body.classList.remove("sc-menu-open");
-      menuButton.setAttribute("aria-expanded", "false");
-      menuButton.setAttribute("aria-label", "Open navigation menu");
-      menuButton.textContent = "☰";
-    };
-    const openMenu = () => {
-      nav.classList.add("open");
-      document.body.classList.add("sc-menu-open");
-      menuButton.setAttribute("aria-expanded", "true");
-      menuButton.setAttribute("aria-label", "Close navigation menu");
-      menuButton.textContent = "×";
-    };
-    menuButton.setAttribute("aria-label", "Open navigation menu");
-    menuButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      nav.classList.contains("open") ? closeMenu() : openMenu();
-    });
-    backdrop.addEventListener("click", closeMenu);
-    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMenu();
-    });
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 1024) closeMenu();
-    }, { passive: true });
-  }
-
+  // Navigation drawer lifecycle is owned by global-header.js. Avoid duplicate menu handlers and stale scroll locks.
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   if (nav) {
     nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
