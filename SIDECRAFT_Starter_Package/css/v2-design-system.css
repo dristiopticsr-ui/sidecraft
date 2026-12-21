@@ -592,3 +592,30 @@ html[data-theme="dark"] .v2-hero-sheet{background:#20231F;border-color:#4A5147;b
 @keyframes scV2Enter{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.v2-hero-art{max-width:600px}.v2-hero-sheet{transform:none}}
 @media(max-width:640px){.v2-hero-art{padding:22px;height:235px}.v2-hero-sheet{width:min(100%,330px);padding:19px 20px}.v2-hero-sheet>strong{margin:17px 0;font-size:32px}.v2-sheet-list{gap:7px;padding-top:12px}}
+
+
+/* Command palette and persistent floating assistant share the V2 surfaces. */
+.command-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:start center;padding:12vh 16px 24px;background:rgba(16,18,15,.42);backdrop-filter:none}
+.command-overlay[aria-hidden="true"]{display:none}
+.command-dialog{position:relative;width:min(640px,100%);padding:23px;border:1px solid var(--sc-line);border-radius:5px;background:var(--sc-paper);color:var(--sc-ink);box-shadow:0 25px 80px rgba(0,0,0,.18);pointer-events:auto}
+.command-head{padding-right:54px;pointer-events:none}
+.command-eyebrow{font:9px "DM Mono",monospace;letter-spacing:.12em;color:var(--sc-sage)}
+.command-head h2{margin:7px 0 16px;font-size:19px;letter-spacing:-.04em}
+.command-search{width:100%;min-height:48px;padding:13px 14px;border:1px solid var(--sc-line-strong);border-radius:4px;background:var(--sc-bg);color:var(--sc-ink);font:13px Manrope,Arial,sans-serif}
+.command-close{position:absolute;top:15px;right:15px;z-index:5;width:38px;height:38px;border:1px solid var(--sc-line);border-radius:4px;background:transparent;color:var(--sc-ink);font-size:20px;pointer-events:auto;cursor:pointer}
+.command-results{display:grid;gap:4px;max-height:46vh;overflow:auto;margin-top:12px}
+.command-item{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:10px 12px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--sc-ink);text-align:left;cursor:pointer}
+.command-item:hover,.command-item:focus-visible,.command-item[aria-selected="true"],.command-item[data-active="true"]{background:var(--sc-sage-soft)!important;color:var(--sc-ink)!important;border-color:var(--sc-line)!important}
+.command-item small{color:var(--sc-muted)}
+.command-hint{display:flex;gap:15px;flex-wrap:wrap;padding-top:12px;margin-top:12px;border-top:1px solid var(--sc-line);font:8px "DM Mono",monospace;color:var(--sc-faint)}
+html[data-theme="dark"] .command-overlay{background:rgba(0,0,0,.68)}
+html[data-theme="dark"] .command-dialog{background:var(--sc-paper);color:var(--sc-ink);border-color:var(--sc-line)}
+html[data-theme="dark"] .command-search{background:#171A16;color:var(--sc-ink);border-color:var(--sc-line-strong)}
+html[data-theme="dark"] .command-item{color:var(--sc-ink)}
+html[data-theme="dark"] .command-item:hover,html[data-theme="dark"] .command-item:focus-visible,html[data-theme="dark"] .command-item[aria-selected="true"],html[data-theme="dark"] .command-item[data-active="true"]{background:var(--sc-sage-soft)!important;color:var(--sc-ink)!important;border-color:var(--sc-line)!important}
+html[data-theme="dark"] .command-close{background:var(--sc-panel);color:var(--sc-ink);border-color:var(--sc-line)}
+html[data-theme="dark"] .command-head h2{color:var(--sc-ink)}
+.header .mobile-menu.sc-menu-trigger::before{content:none!important}
+.footer{padding-bottom:max(92px,calc(env(safe-area-inset-bottom) + 88px))!important}
+#sc-autopilot{z-index:2147483000!important}
+#sc-autopilot .sc-auto-launch{touch-action:manipulation;pointer-events:auto}
