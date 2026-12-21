@@ -67,15 +67,15 @@
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
     addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
-    addGroupLink(nav,"SideDrop","/labs.html#sidedrop","sidedrop");
-    addGroupLink(nav,"Roast / Hype","/labs.html#roast-hype","roast-hype");
-    addGroupLink(nav,"What If","/labs.html#what-if","what-if");
-    addGroupLink(nav,"Tool Requests","/labs.html#tool-requests","tool-requests");
-    addGroupLink(nav,"Blox Arcade","/blox.html","blox");
-    addGroupLink(nav,"Projects","/projects.html","projects");
-    addGroupLink(nav,"Project Vault","/vault.html","vault");
-    addGroupLink(nav,"Useful Links","/useful-links.html","useful-links");
-    addGroupLink(nav,"All Tools","/tools.html","all-tools");
+    addGroupLink(nav,"SideDrop","/labs#sidedrop","sidedrop");
+    addGroupLink(nav,"Roast / Hype","/labs#roast-hype","roast-hype");
+    addGroupLink(nav,"What If","/labs#what-if","what-if");
+    addGroupLink(nav,"Tool Requests","/labs#tool-requests","tool-requests");
+    addGroupLink(nav,"Blox Arcade","/games/","blox");
+    addGroupLink(nav,"Projects","/projects","projects");
+    addGroupLink(nav,"Project Vault","/vault","vault");
+    addGroupLink(nav,"Useful Links","/useful-links","useful-links");
+    addGroupLink(nav,"All Tools","/tools","all-tools");
 
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
@@ -130,8 +130,8 @@
       if(account&&account.parentElement!==actions)actions.prepend(account);
       const acct=nav.querySelector(".sc-account-nav");
       if(acct){
-        if(!acct.querySelector('[data-nav="account-vault"]'))acct.append(makeLink("Vault","/vault.html","account-vault"));
-        if(!acct.querySelector('[data-nav="account-settings"]'))acct.append(makeLink("Settings","/profile.html#settings","account-settings"));
+        if(!acct.querySelector('[data-nav="account-vault"]'))acct.append(makeLink("Vault","/vault","account-vault"));
+        if(!acct.querySelector('[data-nav="account-settings"]'))acct.append(makeLink("Settings","/profile#settings","account-settings"));
       }
       nav.querySelectorAll("a").forEach(a=>{if(a.textContent.trim()==="Sign in"&&a.closest(".nav-group")?.classList.contains("sc-account-nav"))a.remove();});
     };
@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
     accountNavGroup.querySelectorAll("a,button").forEach(element => element.remove());
     const cta = document.querySelector(".header .nav-cta.sc-account-control") || document.querySelector(".header .nav-cta");
     if (user) {
-      accountNavGroup.append(accountLink("Manage Account", "/profile.html", "account-profile", "◎"));
+      accountNavGroup.append(accountLink("Manage Account", "/profile", "account-profile", "◎"));
       if (isAdmin) accountNavGroup.append(accountLink("Admin Desk", "/admin", "account-admin", "⌘"));
       const logout = accountLink("Sign out", "#sign-out", "account-signout", "↪");
       logout.addEventListener("click", async (event) => {
@@ -333,11 +333,11 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         closeAccountMenu();
-        location.replace("/login.html?signedout=1");
+        location.replace("/login?signedout=1");
       });
       accountNavGroup.append(logout);
     } else {
-      accountNavGroup.append(accountLink("Create account", "/register.html", "account-register", "＋"));
+      accountNavGroup.append(accountLink("Create account", "/register", "account-register", "＋"));
     }
     setAccountControl(cta, user, profile);
   }
@@ -548,7 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function recordPageView() {
-    if (location.pathname === "/admin.html") return;
+    if (location.pathname === "/admin") return;
     let sessionId;
     try {
       sessionId = sessionStorage.getItem("sidecraft_analytics_session");
