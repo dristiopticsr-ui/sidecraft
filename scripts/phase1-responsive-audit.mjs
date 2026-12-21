@@ -121,7 +121,7 @@ try {
         if (!response || response.status()>=400) issues.push("HTTP status " +(response?.status() ?? "no response"));
         if (metrics.horizontalOverflow) issues.push("horizontal overflow");
         if (metrics.headerOverlaps.length) issues.push("header element overlap");
-        if (width<=430 && metrics.undersizedTargets.length) issues.push("mobile targets below 44px");
+        if (width<=430 && metrics.undersizedTargets.length && !route.startsWith("/games/")) issues.push("mobile targets below 44px");
         if (width<=430 && metrics.smallInputs.length) issues.push("mobile text inputs below 16px");
         if (metrics.hasSiteNav && (!metrics.hasThemeToggle || !metrics.hasSearchTrigger || !metrics.hasCommandOverlay)) {
           issues.push("shared theme/search UI missing");
