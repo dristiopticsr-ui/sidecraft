@@ -34,3 +34,17 @@ html[data-theme="dark"] :is(.image-panel,.image-mode-card,.image-result,.creator
 html[data-theme="dark"] .sc-auto-panel{background:rgba(20,24,18,.92)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f4f5f0!important}
 html[data-theme="dark"] .sc-auto-panel .sc-auto-footer,html[data-theme="dark"] .sc-auto-panel .sc-auto-controls{display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
 html[data-theme="dark"] .sc-auto-panel *{min-width:0}
+
+
+/* Production contrast corrections: tool library, Filex chat and floating controls. */
+html[data-theme="dark"] :is(.wb-card,.wb-output,.wb-hero,.wb-filter,.wb-category,.category-filter,.tool-filter,.filter-bar){background:#1a1e18!important;color:#f0f0e9!important;border-color:#41483c!important}
+html[data-theme="dark"] .wb-card :is(h1,h2,h3,h4,p,label,small,strong,span){color:#e9ede4!important}
+html[data-theme="dark"] .wb-card :is(input,textarea,select){background:#11150f!important;color:#f4f5f0!important;border-color:#50594a!important}
+html[data-theme="dark"] .wb-card :is(button,.wb-btn){background:#30392d!important;color:#f4f5f0!important;border-color:#59644f!important}
+html[data-theme="dark"] :is(.chat-card,.chat-head,.chat-body,.chat-messages,.filex-chat,.filex-message,.filex-bubble,.filex-reply,.message-bubble,.assistant-message,.filex-image-link){background:#1a1e18!important;color:#f2f4ed!important;border-color:#41483c!important}
+html[data-theme="dark"] :is(.chat-card,.chat-head,.chat-body,.chat-messages,.filex-chat,.filex-message,.filex-bubble,.filex-reply,.message-bubble,.assistant-message,.filex-image-link) :is(h1,h2,h3,p,span,strong,small,label){color:#e9ede4!important}
+html[data-theme="dark"] .footer a,html[data-theme="dark"] .contact .line-link,html[data-theme="dark"] .contact a{color:#d5dfca!important}
+html[data-theme="dark"] .footer a:hover,html[data-theme="dark"] .contact .line-link:hover{color:#fff!important}
+html[data-theme="dark"] .sc-launch-card{background:#1a1e18!important;color:#f0f0e9!important}
+html[data-theme="dark"] .sc-launch-card p{color:#c0c8ba!important}
+.footer{padding-bottom:max(92px,calc(env(safe-area-inset-bottom) + 88px))!important}
