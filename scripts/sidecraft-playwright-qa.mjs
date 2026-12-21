@@ -1,0 +1,41 @@
+import { chromium } from "playwright";
+import { writeFileSync } from "node:fs";
+const base=process.env.SIDECRAFT_BASE_URL||"https://sidecraft.devs.li";
+const routes=["/","/ai","/image-studio","/creator","/flow","/unmess-ai","/xray","/creative-tools","/labs.html","/tools.html","/games/","/blox.html","/projects.html","/vault.html","/useful-links.html","/about","/privacy.html","/login.html"];
+const profiles=[{name:"mobile-390-light",width:390,theme:"light"},{name:"mobile-390-dark",width:390,theme:"dark"},{name:"desktop-1280-light",width:1280,theme:"light"},{name:"desktop-1280-dark",width:1280,theme:"dark"}];
+const report={base,startedAt:new Date().toISOString(),profiles,routes,checks:[],failures:[],warnings:[],api:[]};
+const browser=await chromium.launch({headless:true});
+try{
+ for(const profile of profiles)for(const route of routes){
+  const page=await browser.newPage({viewport:{width:profile.width,height:900},deviceScaleFactor:profile.width<500?2:1,isMobile:profile.width<500,hasTouch:profile.width<500});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&!/net::ERR_|favicon|third-party|chrome-extension/i.test(m.text()))errors.push("console: "+m.text().slice(0,180));});
+  const issues=[];
+  try{
+   const response=await page.goto(new URL(route,base).href,{waitUntil:"domcontentloaded",timeout:35000});
+   await page.waitForTimeout(250);if(!response||response.status()>=400)issues.push("HTTP "+(response?.status()??"no response"));
+   await page.evaluate(t=>{document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;},profile.theme);
+   const s=await page.evaluate(()=>{
+    const vis=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=="none"&&c.visibility!=="hidden"&&+c.opacity!==0&&r.width>0&&r.height>0};
+    const controls=[...document.querySelectorAll(".header .brand,.header .sc-top-links a,.header .sc-header-actions button,.header .sc-account-control,.header .sc-theme-header-control")].filter(vis),overlap=[];
+    for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){const a=controls[i].getBoundingClientRect(),b=controls[j].getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)overlap.push("header controls");}
+    const fields=[...document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select")].filter(vis);
+    return{docWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth+1||document.body.scrollWidth>innerWidth+1,header:!!document.querySelector(".header"),overlap,smallFields:fields.filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).length,menu:!!document.querySelector(".sc-menu-trigger"),search:!!document.querySelector("#sc-global-search-trigger"),theme:!!document.querySelector("#sc-theme-toggle")};
+   });
+   if(s.overflow)issues.push("horizontal overflow ("+s.docWidth+"/"+profile.width+")");if(s.overlap.length)issues.push("header controls overlap");if(profile.width<500&&s.smallFields)issues.push(s.smallFields+" text inputs below 16px");
+   if(s.menu){
+    await page.locator(".sc-menu-trigger").first().click({timeout:6000});
+    if(!await page.locator(".sc-liquid-drawer.is-open").count())issues.push("menu drawer did not open");
+    else{const links=await page.locator(".sc-liquid-drawer a[href]").count();if(!links)issues.push("menu drawer has no links");await page.keyboard.press("Escape");if(await page.locator(".sc-liquid-drawer.is-open").count())issues.push("menu drawer did not close on Escape");}
+   }
+   if(s.search){await page.locator("#sc-global-search-trigger").first().click({timeout:6000});if(!await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not open");else{const close=page.locator(".command-close").first();if(await close.count())await close.click({timeout:4000});else await page.keyboard.press("Escape");if(await page.locator("#sc-command-overlay.open").count())issues.push("Quick Search did not close");}}
+   if(s.theme){const before=await page.locator("html").getAttribute("data-theme");await page.locator("#sc-theme-toggle").first().click({timeout:6000});if(before===await page.locator("html").getAttribute("data-theme"))issues.push("theme toggle did not change state");}
+   if(errors.length)issues.push(...errors.slice(0,4));
+   report.checks.push({profile:profile.name,route,status:response?.status()??null,issues,state:s});if(issues.length)report.failures.push({profile:profile.name,route,issues});
+  }catch(e){report.failures.push({profile:profile.name,route,issues:["test exception: "+String(e?.message||e)]});}finally{await page.close();}
+ }
+ const p=await browser.newPage();
+ for(const endpoint of ["/api/image-generate","/api/xray","/api/autopilot"])try{const r=await p.request.get(new URL(endpoint,base).href,{timeout:20000});const body=(await r.text()).slice(0,400);report.api.push({endpoint,status:r.status(),ok:r.ok(),body});if(r.status()>=500)report.failures.push({profile:"API",route:endpoint,issues:["HTTP "+r.status()]});}catch(e){report.api.push({endpoint,error:String(e?.message||e)});report.failures.push({profile:"API",route:endpoint,issues:[String(e?.message||e)]});}
+ await p.close();
+}finally{await browser.close();}
+report.summary={totalChecks:report.checks.length,passed:report.checks.filter(c=>!c.issues.length).length,failed:report.failures.length,apiChecks:report.api.length};
+report.finishedAt=new Date().toISOString();writeFileSync("sidecraft-playwright-report.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report.summary,null,2));if(report.failures.length)process.exitCode=1;
