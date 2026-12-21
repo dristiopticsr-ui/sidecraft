@@ -92,7 +92,7 @@
   status.textContent="Generating with SIDECRAFT Cloudflare Workers AI…";result.style.display="none";
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),70000);
   try{
-   const response=await fetch("/api/generate-image",{
+   const response=await fetch("/api/image-generate",{
     method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({prompt,aspectRatio:ratioEl.value,mode:modeEl?.value||"fast"}),signal:controller.signal
    });

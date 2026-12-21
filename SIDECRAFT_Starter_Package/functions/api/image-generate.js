@@ -1,99 +1,117 @@
-const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+import {routeChat} from "../_shared/router.js";
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff"
+};
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-
-function waitForAbortable(value, signal) {
-  return new Promise((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener("abort", onAbort);
-    const onAbort = () => { cleanup(); reject(Object.assign(new Error("Image generation timed out."), { name: "AbortError" })); };
-    if (signal.aborted) return onAbort();
-    signal.addEventListener("abort", onAbort, { once: true });
-    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
-  });
-}
+const FAST_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const PRO_MODELS = ["@cf/black-forest-labs/flux-2-klein-9b", "@cf/black-forest-labs/flux-1-schnell"];
+const RATIOS = {
+  "1:1": "square composition, 1:1 aspect ratio",
+  "16:9": "wide landscape composition, 16:9 aspect ratio",
+  "9:16": "vertical portrait composition, 9:16 aspect ratio"
+};
 
 export async function onRequestGet({ env }) {
-  const bindingReady = Boolean(env.AI && typeof env.AI.run === "function");
+  const ready = Boolean(env.AI && typeof env.AI.run === "function");
   return json({
     ok: true,
-    service: "Filex Image Generation",
+    service: "SIDECRAFT AI Image Studio",
     provider: "Cloudflare Workers AI",
-    model: "@cf/black-forest-labs/flux-1-schnell",
-    configured: bindingReady,
-    workersAiBinding: bindingReady,
-    accountConfigured: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
-    apiTokenRequired: !bindingReady,
-    message: bindingReady
-      ? "Image generation is ready through the native Workers AI binding. A Cloudflare API token is not required."
-      : "Workers AI binding AI is not active in this deployment. Add the AI binding in Pages Settings and redeploy.",
-    freeAllowance: "Workers AI Free allocation is 10,000 Neurons per account per UTC day."
-  });
+    model: FAST_MODEL,
+    configured: ready,
+    message: ready ? "Image generation is connected." : "Workers AI binding AI is not available in this deployment. Redeploy after adding the binding."
+  }, ready ? 200 : 503);
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!request.headers.get("content-type")?.includes("application/json")) {
+    return json({ error: "Send a JSON request." }, 415);
+  }
+
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid request. Please send a valid image prompt." }, 400); }
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid request. Please send a valid image prompt." }, 400);
+  }
 
   const prompt = String(body.prompt || "").trim();
-  if (!prompt) return json({ error: "Describe the image you want Filex to create." }, 400);
-  if (prompt.length > 1400) return json({ error: "Please keep the image brief under 1,400 characters." }, 400);
+  const ratio = String(body.aspectRatio || "1:1");
+  const mode = body.mode === "pro" ? "pro" : "fast";
+  if (prompt.length < 8) {
+    return json({ error: "Please describe your image in at least 8 characters." }, 400);
+  }
+  if (prompt.length > 1800) {
+    return json({ error: "Please keep your image description under 1,800 characters." }, 400);
+  }
 
-  const model = "@cf/black-forest-labs/flux-1-schnell";
-  const aiController = new AbortController();
-  const aiTimeout = setTimeout(() => aiController.abort(), 60000);
-  try {
-    let image = "";
-    let provider = "Cloudflare Workers AI";
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return json({
+      error: "The Cloudflare Workers AI binding is not active on this deployment yet. Open Cloudflare → Workers & Pages → sidecraft → Settings → Bindings and add Workers AI with Variable name AI, then redeploy."
+    }, 503);
+  }
 
-    // Prefer a native Workers AI binding when one is configured on the Pages project.
-    if (env.AI && typeof env.AI.run === "function") {
-      const result = await waitForAbortable(env.AI.run(model, { prompt, steps: 4 }, { rejectIfBusy: true }), aiController.signal);
-      image = result?.image || "";
-    } else {
-      // REST fallback uses a server-side Cloudflare API token; no secret is sent to the browser.
-      const accountId = env.CLOUDFLARE_ACCOUNT_ID;
-      const token = env.CLOUDFLARE_API_TOKEN;
-      if (!accountId || !token) {
-        return json({
-          error: "Image generation needs a Cloudflare Workers AI connection. In Cloudflare, open Workers & Pages → sidecraft → Settings → Bindings → Add → Workers AI. Set the Variable name to AI, save, and redeploy. No paid API key is required for the daily free allowance."
-        }, 503);
-      }
-
-      const response = await fetch(
-        "https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/run/" + model,
-        {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, steps: 4 }),
-          signal: aiController.signal
-        }
-      );
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || data.success === false) {
-        const reason = data.errors?.map(item => item.message).filter(Boolean).join("; ") || "Cloudflare rejected the image request.";
-        const status = response.status === 401 || response.status === 403 ? 503 : 502;
-        return json({ error: response.status === 401 || response.status === 403
-          ? "Cloudflare AI access is not enabled for this API token. Add the Workers AI binding named AI in your Pages project settings, then redeploy."
-          : reason }, status);
-      }
-      image = data.result?.image || data.image || "";
+  let finalPrompt = prompt + ". Composition: " + (RATIOS[ratio] || RATIOS["1:1"]) + ".";
+  let promptProvider = "Original prompt";
+  if (mode === "pro") {
+    try {
+      const enhanced = await routeChat([
+        {role:"system",content:"Rewrite this idea as a crisp, photorealistic DSLR photograph prompt. Preserve the subject and intent. Specify natural lighting, realistic material textures, 85mm lens perspective, sharp focus, believable depth of field, accurate color and professional photographic composition. Explicitly avoid cartoon, illustration, CGI, plastic skin, oversmoothing, text, watermark and logos unless requested. Return only the prompt."},
+        {role:"user",content:prompt}
+      ],env,{preferred:"auto",task:"prompt",maxTokens:700,temperature:0.35,timeoutMs:18000});
+      if (enhanced.text) { finalPrompt = enhanced.text + ". " + (RATIOS[ratio] || RATIOS["1:1"]) + "."; promptProvider = enhanced.provider; }
+    } catch (_) {
+      finalPrompt = prompt + ". Photorealistic DSLR photography, natural lighting, realistic textures, 85mm lens, sharp focus, accurate colors, natural depth of field, professional editorial photograph, no cartoon or illustration. " + (RATIOS[ratio] || RATIOS["1:1"]) + ".";
+      promptProvider = "Prompt fallback";
     }
-
-    if (!image || typeof image !== "string") return json({ error: "The image model returned no image. Please try a more specific prompt." }, 502);
-    return json({ image, mimeType: "image/jpeg", model, provider });
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  const timeout = new Promise((_, reject) => {
+    controller.signal.addEventListener("abort", () => reject(Object.assign(new Error("Image generation timed out."), { name: "AbortError" })), { once: true });
+  });
+  try {
+    let result, usedModel = FAST_MODEL, lastError;
+    for (const model of (mode === "pro" ? PRO_MODELS : [FAST_MODEL])) {
+      try {
+        const inputs = model === FAST_MODEL ? {prompt:finalPrompt,steps:mode === "pro" ? 8 : 4} : {prompt:finalPrompt};
+        result = await Promise.race([env.AI.run(model, inputs, {rejectIfBusy:true}), timeout]);
+        if (result?.image) { usedModel = model; break; }
+        lastError = new Error("The image model returned no image.");
+      } catch (error) {
+        lastError = error;
+        if (error?.name === "AbortError") throw error;
+      }
+    }
+    if (!result?.image) throw lastError || new Error("No image returned.");
+    const image = result.image;
+    if (typeof image !== "string" || !image.length) {
+      return json({ error: "Cloudflare Workers AI returned no image. Please try again with a clearer prompt." }, 502);
+    }
+    return json({
+      image: "data:image/jpeg;base64," + image,
+      mimeType: "image/jpeg",
+      model: usedModel,
+      mode,
+      promptProvider,
+      provider: "Cloudflare Workers AI"
+    });
   } catch (error) {
-    if (aiController.signal.aborted || error?.name === "AbortError") {
-      return json({ error: "Filex image generation timed out after 60 seconds. Please retry." }, 504);
+    if (error?.name === "AbortError") {
+      return json({ error: "Image generation timed out after 60 seconds. Please retry." }, 504);
     }
     const message = String(error?.message || "");
-    const safeMessage = /quota|limit|neuron|429/i.test(message)
-      ? "The free daily image-generation allowance may be exhausted. It resets at 00:00 UTC; try again after reset."
-      : "Image generation failed. Please shorten the prompt and try again.";
-    return json({ error: safeMessage }, 502);
+    if (/quota|limit|neuron|429/i.test(message)) {
+      return json({ error: "The Workers AI usage limit may have been reached. Please try again after the daily allowance resets." }, 429);
+    }
+    return json({ error: "Cloudflare image generation failed. Please try again with a shorter, clearer prompt." }, 502);
   } finally {
-    clearTimeout(aiTimeout);
+    clearTimeout(timer);
   }
 }
