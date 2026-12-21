@@ -20,7 +20,7 @@ const API_ROUTES = {
 };
 
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
-const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/theme.css?v=20261221-2"><link rel="stylesheet" href="/css/global-header.css?v=20261221-3">';
+const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/theme.css?v=20261221-2"><link rel="stylesheet" href="/css/global-header.css?v=20261221-4">';
 const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script><script src="/js/global-header.js?v=20261221-3" defer></script>';
 
 function withGlobalRuntime(response, request) {
