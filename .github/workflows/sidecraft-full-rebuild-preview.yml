@@ -1,0 +1,65 @@
+name: SIDECRAFT Full Rebuild Preview QA
+on:
+  push:
+    branches: [sidecraft-full-rebuild]
+    paths:
+      - "SIDECRAFT_Starter_Package/**"
+      - "scripts/sidecraft-playwright-qa.mjs"
+      - "scripts/phase1-responsive-audit.mjs"
+      - ".github/workflows/sidecraft-full-rebuild-preview.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sidecraft-full-rebuild-preview-qa
+  cancel-in-progress: true
+jobs:
+  preview-qa:
+    name: Rebuilt UI / mobile, desktop and light + dark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout rebuild branch
+      - uses: actions/setup-node@v4
+        name: Setup Node.js
+        with:
+          node-version: 22
+      - name: Wait for Cloudflare Pages preview
+        run: |
+          node --input-type=module <<'NODE'
+          const base="https://sidecraft-full-rebuild.sidecraft.pages.dev";
+          let ready=false;
+          for(let i=0;i<36;i++){
+            try{
+              const r=await fetch(base,{redirect:"follow",signal:AbortSignal.timeout(10000)});
+              if(r.ok){ready=true;console.log("Preview returned",r.status);break;}
+              console.log("Preview status",r.status);
+            }catch(e){console.log("Waiting:",e.message);}
+            await new Promise(r=>setTimeout(r,10000));
+          }
+          if(!ready)throw new Error("Cloudflare Pages preview was not ready.");
+          NODE
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.52.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run full route and theme checks
+        env:
+          SIDECRAFT_BASE_URL: https://sidecraft-full-rebuild.sidecraft.pages.dev
+          SIDECRAFT_SKIP_FEEDBACK_TEST: "true"
+        run: node scripts/sidecraft-playwright-qa.mjs
+      - name: Run responsive checks at five viewport widths
+        env:
+          SIDECRAFT_BASE_URL: https://sidecraft-full-rebuild.sidecraft.pages.dev
+        run: node scripts/phase1-responsive-audit.mjs
+      - name: Upload rebuilt-site QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sidecraft-full-rebuild-preview-reports
+          path: |
+            sidecraft-playwright-report.json
+            phase1-responsive-report.json
+          if-no-files-found: warn
+          retention-days: 14
