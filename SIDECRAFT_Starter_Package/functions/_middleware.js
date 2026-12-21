@@ -1,3 +1,24 @@
+import * as adminAi from "./api/admin-ai.js";
+import * as aiChat from "./api/ai-chat.js";
+import * as autopilot from "./api/autopilot.js";
+import * as generateImage from "./api/generate-image.js";
+import * as helpChat from "./api/help-chat.js";
+import * as imageGenerate from "./api/image-generate.js";
+import * as imagePromptEnhance from "./api/image-prompt-enhance.js";
+import * as runWorkflow from "./api/run-workflow.js";
+import * as siteBuilder from "./api/site-builder.js";
+import * as unmess from "./api/unmess.js";
+import * as workflows from "./api/workflows.js";
+import * as xray from "./api/xray.js";
+
+const API_ROUTES = {
+  "/api/admin-ai": adminAi, "/api/ai-chat": aiChat, "/api/autopilot": autopilot,
+  "/api/generate-image": generateImage, "/api/help-chat": helpChat,
+  "/api/image-generate": imageGenerate, "/api/image-prompt-enhance": imagePromptEnhance,
+  "/api/run-workflow": runWorkflow, "/api/site-builder": siteBuilder,
+  "/api/unmess": unmess, "/api/workflows": workflows, "/api/xray": xray
+};
+
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
 const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/theme.css?v=20261221-2"><link rel="stylesheet" href="/css/global-header.css?v=20261221-3">';
 const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script><script src="/js/global-header.js?v=20261221-3" defer></script>';
@@ -21,6 +42,18 @@ function withGlobalRuntime(response, request) {
 
 export async function onRequest(context) {
   const incoming = new URL(context.request.url);
+  const apiPath = incoming.pathname.endsWith("/") ? incoming.pathname.slice(0, -1) : incoming.pathname;
+  const apiRoute = API_ROUTES[apiPath];
+  if (apiRoute) {
+    const method = context.request.method.toLowerCase();
+    const handlerName = "onRequest" + method.charAt(0).toUpperCase() + method.slice(1);
+    const handler = apiRoute[handlerName];
+    if (typeof handler === "function") return await handler(context);
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    });
+  }
   // Keep the branded custom domain canonical; the Pages hostname is an alias only.
   if (incoming.hostname.toLowerCase() === "sidecraft.pages.dev") {
     const canonical = new URL(incoming);
