@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+
 <title>Private PDF Toolkit — Merge, Split & Rotate PDFs | SIDECRAFT</title>
 <meta name="description" content="Merge PDFs, extract page ranges, rotate pages and convert images to PDF locally in your browser. Files stay on your device.">
 <link rel="canonical" href="https://sidecraft.devs.li/tools/pdf-toolkit"><meta name="robots" content="index,follow">
@@ -14,7 +18,7 @@
 <section class="panel"><h2>Rotate PDF pages</h2><p>Rotate every page by 90°, 180° or 270° and save a new copy.</p><input id="rotateFile" type="file" accept="application/pdf,.pdf"><select id="rotation" aria-label="Rotation angle"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select><div class="actions"><button class="btn primary" id="rotateBtn">Rotate & download</button></div><div class="status" id="rotateStatus" aria-live="polite"></div></section>
 <section class="panel"><h2>Images to PDF</h2><p>Combine JPG, PNG and WebP images into one PDF, one image per page.</p><input id="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="actions"><button class="btn primary" id="imagesBtn">Create PDF</button></div><div class="status" id="imagesStatus" aria-live="polite"></div></section>
 </div><div class="privacy">Privacy note: selected files are read locally by your browser and are not uploaded to a SIDECRAFT server. Avoid using a shared device for confidential documents. Large PDFs may require substantial device memory.</div></main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/privacy.html">PRIVACY</a><a href="https://help.devs.li/">HELP</a></footer></div>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/privacy">PRIVACY</a><a href="https://help.devs.li/">HELP</a></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js?v=20261220-2" defer></script><script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id),lib=()=>window.PDFLib;if(!lib()){document.querySelectorAll('.status').forEach(x=>x.textContent='PDF engine could not load. Check your connection and reload.');return}
