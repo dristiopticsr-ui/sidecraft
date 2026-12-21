@@ -9,3 +9,8 @@
 /compare /compare.html 200
 /labs.html /labs 301
 /blox /games/ 302
+
+/blox.html /games/ 301
+/tools.html /tools 301
+/blox-apex.html /blox-apex 301
+/sidecraft-blox.html /sidecraft-blox 301
