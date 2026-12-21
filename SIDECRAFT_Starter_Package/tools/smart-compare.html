@@ -1,4 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+
 <title>Smart Compare — Text & Document Diff Tool | SIDECRAFT</title><meta name="description" content="Compare two versions of text locally with SIDECRAFT Smart Compare. See added, removed and unchanged lines, ignore case or whitespace, and export a diff report.">
 <meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://sidecraft.devs.li/tools/smart-compare">
 <meta property="og:title" content="Smart Compare | SIDECRAFT"><meta property="og:description" content="Compare two text versions and inspect every change locally."><meta property="og:url" content="https://sidecraft.devs.li/tools/smart-compare"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
@@ -12,9 +16,9 @@
   <div class="nav-group">
     <span class="nav-group-label">WORKSPACE</span>
     <a href="/" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home</a>
-    <a href="/projects.html" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
+    <a href="/projects" data-nav="projects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Projects</a>
     <a href="/games/" data-nav="blox"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></span>Games</a>
-    <a href="/vault.html" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
+    <a href="/vault" data-nav="vault"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></svg></span>Project Vault</a>
   </div>
   <div class="nav-group">
     <span class="nav-group-label">CREATE</span>
@@ -29,7 +33,7 @@
     <a href="/creative-tools" data-nav="library"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>Tools Library</a>
     <a href="/creative-tools" data-nav="search"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>Search Tools</a>
     
-    <a href="/useful-links.html" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
+    <a href="/useful-links" data-nav="useful-links"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></span>Useful Links</a>
     
   </div>
 </nav>
@@ -41,7 +45,7 @@
 <div class="compare-actions"><button class="compare-btn primary" id="compareBtn">Compare versions</button><button class="compare-btn" id="clearBtn">Clear</button><button class="compare-btn" id="exportBtn" disabled>Download diff report</button></div>
 <div id="stats" class="compare-stats" aria-live="polite"><div class="compare-stat"><b>—</b><small>ADDED</small></div><div class="compare-stat"><b>—</b><small>REMOVED</small></div><div class="compare-stat"><b>—</b><small>UNCHANGED</small></div></div>
 <div id="diffOutput" class="diff-output" aria-live="polite"><div class="diff-empty">Your comparison will appear here.</div></div>
-<p class="compare-note">For long documents, compare focused sections rather than entire books. The tool supports up to 50,000 characters per side and 1,500 lines per side per comparison. Treat the highlighted output as a review aid, not a substitute for legal or technical review.</p></main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about.html">ABOUT</a><a href="/login.html">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy.html">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
+<p class="compare-note">For long documents, compare focused sections rather than entire books. The tool supports up to 50,000 characters per side and 1,500 lines per side per comparison. Treat the highlighted output as a review aid, not a substitute for legal or technical review.</p></main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/login">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js?v=20261220-1" defer></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);let lastDiff=[];
