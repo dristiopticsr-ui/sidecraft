@@ -1,4 +1,4 @@
-import * as health from "./health.js";
+import * as health from "./api/health.js";
 import * as adminAi from "./api/admin-ai.js";
 import * as aiChat from "./api/ai-chat.js";
 import * as autopilot from "./api/autopilot.js";
