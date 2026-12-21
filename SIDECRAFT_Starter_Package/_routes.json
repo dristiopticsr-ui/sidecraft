@@ -1,41 +1,11 @@
 {
   "version": 1,
   "include": [
-    "/*"
+    "/",
+    "/health",
+    "/api/*",
+    "/help",
+    "/help/*"
   ],
-  "exclude": [
-    "/css/*",
-    "/js/*",
-    "/icons/*",
-    "/images/*",
-    "/assets/*",
-    "/fonts/*",
-    "/games/blox/assets/*",
-    "/.well-known/*",
-    "/*.css",
-    "/*.js",
-    "/*.mjs",
-    "/*.cjs",
-    "/*.map",
-    "/*.json",
-    "/*.svg",
-    "/*.png",
-    "/*.jpg",
-    "/*.jpeg",
-    "/*.webp",
-    "/*.gif",
-    "/*.ico",
-    "/*.woff",
-    "/*.woff2",
-    "/*.ttf",
-    "/*.eot",
-    "/*.mp3",
-    "/*.mp4",
-    "/*.webm",
-    "/*.wasm",
-    "/*.pdf",
-    "/*.zip",
-    "/*.txt",
-    "/*.xml"
-  ]
+  "exclude": []
 }

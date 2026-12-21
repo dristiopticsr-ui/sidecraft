@@ -13,10 +13,11 @@ try{
   try{
    const response=await page.goto(new URL(route,base).href,{waitUntil:"domcontentloaded",timeout:35000});
    await page.waitForTimeout(250);if(!response||response.status()>=400)issues.push("HTTP "+(response?.status()??"no response"));
-   if(response && response.headers()["x-sidecraft-middleware"]!=="active")issues.push("Pages middleware did not mark this response");
+
    await page.evaluate(t=>{document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;},profile.theme);
    const rebuildStylesheetInjected = await page.locator('link[rel="stylesheet"][href*="/css/rebuild.css"]').count() > 0;
-   if(!rebuildStylesheetInjected)issues.push("site-wide rebuild stylesheet was not injected");
+   const rebuildExemptRoute = ["/games/","/games/blox/","/blox","/sidecraft-blox"].includes(route);
+   if(!rebuildExemptRoute&&!rebuildStylesheetInjected)issues.push("site-wide rebuild stylesheet is missing from the static page head");
    const s=await page.evaluate(()=>{
     const vis=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=="none"&&c.visibility!=="hidden"&&+c.opacity!==0&&r.width>0&&r.height>0};
     const controls=[...document.querySelectorAll(".header .brand,.header .sc-top-links a,.header .sc-header-actions button,.header .sc-account-control,.header .sc-theme-header-control")].filter(vis),overlap=[];
@@ -65,7 +66,7 @@ try{
   }catch(e){report.failures.push({profile:profile.name,route,issues:["test exception: "+String(e?.message||e)]});}finally{await page.close();}
  }
  const p=await browser.newPage();
- for(const endpoint of ["/health","/api/health","/api/image-generate","/api/xray","/api/autopilot"])try{const r=await p.request.get(new URL(endpoint,base).href,{timeout:20000,headers:{"accept":"application/json"}});const body=(await r.text()).slice(0,400);const contentType=r.headers()["content-type"]||"";const json=contentType.includes("application/json")||contentType.includes("+json");report.api.push({endpoint,status:r.status(),ok:r.ok(),contentType,json,middleware:r.headers()["x-sidecraft-middleware"]||null,htmlError:r.headers()["x-sidecraft-html-error"]||null,url:r.url(),body});if(!json||r.status()>=400)report.failures.push({profile:"API",route:endpoint,issues:[(!json?"Expected JSON, got "+contentType+": "+body.slice(0,80):"HTTP "+r.status())]});}catch(e){report.api.push({endpoint,error:String(e?.message||e)});report.failures.push({profile:"API",route:endpoint,issues:[String(e?.message||e)]});}
+ for(const endpoint of ["/health","/api/health","/api/image-generate","/api/xray","/api/autopilot"])try{const r=await p.request.get(new URL(endpoint,base).href,{timeout:20000,headers:{"accept":"application/json"}});const body=(await r.text()).slice(0,400);const contentType=r.headers()["content-type"]||"";const json=contentType.includes("application/json")||contentType.includes("+json");report.api.push({endpoint,status:r.status(),ok:r.ok(),contentType,json,middleware:r.headers()["x-sidecraft-middleware"]||null,htmlError:r.headers()["x-sidecraft-html-error"]||null,url:r.url(),body});if(!json||r.status()>=400)report.failures.push({profile:"API",route:endpoint,issues:[(!json?"Expected JSON, got "+contentType+": "+body.slice(0,80):"HTTP "+r.status())]});if(r.headers()["x-sidecraft-middleware"]!=="active")report.failures.push({profile:"API",route:endpoint,issues:["Pages middleware/API routing did not execute"]});}catch(e){report.api.push({endpoint,error:String(e?.message||e)});report.failures.push({profile:"API",route:endpoint,issues:[String(e?.message||e)]});}
  await p.close();
 }finally{await browser.close();}
 report.summary={totalChecks:report.checks.length,passed:report.checks.filter(c=>!c.issues.length).length,failed:report.failures.length,apiChecks:report.api.length};

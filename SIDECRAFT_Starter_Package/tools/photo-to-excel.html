@@ -11,12 +11,21 @@
 <link rel="canonical" href="https://sidecraft.devs.li/tools/photo-to-excel">
 <meta property="og:title" content="Photo to Excel | SIDECRAFT"><meta property="og:description" content="Turn table photos into editable Excel spreadsheets using local OCR."><meta property="og:url" content="https://sidecraft.devs.li/tools/photo-to-excel"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Photo to Excel | SIDECRAFT"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css?v=20261221-7">
 <style>
 .p2e{max-width:1040px;margin:auto;padding:54px 24px 90px}.p2e-hero{max-width:760px;margin-bottom:30px}.p2e-hero h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.065em;line-height:1.02;margin:14px 0}.p2e-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#78856d}.p2e-hero p{color:var(--sc-muted,#74796f);font-size:13px;line-height:1.8}.p2e-panel{padding:clamp(18px,4vw,30px);background:var(--sc-paper,#fff);border:1px solid var(--sc-line,#e5e7df);border-radius:14px}.p2e-drop{display:grid;place-items:center;min-height:180px;padding:24px;border:1px dashed #aeb9a5;border-radius:11px;background:var(--sc-soft,#f6f7f3);text-align:center}.p2e-drop strong{font-size:14px}.p2e-drop p{font-size:11px;color:var(--sc-muted,#777);margin:7px 0 13px}.p2e-drop input{max-width:100%;font-size:12px}.p2e-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;margin:16px auto 0;border-radius:8px}.p2e-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.p2e-btn{min-height:43px;padding:11px 16px;border:1px solid #dce1d6;border-radius:8px;background:transparent;color:var(--sc-ink,#252820);font:700 11px Manrope,sans-serif;cursor:pointer}.p2e-btn.primary{background:#252820;color:white;border-color:#252820}.p2e-btn:disabled{opacity:.5;cursor:not-allowed}.p2e-status{min-height:22px;font-size:12px;color:var(--sc-muted,#777)}.p2e-progress{width:100%;height:5px;border-radius:8px;background:#e9ece5;overflow:hidden}.p2e-progress span{display:block;width:0;height:100%;background:#78856d;transition:width .2s}.p2e-editor{width:100%;min-height:210px;padding:13px;border:1px solid var(--sc-line,#ddd);border-radius:8px;background:var(--sc-soft,#fafbf8);font:12px/1.7 ui-monospace,monospace;resize:vertical;color:var(--sc-ink,#252820)}.p2e-hint{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}.p2e-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.p2e-step{padding:16px;border:1px solid var(--sc-line,#e5e7df);border-radius:10px}.p2e-step b{font:10px 'DM Mono',monospace;color:#78856d}.p2e-step p{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}@media(max-width:650px){.p2e{padding:30px 16px 60px}.p2e-steps{grid-template-columns:1fr}.p2e-panel{padding:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2">
+<link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3">
+<link rel="stylesheet" href="/css/theme.css?v=20261221-3">
+<link rel="stylesheet" href="/css/global-header.css?v=20261221-4">
+<link rel="stylesheet" href="/css/rebuild.css?v=20261221-2">
+<script src="/js/global-runtime.js?v=20261220-2" defer></script>
+<script src="/js/motion-engine.js?v=20261220-2" defer></script>
+<script src="/js/global-header.js?v=20261221-3" defer></script>
+<script src="/js/rebuild-ui.js?v=20261221-1" defer></script>
 </head><body><div class="shell"><header class="header">
 <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
 <button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
