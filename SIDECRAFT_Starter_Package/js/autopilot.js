@@ -3,7 +3,7 @@ function init(){
  if(document.getElementById("sc-autopilot"))return;
  const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261221-4";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
- <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true">✳</span></button>
+ <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></span></button>
  <section class="sc-auto-panel" aria-label="SIDECRAFT Autopilot" hidden>
   <div class="sc-auto-head"><div><span class="sc-auto-kicker">SIDECRAFT / AUTOPILOT</span><h2>What should I do?</h2><p>Tell me the outcome. I’ll open the right tool and prepare it.</p></div><button class="sc-auto-close" type="button" aria-label="Close">×</button></div>
   <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
