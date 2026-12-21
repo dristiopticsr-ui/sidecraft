@@ -66,7 +66,7 @@ function render(){
  if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);return;}
  items.slice(0,60).forEach((item,i)=>{const b=document.createElement("button");b.className="command-item";b.type="button";const title=document.createElement("span");title.textContent=item[0];const tag=document.createElement("small");tag.textContent=item[2];const action=document.createElement("small");action.className="command-action";action.textContent="Open ↗";b.append(title,tag,action);b.addEventListener("click",()=>choose(item));b.addEventListener("mouseenter",()=>{active=i;highlight();});results.append(b);});highlight();
 }
-function highlight(){[...results.children].forEach((x,i)=>x.style.background=i===active?"#eef1ea":"transparent");}
+function highlight(){[...results.children].forEach((x,i)=>{x.dataset.active=i===active?"true":"false";x.setAttribute("aria-selected",i===active?"true":"false");x.style.background="";});}
 function choose(item){
  if(item[0]==="Run in Flow Studio"){try{localStorage.setItem("sidecraft-flow-prefill",search.value);}catch{}location.href="/flow";return;}
  location.href=item[1];
@@ -87,6 +87,7 @@ if(existingCommandCss.length){
 }else{
  const css=document.createElement("link");css.rel="stylesheet";css.href=cssUrl;document.head.append(css);
 }
+document.querySelectorAll('#sidecraft-main-nav a[data-nav="search"]').forEach(link=>{if(link.dataset.commandBound==="true")return;link.dataset.commandBound="true";link.addEventListener("click",e=>{e.preventDefault();open();});});
 const header=document.querySelector(".header");
 let trigger=header?.querySelector("#sc-global-search-trigger");
 if(!trigger&&header){
