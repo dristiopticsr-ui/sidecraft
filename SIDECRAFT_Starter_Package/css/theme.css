@@ -48,3 +48,21 @@ html[data-theme="dark"] .footer a:hover,html[data-theme="dark"] .contact .line-l
 html[data-theme="dark"] .sc-launch-card{background:#1a1e18!important;color:#f0f0e9!important}
 html[data-theme="dark"] .sc-launch-card p{color:#c0c8ba!important}
 .footer{padding-bottom:max(92px,calc(env(safe-area-inset-bottom) + 88px))!important}
+
+/* Dark-mode surfaces for the Filex chat and creative workbench controls. */
+html[data-theme="dark"] :is(.wb-search,.wb-tool-filters,.wb-category-filters,.wb-filter-row){background:#171b16!important;color:#eef1e9!important;border-color:#424a3e!important}
+html[data-theme="dark"] .wb-search label{color:#e8ede2!important}
+html[data-theme="dark"] .wb-search input{background:#11150f!important;color:#f4f5f0!important;border:1px solid #50594a!important}
+html[data-theme="dark"] .wb-tool-filters button{background:#22281f!important;color:#e9ede4!important;border-color:#4a5443!important}
+html[data-theme="dark"] .wb-tool-filters button[aria-pressed="true"]{background:#46543e!important;color:#fff!important;border-color:#75866a!important}
+html[data-theme="dark"] .chat-card{background:#191e18!important;color:#f0f2eb!important;border-color:#41483c!important}
+html[data-theme="dark"] .chat-head{background:#20261e!important;color:#f0f2eb!important;border-color:#41483c!important}
+html[data-theme="dark"] .chat-messages{background:#151a14!important;color:#f0f2eb!important}
+html[data-theme="dark"] .bubble.assistant{background:#242c22!important;color:#f4f5f0!important;border-color:#46503f!important}
+html[data-theme="dark"] .bubble.assistant p,html[data-theme="dark"] .bubble.assistant b{color:#f0f2eb!important}
+html[data-theme="dark"] .filex-image-link{background:#20271e!important;color:#f0f2eb!important;border-color:#505b48!important}
+html[data-theme="dark"] .filex-image-link small{color:#c8d2be!important}
+html[data-theme="dark"] .filex-image-icon{background:#303b2c!important;color:#dce6d1!important}
+html[data-theme="dark"] .sc-top-links a:hover,html[data-theme="dark"] .sc-top-links a[aria-current="page"]{background:#30392d!important;color:#f4f5f0!important}
+html[data-theme="dark"] #enhanceImagePrompt:disabled{background:#30392d!important;color:#dce3d5!important;border-color:#505a49!important;opacity:1!important;cursor:not-allowed}
+html[data-theme="dark"] .image-studio .header .nav a:hover{background:#30392d!important;color:#f4f5f0!important}
