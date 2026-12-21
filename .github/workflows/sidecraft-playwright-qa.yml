@@ -30,13 +30,13 @@ jobs:
       - name: Wait for Cloudflare Pages V2 preview deployment
         run: |
           node --input-type=module <<'NODE'
-          const base="https://f84158c3.sidecraft.pages.dev";let ready=false;
+          const base="https://7fbaa1ff.sidecraft.pages.dev";let ready=false;
           for(let i=0;i<30;i++){try{const r=await fetch(base,{redirect:"follow",signal:AbortSignal.timeout(10000)});if(r.ok){ready=true;console.log("Production returned",r.status);break;}}catch(e){console.log("Waiting:",e.message);}await new Promise(r=>setTimeout(r,10000));}
           if(!ready)throw new Error("V2 preview was not ready within five minutes.");
           NODE
       - name: Run Playwright V2 preview checks
         env:
-          SIDECRAFT_BASE_URL: https://f84158c3.sidecraft.pages.dev
+          SIDECRAFT_BASE_URL: https://7fbaa1ff.sidecraft.pages.dev
         run: node scripts/sidecraft-playwright-qa.mjs
       - name: Upload detailed QA report
         if: always()
