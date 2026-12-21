@@ -120,6 +120,12 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
     const sync=()=>{
       moveControls();
+      nav.querySelectorAll("a[href]").forEach(link=>{
+        if(link.querySelector(".nav-icon"))return;
+        const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");
+        const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","16");svg.setAttribute("height","16");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+        const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M4 4h16v16H4z M8 8h8v8H8z");svg.append(path);icon.append(svg);link.prepend(icon);
+      });
       const account=header.querySelector(".sc-account-control");
       if(account&&account.parentElement!==actions)actions.prepend(account);
       const acct=nav.querySelector(".sc-account-nav");
