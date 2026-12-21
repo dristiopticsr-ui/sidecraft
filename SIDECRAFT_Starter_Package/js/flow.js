@@ -1,8 +1,15 @@
 document.addEventListener("DOMContentLoaded",()=>{
 const $=id=>document.getElementById(id),cfg=window.SIDECRAFT_CONFIG||{};let sb=null,user=null,workflows=[],selected=null,results=[];
-if(window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_PUBLISHABLE_KEY)sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
+if(window.SIDECRAFT_AUTH?.client)sb=window.SIDECRAFT_AUTH.client;else if(window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_PUBLISHABLE_KEY)sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
 const examples={"youtube-reel-launch-kit":"Create a 30-second video about a useful everyday productivity tip for students.","student-exam-cram-kit":"Photosynthesis: plants use sunlight, carbon dioxide and water to make glucose and oxygen. Chlorophyll captures light energy. The process occurs mainly in chloroplasts.","small-business-promo-pack":"A local eyewear store is offering 20% off selected frames this weekend. Audience: families and working professionals. Tone: warm, trustworthy and clear.","job-resume-booster":"Resume: Customer support assistant, 1 year experience handling customer queries and billing. Skills: communication, Excel basics, teamwork. Target role: customer support executive.","idea-to-startup-blueprint":"A low-cost service that helps local shops create simple product catalogues and WhatsApp-ready promotions.","messy-notes-action-kit":"Call supplier tomorrow about 12 display stands. Meeting with Rohan on 22 December. Send revised quote to client before Friday. Need to confirm delivery cost and share final design."};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+async function readFlowEvents(response,onEvent){
+const reader=response.body?.getReader?.();if(!reader)throw new Error("The workflow stream could not be opened. Please retry.");
+const decoder=new TextDecoder();let buffer="";
+const dispatch=frame=>{let name="message",data=[];frame.split(/\r?\n/).forEach(line=>{if(line.startsWith("event:"))name=line.slice(6).trim();else if(line.startsWith("data:"))data.push(line.slice(5).trim());});if(!data.length)return;let value;try{value=JSON.parse(data.join("\n"));}catch{value={text:data.join("\n")};}onEvent(name,value);};
+try{while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});let boundary;while((boundary=buffer.match(/\r?\n\r?\n/))){dispatch(buffer.slice(0,boundary.index));buffer=buffer.slice(boundary.index+boundary[0].length);}}buffer+=decoder.decode();if(buffer.trim())dispatch(buffer);}finally{try{reader.releaseLock();}catch{}}
+}
+
 let toastTimer;function showToast(message){const t=$("flow-toast");if(!t)return;t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 async function load(){try{const r=await fetch("/api/workflows",{headers:{"apikey":cfg.SUPABASE_PUBLISHABLE_KEY||"","x-supabase-url":cfg.SUPABASE_URL||""}});const d=await r.json();if(!r.ok)throw new Error(d.error||"Load failed");workflows=d.workflows||[];renderGallery();const id=new URLSearchParams(location.search).get("id");if(id){const w=workflows.find(x=>x.slug===id);if(w)openRunner(w);else $("flow-gallery-status").textContent="This workflow is not public or could not be found.";} }catch(e){$("flow-gallery-status").textContent="Workflow library is unavailable. Check the Supabase configuration.";}}
 let category="All";
@@ -15,7 +22,32 @@ $("flow-example").addEventListener("click",()=>{$("flow-input").value=examples[s
 $("flow-mic").addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("flow-status").textContent="Voice input is not supported in this browser. Type your input instead.";return;}const rec=new SR(),voiceBase=$("flow-input").value.trim();rec.lang=({"English":"en-IN","Simple English":"en-IN","Hindi":"hi-IN","Marathi":"mr-IN","Hinglish":"hi-IN"})[$("flow-language").value];rec.onresult=e=>{let finalText="",interimText="";for(let i=0;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part;else interimText+=part;}$("flow-input").value=(voiceBase+" "+finalText+" "+interimText).trim().slice(0,4000);$("flow-input").dispatchEvent(new Event("input"));};rec.onerror=()=>{$("flow-status").textContent="Microphone unavailable. Check browser permissions.";};rec.start();});
 function fullMarkdown(){return "# "+selected.title+"\n\n"+results.map(r=>"## "+r.title+"\n\n"+r.content).join("\n\n");}
 function renderResults(){const host=$("flow-result-cards");host.replaceChildren();results.forEach(r=>{const card=el("article","flow-step"),head=el("div","workspace-row");head.style.justifyContent="space-between";head.append(el("h3","",r.title));const copy=el("button","workspace-secondary","Copy");copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.content);copy.textContent="Copied!";setTimeout(()=>copy.textContent="Copy",1200);}catch{copy.textContent="Copy unavailable";}});head.append(copy);card.append(head,el("p","",r.content));host.append(card);});$("flow-results").hidden=false;}
-$("flow-run-button").addEventListener("click",async()=>{const userInput=$("flow-input").value.trim();if(userInput.length<3){$("flow-status").textContent="Add a little context before running this flow.";return;}const btn=$("flow-run-button");btn.disabled=true;btn.innerHTML='<span class="workspace-spinner"></span> Running…';$("flow-status").textContent="Your workflow is running. This may take a few seconds.";const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{let token="";if(sb){const {data}=await sb.auth.getSession();token=data.session?.access_token||"";}const res=await fetch("/api/run-workflow",{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.SUPABASE_PUBLISHABLE_KEY||"","x-supabase-url":cfg.SUPABASE_URL||"",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify({slug:selected.slug,userInput,language:$("flow-language").value}),signal:controller.signal});const d=await res.json().catch(()=>({}));if(!res.ok)throw new Error(d.error||"Please retry this workflow.");results=d.results||[];renderResults();$("flow-status").textContent="Workflow complete. Review the results before using them."; }catch(e){$("flow-status").textContent=e.name==="AbortError"?"This run took too long. Please retry.":(e.message||"Workflow failed. Please retry.");const retry=el("button","workspace-secondary","Retry");retry.type="button";retry.addEventListener("click",()=>btn.click());$("flow-status").append(" ",retry);}finally{clearTimeout(timer);btn.disabled=false;btn.textContent="Run Flow";}});
+$("flow-run-button").addEventListener("click",async()=>{
+const userInput=$("flow-input").value.trim();if(userInput.length<3){$("flow-status").textContent="Add a little context before running this flow.";return;}
+const btn=$("flow-run-button");btn.disabled=true;btn.innerHTML='<span class="workspace-spinner"></span> Running…';$("flow-status").textContent="Preparing your workflow…";$("flow-results").hidden=true;results=[];
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),105000);
+try{
+let token="";if(sb){const {data}=await sb.auth.getSession();token=data.session?.access_token||"";}
+const res=await fetch("/api/run-workflow",{method:"POST",headers:{"Content-Type":"application/json","Accept":"text/event-stream","apikey":cfg.SUPABASE_PUBLISHABLE_KEY||"","x-supabase-url":cfg.SUPABASE_URL||"",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify({slug:selected.slug,userInput,language:$("flow-language").value}),signal:controller.signal});
+if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.error||"Please retry this workflow.");}
+if((res.headers.get("content-type")||"").includes("text/event-stream")){
+let complete=false;
+await readFlowEvents(res,(event,payload)=>{
+if(event==="status")$("flow-status").textContent=payload.message||"Your workflow is running…";
+else if(event==="result"){results.push(payload);renderResults();}
+else if(event==="done")complete=true;
+else if(event==="error")throw new Error(payload.error||"Workflow failed. Please retry.");
+});
+if(!complete)throw new Error("The workflow stream ended before completion. Please retry.");
+}else{
+const d=await res.json().catch(()=>({}));results=d.results||[];renderResults();
+}
+$("flow-status").textContent="Workflow complete. Review the results before using them.";
+}catch(e){
+$("flow-status").textContent=e.name==="AbortError"?"This run took too long. Please retry.":(e.message||"Workflow failed. Please retry.");
+const retry=el("button","workspace-secondary","Retry");retry.type="button";retry.addEventListener("click",()=>btn.click());$("flow-status").append(" ",retry);
+}finally{clearTimeout(timer);btn.disabled=false;btn.textContent="Run Flow";}
+});
 $("flow-copy-all").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(fullMarkdown());$("flow-status").textContent="Full kit copied.";showToast("Full kit copied.");}catch{$("flow-status").textContent="Clipboard unavailable.";}});
 $("flow-download").addEventListener("click",()=>{const blob=new Blob([fullMarkdown()],{type:"text/markdown;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(selected.slug||"flow")+".md";a.click();URL.revokeObjectURL(url);});
 $("flow-print").addEventListener("click",()=>window.print());$("flow-share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.origin+"/flow?id="+encodeURIComponent(selected.slug));$("flow-status").textContent="Share link copied.";showToast("Share link copied.");}catch{$("flow-status").textContent="Copy unavailable. Share URL: "+location.origin+"/flow?id="+selected.slug;}});

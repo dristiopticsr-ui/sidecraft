@@ -72,12 +72,12 @@ async function askWorkers(prompt,env,signal){
   const result=await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),9000,"Workers AI");const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;
 }
 export async function onRequestGet({env}){
-  return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),mistralConfigured:Boolean(env.MISTRAL_API_KEY),openRouterConfigured:Boolean(env.OPENROUTER_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
+  return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),openRouterConfigured:Boolean(env.OPENROUTER_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
 }
 export async function onRequestPost({request,env}){
   if(request.method!=="POST")return json({error:"Method not allowed"},405);
   if(!await rateLimit(request,env))return json({error:"Autopilot daily limit reached. Try again tomorrow."},429);
-  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;},28000);
+  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;},90000);
   try{
     const body=await request.json();
     const task=String(body.task||"").trim().slice(0,5000);

@@ -1,15 +1,5 @@
-import { routeChat } from "../_shared/router.js";
-function waitForAbortable(value, signal) {
-  return new Promise((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener("abort", onAbort);
-    const onAbort = () => { cleanup(); reject(Object.assign(new Error("AI request timed out."), { name: "AbortError" })); };
-    if (signal.aborted) return onAbort();
-    signal.addEventListener("abort", onAbort, { once: true });
-    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
-  });
-}
+import { routeChat, createRoutedChatStream } from "../_shared/router.js";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
-const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 const LONG_OUTPUT_TOKENS = 8192;
 const STANDARD_OUTPUT_TOKENS = 2048;
 const MAX_CONTINUATIONS = 3;
@@ -21,7 +11,6 @@ export async function onRequestGet({ env }) {
     route: "/api/ai-chat",
     geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
     groqKeyConfigured: Boolean(env.GROQ_API_KEY),
-    mistralKeyConfigured: Boolean(env.MISTRAL_API_KEY),
     openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
     cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function")
   }), { status: 200, headers });
@@ -71,12 +60,25 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
       role: item.role === "model" ? "assistant" : "user",
       content: String(item.parts?.[0]?.text || "").slice(0, 18000)
     }))];
-    const result = await routeChat(chatMessages, env, {
-      preferred: ["auto","groq","gemini","mistral","openrouter"].includes(body.provider) ? body.provider : "auto",
+    const routeOptions = {
+      preferred: ["auto", "groq", "gemini", "openrouter"].includes(body.provider) ? body.provider : "auto",
       task: "chat",
       maxTokens: maxOutputTokens,
-      temperature: 0.7
-    });
+      temperature: 0.7,
+      timeoutMs: 82000
+    };
+    if ((request.headers.get("accept") || "").includes("text/event-stream")) {
+      const stream = createRoutedChatStream(chatMessages, env, routeOptions);
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-store, no-transform",
+          "X-Accel-Buffering": "no"
+        }
+      });
+    }
+    const result = await routeChat(chatMessages, env, routeOptions);
     return new Response(JSON.stringify({
       text: result.text, complete: true, provider: result.provider, model: result.model,
       fallback: result.fallback, attempts: result.attempts, requestedProvider: body.provider || "auto"
@@ -84,6 +86,6 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
 
   } catch (error) {
     const timedOut = error?.name === "AbortError";
-    return new Response(JSON.stringify({ error: timedOut ? "The AI request timed out after 25 seconds. Please retry." : "Unable to process this request. Please try again." }), { status: timedOut ? 504 : 500, headers });
+    return new Response(JSON.stringify({ error: timedOut ? "The AI request exceeded its 82-second processing window. Please retry." : "Unable to process this request. Please try again." }), { status: timedOut ? 504 : 500, headers });
   }
 }

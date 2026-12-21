@@ -1,0 +1,78 @@
+/* SIDECRAFT global responsive and interaction corrections — 21 Dec 2026 */
+:root{--sc-control-radius:10px;--sc-card-radius:13px}
+html{scroll-padding-top:6rem;max-width:100%}
+body{max-width:100%;overflow-x:hidden}
+.shell{min-width:0;max-width:100%}
+img,video,canvas,iframe,svg{max-width:100%}
+main,section[id],[id]{scroll-margin-top:6rem}
+main.page-main,main.workspace,main.image-studio{padding-top:5rem!important}
+.workspace,.image-studio,.page-main,.flow-gallery,.flow-runner,.flow-builder{min-width:0;max-width:100%}
+.workspace,.image-studio{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}
+button,.btn,.workspace-primary,.workspace-secondary,.nav-cta,.filex-secondary,.filex-artifact-action,.image-studio button{border-radius:var(--sc-control-radius)}
+.btn,.workspace-primary,.workspace-secondary{border-width:1px;min-height:44px}
+button,a.btn,.workspace-primary,.workspace-secondary,.nav-cta{transition:transform 160ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms ease,border-color 180ms ease,background-color 180ms ease,color 180ms ease}
+button:active,a.btn:active,.workspace-primary:active,.workspace-secondary:active{transform:translateY(1px) scale(.99)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #829477;outline-offset:2px}
+button:disabled{cursor:wait}
+.panel,.workspace-panel,.flow-card,.flow-step,.image-panel,.filex-start-panel{border-radius:var(--sc-card-radius)}
+@media(hover:hover) and (pointer:fine){
+ .workspace-panel,.flow-card,.image-panel,.panel,.filex-start-panel{transition:box-shadow 220ms ease,border-color 220ms ease,transform 220ms ease}
+ .flow-card:hover,.workspace-panel:hover,.image-panel:hover{border-color:#d5ddcf;box-shadow:0 12px 34px rgba(31,40,27,.055)}
+}
+
+/* Sticky navigation: main content and anchor targets remain visible beneath it. */
+main.page-main,main.workspace,main.image-studio,.flow-runner,.flow-gallery,.flow-builder{scroll-margin-top:6.5rem}
+.workspace-hero{padding-top:1.5rem!important}
+.image-studio{padding-top:5rem!important}
+
+/* Animate generated output without blocking input or causing layout shifts. */
+@keyframes sc-output-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bubble.assistant,.flow-step,.image-result,.filex-artifact{animation:sc-output-arrive 260ms cubic-bezier(.2,.8,.2,1) both}
+
+/* Flow Studio actions remain equal-size and stable on narrow phones. */
+.flow-run-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin-top:12px}
+.flow-run-actions>button{width:100%;min-width:0;min-height:48px;height:48px;justify-content:center;white-space:nowrap}
+
+/* Workflow category filters scroll horizontally on mobile. */
+.flow-filters{display:flex;flex-wrap:nowrap!important;gap:8px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.flow-filters::-webkit-scrollbar{display:none}
+.flow-filters>.workspace-pill{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+
+/* Account drawer links retain icon + label on one line. */
+.header .nav-group.sc-account-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0}
+.header .nav-group.sc-account-nav>a{display:flex!important;align-items:center!important;justify-content:flex-start;gap:10px!important;grid-column:1/-1;width:100%;min-width:0;min-height:44px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.header .nav-group.sc-account-nav>a .nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;min-width:22px}
+.header .nav-group.sc-account-nav>a[data-nav="account-signout"]{color:#68745f}
+
+/* Filex AI engine picker: compact custom control without the native oversized arrow. */
+.filex-engine-picker{display:flex!important;align-items:center;flex:0 1 148px;gap:0!important;min-width:0!important;max-width:min(148px,42vw)}
+.filex-engine-picker select.sr-only{position:absolute!important;width:1px!important;height:1px!important;min-width:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.filex-engine-trigger{box-sizing:border-box;display:flex!important;align-items:center;justify-content:space-between;gap:7px!important;width:100%;min-width:0!important;max-width:100%!important;min-height:38px!important;padding:6px 8px!important;border-radius:9px!important}
+.filex-engine-trigger-copy{display:grid;gap:2px;flex:1 1 auto;min-width:0;overflow:hidden}
+.filex-engine-trigger-copy small{font-size:7px!important;letter-spacing:.1em;line-height:1.15}
+.filex-engine-trigger-copy b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px!important;line-height:1.25}
+.filex-engine-chevron{display:block;flex:0 0 12px;width:12px!important;height:12px!important;fill:none!important;stroke:currentColor;stroke-width:1.7}
+.filex-engine-badge{display:none!important}
+.filex-engine-menu{width:min(270px,calc(100vw - 28px))!important;max-height:min(55dvh,420px);overflow-y:auto;overscroll-behavior:contain}
+.filex-chat-column .chat-head{min-width:0}
+@media(max-width:600px){
+ .filex-chat-column .chat-head{gap:8px}
+ .filex-engine-picker{flex-basis:132px;max-width:132px}
+ .filex-engine-trigger{min-height:38px!important}
+ .image-mode-row{grid-template-columns:minmax(0,260px)!important}
+ .image-format-card{max-width:260px}
+}
+@media(max-width:390px){
+ .filex-chat-column .chat-head{gap:6px;padding-left:10px;padding-right:10px}
+ .filex-engine-picker{flex-basis:118px;max-width:118px}
+ .filex-engine-trigger-copy b{font-size:9px!important}
+ .flow-run-actions{gap:8px}
+ .flow-run-actions>button{min-height:46px;height:46px;padding:9px 8px;font-size:9px}
+}
+@media(max-width:359px){
+ .flow-run-actions{grid-template-columns:1fr}
+ .filex-engine-picker{flex-basis:108px;max-width:108px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

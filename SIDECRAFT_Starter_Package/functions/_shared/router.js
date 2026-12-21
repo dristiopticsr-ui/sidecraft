@@ -1,81 +1,181 @@
 const ENDPOINTS = {
-  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b" },
-  // Mistral is intentionally excluded from routing until billing is activated.
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free", fallbackModel:"openrouter/free" }
+  groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:["llama-3.3-70b-versatile"] },
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"google/gemma-4-31b-it:free", fallbackModels:["openrouter/free"] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const ROUTE_TIMEOUT_MS=24000;
-const PROVIDER_TIMEOUT_MS=7500;
+const ROUTE_TIMEOUT_MS=85000, PROVIDER_TIMEOUT_MS=24000;
+
 function remainingMs(deadline){const left=deadline-Date.now();if(left<=0)throw new Error("AI routing time budget exhausted");return Math.min(PROVIDER_TIMEOUT_MS,left);}
-function timeoutFetch(url,options,ms=25000){
+function timeoutFetch(url,options,ms=PROVIDER_TIMEOUT_MS){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
  return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
 }
 function messagesForGemini(messages){
- const system=messages.filter(m=>m.role==="system").map(m=>m.content).join("\n");
- const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content||"").slice(0,18000)}]}));
+ const system=messages.filter(m=>m.role==="system").map(m=>String(m.content||"")).join("\n");
+ const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"||m.role==="model"?"model":"user",parts:[{text:String(m.content||"").slice(0,18000)}]}));
  return {systemInstruction:{parts:[{text:system||"You are a helpful assistant."}]},contents};
 }
+function providerOrder(task,preferred){
+ const defaults=task==="prompt"||task==="flow"?["gemini","groq","workers","openrouter"]:["groq","gemini","workers","openrouter"];
+ const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"]};
+ return preferred&&preferred!=="auto"&&options[preferred]?options[preferred]:defaults;
+}
+function providerName(p){return p==="workers"?"Cloudflare Workers AI":p==="openrouter"?"OpenRouter":p==="groq"?"Groq":"Gemini";}
+
 async function openAI(provider,messages,env,maxTokens,temperature,deadline){
  const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
- const headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
+ const headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
  if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
- const models=[spec.model,...(spec.fallbackModel?[spec.fallbackModel]:[])];let last;
- for(const model of models){
+ let lastError;
+ for(const model of [spec.model,...(spec.fallbackModels||[])]){
   try{
-   const res=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline));
-   const data=await res.json().catch(()=>({}));
-   if(!res.ok)throw new Error(provider+" HTTP "+res.status);
+   const response=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline));
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok){lastError=new Error(provider+" HTTP "+response.status);if([400,404,429,503].includes(response.status))continue;throw lastError;}
    const text=data.choices?.[0]?.message?.content;
    if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
-   return {text:text.trim(),provider:provider==="openrouter"?"OpenRouter":"Groq",model:data.model||model};
-  }catch(error){last=error;if(provider!=="openrouter"||!String(error?.message||"").includes("HTTP 429"))throw error;}
+   return {text:text.trim(),provider:providerName(provider),model:data.model||model};
+  }catch(error){lastError=error;if(error?.name==="AbortError")throw error;}
  }
- throw last||new Error(provider+" unavailable");
+ throw lastError||new Error(provider+" unavailable");
 }
 async function gemini(messages,env,maxTokens,temperature,deadline){
  if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
- const payload=messagesForGemini(messages);let last;
+ const payload=messagesForGemini(messages);let lastError;
  for(const model of GEMINI_MODELS){
-  const res=await timeoutFetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({...payload,generationConfig:{temperature,maxOutputTokens:maxTokens}})},remainingMs(deadline));
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok){last=new Error("Gemini HTTP "+res.status);continue;}
+  const response=await timeoutFetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+   method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},
+   body:JSON.stringify({...payload,generationConfig:{temperature,maxOutputTokens:maxTokens}})
+  },remainingMs(deadline));
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){lastError=new Error("Gemini HTTP "+response.status);continue;}
   const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
   if(text)return {text,provider:"Gemini",model};
-  last=new Error("Gemini empty response");
+  lastError=new Error("Gemini empty response");
  }
- throw last||new Error("Gemini unavailable");
+ throw lastError||new Error("Gemini unavailable");
 }
 async function workersAI(messages,env,maxTokens,temperature,deadline){
  if(!env.AI?.run)throw new Error("Workers AI binding unavailable");
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),remainingMs(deadline));
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),remainingMs(deadline));
+ const aborted=new Promise((_,reject)=>controller.signal.addEventListener("abort",()=>reject(Object.assign(new Error("Workers AI timeout"),{name:"AbortError"})),{once:true}));
  try{
-  const result=await Promise.race([env.AI.run(CF_MODEL,{messages,max_tokens:maxTokens,temperature},{rejectIfBusy:true}),new Promise((_,reject)=>ctrl.signal.addEventListener("abort",()=>reject(Object.assign(new Error("Workers AI timeout"),{name:"AbortError"})),{once:true}))]);
+  const result=await Promise.race([env.AI.run(CF_MODEL,{messages,max_tokens:maxTokens,temperature},{rejectIfBusy:true}),aborted]);
   const text=result?.response||result?.result?.response||result?.output||"";
-  if(!text.trim())throw new Error("Workers AI empty response");
-  return {text,provider:"Cloudflare Workers AI",model:CF_MODEL};
+  if(typeof text!=="string"||!text.trim())throw new Error("Workers AI empty response");
+  return {text:text.trim(),provider:"Cloudflare Workers AI",model:CF_MODEL};
  }finally{clearTimeout(timer);}
 }
 export async function routeChat(messages,env,options={}){
- const task=options.task||"creative",preferred=options.preferred||"auto";
- // Mistral is deliberately absent from every automatic and manual fallback path until billing is enabled.
- let order=task==="autopilot"?["groq","gemini","openrouter","workers"]:["gemini","openrouter","groq","workers"];
- if(preferred!=="auto"){
-  const map={groq:["groq","gemini","openrouter","workers"],gemini:["gemini","openrouter","groq","workers"],mistral:["gemini","openrouter","groq","workers"],openrouter:["openrouter","gemini","groq","workers"]};
-  order=map[preferred]||order;
- }
- const failures=[],deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
+ const order=providerOrder(options.task||"creative",options.preferred||"auto"),failures=[];
+ const deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
  for(const provider of order){
   if(Date.now()>=deadline)break;
   try{
-   let result;
-   if(provider==="workers")result=await workersAI(messages,env,options.maxTokens||2048,options.temperature??0.4,deadline);
-   else if(provider==="gemini")result=await gemini(messages,env,options.maxTokens||2048,options.temperature??0.4,deadline);
-   else result=await openAI(provider,messages,env,options.maxTokens||2048,options.temperature??0.4,deadline);
+   const maxTokens=options.maxTokens||2048,temperature=options.temperature??0.4;
+   const result=provider==="workers"?await workersAI(messages,env,maxTokens,temperature,deadline):provider==="gemini"?await gemini(messages,env,maxTokens,temperature,deadline):await openAI(provider,messages,env,maxTokens,temperature,deadline);
    return {...result,fallback:failures.length>0,attempts:failures};
   }catch(error){failures.push(provider+":"+String(error?.message||"failed").slice(0,100));}
  }
  console.error("SIDECRAFT_AI_FAILOVER",failures.join(" | "));
- throw new Error("All AI providers are temporarily unavailable. Please retry.");
+ throw new Error("All free AI providers are temporarily unavailable. Please retry.");
+}
+function extractStreamText(provider,payload){
+ if(Array.isArray(payload))payload=payload[0]||{};
+ if(!payload||typeof payload!=="object")return typeof payload==="string"?payload:"";
+ if(provider==="gemini")return payload.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
+ const delta=payload.choices?.[0]?.delta?.content??payload.choices?.[0]?.message?.content;
+ if(typeof delta==="string")return delta;
+ if(Array.isArray(delta))return delta.map(item=>item?.text||"").join("");
+ return payload.response||payload.result?.response||payload.output||payload.text||"";
+}
+async function openProviderStream(provider,messages,env,maxTokens,temperature,signal){
+ if(provider==="workers"){
+  if(!env.AI?.run)throw new Error("Workers AI binding unavailable");
+  const aborted=new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(Object.assign(new Error("Workers AI timeout"),{name:"AbortError"})),{once:true}));
+  const result=await Promise.race([env.AI.run(CF_MODEL,{messages,max_tokens:maxTokens,temperature,stream:true},{rejectIfBusy:true}),aborted]);
+  if(result instanceof Response){if(!result.ok||!result.body)throw new Error("Workers AI stream unavailable");return {body:result.body,provider,model:CF_MODEL};}
+  const body=result?.body||result?.stream;
+  if(body&&typeof body.getReader==="function")return {body,provider,model:CF_MODEL};
+  const text=result?.response||result?.result?.response||result?.output||"";
+  if(typeof text==="string"&&text.trim())return {text,provider,model:CF_MODEL};
+  throw new Error("Workers AI returned no stream");
+ }
+ let url,headers,payload;
+ if(provider==="gemini"){
+  if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
+  const model=GEMINI_MODELS[0];
+  url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse";
+  headers={"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY};
+  payload={...messagesForGemini(messages),generationConfig:{temperature,maxOutputTokens:maxTokens}};
+  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload),signal});
+  if(!response.ok||!response.body){const data=await response.json().catch(()=>({}));throw new Error("Gemini stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120));}
+  return {body:response.body,provider,model};
+ }
+ const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
+ headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
+ if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
+ let lastError;
+ for(const model of [spec.model,...(spec.fallbackModels||[])]){
+  const response=await fetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature,stream:true}),signal});
+  if(response.ok&&response.body)return {body:response.body,provider,model};
+  const data=await response.json().catch(()=>({}));
+  lastError=new Error(provider+" stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120));
+  if(![400,404,429,503].includes(response.status))throw lastError;
+ }
+ throw lastError||new Error(provider+" stream unavailable");
+}
+async function consumeProviderStream(body,provider,onText){
+ if(!body||typeof body.getReader!=="function")throw new Error("Provider returned an unreadable stream");
+ const reader=body.getReader(),decoder=new TextDecoder();let buffer="",emitted=0;
+ const processLine=line=>{
+  line=line.trim();if(!line||line.startsWith(":")||line.startsWith("event:")||line.startsWith("id:"))return;
+  if(line.startsWith("data:"))line=line.slice(5).trim();if(!line||line==="[DONE]")return;
+  let payload;try{payload=JSON.parse(line);}catch{payload=line;}
+  const text=typeof payload==="string"?payload:extractStreamText(provider,payload);
+  if(typeof text==="string"&&text.length){emitted+=text.length;onText(text);}
+ };
+ try{
+  while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});let pos;
+   while((pos=buffer.indexOf("\n"))>=0){processLine(buffer.slice(0,pos));buffer=buffer.slice(pos+1);}
+  }
+  buffer+=decoder.decode();if(buffer.trim())processLine(buffer);
+ }finally{try{reader.releaseLock();}catch(_){}}
+ if(!emitted)throw new Error("Provider returned an empty stream");
+}
+export function createRoutedChatStream(messages,env,options={}){
+ const encoder=new TextEncoder(),order=providerOrder(options.task||"chat",options.preferred||"auto");
+ const deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
+ let canceled=false,activeController=null;
+ const send=(controller,event,payload)=>{if(canceled)return;try{controller.enqueue(encoder.encode("event: "+event+"\ndata: "+JSON.stringify(payload)+"\n\n"));}catch(_){}};
+ return new ReadableStream({
+  start(controller){
+   (async()=>{
+    const failures=[];
+    for(const provider of order){
+     if(canceled)return;if(Date.now()>=deadline)break;
+     activeController=new AbortController();
+     const providerTimer=setTimeout(()=>activeController?.abort(),Math.max(1000,Math.min(PROVIDER_TIMEOUT_MS,deadline-Date.now())));
+     let emitted=0;
+     try{
+      send(controller,"status",{message:"Connecting to "+providerName(provider)+"…"});
+      const opened=await openProviderStream(provider,messages,env,options.maxTokens||3072,options.temperature??0.7,activeController.signal);
+      send(controller,"meta",{provider:providerName(provider),model:opened.model});
+      if(opened.text){emitted=opened.text.length;send(controller,"delta",{text:opened.text});}
+      else await consumeProviderStream(opened.body,provider,chunk=>{emitted+=chunk.length;send(controller,"delta",{text:chunk});});
+      send(controller,"done",{provider:providerName(provider),model:opened.model,fallback:failures.length>0,attempts:failures});
+      if(!canceled)controller.close();return;
+     }catch(error){
+      activeController?.abort();
+      failures.push(provider+":"+String(error?.message||"failed").slice(0,100));
+      if(emitted>0)send(controller,"reset",{message:"Switching to a backup free AI engine…"});
+     }finally{clearTimeout(providerTimer);activeController=null;}
+    }
+    send(controller,"error",{error:"All free AI providers are temporarily unavailable. Please retry.",attempts:failures});
+    if(!canceled)controller.close();
+   })().catch(error=>{send(controller,"error",{error:String(error?.message||"AI stream failed")});if(!canceled)controller.close();});
+  },
+  cancel(){canceled=true;activeController?.abort();}
+ });
 }

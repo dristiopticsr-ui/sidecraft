@@ -198,11 +198,12 @@ document.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
         if (logout.getAttribute("aria-disabled") === "true") return;
         logout.setAttribute("aria-disabled", "true");
-        logout.textContent = "Signing out…";
+        const logoutText = [...logout.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+        if (logoutText) logoutText.textContent = "Signing out…";
         const { error } = await accountClient.auth.signOut({ scope: "local" });
         if (error) {
           logout.removeAttribute("aria-disabled");
-          logout.textContent = "↪ Sign out";
+          if (logoutText) logoutText.textContent = "Sign out";
           logout.title = error.message || "Could not sign out";
           return;
         }
@@ -216,10 +217,14 @@ document.addEventListener("DOMContentLoaded", () => {
     setAccountControl(cta, user, profile);
   }
   let accountClient = null;
+  let authRenderVersion = 0;
+  window.SIDECRAFT_AUTH = window.SIDECRAFT_AUTH || { ready: false, user: null, profile: null, session: null, client: null };
   async function initializeAccountNavigation() {
     const config = window.SIDECRAFT_CONFIG || {};
     if (!config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY) {
       renderAccountNavigation(null, false);
+      window.SIDECRAFT_AUTH = Object.assign(window.SIDECRAFT_AUTH || {}, { ready: true, user: null, profile: null, session: null, client: null });
+      window.dispatchEvent(new CustomEvent("sidecraft:auth-state", { detail: { user: null, profile: null, session: null } }));
       return;
     }
     if (!window.supabase) {
@@ -242,25 +247,39 @@ document.addEventListener("DOMContentLoaded", () => {
     accountClient = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
+    window.SIDECRAFT_AUTH = Object.assign(window.SIDECRAFT_AUTH || {}, {
+      client: accountClient,
+      ready: false,
+      getSession: () => accountClient.auth.getSession(),
+      getUser: () => accountClient.auth.getUser(),
+      signOut: options => accountClient.auth.signOut(options)
+    });
     const renderSession = async (session) => {
+      const version = ++authRenderVersion;
       const user = session?.user || null;
       let profile = null;
       if (user) {
-        const { data } = await accountClient.from("profiles")
-          .select("is_admin,display_name,avatar_url")
-          .eq("id", user.id).maybeSingle();
-        profile = data || null;
+        try {
+          const { data } = await accountClient.from("profiles")
+            .select("is_admin,display_name,avatar_url")
+            .eq("id", user.id).maybeSingle();
+          profile = data || null;
+        } catch (_) { profile = null; }
       }
+      if (version !== authRenderVersion) return;
       renderAccountNavigation(user, profile);
+      const state = { user, profile, session: session || null };
+      window.SIDECRAFT_AUTH = Object.assign(window.SIDECRAFT_AUTH || {}, state, { client: accountClient, ready: true });
+      window.dispatchEvent(new CustomEvent("sidecraft:auth-state", { detail: state }));
     };
     const { data, error } = await accountClient.auth.getSession();
     if (error) throw error;
     await renderSession(data?.session || null);
     accountClient.auth.onAuthStateChange((event, session) => {
-      Promise.resolve().then(() => renderSession(session)).catch(() => {});
+      Promise.resolve().then(() => renderSession(session)).catch(error => console.warn("SIDECRAFT auth state refresh failed", error));
     });
   }
-  initializeAccountNavigation().catch(() => renderAccountNavigation(null, false));
+  initializeAccountNavigation().catch(error => console.warn("SIDECRAFT account navigation could not initialize", error));
   // One shared command palette is loaded across SIDECRAFT pages.
   const commandPaletteLoaded = [...document.scripts].some(script => {
     try { return new URL(script.src, location.href).pathname === "/js/command-bar.js"; }

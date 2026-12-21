@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
 
   const model = "@cf/black-forest-labs/flux-1-schnell";
   const aiController = new AbortController();
-  const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+  const aiTimeout = setTimeout(() => aiController.abort(), 60000);
   try {
     let image = "";
     let provider = "Cloudflare Workers AI";
@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
     return json({ image, mimeType: "image/jpeg", model, provider });
   } catch (error) {
     if (aiController.signal.aborted || error?.name === "AbortError") {
-      return json({ error: "Filex image generation timed out after 25 seconds. Please retry." }, 504);
+      return json({ error: "Filex image generation timed out after 60 seconds. Please retry." }, 504);
     }
     const message = String(error?.message || "");
     const safeMessage = /quota|limit|neuron|429/i.test(message)

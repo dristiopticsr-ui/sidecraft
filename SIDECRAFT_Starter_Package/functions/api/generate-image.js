@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
 
   const finalPrompt = prompt + ". Composition: " + (RATIOS[ratio] || RATIOS["1:1"]) + ".";
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 60000);
   const timeout = new Promise((_, reject) => {
     controller.signal.addEventListener("abort", () => reject(Object.assign(new Error("Image generation timed out."), { name: "AbortError" })), { once: true });
   });
@@ -77,7 +77,7 @@ export async function onRequestPost({ request, env }) {
     });
   } catch (error) {
     if (error?.name === "AbortError") {
-      return json({ error: "Image generation timed out after 25 seconds. Please retry." }, 504);
+      return json({ error: "Image generation timed out after 60 seconds. Please retry." }, 504);
     }
     const message = String(error?.message || "");
     if (/quota|limit|neuron|429/i.test(message)) {

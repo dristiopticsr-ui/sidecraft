@@ -1,5 +1,6 @@
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
-const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2">';
+const SHARED_CONFIG = '<script src="/js/config.js?v=20261221-1" defer></script>';
+const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-1">';
 const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script>';
 
 function withGlobalRuntime(response, request) {
@@ -8,7 +9,7 @@ function withGlobalRuntime(response, request) {
   if (!contentType.toLowerCase().includes("text/html")) return response;
   const transformed = new HTMLRewriter().on("head", {
     element(element) {
-      element.append(MOTION_STYLES, { html: true });
+      element.append(SHARED_CONFIG + MOTION_STYLES, { html: true });
       element.append(MOTION_RUNTIME, { html: true });
     }
   }).transform(response);
