@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - cloudflare-pages-migration
+      - sidecraft-v2-rebuild-20261221
     paths:
       - "SIDECRAFT_Starter_Package/**"
       - "scripts/phase1-responsive-audit.mjs"
@@ -63,9 +64,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Test production pages at five viewport widths
+      - name: Test V2 preview pages at five viewport widths
         env:
-          SIDECRAFT_BASE_URL: https://sidecraft.devs.li
+          SIDECRAFT_BASE_URL: https://sidecraft-v2-rebuild-20261221.sidecraft.pages.dev
         run: node scripts/phase1-responsive-audit.mjs
 
       - name: Upload responsive QA report
