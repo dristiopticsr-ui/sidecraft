@@ -300,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const themeStyles = document.createElement("link");
     themeStyles.id = "sc-theme-styles";
     themeStyles.rel = "stylesheet";
-    themeStyles.href = "/css/theme.css?v=20261215-1";
+    themeStyles.href = "/css/theme.css?v=20261221-1";
     document.head.appendChild(themeStyles);
   }
   if (nav && !document.getElementById("sc-theme-toggle")) {
@@ -340,8 +340,8 @@ document.addEventListener("DOMContentLoaded", () => {
     script.onerror = reject;
     document.body.appendChild(script);
   });
-  loadSidecraftScript("/js/autopilot.js?v=20261220-2")
-    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261220-2"))
+  loadSidecraftScript("/js/autopilot.js?v=20261221-1")
+    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261221-1"))
     .catch(() => {});
   if (nav && !nav.querySelector('[data-nav="xray"]')) {
     const exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group => group.querySelector('[data-nav="library"]'));

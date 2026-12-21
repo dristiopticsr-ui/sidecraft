@@ -1,6 +1,6 @@
 #sc-autopilot{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,calc(env(safe-area-inset-bottom) + 14px));z-index:1250;font-family:Manrope,Arial,sans-serif;color:#20251d;max-width:calc(100vw - 32px)}
 .sc-auto-launch{width:60px;height:60px;min-width:60px;min-height:60px;border:1px solid #394234;border-radius:50%;background:#252b22;color:#fff;box-shadow:0 8px 28px #1e241d35;font-size:23px;cursor:pointer;display:grid;place-items:center}
-.sc-auto-panel{position:absolute;right:0;bottom:72px;width:min(370px,calc(100vw - 32px));max-height:min(78dvh,680px);overflow:auto;overscroll-behavior:contain;padding:19px;background:#fbfcf9;border:1px solid #dfe4da;border-radius:16px;box-shadow:0 18px 65px #20251d28}
+.sc-auto-panel{position:absolute;right:0;bottom:72px;width:min(370px,calc(100vw - 32px));max-height:min(70dvh,620px);overflow:auto;overscroll-behavior:contain;padding:19px;background:#fbfcf9;border:1px solid #dfe4da;border-radius:16px;box-shadow:0 18px 65px #20251d28}
 .sc-auto-panel[hidden]{display:none}
 .sc-auto-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .sc-auto-kicker{font:9px "DM Mono",monospace;letter-spacing:.13em;color:#74816b}
@@ -21,5 +21,9 @@
 .sc-auto-install{margin-top:0;flex:0 0 auto;padding:8px 11px}
 .sc-auto-launch{box-shadow:0 9px 30px #1e241d38}
 .sc-auto-launch:focus-visible,.sc-auto-close:focus-visible,.sc-auto-send:focus-visible{outline:3px solid #8b9a80;outline-offset:3px}
-@media(max-width:600px){#sc-autopilot{right:max(14px,env(safe-area-inset-right));bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}.sc-auto-panel{right:0;width:min(360px,calc(100vw - 28px));padding:15px;max-height:75dvh}.sc-auto-chips{gap:6px}.sc-auto-chips button{font-size:10px}}
+body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
+.sc-auto-panel{z-index:1251}
+.sc-auto-form textarea{box-sizing:border-box;max-width:100%}
+.sc-auto-controls{flex-wrap:wrap}
+@media(max-width:600px){#sc-autopilot{right:max(14px,env(safe-area-inset-right));bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}.sc-auto-panel{right:0;width:min(360px,calc(100vw - 28px));padding:15px;max-height:min(68dvh,560px)}.sc-auto-chips{gap:6px}.sc-auto-chips button{font-size:10px}.sc-auto-controls select{min-width:0;max-width:42%}}
 

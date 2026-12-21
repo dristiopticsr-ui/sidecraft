@@ -92,11 +92,16 @@ export async function onRequestPost({request,env}){
     ],env,{task:"autopilot",maxTokens:1000,temperature:0.1});
     parsed=parseJson(routed.text);provider=routed.provider;
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
-    const toolId=String(parsed.tool_id||"filex-ai"),tool=CATALOG[toolId]||CATALOG["filex-ai"];
+    let toolId=String(parsed.tool_id||"filex-ai");
+    const embeddedUrl=task.match(/https?:\/\/[^\s<>"']+/i)?.[0]?.replace(/[),.;!?]+$/,"")||"";
+    const qrIntent=/\b(qr|quick\s*response|scan(?:nable)?)\b/i.test(task)&&(/\b(link|url|website|web address|this)\b/i.test(task)||Boolean(embeddedUrl));
+    if(qrIntent)toolId="qr-code-generator";
+    const tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
     if(parsed.fields&&typeof parsed.fields==="object"&&!Array.isArray(parsed.fields)){
       for(const key of tool.fields){if(parsed.fields[key]!==undefined)fields[key]=String(parsed.fields[key]).slice(0,5000);}
     }
+    if(toolId==="qr-code-generator"&&embeddedUrl)fields.qrText=embeddedUrl;
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){

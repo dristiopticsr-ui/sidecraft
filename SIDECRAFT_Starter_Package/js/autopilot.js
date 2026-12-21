@@ -1,7 +1,7 @@
 (() => {
 function init(){
  if(document.getElementById("sc-autopilot"))return;
- const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261220-2";document.head.append(css);
+ const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261221-1";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
  <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true">✳</span></button>
  <section class="sc-auto-panel" aria-label="SIDECRAFT Autopilot" hidden>
@@ -14,8 +14,8 @@ function init(){
  document.body.append(wrap);
  const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
  let installPrompt=null;
- const open=()=>{panel.hidden=false;launcher.setAttribute("aria-expanded","true");window.setTimeout(()=>input.focus(),80);};
- const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");};
+ const open=()=>{const menu=document.querySelector(".header .mobile-menu");if(menu?.getAttribute("aria-expanded")==="true")menu.click();panel.hidden=false;launcher.setAttribute("aria-expanded","true");document.body.classList.add("sc-autopilot-open");window.setTimeout(()=>input.focus(),80);};
+ const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");document.body.classList.remove("sc-autopilot-open");};
  launcher.addEventListener("click",()=>panel.hidden?open():shut());close.addEventListener("click",shut);
  document.addEventListener("keydown",e=>{if(e.key==="Escape")shut();});
  wrap.querySelectorAll(".sc-auto-chips button").forEach(b=>b.addEventListener("click",()=>{input.value=b.textContent.trim();form.requestSubmit();}));
@@ -29,7 +29,7 @@ function init(){
   try{
    const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
-   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task)};
+   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task),task_id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
    sessionStorage.setItem("sc_autopilot_task",JSON.stringify(taskState));
    status.textContent=data.assistant_message||"Opening "+data.tool_id+"…";
    location.assign(data.tool_path||"/ai");

@@ -24,10 +24,8 @@
     if(!task)return;
     const target=new URL(task.tool_path||"/ai",location.origin);
     if(target.origin!==location.origin){sessionStorage.removeItem(KEY);return;}
-    if(target.pathname!==location.pathname||target.search!==location.search||target.hash!==location.hash){
-      location.assign(target.pathname+target.search+target.hash);
-      return;
-    }
+    if(target.pathname!==location.pathname||target.search!==location.search){location.replace(target.pathname+target.search+target.hash);return;}
+    if(target.hash&&target.hash!==location.hash)history.replaceState(null,"",target.pathname+target.search+target.hash);
     const fields=task.fields||{};
     if(task.tool_id==="filex-ai"){
       for(let attempt=0;attempt<30;attempt++){
@@ -59,6 +57,10 @@
       fieldReady=!!findField(firstKey);
       if(!fieldReady)await delay(180);
     }
+    if(task.tool_id==="qr-code-generator"){
+      const image=document.getElementById("qrOut")?.querySelector("img");
+      if(image){image.addEventListener("load",()=>announce("QR code created successfully. Scan it or download the image."),{once:true});image.addEventListener("error",()=>announce("QR service could not create the image. Check the link and try again."),{once:true});}
+    }
     let filled=0;
     Object.entries(fields).forEach(([id,value])=>{if(fill(findField(id),value))filled++;});
     if(firstKey&&!filled){
@@ -67,6 +69,7 @@
       return;
     }
     sessionStorage.removeItem(KEY);
+    try{sessionStorage.setItem("sc_autopilot_completed",JSON.stringify({task_id:task.task_id||"",path:location.pathname,at:Date.now()}));}catch(_){}
     const runId=task.run_button_id;
     if(runId){
       if(runId==="creator-submit")document.querySelector(".creator-panel.active .creator-form button[type=submit]")?.click();
