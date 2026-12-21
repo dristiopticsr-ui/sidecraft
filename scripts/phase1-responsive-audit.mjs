@@ -80,8 +80,9 @@ try {
           })).filter(item=>item.fontSize<16);
           const hasSiteNav=Boolean(header?.querySelector(".nav"));
           const hasHorizontalOverflow=document.documentElement.scrollWidth>innerWidth+1 || (document.body?.scrollWidth||0)>innerWidth+1;
+          const bodyElements=[...document.querySelectorAll("body *")].filter(visible);
           const overflowingElements=hasHorizontalOverflow
-            ? [...document.querySelectorAll("body *")].filter(visible).map(element=>{
+            ? bodyElements.map(element=>{
                 const rect=rectOf(element);
                 return {
                   tag:element.tagName.toLowerCase(),
@@ -97,6 +98,19 @@ try {
                 };
               }).filter(item=>item.right>innerWidth+1 || item.left < -1)
                 .sort((a,b)=>b.right-a.right).slice(0,20)
+            : [];
+          const scrollableOverflow=hasHorizontalOverflow
+            ? bodyElements.map(element=>{
+                const rect=rectOf(element);
+                return {
+                  tag:element.tagName.toLowerCase(),id:element.id||"",
+                  className:String(element.className||"").slice(0,100),
+                  text:(element.innerText||"").trim().replace(/\\s+/g," ").slice(0,55),
+                  rectWidth:Math.round(rect.width*10)/10,
+                  scrollWidth:element.scrollWidth||0,clientWidth:element.clientWidth||0
+                };
+              }).filter(item=>item.scrollWidth>item.clientWidth+16)
+                .sort((a,b)=>(b.scrollWidth-b.clientWidth)-(a.scrollWidth-a.clientWidth)).slice(0,20)
             : [];
           return {
             title:document.title,
