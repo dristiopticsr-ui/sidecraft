@@ -158,3 +158,14 @@ html[data-theme="dark"] .command-dialog{background:rgba(20,24,18,.94)!important;
 html[data-theme="dark"] .command-head h2,html[data-theme="dark"] .command-item{color:#f4f5f0!important}
 html[data-theme="dark"] .command-search{background:rgba(255,255,255,.06)!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.16)!important}
 html[data-theme="dark"] .command-close,html[data-theme="dark"] .command-item>.command-action{background:rgba(255,255,255,.08)!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.18)!important}
+
+
+/* Reliable close target: keep the header text layer from covering the close control. */
+.command-head{position:relative!important;z-index:5!important;min-height:60px;box-sizing:border-box;padding-right:66px!important;pointer-events:none!important}
+.command-head>div{pointer-events:none!important;min-width:0}
+.command-head>.command-close{position:absolute!important;top:10px!important;right:10px!important;z-index:1000!important;pointer-events:auto!important;touch-action:manipulation!important}
+.command-dialog{position:relative;isolation:isolate}
+.command-results{min-width:0;overflow-x:hidden!important}
+.command-item{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
+.command-item>.command-action{position:relative;z-index:1;min-width:52px;white-space:nowrap}
+@media(max-width:480px){.command-head{min-height:58px;padding:12px 62px 7px 14px!important}.command-head>.command-close{top:8px!important;right:8px!important}}
