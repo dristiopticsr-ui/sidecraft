@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Navigation drawer lifecycle is owned by global-header.js. Avoid duplicate menu handlers and stale scroll locks.
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
+  const setNavSvg=(icon,key)=>{const paths={blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",labs:"M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12z","account-profile":"M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8","account-admin":"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4","account-signout":"M10 17l5-5-5-5 M15 12H3 M21 3v18",xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5"};const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",paths[key]||"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18");svg.append(path);icon.append(svg);};
   if (nav) {
     nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
     let exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group =>
@@ -39,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exploreGroup.append(label);
       nav.append(exploreGroup);
     }
-    const setNavSvg=(icon,key)=>{const paths={blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",labs:"M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12z","account-profile":"M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8","account-admin":"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4","account-signout":"M10 17l5-5-5-5 M15 12H3 M21 3v18",xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5"};const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",paths[key]||"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18");svg.append(path);icon.append(svg);};
+
     const addExploreLink = (label, href, key, iconText) => {
       if (nav.querySelector(`a[data-nav="${key}"]`)) return;
       const link = document.createElement("a");
