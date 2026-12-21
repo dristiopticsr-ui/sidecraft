@@ -185,3 +185,11 @@ html[data-theme="dark"] .command-item small{color:#c1cbb8!important}
 .command-head>div{pointer-events:auto!important;min-width:0}
 .command-head>.command-close{position:relative!important;inset:auto!important;z-index:10!important;pointer-events:auto!important;touch-action:manipulation!important;margin-left:auto!important}
 @media(max-width:480px){.command-head{min-height:58px;padding:12px 12px 8px 14px!important}.command-head>.command-close{position:relative!important;inset:auto!important}}
+
+
+/* The close button is a dialog sibling, not a child of the heading hit layer. */
+.command-dialog{position:relative!important;isolation:isolate!important}
+.command-head{position:relative!important;z-index:1!important;pointer-events:auto!important;padding-right:66px!important}
+.command-head>div{pointer-events:auto!important}
+.command-dialog>.command-close{position:absolute!important;top:12px!important;right:12px!important;z-index:1000!important;pointer-events:auto!important;touch-action:manipulation!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+@media(max-width:480px){.command-dialog>.command-close{top:9px!important;right:9px!important}.command-head{padding-right:64px!important}}
