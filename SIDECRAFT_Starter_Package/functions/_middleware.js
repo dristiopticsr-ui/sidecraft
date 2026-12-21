@@ -27,7 +27,6 @@ export async function onRequest(context) {
     canonical.hostname = "sidecraft.devs.li";
     return Response.redirect(canonical.toString(), 308);
   }
-  if (incoming.pathname.startsWith("/api/")) return context.next();
 
   // Let versioned CSS/JS use immutable caching; keep HTML revalidating and
   // service-worker updates immediate. Unversioned assets retain a short TTL.
