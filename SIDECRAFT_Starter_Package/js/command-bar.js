@@ -100,7 +100,7 @@ if(!trigger&&header){
  trigger.setAttribute("aria-haspopup","dialog");
  trigger.setAttribute("aria-controls","sc-command-overlay");
  trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span>';
- const account=header.querySelector("a.sc-account-control[href='/profile.html']")||header.querySelector(".nav-cta.sc-account-control");
+ const account=header.querySelector("a.sc-account-control[href='/profile']")||header.querySelector(".nav-cta.sc-account-control");
  if(account) account.insertAdjacentElement("afterend",trigger);
  else header.append(trigger);
 }
