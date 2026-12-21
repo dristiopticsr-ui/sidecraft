@@ -31,7 +31,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check Phase 2 JavaScript syntax
+      - name: Check all frontend and Pages Function JavaScript syntax
+        run: |
+          for file in SIDECRAFT_Starter_Package/js/*.js; do node --check "$file"; done
+          for file in SIDECRAFT_Starter_Package/functions/**/*.js SIDECRAFT_Starter_Package/functions/*.js; do
+            [ -f "$file" ] && node --input-type=module --check < "$file"
+          done
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/_middleware.js
+          node --check SIDECRAFT_Starter_Package/js/v2-shell.js
+      - name: Check existing feature-critical scripts
         run: |
           node --check SIDECRAFT_Starter_Package/js/autopilot.js
           node --check SIDECRAFT_Starter_Package/js/autopilot-runner.js
