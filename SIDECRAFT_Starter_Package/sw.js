@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidecraft-shell-v14";
+const CACHE_NAME = "sidecraft-shell-v15";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
