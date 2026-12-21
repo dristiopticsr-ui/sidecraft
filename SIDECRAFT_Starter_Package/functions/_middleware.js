@@ -1,5 +1,4 @@
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
-const SHARED_CONFIG = '<script src="/js/config.js?v=20261221-1" defer></script>';
 const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/global-header.css?v=20261221-1">';
 const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script><script src="/js/global-header.js?v=20261221-1" defer></script>';
 
@@ -9,14 +8,14 @@ function withGlobalRuntime(response, request) {
   if (!contentType.toLowerCase().includes("text/html")) return response;
   const transformed = new HTMLRewriter().on("head", {
     element(element) {
-      element.append(SHARED_CONFIG + MOTION_STYLES, { html: true });
+      element.append(MOTION_STYLES, { html: true });
       element.append(MOTION_RUNTIME, { html: true });
     }
   }).transform(response);
   const headers = new Headers(transformed.headers);
-  headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-  headers.set("Pragma", "no-cache");
-  headers.set("Expires", "0");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  headers.delete("Pragma");
+  headers.delete("Expires");
   return new Response(transformed.body, { status: transformed.status, statusText: transformed.statusText, headers });
 }
 
@@ -30,14 +29,23 @@ export async function onRequest(context) {
   }
   if (incoming.pathname.startsWith("/api/")) return context.next();
 
-  // Keep the service-worker update manifest and frontend assets from being pinned by
-  // browser/CDN HTTP caches; the worker itself handles offline fallback.
+  // Let versioned CSS/JS use immutable caching; keep HTML revalidating and
+  // service-worker updates immediate. Unversioned assets retain a short TTL.
   if (incoming.pathname === "/sw.js" || /\.(?:html|js|css|svg|png|webp|woff2?)$/i.test(incoming.pathname)) {
     const assetResponse = await context.next();
     const headers = new Headers(assetResponse.headers);
-    headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-    headers.set("Pragma", "no-cache");
-    headers.set("Expires", "0");
+    if (incoming.pathname === "/sw.js") {
+      headers.set("Cache-Control", "no-cache");
+    } else if (/\.(?:html)$/i.test(incoming.pathname)) {
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      headers.delete("Pragma"); headers.delete("Expires");
+    } else if (/\.(?:js|css)$/i.test(incoming.pathname) && incoming.searchParams.has("v")) {
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (/\.(?:js|css)$/i.test(incoming.pathname)) {
+      headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+    } else {
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    }
     return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
   }
 
