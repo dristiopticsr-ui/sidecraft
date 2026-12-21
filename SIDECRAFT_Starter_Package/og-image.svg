@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#FAF9F6"/>
+<rect x="70" y="65" width="1060" height="500" fill="none" stroke="#E5E2DC" stroke-width="2"/>
+<path d="M110 150H1090" stroke="#E5E2DC" stroke-width="2"/>
+<text x="110" y="118" fill="#1A1A1A" font-family="Georgia,serif" font-size="34">S</text>
+<text x="154" y="116" fill="#1A1A1A" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="4">SIDECRAFT</text>
+<text x="1090" y="116" fill="#5B7A62" font-family="Arial,sans-serif" font-size="13" text-anchor="end" letter-spacing="2">TOOLS / AI / WORKSPACES</text>
+<text x="110" y="290" fill="#1A1A1A" font-family="Georgia,serif" font-size="86">A better place for</text>
+<text x="110" y="395" fill="#5B7A62" font-family="Georgia,serif" font-size="96" font-style="italic">good work.</text>
+<text x="114" y="486" fill="#66685F" font-family="Arial,sans-serif" font-size="23">Useful tools, focused workflows and creative spaces.</text>
+<path d="M110 525H1090" stroke="#E5E2DC" stroke-width="2"/>
+<text x="110" y="553" fill="#85877E" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">INDEPENDENT DIGITAL WORKSPACE</text>
+<text x="1090" y="553" fill="#85877E" font-family="Arial,sans-serif" font-size="13" text-anchor="end">sidecraft.devs.li</text>
+</svg>
