@@ -51,7 +51,7 @@ try{
      await page.locator("#feedback-email").fill("qa@sidecraft.devs.li");
      await page.locator("#feedback-message").fill(message);
      await page.locator("#feedback-send").click({timeout:10000});
-     await page.waitForFunction(()=>document.querySelector("#feedback-status")?.textContent?.includes("sent")||document.querySelector("#feedback-status")?.textContent?.includes("Could not send")||document.querySelector("#feedback-status")?.textContent?.includes("not configured"),null,{timeout:15000}).catch(()=>{});
+     await page.waitForFunction(()=>document.querySelector("#feedback-status")?.textContent?.includes("Thanks")||document.querySelector("#feedback-status")?.textContent?.includes("Could not send")||document.querySelector("#feedback-status")?.textContent?.includes("not configured"),null,{timeout:15000}).catch(()=>{});
      const feedbackStatus=await page.locator("#feedback-status").textContent();
      if(!feedbackStatus?.includes("Thanks"))issues.push("feedback form submission failed: "+(feedbackStatus||"no status"));
      report.api.push({endpoint:"feedback-form",status:feedbackStatus,submitted:!!feedbackStatus?.includes("Thanks")});
