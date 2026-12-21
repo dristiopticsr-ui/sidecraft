@@ -29,6 +29,7 @@ function withGlobalRuntime(response, request) {
   if (!contentType.toLowerCase().includes("text/html")) return response;
   const transformed = new HTMLRewriter().on("head", {
     element(element) {
+      element.prepend('<meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT"><meta property="og:image" content="https://sidecraft.devs.li/og-image.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sidecraft.devs.li/og-image.svg"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">', { html: true });
       element.append(MOTION_STYLES, { html: true });
       element.append(MOTION_RUNTIME, { html: true });
     }
