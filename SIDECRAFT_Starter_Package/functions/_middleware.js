@@ -1,6 +1,6 @@
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
-const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/global-header.css?v=20261221-1">';
-const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script><script src="/js/global-header.js?v=20261221-1" defer></script>';
+const MOTION_STYLES = '<link rel="stylesheet" href="/css/motion-system.css?v=20261220-2"><link rel="stylesheet" href="/css/responsive-fixes.css?v=20261221-3"><link rel="stylesheet" href="/css/theme.css?v=20261221-2"><link rel="stylesheet" href="/css/global-header.css?v=20261221-2">';
+const MOTION_RUNTIME = '<script src="/js/global-runtime.js?v=20261220-2" defer></script><script src="/js/motion-engine.js?v=20261220-2" defer></script><script src="/js/global-header.js?v=20261221-2" defer></script>';
 
 function withGlobalRuntime(response, request) {
   if (request.method !== "GET" || !response || response.status === 204) return response;
@@ -39,10 +39,12 @@ export async function onRequest(context) {
     } else if (/\.(?:html)$/i.test(incoming.pathname)) {
       headers.set("Cache-Control", "public, max-age=0, must-revalidate");
       headers.delete("Pragma"); headers.delete("Expires");
-    } else if (/\.(?:js|css)$/i.test(incoming.pathname) && incoming.searchParams.has("v")) {
+    } else if (/\.(?:js|css)$/i.test(incoming.pathname) && incoming.searchParams.get("v")?.startsWith("20261221-")) {
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (/\.(?:js|css)$/i.test(incoming.pathname) && incoming.searchParams.has("v")) {
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     } else if (/\.(?:js|css)$/i.test(incoming.pathname)) {
-      headers.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     } else {
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
     }
