@@ -3,12 +3,12 @@ import { writeFileSync } from "node:fs";
 
 const base = process.env.SIDECRAFT_BASE_URL || "https://sidecraft.devs.li";
 const routes = [
-  "/", "/about", "/admin.html", "/ai", "/creative-tools", "/creator", "/flow",
-  "/image-studio", "/login.html", "/portfolio.html", "/privacy.html", "/profile.html",
-  "/projects.html", "/register.html", "/tools.html", "/useful-links.html",
-  "/unmess-ai", "/vault.html", "/help/", "/xray", "/labs.html", "/blox.html", "/blox-apex.html", "/games/", "/games/blox/", "/sidecraft-blox.html",
-  "/tools/gst-calculator", "/tools/image-compressor", "/tools/photo-to-pdf",
-  "/tools/qr-code-generator", "/tools/youtube-metadata-helper"
+  "/", "/creative-tools", "/ai", "/image-studio", "/creator", "/flow", "/unmess-ai", "/xray",
+  "/compare", "/blox", "/games/", "/games/blox/", "/labs", "/tools", "/projects", "/vault",
+  "/useful-links", "/about", "/privacy", "/login", "/register", "/profile", "/admin",
+  "/portfolio", "/help/", "/tools/gst-calculator", "/tools/image-compressor", "/tools/passport-photo",
+  "/tools/pdf-toolkit", "/tools/photo-to-excel", "/tools/photo-to-pdf", "/tools/qr-code-generator",
+  "/tools/smart-compare", "/tools/upi-qr-poster", "/tools/youtube-metadata-helper"
 ];
 const widths = [375, 390, 430, 1280, 1440];
 const report = { base, routes: routes.length, widths, checks: [], failures: [], warnings: [] };
