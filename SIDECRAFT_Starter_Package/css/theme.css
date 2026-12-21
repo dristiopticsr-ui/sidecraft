@@ -76,3 +76,10 @@ html[data-theme="dark"] .image-studio .header .nav a:hover{background:#30392d!im
 .filex-engine-option i svg,.filex-depth-check svg{width:14px;height:14px}
 #enhanceImagePrompt,#generateImage,.image-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 html[data-theme="dark"] :is(.filex-shortcuts button,.filex-mode-picker button,#filex-attach-trigger){background:#22281f!important;color:#e9ede4!important;border-color:#4a5443!important}
+
+
+/* Shared dark-mode navigation and homepage CTA contrast. */
+html[data-theme="dark"] .header .nav a:hover,html[data-theme="dark"] .header .nav a:focus-visible,html[data-theme="dark"] .header .nav a.active{background:#30392d!important;color:#f4f5f0!important}
+html[data-theme="dark"] .header .nav-group-label{color:#aebaa5!important}
+html[data-theme="dark"] .line-link,html[data-theme="dark"] .contact a{color:#d5dfca!important}
+html[data-theme="dark"] .line-link:hover,html[data-theme="dark"] .contact a:hover{color:#fff!important}
