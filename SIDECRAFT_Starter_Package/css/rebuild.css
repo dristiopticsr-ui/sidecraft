@@ -337,3 +337,31 @@ html[data-theme="dark"] .flagship :is(h2,p,a){color:inherit!important}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Icon alignment and final spacing pass */
+.home-card-link,.line-link,.home-tool-feature>span:last-child{display:inline-flex;align-items:center;gap:8px}
+.home-card-link svg,.line-link svg,.btn svg,.quiet-link svg,.home-tool-feature svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-card-icon svg{display:block}
+.home-tool-feature{text-decoration:none;transition:border-color .18s ease,transform .18s ease}
+.home-tool-feature:hover{border-color:var(--sc-sage);transform:translateY(-2px)}
+.home-contact>div:first-child>p:last-child{max-width:420px;font-size:12px;line-height:1.85}
+.home-contact-copy{min-width:0}
+.header .sc-top-links a[aria-current="page"]{color:var(--sc-ink)!important;background:var(--sc-sage-2)!important}
+html[data-theme="dark"] .home-index-card{background:#20251e!important}
+html[data-theme="dark"] .home-index-mark{border-color:var(--sc-line-strong)!important;color:var(--sc-sage)!important}
+html[data-theme="dark"] .home-hero-note{border-color:var(--sc-line)!important}
+html[data-theme="dark"] .home-card-link{color:#B5CBAE!important}
+html[data-theme="dark"] .home-tool-feature strong{color:var(--sc-ink)!important}
+html[data-theme="dark"] .home-contact-copy .feedback-form small{color:#AEB7A7!important}
+@media(max-width:1020px){
+  .sc-top-links{display:none!important}
+  .header{justify-content:space-between!important}
+}
+@media(min-width:821px) and (max-width:1020px){
+  .sc-header-actions{margin-left:auto!important}
+}
+@media(max-width:420px){
+  .home-hero-actions{align-items:flex-start;flex-direction:column;gap:14px}
+  .home-tool-feature{align-items:flex-start;flex-direction:column}
+  .home-section-head h2{font-size:35px!important}
+}
