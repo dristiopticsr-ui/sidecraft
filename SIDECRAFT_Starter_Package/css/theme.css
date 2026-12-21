@@ -83,3 +83,5 @@ html[data-theme="dark"] .header .nav a:hover,html[data-theme="dark"] .header .na
 html[data-theme="dark"] .header .nav-group-label{color:#aebaa5!important}
 html[data-theme="dark"] .line-link,html[data-theme="dark"] .contact a{color:#d5dfca!important}
 html[data-theme="dark"] .line-link:hover,html[data-theme="dark"] .contact a:hover{color:#fff!important}
+
+.filex-engine-trigger{min-height:44px!important;box-sizing:border-box!important}
