@@ -92,7 +92,7 @@
 
     const actions=document.createElement("div");actions.className="sc-header-actions";
     const menu=header.querySelector(".mobile-menu")||document.createElement("button");
-    menu.className="mobile-menu sc-menu-trigger";menu.type="button";menu.textContent="☰ Menu";
+    menu.className="mobile-menu sc-menu-trigger";menu.type="button";menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';
     menu.setAttribute("aria-label","Open menu");menu.setAttribute("aria-controls",drawer.id);menu.setAttribute("aria-expanded","false");
     const moveControls=()=>{
       const controls=[header.querySelector(".sc-account-control"),header.querySelector(".sc-theme-header-control"),header.querySelector("#sc-global-search-trigger"),menu].filter(Boolean);
