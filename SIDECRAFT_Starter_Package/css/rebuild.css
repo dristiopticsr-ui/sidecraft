@@ -542,3 +542,30 @@ html,body{max-width:100%;overflow-x:clip}
   }
   .filex-image-link>*{min-width:0!important;max-width:100%!important}
 }
+
+/* Mobile overflow regression fixes — keep closed drawers inside the viewport. */
+@media (max-width: 760px) {
+  .filex-page .filex-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .filex-page .filex-image-link {
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  #sc-global-drawer.sc-liquid-drawer {
+    left: auto !important;
+    right: 12px !important;
+    width: min(357px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    box-sizing: border-box !important;
+  }
+}
