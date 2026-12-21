@@ -13,7 +13,35 @@
 
     const makeLink = (label, href, key) => {
       const a = document.createElement("a");
-      a.href = href; a.textContent = label; a.dataset.nav = key;
+      a.href = href; a.dataset.nav = key;
+      const icon = document.createElement("span");
+      icon.className = "nav-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", "18"); svg.setAttribute("height", "18");
+      svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.7"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+      const paths = {
+        flow:"M4 4h6v6H4z M14 14h6v6h-6z M10 7h2a3 3 0 0 1 3 3v4",
+        "unmess-ai":"M4 6l2 2 3-3 M12 6h8 M4 12l2 2 3-3 M12 12h8 M4 18l2 2 3-3 M12 18h8",
+        xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
+        "tools-library":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        labs:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M8 15h8",
+        sidedrop:"M4 7h16 M4 12h16 M4 17h16 M7 4l-3 3 3 3 M17 14l3 3-3 3",
+        "roast-hype":"M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3",
+        "what-if":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.4-1.7 3 M12 17h.01",
+        "tool-requests":"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5",
+        blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        projects:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
+        "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
+        "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z"
+      };
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", paths[key] || "M4 4h16v16H4z M8 8h8v8H8z");
+      svg.append(path); icon.append(svg);
+      a.append(icon, document.createTextNode(label));
       return a;
     };
     const quick = document.createElement("nav");
@@ -76,7 +104,7 @@
     const open=()=>{
       drawer.classList.add("is-open");backdrop.classList.add("is-open");
       drawer.setAttribute("aria-hidden","false");menu.setAttribute("aria-expanded","true");
-      menu.setAttribute("aria-label","Close menu");document.body.classList.add("sc-drawer-open");
+      menu.setAttribute("aria-label","Close menu");document.body.classList.add("sc-drawer-open","sc-menu-open");
       close.focus();
     };
     const shut=()=>{
@@ -86,6 +114,7 @@
     };
     menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut():open();},true);
     window.addEventListener("pageshow",()=>{if(!drawer.classList.contains("is-open"))document.body.classList.remove("sc-drawer-open","sc-menu-open");});
+    window.addEventListener("pagehide",()=>document.body.classList.remove("sc-drawer-open","sc-menu-open"));
     close.addEventListener("click",shut);backdrop.addEventListener("click",shut);
     drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
