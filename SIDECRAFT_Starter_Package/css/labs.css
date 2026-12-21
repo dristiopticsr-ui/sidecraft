@@ -8,3 +8,14 @@
 @media(prefers-reduced-motion:reduce){.labs-main *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 @media(max-width:760px){.labs-main input:not([type=checkbox]):not([type=radio]):not([type=file]),.labs-main textarea,.labs-main select{font-size:16px!important}.labs-main button{min-height:44px}.drop-mode-switch button,.ai-result-top button{min-height:44px}}
+
+
+/* Labs responsive containment: prevent grid/flex intrinsic widths escaping the viewport. */
+.labs-main{box-sizing:border-box;width:100%;max-width:1220px;min-width:0;overflow-x:clip}
+.labs-main *{box-sizing:border-box;min-width:0}
+.labs-hero,.labs-intro,.ai-lab-card,.whatif-grid,.request-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.labs-hero>* ,.labs-intro>* ,.ai-lab-card>* ,.whatif-grid>*{min-width:0;max-width:100%}
+.drop-file-pick,.drop-action-row,.drop-join-row,.drop-download,.request-submit-row,.ai-form-bottom,.lab-section-heading{flex-wrap:wrap;min-width:0}
+.drop-join-row input,.request-form input,.request-form select,.lab-form input,.lab-form textarea,.request-form textarea{box-sizing:border-box;min-width:0;max-width:100%}
+.labs-main pre,.labs-main code,.labs-main img,.labs-main svg{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:760px){.labs-hero,.labs-intro,.ai-lab-card,.whatif-grid,.request-fields{grid-template-columns:minmax(0,1fr)}.labs-main{padding-inline:16px}.labs-main .drop-join-row>*{flex:1 1 100%;max-width:100%}}
