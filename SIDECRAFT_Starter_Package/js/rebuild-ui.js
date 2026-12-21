@@ -19,11 +19,12 @@
       document.body.insertBefore(skip, document.body.firstChild);
     }
 
-    const path = location.pathname.replace(/\\/+$/, "") || "/";
+    const trimSlash = value => value.length > 1 && value.endsWith("/") ? value.slice(0, -1) : value;
+    const path = trimSlash(location.pathname) || "/";
     const normalize = value => {
       try {
         const url = new URL(value, location.origin);
-        return (url.pathname.replace(/\\/+$/, "") || "/");
+        return trimSlash(url.pathname) || "/";
       } catch (_) { return ""; }
     };
 
