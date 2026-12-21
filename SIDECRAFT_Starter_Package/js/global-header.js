@@ -66,14 +66,14 @@
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
-    addGroupLink(nav,"SIDECRAFT Labs","/labs.html","labs");
+    addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
     addGroupLink(nav,"SideDrop","/labs.html#sidedrop","sidedrop");
     addGroupLink(nav,"Roast / Hype","/labs.html#roast-hype","roast-hype");
     addGroupLink(nav,"What If","/labs.html#what-if","what-if");
     addGroupLink(nav,"Tool Requests","/labs.html#tool-requests","tool-requests");
     addGroupLink(nav,"Blox Arcade","/games/","blox");
-    addGroupLink(nav,"Projects","/projects.html","projects");
-    addGroupLink(nav,"Project Vault","/vault.html","vault");
+    addGroupLink(nav,"Projects","/projects","projects");
+    addGroupLink(nav,"Project Vault","/vault","vault");
     addGroupLink(nav,"Useful Links","/useful-links.html","useful-links");
     addGroupLink(nav,"All Tools","/tools.html","all-tools");
 
@@ -130,8 +130,8 @@
       if(account&&account.parentElement!==actions)actions.prepend(account);
       const acct=nav.querySelector(".sc-account-nav");
       if(acct){
-        if(!acct.querySelector('[data-nav="account-vault"]'))acct.append(makeLink("Vault","/vault.html","account-vault"));
-        if(!acct.querySelector('[data-nav="account-settings"]'))acct.append(makeLink("Settings","/profile.html#settings","account-settings"));
+        if(!acct.querySelector('[data-nav="account-vault"]'))acct.append(makeLink("Vault","/vault","account-vault"));
+        if(!acct.querySelector('[data-nav="account-settings"]'))acct.append(makeLink("Settings","/profile#settings","account-settings"));
       }
       nav.querySelectorAll("a").forEach(a=>{if(a.textContent.trim()==="Sign in"&&a.closest(".nav-group")?.classList.contains("sc-account-nav"))a.remove();});
     };
