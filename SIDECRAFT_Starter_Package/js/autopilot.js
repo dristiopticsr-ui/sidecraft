@@ -9,10 +9,11 @@ function init(){
   <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
   <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run task ↗</button></div></form>
   <p class="sc-auto-status" role="status">Autopilot prepares the tool; review before using it.</p>
+  <section class="sc-auto-answer" aria-live="polite" hidden><span class="sc-auto-answer-label">ANSWER</span><p></p></section>
   <div class="sc-auto-foot"><a class="sc-auto-filex" href="/ai">Open Filex AI ↗</a><button class="sc-auto-install" type="button" hidden>Install SIDECRAFT</button></div>
  </section>`;
  document.body.append(wrap);
- const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
+ const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),answerBox=wrap.querySelector(".sc-auto-answer"),answerText=answerBox.querySelector("p"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
  let installPrompt=null;
  const open=()=>{const menu=document.querySelector(".header .mobile-menu");if(menu?.getAttribute("aria-expanded")==="true")menu.click();panel.hidden=false;launcher.setAttribute("aria-expanded","true");document.body.classList.add("sc-autopilot-open");window.setTimeout(()=>input.focus(),80);};
  const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");document.body.classList.remove("sc-autopilot-open");};
@@ -24,11 +25,15 @@ function init(){
  else mic.addEventListener("click",()=>{const recognition=new Speech();recognition.lang=lang.value;recognition.interimResults=false;recognition.maxAlternatives=1;mic.disabled=true;mic.textContent="Listening…";recognition.onresult=e=>{input.value=(input.value+" "+e.results[0][0].transcript).trim();input.focus();};recognition.onerror=()=>{status.textContent="Voice input was unavailable. You can type your task instead.";};recognition.onend=()=>{mic.disabled=false;mic.textContent="Voice";};recognition.start();});
  form.addEventListener("submit",async e=>{
   e.preventDefault();const task=input.value.trim();if(task.length<2){status.textContent="Describe what you want Autopilot to do.";input.focus();return;}
-  send.disabled=true;send.textContent="Thinking…";status.textContent="Finding the right SIDECRAFT tool…";
+  send.disabled=true;send.textContent="Thinking…";status.textContent="Thinking through your request…";answerBox.hidden=true;answerText.textContent="";
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
    const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
+   if(data.direct_answer){
+    answerText.textContent=data.direct_answer;answerBox.hidden=false;status.textContent=data.assistant_message||"Answer ready.";
+    return;
+   }
    const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task),task_id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created_at:Date.now()};
    sessionStorage.setItem("sc_autopilot_task",JSON.stringify(taskState));
    status.textContent=data.assistant_message||"Opening "+data.tool_id+"…";

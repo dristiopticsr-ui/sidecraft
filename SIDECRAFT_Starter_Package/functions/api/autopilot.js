@@ -113,6 +113,17 @@ export async function onRequestPost({request,env}){
       }
     }
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
+    const asksForAnAnswer=toolId==="filex-ai"&&(
+      /[?？]/.test(task)||
+      /^(?:who|what|why|how|when|where|which|is|are|am|can|could|should|do|does|did|will|would|मला सांग|सांग|काय|का|कसे|कसा|कधी|कुठे|कोण|किती|क्या|क्यों|कैसे|कब|कहाँ|कौन|कितना)\b/i.test(task.trim())
+    );
+    if(asksForAnAnswer){
+      const answer=await routeChat([
+        {role:"system",content:"You are SIDECRAFT Autopilot. Answer the user's question directly and accurately in the user's language. Keep the response concise but useful. Do not mention tools, do not redirect the user, do not claim to perform actions, and do not output JSON or markdown fences."},
+        {role:"user",content:task}
+      ],env,{task:"autopilot-answer",maxTokens:650,temperature:0.35,timeoutMs:22000});
+      return json({tool_id:"direct-answer",direct_answer:String(answer.text||"").slice(0,5000),assistant_message:"Here’s the answer.",provider:answer.provider});
+    }
     if(toolId==="gst-calculator"){
       const type=String(fields.gstType||"exclusive").toLowerCase();
       fields.gstType=/inclusive|included|with\s*gst/.test(type)?"inclusive":"exclusive";

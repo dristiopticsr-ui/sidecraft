@@ -34,6 +34,10 @@ body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
 #sc-autopilot .sc-auto-launch{touch-action:manipulation;pointer-events:auto}
 
 #sc-autopilot{z-index:1250!important;position:fixed!important;pointer-events:auto!important}
+.sc-auto-answer{margin-top:12px;padding:12px 13px;border:1px solid #dfe4da;border-radius:9px;background:#f4f6f1;color:#30372d}
+.sc-auto-answer[hidden]{display:none}
+.sc-auto-answer-label{display:block;margin-bottom:7px;color:#718069;font:700 9px "DM Mono",monospace;letter-spacing:.13em}
+.sc-auto-answer p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 Manrope,Arial,sans-serif;color:#30372d}
 #sc-autopilot .sc-auto-launch{position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px))!important;z-index:1250!important;pointer-events:auto!important}
 body.sc-drawer-open #sc-autopilot,body.command-open #sc-autopilot{visibility:hidden!important;pointer-events:none!important}
 body.sc-drawer-open #sc-autopilot .sc-auto-launch,body.command-open #sc-autopilot .sc-auto-launch{pointer-events:none!important}

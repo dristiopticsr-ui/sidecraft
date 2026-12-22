@@ -100,8 +100,10 @@
   }
   // A manual navigation is an explicit user choice: cancel any pending Autopilot redirect.
   // This prevents a stale session task from pulling the user back into Filex or another tool.
-  document.addEventListener("click",event=>{
-    const link=event.target.closest("a[href]");
+  const cancelForManualNavigation=event=>{
+    const origin=event.target instanceof Element?event.target:event.target?.parentElement;
+    const link=origin?.closest?.("a[href]");
+    if(!link)return;
     if(!link)return;
     let task=readTask();
     if(!task)return;
@@ -113,7 +115,10 @@
     if(destination.pathname!==target.pathname||destination.search!==target.search){
       try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(REDIRECT_KEY);}catch(_){}
     }
-  },true);
+  };
+  document.addEventListener("pointerdown",cancelForManualNavigation,true);
+  document.addEventListener("click",cancelForManualNavigation,true);
+  window.addEventListener("popstate",()=>{try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(REDIRECT_KEY);}catch(_){}});
   window.addEventListener("pageshow",()=>{
     // Do not revive a task that has already completed on this tab.
     try{
@@ -122,7 +127,12 @@
       if(completed&&pending&&completed.task_id&&pending.task_id===completed.task_id)sessionStorage.removeItem(KEY);
     }catch(_){}
   });
-  function boot(){const task=readTask();if(task)run(task).catch(()=>announce("Autopilot could not start this task. Please try again."));}
+  function boot(){
+    const task=readTask();if(!task)return;
+    const created=Number(task.created_at)||0;
+    if(created&&Date.now()-created>120000){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(REDIRECT_KEY);}catch(_){}return;}
+    run(task).catch(()=>announce("Autopilot could not start this task. Please try again."));
+  }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
   else window.setTimeout(boot,120);
 })();
