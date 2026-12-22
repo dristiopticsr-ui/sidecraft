@@ -80,6 +80,7 @@
     addGroupLink(nav,"Project Vault","/vault","vault");
     addGroupLink(nav,"Useful Links","/useful-links","useful-links");
     addGroupLink(nav,"All Tools","/tools","all-tools");
+    addGroupLink(nav,"Paper AI","/paper-ai.html","paper-ai");
 
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
