@@ -104,7 +104,6 @@
     const origin=event.target instanceof Element?event.target:event.target?.parentElement;
     const link=origin?.closest?.("a[href]");
     if(!link)return;
-    if(!link)return;
     let task=readTask();
     if(!task)return;
     let destination;
