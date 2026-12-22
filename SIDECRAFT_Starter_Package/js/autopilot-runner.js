@@ -94,6 +94,30 @@
     if(status)status.textContent=message;
     else window.setTimeout(()=>announce(message),250);
   }
+  // A manual navigation is an explicit user choice: cancel any pending Autopilot redirect.
+  // This prevents a stale session task from pulling the user back into Filex or another tool.
+  document.addEventListener("click",event=>{
+    const link=event.target.closest("a[href]");
+    if(!link)return;
+    let task=readTask();
+    if(!task)return;
+    let destination;
+    try{destination=new URL(link.href,location.href);}catch(_){return;}
+    if(destination.origin!==location.origin)return;
+    let target;
+    try{target=new URL(task.tool_path||"/ai",location.origin);}catch(_){target=new URL("/ai",location.origin);}
+    if(destination.pathname!==target.pathname||destination.search!==target.search){
+      try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(REDIRECT_KEY);}catch(_){}
+    }
+  },true);
+  window.addEventListener("pageshow",()=>{
+    // Do not revive a task that has already completed on this tab.
+    try{
+      const completed=JSON.parse(sessionStorage.getItem("sc_autopilot_completed")||"null");
+      const pending=readTask();
+      if(completed&&pending&&completed.task_id&&pending.task_id===completed.task_id)sessionStorage.removeItem(KEY);
+    }catch(_){}
+  });
   function boot(){const task=readTask();if(task)run(task).catch(()=>announce("Autopilot could not start this task. Please try again."));}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
   else window.setTimeout(boot,120);
