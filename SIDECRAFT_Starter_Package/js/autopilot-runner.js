@@ -1,5 +1,6 @@
 (() => {
   const KEY = "sc_autopilot_task";
+  const REDIRECT_KEY = "sc_autopilot_redirected";
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   function readTask(){try{return JSON.parse(sessionStorage.getItem(KEY)||"null")}catch(_){return null}}
   function findField(id){
@@ -24,7 +25,14 @@
     if(!task)return;
     const target=new URL(task.tool_path||"/ai",location.origin);
     if(target.origin!==location.origin){sessionStorage.removeItem(KEY);return;}
-    if(target.pathname!==location.pathname||target.search!==location.search){location.replace(target.pathname+target.search+target.hash);return;}
+    if(target.pathname!==location.pathname||target.search!==location.search){
+      const marker=task.task_id||String(task.created_at||"");
+      let redirected="";try{redirected=sessionStorage.getItem(REDIRECT_KEY)||"";}catch(_){}
+      if(redirected===marker){sessionStorage.removeItem(KEY);announce("Autopilot stopped a repeated redirect. Your page navigation is now free.");return;}
+      try{sessionStorage.setItem(REDIRECT_KEY,marker);}catch(_){}
+      location.replace(target.pathname+target.search+target.hash);return;
+    }
+    try{sessionStorage.removeItem(REDIRECT_KEY);}catch(_){} 
     if(target.hash&&target.hash!==location.hash)history.replaceState(null,"",target.pathname+target.search+target.hash);
     const fields=task.fields||{};
     if(task.tool_id==="filex-ai"){
@@ -71,13 +79,15 @@
     sessionStorage.removeItem(KEY);
     try{sessionStorage.setItem("sc_autopilot_completed",JSON.stringify({task_id:task.task_id||"",path:location.pathname,at:Date.now()}));}catch(_){}
     const runId=task.run_button_id;
+    let actionTriggered=false;
     if(runId){
-      if(runId==="creator-submit")document.querySelector(".creator-panel.active .creator-form button[type=submit]")?.click();
-      else if(runId.startsWith("data-case:"))document.querySelector('[data-case="'+CSS.escape(runId.split(":")[1])+'"]')?.click();
-      else document.getElementById(runId)?.click();
+      if(runId==="creator-submit"){const button=document.querySelector(".creator-panel.active .creator-form button[type=submit]");if(button){button.click();actionTriggered=true;}}
+      else if(runId.startsWith("data-case:")){const button=document.querySelector('[data-case="'+CSS.escape(runId.split(":")[1])+'"]');if(button){button.click();actionTriggered=true;}}
+      else {const button=document.getElementById(runId);if(button&&typeof button.click==="function"){button.click();actionTriggered=true;}}
     }
     const targetField=firstKey?findField(firstKey):null;
     if(targetField){targetField.scrollIntoView({behavior:"smooth",block:"center"});if(!filled)targetField.focus();}
+    announce(actionTriggered?"Task submitted automatically. Check the result in the tool below.":(filled?"Task details filled in. This tool needs a manual Generate/Submit action.":"Task opened."));
   }
   function announce(message){
     let status=document.querySelector(".sc-auto-status");
