@@ -62,7 +62,7 @@
     const addGroupLink = (group,label,href,key) => {
       if (nav.querySelector('a[data-nav="'+key+'"]')) return;
       nav.querySelector(".nav-group-label")?.closest(".nav-group");
-      const groupName = ["flow","unmess-ai","paper-ai"].includes(key) ? "CREATE" : ["projects","vault"].includes(key) ? "WORKSPACE" : "EXPLORE";
+      const groupName = ["creator","filex-ai","image-studio","flow","unmess-ai","paper-ai"].includes(key) ? "CREATE" : ["home","projects","vault","games"].includes(key) ? "WORKSPACE" : ["about","privacy"].includes(key) ? "ABOUT" : "EXPLORE";
       let target = [...nav.querySelectorAll(".nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent||"").trim().toUpperCase() === groupName);
       if (!target) { target=document.createElement("div");target.className="nav-group";nav.append(target); }
       const a=makeLink(label,href,key);
@@ -83,6 +83,38 @@
     addGroupLink(nav,"Project Vault","/vault","vault");
     addGroupLink(nav,"Useful Links","/useful-links","useful-links");
     addGroupLink(nav,"All Tools","/tools","all-tools");
+
+    // Reorder existing links into their proper sections without changing destinations.
+    const organizeNav = () => {
+      const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
+      const order = {
+        WORKSPACE:["home","projects","blox","vault"],
+        CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai"],
+        EXPLORE:["library","search","useful-links","xray","tools-library","labs","sidedrop","roast-hype","what-if","tool-requests","all-tools"],
+        ABOUT:["about","privacy"]
+      };
+      for (const [section, keys] of Object.entries(order)) {
+        let group = findGroup(section);
+        const matching = [...nav.querySelectorAll("a[href]")].filter(link => {
+          const path = new URL(link.href, location.origin).pathname.replace(/\\/$/, "").toLowerCase();
+          return section === "ABOUT" && (path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html");
+        });
+        if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || matching.length)) {
+          group = document.createElement("div"); group.className = "nav-group";
+          const label = document.createElement("span"); label.className = "nav-group-label"; label.textContent = section;
+          group.append(label); nav.append(group);
+        }
+        if (!group) continue;
+        for (const key of keys) {
+          const link = nav.querySelector('a[data-nav="' + key + '"]');
+          if (link) group.append(link);
+        }
+        matching.forEach(link => group.append(link));
+      }
+      const account = nav.querySelector(".sc-account-nav");
+      ["WORKSPACE","CREATE","EXPLORE","ABOUT"].forEach(name => { const group = findGroup(name); if (group) nav.append(group); });
+      if (account) nav.append(account);
+    };
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
     backdrop.setAttribute("aria-label","Close SIDECRAFT menu");
@@ -126,6 +158,7 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
     const sync=()=>{
       moveControls();
+      organizeNav();
       nav.querySelectorAll("a[href]").forEach(link=>{
         if(link.querySelector(".nav-icon"))return;
         const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");
