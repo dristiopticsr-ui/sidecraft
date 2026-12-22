@@ -204,3 +204,138 @@
 .filex-engine-option.selected i{background:#5b7a62;border-color:#5b7a62;color:#fff}
 @media(max-width:600px){.filex-engine-picker{max-width:100%}.filex-engine-trigger{min-width:128px;max-width:164px;min-height:40px;padding:6px 9px}.filex-engine-menu{right:0;width:min(286px,calc(100vw - 28px))}}
 @media(prefers-reduced-motion:reduce){.filex-engine-menu:not([hidden]){animation:none}.filex-engine-trigger,.filex-engine-chevron{transition:none}}
+
+/* Filex mobile: keep the conversation area proportional instead of leaving a tall empty canvas. */
+@media(max-width:760px){
+  .filex-chat-column .chat-messages{
+    min-height:clamp(180px,30dvh,300px)!important;
+    max-height:42dvh!important;
+    padding:14px!important;
+  }
+  .filex-chat-column .chat-form{position:relative!important;z-index:2!important}
+  .filex-chat-foot{padding-bottom:8px!important}
+}
+
+
+/* Filex mobile control layout: keep every mode visible and consistently sized. */
+.filex-page .filex-controlbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(145px,190px)!important;
+  align-items:start!important;
+  gap:16px!important;
+}
+.filex-page .filex-mode-area{min-width:0!important}
+.filex-page .filex-mode-switch{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+.filex-page .filex-mode-switch button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:44px!important;
+  padding:9px 8px!important;
+  border-radius:12px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+}
+.filex-page .filex-mode-switch button svg{display:none!important}
+.filex-page .filex-depth-picker{min-width:0!important;width:100%!important}
+.filex-page .filex-depth-trigger{width:100%!important;min-height:44px!important}
+.filex-page .filex-chat-column .chat-messages{
+  min-height:clamp(170px,26dvh,250px)!important;
+  max-height:52dvh!important;
+}
+.filex-page .filex-chat-column .filex-start-panel{margin-top:8px!important}
+.filex-page .filex-chat-column .chat-form{position:relative!important;z-index:4!important}
+@media(max-width:760px){
+  .filex-page .filex-controlbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+    padding:14px!important;
+  }
+  .filex-page .filex-mode-switch{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+  .filex-page .filex-mode-switch button{
+    min-height:48px!important;
+    padding:9px 5px!important;
+    font-size:11px!important;
+  }
+  .filex-page .filex-depth-picker{max-width:none!important}
+  .filex-page .filex-depth-trigger{min-height:48px!important}
+  .filex-page .filex-chat-column .chat-messages{
+    min-height:clamp(150px,23dvh,220px)!important;
+    max-height:48dvh!important;
+  }
+}
+@media(max-width:360px){
+  .filex-page .filex-mode-switch button{font-size:10px!important;padding-inline:3px!important}
+}
+/* Remove the oversized decorative star / floating sparkle assistant controls on Filex. */
+body:has(.filex-page) .autopilot-fab,
+body:has(.filex-page) .floating-autopilot,
+body:has(.filex-page) [class*="autopilot"],
+body:has(.filex-page) [id*="autopilot"],
+body:has(.filex-page) .sc-filex-fab,
+body:has(.filex-page) .assistant-fab,
+body:has(.filex-page) .floating-assistant,
+body:has(.filex-page) .sc-ai-fab{display:none!important}
+
+
+/* Filex final pass: clean icon sizing, anchored quick-tools panel and a larger chat canvas. */
+.filex-page .filex-mode-switch button{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important}
+.filex-page .filex-mode-switch button svg{
+  display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;max-width:16px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+.filex-page .filex-mode-switch button span{display:inline-block;min-width:0}
+.filex-page .filex-image-icon svg,.filex-page .filex-start-grid button>span svg{
+  display:block!important;width:19px!important;height:19px!important;max-width:19px!important;flex:0 0 19px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+.filex-page .filex-start-grid button>span{display:grid!important;place-items:center;min-height:20px}
+.filex-page .filex-tools-grid button{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  min-width:0!important;min-height:44px!important;padding:9px 10px!important;text-align:left!important;
+  line-height:1.35!important;font-size:11px!important;overflow-wrap:anywhere!important
+}
+.filex-page .filex-tools-grid button svg{
+  display:block!important;width:17px!important;height:17px!important;min-width:17px!important;max-width:17px!important;flex:0 0 17px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+.filex-page .filex-chat-column .chat-form{position:relative!important;isolation:isolate}
+.filex-page .filex-composer-wrap{position:static!important;overflow:visible!important}
+.filex-page .filex-tools-menu{
+  position:absolute!important;left:12px!important;right:12px!important;bottom:calc(100% + 10px)!important;
+  width:auto!important;max-width:none!important;box-sizing:border-box!important;max-height:min(38dvh,300px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;padding:12px!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+}
+.filex-page .filex-tools-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.filex-page .filex-chat-column .chat-messages{
+  min-height:clamp(320px,45dvh,480px)!important;max-height:62dvh!important;overflow-y:auto!important;
+}
+.filex-page .filex-chat-foot svg{display:none!important}
+.filex-page .filex-chat-foot{align-items:center!important;line-height:1.55!important}
+body:has(.filex-page) #sc-autopilot,
+body:has(.filex-page) .sc-filex-fab,
+body:has(.filex-page) .floating-assistant,
+body:has(.filex-page) .assistant-fab{display:none!important}
+@media(max-width:760px){
+  .filex-page .filex-controlbar{gap:14px!important}
+  .filex-page .filex-mode-switch{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .filex-page .filex-mode-switch button{flex-direction:column!important;gap:5px!important;min-height:64px!important;padding:8px 4px!important;font-size:10px!important}
+  .filex-page .filex-mode-switch button svg{width:18px!important;height:18px!important;flex-basis:18px!important;max-width:18px!important}
+  .filex-page .filex-tools-menu{max-height:min(38dvh,285px)!important}
+  .filex-page .filex-tools-grid button{min-height:42px!important;font-size:10px!important;padding:8px!important}
+  .filex-page .filex-chat-column .chat-messages{min-height:clamp(300px,43dvh,440px)!important;max-height:58dvh!important;padding:16px 13px!important}
+}
+@media(max-width:360px){
+  .filex-page .filex-mode-switch button{font-size:9px!important}
+  .filex-page .filex-tools-grid button{font-size:9px!important}
+}
