@@ -62,13 +62,15 @@
     const addGroupLink = (group,label,href,key) => {
       if (nav.querySelector('a[data-nav="'+key+'"]')) return;
       nav.querySelector(".nav-group-label")?.closest(".nav-group");
-      const groupName = ["flow","unmess-ai"].includes(key) ? "CREATE" : ["projects","vault"].includes(key) ? "WORKSPACE" : "EXPLORE";
+      const groupName = ["flow","unmess-ai","paper-ai"].includes(key) ? "CREATE" : ["projects","vault"].includes(key) ? "WORKSPACE" : "EXPLORE";
       let target = [...nav.querySelectorAll(".nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent||"").trim().toUpperCase() === groupName);
       if (!target) { target=document.createElement("div");target.className="nav-group";nav.append(target); }
-      const a=makeLink(label,href,key);target.append(a);
+      const a=makeLink(label,href,key);
+      if(key==="paper-ai"){const filex=target.querySelector('a[data-nav="filex-ai"]');if(filex)filex.insertAdjacentElement("afterend",a);else target.append(a);}else target.append(a);
     };
     addGroupLink(nav,"Flow Studio","/flow","flow");
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
+    addGroupLink(nav,"Paper AI","/paper-ai.html","paper-ai");
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
     addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
@@ -81,8 +83,6 @@
     addGroupLink(nav,"Project Vault","/vault","vault");
     addGroupLink(nav,"Useful Links","/useful-links","useful-links");
     addGroupLink(nav,"All Tools","/tools","all-tools");
-    addGroupLink(nav,"Paper AI","/paper-ai.html","paper-ai");
-
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
     backdrop.setAttribute("aria-label","Close SIDECRAFT menu");
