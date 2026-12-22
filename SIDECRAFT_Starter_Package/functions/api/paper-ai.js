@@ -1,5 +1,5 @@
 const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 export async function onRequestGet({ env }) {
   return new Response(JSON.stringify({ ok: true, service: "Paper AI", configured: Boolean(env.GROQ_API_KEY), model: MODEL }), { headers });
 }
@@ -23,8 +23,15 @@ export async function onRequestPost({ request, env }) {
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const message = upstream.status === 429 ? "Groq rate limit reached. Please wait a moment and retry." : upstream.status === 401 ? "The server-side Groq API key was rejected. Update GROQ_API_KEY in Cloudflare." : "Groq could not complete the request. Please retry.";
-      return new Response(JSON.stringify({ error: message }), { status: upstream.status === 429 ? 429 : 502, headers });
+      const upstreamMessage = typeof result.error?.message === "string" ? result.error.message.slice(0, 280) : "";
+      const code = result.error?.code || result.error?.type || "";
+      console.error("Paper AI Groq error", { status: upstream.status, code, message: upstreamMessage });
+      let message;
+      if (upstream.status === 429) message = "Groq rate limit reached. Please wait a moment and retry.";
+      else if (upstream.status === 401 || upstream.status === 403) message = "Groq rejected the server API key or its permissions. Check the GROQ_API_KEY secret in Cloudflare.";
+      else if (upstream.status === 404 || code === "model_not_found") message = "The configured Groq model is unavailable for this account. The server model has been updated; retry after deployment.";
+      else message = upstreamMessage ? `Groq error (${upstream.status}): ${upstreamMessage}` : `Groq could not complete the request (HTTP ${upstream.status}). Please retry.`;
+      return new Response(JSON.stringify({ error: message, code }), { status: upstream.status === 429 ? 429 : 502, headers });
     }
     const text = result.choices?.[0]?.message?.content;
     if (!text) return new Response(JSON.stringify({ error: "Groq returned an empty response." }), { status: 502, headers });
