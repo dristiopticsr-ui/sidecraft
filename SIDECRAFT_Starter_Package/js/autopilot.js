@@ -29,7 +29,7 @@ function init(){
   try{
    const response=await fetch("/api/autopilot",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({task,language:lang.value}),signal:controller.signal});
    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Autopilot is unavailable.");
-   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task),task_id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+   const taskState={...data,task,run_button_id:runButtonFor(data.tool_id,data.fields,task),task_id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created_at:Date.now()};
    sessionStorage.setItem("sc_autopilot_task",JSON.stringify(taskState));
    status.textContent=data.assistant_message||"Opening "+data.tool_id+"…";
    location.assign(data.tool_path||"/ai");
