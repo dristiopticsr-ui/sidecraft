@@ -3,6 +3,7 @@
   "include": [
     "/api/admin-ai",
     "/api/ai-chat",
+    "/api/paper-ai",
     "/api/autopilot",
     "/api/generate-image",
     "/api/help-chat",
