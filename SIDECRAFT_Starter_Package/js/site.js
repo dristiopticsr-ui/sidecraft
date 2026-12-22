@@ -177,7 +177,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Navigation drawer lifecycle is owned by global-header.js. Avoid duplicate menu handlers and stale scroll locks.
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   if (nav) {
-    nav.querySelectorAll('a[data-nav="search"]').forEach(link => link.remove());
     let exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group =>
       group.querySelector(".nav-group-label")?.textContent?.trim().toUpperCase() === "EXPLORE"
     );
