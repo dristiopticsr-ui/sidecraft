@@ -5,7 +5,7 @@ if(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_RE
 const staticItems=[
 ["Home","/","Studio"],["Projects","/projects","Workspace"],["Project Vault","/vault","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools","Utilities"],
-["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],
+["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],["Paper AI","/paper-ai","AI workspace"],
 ["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About SIDECRAFT","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
 ["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
@@ -56,16 +56,26 @@ function open(){
  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
  search.value="";render();setTimeout(()=>search.focus(),0);
 }
+function matchesQuery(haystack,query){
+ const q=String(query||"").toLocaleLowerCase().normalize("NFKC").trim();
+ if(!q)return true;
+ const h=String(haystack||"").toLocaleLowerCase().normalize("NFKC");
+ if(h.includes(q))return true;
+ const tokens=q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+ if(!tokens.length)return false;
+ const words=h.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+ return tokens.every(token=>token.length<3?words.includes(token):words.some(word=>word.startsWith(token)||word.includes(token)));
+}
 function render(){
  const q=search.value.trim().toLowerCase(),all=[...staticItems,...dynamicItems],merged=new Map();
  all.forEach(x=>{const key=x[0].toLowerCase();if(merged.has(key))merged.get(key)[2]+=" "+x[2];else merged.set(key,[...x]);});
- items=[...merged.values()].filter(x=>(x[0]+" "+x[2]).toLowerCase().includes(q));
+ items=[...merged.values()].filter(x=>matchesQuery(x[0]+" "+x[2],q));
  if(q){
  const normalized=q.replace(/[^a-z0-9]+/g," ").trim();
  if(["game","games","blox","sidecraft blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="SideCraft Blox")) items.unshift(["SIDECRAFT Games","/games/","Game · Open games"]);
  items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"AI assistant · Open Filex AI"]);
  items.push(["Run in Flow Studio","/flow","AI workflow · Open Flow Studio"]);
- items.push(["Unmess AI","/unmess-ai?prompt="+encodeURIComponent(search.value),"AI workspace · Open Unmess AI"]);
+ if(!items.some(x=>x[0].toLowerCase()==="unmess ai"))items.push(["Unmess AI","/unmess-ai?prompt="+encodeURIComponent(search.value),"AI workspace · Open Unmess AI"]);
 }
  active=0;results.replaceChildren();
  if(!items.length){const p=document.createElement("p");p.className="command-hint";p.textContent="No exact match. Try Filex AI or Flow Studio.";results.append(p);return;}

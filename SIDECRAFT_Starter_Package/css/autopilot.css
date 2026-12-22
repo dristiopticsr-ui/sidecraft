@@ -33,7 +33,7 @@ body.sc-autopilot-open .header .nav.open{visibility:hidden;pointer-events:none}
 #sc-autopilot{isolation:isolate;pointer-events:auto}
 #sc-autopilot .sc-auto-launch{touch-action:manipulation;pointer-events:auto}
 
-#sc-autopilot{z-index:2147483647!important;position:fixed!important;pointer-events:auto!important}
-#sc-autopilot .sc-auto-launch{position:relative!important;z-index:2147483647!important;pointer-events:auto!important}
-
-#sc-autopilot .sc-auto-launch{position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px))!important;z-index:2147483647!important}
+#sc-autopilot{z-index:1250!important;position:fixed!important;pointer-events:auto!important}
+#sc-autopilot .sc-auto-launch{position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px))!important;z-index:1250!important;pointer-events:auto!important}
+body.sc-drawer-open #sc-autopilot,body.command-open #sc-autopilot{visibility:hidden!important;pointer-events:none!important}
+body.sc-drawer-open #sc-autopilot .sc-auto-launch,body.command-open #sc-autopilot .sc-auto-launch{pointer-events:none!important}

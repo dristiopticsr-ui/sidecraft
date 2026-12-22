@@ -6,7 +6,7 @@ function normalize(d) {
   const tasks=Array.isArray(d.tasks)?d.tasks.slice(0,10).map(t=>({
     text:cleanText(t?.text,240),
     priority:["Do Now","Next","Later"].includes(t?.priority)?t.priority:"Next",
-    due_date:(()=>{const v=t?.due_date||"";if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return null;const dt=new Date(v+"T00:00:00Z");return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===v?v:null;})()
+    due_date:(()=>{const v=t?.due_date||"";if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const dt=new Date(v+"T00:00:00Z");return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===v?v:null;})()
   })).filter(t=>t.text):[];
   const summary=arr(d.summary).slice(0,3);
   while(summary.length<3) summary.push("No additional point identified.");

@@ -7,7 +7,7 @@ const CATALOG = {
   "json-formatter": { path: "/creative-tools#jsonInput", fields: ["jsonInput"], run: "jsonPretty", title: "JSON Formatter & Validator" },
   "base64": { path: "/creative-tools#b64Input", fields: ["b64Input"], run: "b64Encode", title: "Base64 Encoder" },
   "text-case": { path: "/creative-tools#caseInput", fields: ["caseInput"], run: "caseOut", title: "Text Case Converter" },
-  "word-counter": { path: "/creative-tools#countInput", fields: ["countInput"], run: "countInput", title: "Word & Character Counter" },
+  "word-counter": { path: "/creative-tools#countInput", fields: ["countInput"], run: null, title: "Word & Character Counter" },
   "utm-builder": { path: "/creative-tools#utmUrl", fields: ["utmUrl","utmSource","utmMedium","utmCampaign"], run: "utmMake", title: "Campaign URL Builder" },
   "password-generator": { path: "/creative-tools#pwLen", fields: ["pwLen","pwStyle"], run: "pwMake", title: "Password Generator" },
   "uuid-generator": { path: "/creative-tools#uuidCount", fields: ["uuidCount"], run: "uuidMake", title: "UUID Generator" },
@@ -24,14 +24,15 @@ const CATALOG = {
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" },
   "xray": { path: "/xray", fields: ["text"], run: null, title: "SideCraft X-Ray" },
   "smart-compare": { path: "/compare", fields: ["options","budget","priority"], run: null, title: "Smart Compare AI" },
-  "photo-to-excel": { path: "/snap-table", fields: ["image"], run: null, title: "Photo-to-Excel" },
-  "passport-photo": { path: "/passport-photo", fields: [], run: null, title: "Passport Photo Maker" },
-  "pdf-toolkit": { path: "/pdf-tools", fields: [], run: null, title: "Private PDF Toolkit" },
-  "upi-qr": { path: "/upi-qr", fields: ["upiId","shopName"], run: null, title: "UPI QR Poster Maker" },
+  "photo-to-excel": { path: "/tools/photo-to-excel", fields: ["image"], run: null, title: "Photo-to-Excel" },
+  "passport-photo": { path: "/tools/passport-photo", fields: [], run: null, title: "Passport Photo Maker" },
+  "pdf-toolkit": { path: "/tools/pdf-toolkit", fields: [], run: null, title: "Private PDF Toolkit" },
+  "upi-qr": { path: "/tools/upi-qr-poster", fields: ["upiId","shopName"], run: null, title: "UPI QR Poster Maker" },
   "subtitles": { path: "/subtitles", fields: [], run: null, title: "Audio/Video Subtitles" },
   "background-remover": { path: "/bg-remover", fields: [], run: null, title: "HD Background Remover" },
   "resume-builder": { path: "/resume-builder", fields: [], run: null, title: "Resume & Bio-Data Builder" },
-  "creator-frame": { path: "/creator-frame", fields: [], run: null, title: "Thumbnail & Mockup Studio" }
+  "creator-frame": { path: "/creator-frame", fields: [], run: null, title: "Thumbnail & Mockup Studio" },
+  "paper-ai": { path: "/paper-ai", fields: ["paperPrompt"], run: null, title: "Paper AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
 function withTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}

@@ -92,7 +92,9 @@ export async function onRequestPost({request,env,context}) {
     if(userInput.length<3||String(body.userInput||"").length>4000)return json({error:"Enter up to 4,000 characters of input."},400);
     if(!await rateLimit(request,env,"flow"))return json({error:"You've reached today's free run limit (15). Please try again tomorrow."},429);
 
-    const base=env.SUPABASE_URL||request.headers.get("x-supabase-url");
+    const requestedBase=request.headers.get("x-supabase-url")||"";
+    const configuredBase=env.SUPABASE_URL||"https://vwjykcjzfnbpksgcvojr.supabase.co";
+    const base=env.SUPABASE_URL||(requestedBase.replace(/\/$/,"")===configuredBase.replace(/\/$/,"")?requestedBase:"");
     const anon=env.SUPABASE_ANON_KEY||request.headers.get("apikey");
     if(!base||!anon)return json({error:"Workflow service is not configured yet."},503);
 

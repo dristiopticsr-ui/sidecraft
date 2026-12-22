@@ -80,7 +80,7 @@
     try{sessionStorage.setItem("sc_autopilot_completed",JSON.stringify({task_id:task.task_id||"",path:location.pathname,at:Date.now()}));}catch(_){}
     const runId=task.run_button_id;
     let actionTriggered=false;
-    if(runId){
+    if(runId&&task.auto_run!==false){
       if(runId==="creator-submit"){const button=document.querySelector(".creator-panel.active .creator-form button[type=submit]");if(button){button.click();actionTriggered=true;}}
       else if(runId.startsWith("data-case:")){const button=document.querySelector('[data-case="'+CSS.escape(runId.split(":")[1])+'"]');if(button){button.click();actionTriggered=true;}}
       else {const button=document.getElementById(runId);if(button&&typeof button.click==="function"){button.click();actionTriggered=true;}}
@@ -90,9 +90,13 @@
     announce(actionTriggered?"Task submitted automatically. Check the result in the tool below.":(filled?"Task details filled in. This tool needs a manual Generate/Submit action.":"Task opened."));
   }
   function announce(message){
-    let status=document.querySelector(".sc-auto-status");
-    if(status)status.textContent=message;
-    else window.setTimeout(()=>announce(message),250);
+    let attempts=0;
+    const deliver=()=>{
+      const status=document.querySelector(".sc-auto-status");
+      if(status){status.textContent=message;return;}
+      if(++attempts<12)window.setTimeout(deliver,250);
+    };
+    deliver();
   }
   // A manual navigation is an explicit user choice: cancel any pending Autopilot redirect.
   // This prevents a stale session task from pulling the user back into Filex or another tool.

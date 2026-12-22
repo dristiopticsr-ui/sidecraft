@@ -235,7 +235,7 @@ ${pages.map((page, index) => `
 --- PAGE ${index + 1}: ${page.path || "unavailable"} ---
 ${page.text}
 --- END PAGE ${index + 1} ---
-`).join("\\n")}
+`).join("\n")}
 `;
 
     const aiController = new AbortController();
@@ -251,7 +251,7 @@ ${page.text}
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: ADMIN_INSTRUCTIONS + "\\n\\n" + pageContext }] },
+              systemInstruction: { parts: [{ text: ADMIN_INSTRUCTIONS + "\n\n" + pageContext }] },
               contents: workingMessages,
               generationConfig: {
                 temperature: 0.25,
@@ -269,7 +269,7 @@ ${page.text}
           }
 
           const candidate = result.candidates?.[0];
-          const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\\n").trim();
+          const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\n").trim();
           if (!chunk) {
             return respond({
               error: candidate?.finishReason === "SAFETY"
@@ -278,7 +278,7 @@ ${page.text}
             }, 502);
           }
 
-          combinedAnswer += (combinedAnswer ? "\\n" : "") + chunk;
+          combinedAnswer += (combinedAnswer ? "\n" : "") + chunk;
           if (candidate.finishReason !== "MAX_TOKENS") {
             return respond({
               answer: combinedAnswer,
