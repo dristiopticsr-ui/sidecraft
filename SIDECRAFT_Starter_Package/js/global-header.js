@@ -85,35 +85,39 @@
     addGroupLink(nav,"All Tools","/tools","all-tools");
 
     // Reorder existing links into their proper sections without changing destinations.
+    let navSectionsOrganized = false;
     const organizeNav = () => {
-      const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
-      const order = {
-        WORKSPACE:["home","projects","blox","vault"],
-        CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai"],
-        EXPLORE:["library","search","useful-links","xray","tools-library","labs","sidedrop","roast-hype","what-if","tool-requests","all-tools"],
-        ABOUT:["about","privacy"]
-      };
-      for (const [section, keys] of Object.entries(order)) {
-        let group = findGroup(section);
-        const matching = [...nav.querySelectorAll("a[href]")].filter(link => {
-          const path = new URL(link.href, location.origin).pathname.replace(/\\/$/, "").toLowerCase();
-          return section === "ABOUT" && (path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html");
-        });
-        if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || matching.length)) {
-          group = document.createElement("div"); group.className = "nav-group";
-          const label = document.createElement("span"); label.className = "nav-group-label"; label.textContent = section;
-          group.append(label); nav.append(group);
+      if (!navSectionsOrganized) {
+        const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
+        const order = {
+          WORKSPACE:["home","projects","blox","vault"],
+          CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai"],
+          EXPLORE:["library","search","useful-links","xray","tools-library","labs","sidedrop","roast-hype","what-if","tool-requests","all-tools"],
+          ABOUT:["about","privacy"]
+        };
+        for (const [section, keys] of Object.entries(order)) {
+          let group = findGroup(section);
+          const aboutLinks = section === "ABOUT" ? [...nav.querySelectorAll("a[href]")].filter(link => {
+            const path = new URL(link.href, location.origin).pathname.replace(/\\/$/, "").toLowerCase();
+            return path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html";
+          }) : [];
+          if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || aboutLinks.length)) {
+            group = document.createElement("div"); group.className = "nav-group";
+            const label = document.createElement("span"); label.className = "nav-group-label"; label.textContent = section;
+            group.append(label); nav.append(group);
+          }
+          if (!group) continue;
+          for (const key of keys) {
+            const link = nav.querySelector('a[data-nav="' + key + '"]');
+            if (link && link.parentElement !== group) group.append(link);
+          }
+          aboutLinks.forEach(link => { if (link.parentElement !== group) group.append(link); });
         }
-        if (!group) continue;
-        for (const key of keys) {
-          const link = nav.querySelector('a[data-nav="' + key + '"]');
-          if (link) group.append(link);
-        }
-        matching.forEach(link => group.append(link));
+        ["WORKSPACE","CREATE","EXPLORE","ABOUT"].forEach(name => { const group = findGroup(name); if (group) nav.append(group); });
+        navSectionsOrganized = true;
       }
       const account = nav.querySelector(".sc-account-nav");
-      ["WORKSPACE","CREATE","EXPLORE","ABOUT"].forEach(name => { const group = findGroup(name); if (group) nav.append(group); });
-      if (account) nav.append(account);
+      if (account && account !== nav.lastElementChild) nav.append(account);
     };
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
