@@ -204,3 +204,14 @@
 .filex-engine-option.selected i{background:#5b7a62;border-color:#5b7a62;color:#fff}
 @media(max-width:600px){.filex-engine-picker{max-width:100%}.filex-engine-trigger{min-width:128px;max-width:164px;min-height:40px;padding:6px 9px}.filex-engine-menu{right:0;width:min(286px,calc(100vw - 28px))}}
 @media(prefers-reduced-motion:reduce){.filex-engine-menu:not([hidden]){animation:none}.filex-engine-trigger,.filex-engine-chevron{transition:none}}
+
+/* Filex mobile: keep the conversation area proportional instead of leaving a tall empty canvas. */
+@media(max-width:760px){
+  .filex-chat-column .chat-messages{
+    min-height:clamp(180px,30dvh,300px)!important;
+    max-height:42dvh!important;
+    padding:14px!important;
+  }
+  .filex-chat-column .chat-form{position:relative!important;z-index:2!important}
+  .filex-chat-foot{padding-bottom:8px!important}
+}
