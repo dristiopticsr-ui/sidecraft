@@ -54,6 +54,7 @@
     [
       ["Home","/","home"],["Filex AI","/ai","filex-ai"],
       ["Image Studio","/image-studio","image-studio"],
+      ["Paper AI","/paper-ai.html","paper-ai"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
     brand.insertAdjacentElement("afterend", quick);
