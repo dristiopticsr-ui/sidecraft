@@ -32,7 +32,7 @@ const CATALOG = {
   "background-remover": { path: "/bg-remover", fields: [], run: null, title: "HD Background Remover" },
   "resume-builder": { path: "/resume-builder", fields: [], run: null, title: "Resume & Bio-Data Builder" },
   "creator-frame": { path: "/creator-frame", fields: [], run: null, title: "Thumbnail & Mockup Studio" },
-  "paper-ai": { path: "/paper-ai", fields: ["paperPrompt"], run: null, title: "Paper AI" }
+  "paper-ai": { path: "/paper-ai", fields: ["promptInput"], run: "sendBtn", title: "Paper AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
 function withTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}
@@ -113,7 +113,25 @@ export async function onRequestPost({request,env}){
       }
     }
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
-    return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
+    if(toolId==="gst-calculator"){
+      const type=String(fields.gstType||"exclusive").toLowerCase();
+      fields.gstType=/inclusive|included|with\s*gst/.test(type)?"inclusive":"exclusive";
+    }
+    const requiredFields={
+      "qr-code-generator":["qrText"],"gst-calculator":["gstAmount","gstRate"],
+      "emi-calculator":["emiPrincipal","emiRate","emiMonths"],"json-formatter":["jsonInput"],
+      "base64":["b64Input"],"text-case":["caseInput"],"word-counter":["countInput"],
+      "utm-builder":["utmUrl","utmSource","utmMedium","utmCampaign"],
+      "password-generator":["pwLen","pwStyle"],"uuid-generator":["uuidCount"],
+      "image-studio":["imagePrompt"],"creator-studio":["idea"],"creator-caption":["idea"],
+      "creator-script":["idea"],"creator-hooks":["idea"],"creator-title":["idea"],
+      "creator-product":["idea"],"creator-bio":["idea"],"flow-studio":["flow-input"],
+      "unmess-ai":["unmess-input"],"paper-ai":["promptInput"]
+    };
+    const required=requiredFields[toolId]||[];
+    const isPlaceholder=value=>!String(value??"").trim()||/^(?:enter|type|write|paste|add|your|example|select|choose|insert|provide)\b/i.test(String(value).trim());
+    const autoRun=required.length>0&&required.every(key=>!isPlaceholder(fields[key]));
+    return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:autoRun,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
     const timedOutNow=timedOut||error?.name==="AbortError";
     return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);

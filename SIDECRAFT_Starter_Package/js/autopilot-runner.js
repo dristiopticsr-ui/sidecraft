@@ -58,7 +58,7 @@
       "password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt",
       "flow-studio":"flow-input","unmess-ai":"unmess-input","creator-studio":"idea",
       "creator-caption":"idea","creator-script":"idea","creator-hooks":"idea","creator-title":"idea",
-      "creator-product":"idea","creator-bio":"idea"
+      "creator-product":"idea","creator-bio":"idea","paper-ai":"promptInput"
     })[task.tool_id];
     let fieldReady=!firstKey;
     for(let attempt=0;attempt<30&&!fieldReady;attempt++){
