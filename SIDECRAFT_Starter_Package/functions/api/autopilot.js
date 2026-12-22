@@ -115,7 +115,7 @@ export async function onRequestPost({request,env}){
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
     const asksForAnAnswer=toolId==="filex-ai"&&(
       /[?？]/.test(task)||
-      /^(?:who|what|why|how|when|where|which|is|are|am|can|could|should|do|does|did|will|would|मला सांग|सांग|काय|का|कसे|कसा|कधी|कुठे|कोण|किती|क्या|क्यों|कैसे|कब|कहाँ|कौन|कितना)\b/i.test(task.trim())
+      /^(?:who|what|why|how|when|where|which|is|are|am|can|could|should|do|does|did|will|would|मला\s+सांग|सांग|काय|का|कसे|कसा|कधी|कुठे|कोण|किती|क्या|क्यों|कैसे|कब|कहाँ|कौन|कितना)(?:\b|\s|$)/iu.test(task.trim())
     );
     if(asksForAnAnswer){
       const answer=await routeChat([
