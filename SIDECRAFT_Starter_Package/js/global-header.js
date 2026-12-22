@@ -98,7 +98,7 @@
         for (const [section, keys] of Object.entries(order)) {
           let group = findGroup(section);
           const aboutLinks = section === "ABOUT" ? [...nav.querySelectorAll("a[href]")].filter(link => {
-            const path = new URL(link.href, location.origin).pathname.replace(/\\/$/, "").toLowerCase();
+            const path = new URL(link.href, location.origin).pathname.replace(/\/$/, "").toLowerCase();
             return path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html";
           }) : [];
           if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || aboutLinks.length)) {
