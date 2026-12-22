@@ -132,3 +132,18 @@ body.sc-drawer-open,body.sc-menu-open{overflow:hidden!important;overscroll-behav
   .sc-liquid-drawer .nav-group>a{min-height:58px!important}
   .sc-liquid-drawer .nav-group.sc-account-nav{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Viewport-safe mobile drawer — final shared override for static utility pages too. */
+@media(max-width:820px){
+  html body #sc-global-drawer.sc-liquid-drawer{
+    position:fixed!important;
+    inset:12px 12px 12px 12px!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+}
