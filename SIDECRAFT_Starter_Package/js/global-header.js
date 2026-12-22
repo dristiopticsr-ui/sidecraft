@@ -91,8 +91,8 @@
         const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
         const order = {
           WORKSPACE:["home","projects","blox","vault"],
-          CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai"],
-          EXPLORE:["library","search","useful-links","xray","tools-library","labs","sidedrop","roast-hype","what-if","tool-requests","all-tools"],
+          CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai","xray","labs","sidedrop","roast-hype","what-if"],
+          EXPLORE:["library","search","useful-links","tools-library","tool-requests","all-tools"],
           ABOUT:["about","privacy"]
         };
         for (const [section, keys] of Object.entries(order)) {
