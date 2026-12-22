@@ -8,6 +8,7 @@ import * as imagePromptEnhance from "./api/image-prompt-enhance.js";
 import * as runWorkflow from "./api/run-workflow.js";
 import * as siteBuilder from "./api/site-builder.js";
 import * as unmess from "./api/unmess.js";
+import * as paperAi from "./api/paper-ai.js";
 import * as workflows from "./api/workflows.js";
 import * as xray from "./api/xray.js";
 
@@ -16,7 +17,7 @@ const API_ROUTES = {
   "/api/generate-image": generateImage, "/api/help-chat": helpChat,
   "/api/image-generate": imageGenerate, "/api/image-prompt-enhance": imagePromptEnhance,
   "/api/run-workflow": runWorkflow, "/api/site-builder": siteBuilder,
-  "/api/unmess": unmess, "/api/workflows": workflows, "/api/xray": xray
+  "/api/unmess": unmess, "/api/paper-ai": paperAi, "/api/workflows": workflows, "/api/xray": xray
 };
 
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
