@@ -94,14 +94,23 @@ export async function onRequestPost({request,env}){
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
     let toolId=String(parsed.tool_id||"filex-ai");
     const embeddedUrl=task.match(/https?:\/\/[^\s<>"']+/i)?.[0]?.replace(/[),.;!?]+$/,"")||"";
-    const qrIntent=/\b(qr|quick\s*response|scan(?:nable)?)\b/i.test(task)&&(/\b(link|url|website|web address|this)\b/i.test(task)||Boolean(embeddedUrl));
+    const qrIntent=/\b(qr|quick\s*response|scan(?:nable)?)\b/i.test(task);
     if(qrIntent)toolId="qr-code-generator";
     const tool=CATALOG[toolId]||CATALOG["filex-ai"];
     const fields={};
     if(parsed.fields&&typeof parsed.fields==="object"&&!Array.isArray(parsed.fields)){
       for(const key of tool.fields){if(parsed.fields[key]!==undefined)fields[key]=String(parsed.fields[key]).slice(0,5000);}
     }
-    if(toolId==="qr-code-generator"&&embeddedUrl)fields.qrText=embeddedUrl;
+    if(toolId==="qr-code-generator"&&!fields.qrText){
+      if(embeddedUrl)fields.qrText=embeddedUrl;
+      else {
+        const quoted=task.match(/["“”']([^"“”']{1,1000})["“”']/);
+        const labelled=task.match(/(?:text|content|message|data)\s*[:=]\s*(.+)$/i);
+        let payload=quoted?.[1]||labelled?.[1]||"";
+        if(!payload) payload=task.replace(/\b(?:please|make|create|generate|build|a|an|the|qr|quick\s*response|code|for|from|using|with|this|text|link|url)\b/gi," ").replace(/[“”"']/g," ").replace(/\s+/g," ").trim();
+        if(payload)fields.qrText=payload.slice(0,2000);
+      }
+    }
     if(toolId==="filex-ai"&&!fields.prompt)fields.prompt=task;
     return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:true,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
   }catch(error){
