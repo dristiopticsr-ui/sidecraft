@@ -160,50 +160,17 @@ html[data-theme="dark"] .command-search{background:rgba(255,255,255,.06)!importa
 html[data-theme="dark"] .command-close,html[data-theme="dark"] .command-item>.command-action{background:rgba(255,255,255,.08)!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.18)!important}
 
 
-/* Reliable close target: keep the header text layer from covering the close control. */
-.command-head{position:relative!important;z-index:5!important;min-height:60px;box-sizing:border-box;padding-right:66px!important;pointer-events:none!important}
-.command-head>div{pointer-events:none!important;min-width:0}
-.command-head>.command-close{position:absolute!important;top:10px!important;right:10px!important;z-index:1000!important;pointer-events:auto!important;touch-action:manipulation!important}
-.command-dialog{position:relative;isolation:isolate}
-.command-results{min-width:0;overflow-x:hidden!important}
-.command-item{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
-.command-item>.command-action{position:relative;z-index:1;min-width:52px;white-space:nowrap}
-@media(max-width:480px){.command-head{min-height:58px;padding:12px 62px 7px 14px!important}.command-head>.command-close{top:8px!important;right:8px!important}}
-
-
-/* Dark mode must override both the default and JS-applied active row fill. */
-html[data-theme="dark"] .command-item:hover,
-html[data-theme="dark"] .command-item:focus,
-html[data-theme="dark"] .command-item[aria-selected="true"],
-html[data-theme="dark"] .command-item[data-active="true"]{background:#35412f!important;color:#f5f7f1!important}
-html[data-theme="dark"] .command-item[style*="background"]{background:#35412f!important;color:#f5f7f1!important}
-html[data-theme="dark"] .command-item small{color:#c1cbb8!important}
-
-
-/* Keep the close control in the normal flex hit area; do not let the dialog cover it. */
-.command-head{position:relative!important;z-index:5!important;min-height:60px;box-sizing:border-box;padding:12px 14px 8px 18px!important;pointer-events:auto!important}
-.command-head>div{pointer-events:auto!important;min-width:0}
-.command-head>.command-close{position:relative!important;inset:auto!important;z-index:10!important;pointer-events:auto!important;touch-action:manipulation!important;margin-left:auto!important}
-@media(max-width:480px){.command-head{min-height:58px;padding:12px 12px 8px 14px!important}.command-head>.command-close{position:relative!important;inset:auto!important}}
-
-
-/* The close button is a dialog sibling, not a child of the heading hit layer. */
-.command-dialog{position:relative!important;isolation:isolate!important}
-.command-head{position:relative!important;z-index:1!important;pointer-events:auto!important;padding-right:66px!important}
-.command-head>div{pointer-events:auto!important}
-.command-dialog>.command-close{position:absolute!important;top:12px!important;right:12px!important;z-index:1000!important;pointer-events:auto!important;touch-action:manipulation!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
-@media(max-width:480px){.command-dialog>.command-close{top:9px!important;right:9px!important}.command-head{padding-right:64px!important}}
-
-/* The close button is a sibling of the header; the header must never intercept its hit area. */
-.command-head{pointer-events:none!important}
-.command-head>div{pointer-events:none!important}
-.command-dialog>.command-close{pointer-events:auto!important;z-index:2147483647!important}
-
-/* Keep the dialog surface itself from covering its own controls on mobile Safari/Chromium. */
-.command-dialog{pointer-events:none!important}
+/* The search title and close action share one mobile-safe flex header. */
+.command-dialog{position:relative!important;isolation:isolate!important;pointer-events:auto!important}
+.command-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;min-height:60px;box-sizing:border-box;padding:14px 16px 8px!important;position:relative!important;z-index:2!important;pointer-events:auto!important}
+.command-head>div{flex:1 1 auto;min-width:0;pointer-events:auto!important}
+.command-head>.command-close{position:relative!important;inset:auto!important;display:grid!important;place-items:center!important;z-index:3!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0 0 0 auto!important;padding:0!important;border:1px solid #e0e5dc!important;border-radius:9px!important;background:#f0f3ed!important;color:#424a3f!important;font:22px/1 Manrope,Arial,sans-serif!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+.command-head>.command-close:hover{background:#e8ede4!important;border-color:#cbd5c4!important}
+.command-head>.command-close:focus-visible{outline:2px solid #829477!important;outline-offset:3px!important}
 .command-dialog>*{pointer-events:auto!important}
-.command-dialog::before,.command-dialog::after{pointer-events:none!important}
-.command-dialog>.command-close{position:absolute!important;top:12px!important;right:12px!important;z-index:2147483647!important;pointer-events:auto!important}
+@media(max-width:480px){.command-head{min-height:58px;padding:12px 12px 8px 14px!important}.command-head h2{font-size:15px}}
+html[data-theme="dark"] .command-head>.command-close{background:rgba(255,255,255,.08)!important;color:#f4f5f0!important;border-color:rgba(255,255,255,.18)!important}
+html[data-theme="dark"] .command-head>.command-close:hover{background:#30392d!important}
 
 /* Search input and explicit submit action share one reliable control row. */
 .command-search-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;padding:10px 16px 0;min-width:0}
