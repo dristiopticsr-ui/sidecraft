@@ -40,7 +40,12 @@
         projects:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
         vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
         "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
-        "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z"
+        "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z",
+        creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
+        "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
+        search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
+        about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
+        privacy:"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4"
       };
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", paths[key] || "M4 4h16v16H4z M8 8h8v8H8z");
@@ -48,6 +53,51 @@
       a.append(icon, document.createTextNode(label));
       return a;
     };
+    // Rebuild the drawer from a single canonical menu so each page exposes the same navigation.
+    const menuSections = [
+      ["WORKSPACE", [
+        ["Home", "/", "home"],
+        ["Projects", "/projects", "projects"],
+        ["Games", "/games/", "blox"],
+        ["Project Vault", "/vault", "vault"]
+      ]],
+      ["CREATE", [
+        ["Creator Studio", "/creator", "creator"],
+        ["Filex AI", "/ai", "filex-ai"],
+        ["Paper AI", "/paper-ai.html", "paper-ai"],
+        ["AI Image Studio", "/image-studio", "image-studio"],
+        ["Flow Studio", "/flow", "flow"],
+        ["Unmess AI", "/unmess-ai", "unmess-ai"],
+        ["SIDECRAFT X-Ray", "/xray", "xray"],
+        ["SIDECRAFT Labs", "/labs", "labs"],
+        ["SideDrop", "/labs#sidedrop", "sidedrop"],
+        ["Roast / Hype", "/labs#roast-hype", "roast-hype"],
+        ["What If", "/labs#what-if", "what-if"]
+      ]],
+      ["EXPLORE", [
+        ["Tools Library", "/creative-tools", "tools-library"],
+        ["Search Tools", "/creative-tools", "search"],
+        ["Useful Links", "/useful-links", "useful-links"],
+        ["Tool Requests", "/labs#tool-requests", "tool-requests"],
+        ["All Tools", "/tools", "all-tools"]
+      ]],
+      ["ABOUT", [
+        ["About SIDECRAFT", "/about", "about"],
+        ["Privacy", "/privacy", "privacy"]
+      ]]
+    ];
+    nav.replaceChildren();
+    menuSections.forEach(([sectionName, links]) => {
+      const group = document.createElement("div");
+      group.className = "nav-group";
+      const sectionLabel = document.createElement("span");
+      sectionLabel.className = "nav-group-label";
+      sectionLabel.textContent = sectionName;
+      group.append(sectionLabel);
+      links.forEach(([labelText, href, key]) => group.append(makeLink(labelText, href, key)));
+      nav.append(group);
+    });
+
     const quick = document.createElement("nav");
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
@@ -92,7 +142,7 @@
         const order = {
           WORKSPACE:["home","projects","blox","vault"],
           CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai","xray","labs","sidedrop","roast-hype","what-if"],
-          EXPLORE:["library","search","useful-links","tools-library","tool-requests","all-tools"],
+          EXPLORE:["tools-library","search","useful-links","tool-requests","all-tools"],
           ABOUT:["about","privacy"]
         };
         for (const [section, keys] of Object.entries(order)) {
@@ -149,17 +199,18 @@
       menu.setAttribute("aria-label","Close menu");document.body.classList.add("sc-drawer-open","sc-menu-open");
       close.focus();
     };
-    const shut=()=>{
+    const shut=(restoreFocus=true)=>{
       drawer.classList.remove("is-open");backdrop.classList.remove("is-open");
       drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");
       menu.setAttribute("aria-label","Open menu");document.body.classList.remove("sc-drawer-open","sc-menu-open");
+      if(restoreFocus && menu.isConnected) menu.focus();
     };
-    menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut():open();},true);
+    menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut(false):open();},true);
     window.addEventListener("pageshow",()=>{if(!drawer.classList.contains("is-open"))document.body.classList.remove("sc-drawer-open","sc-menu-open");});
     window.addEventListener("pagehide",()=>document.body.classList.remove("sc-drawer-open","sc-menu-open"));
-    close.addEventListener("click",shut);backdrop.addEventListener("click",shut);
-    drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
+    close.addEventListener("click",()=>shut(true));backdrop.addEventListener("click",()=>shut(true));
+    drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut(false);});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open")){e.preventDefault();shut(true);}});
     const sync=()=>{
       moveControls();
       organizeNav();
