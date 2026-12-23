@@ -32,7 +32,7 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
  });
  if(overlay.classList.contains("open"))render();
 }).catch(()=>{});
-const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div></div><button class="command-close" type="button" aria-label="Close search">×</button><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
+const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div><button class="command-close" type="button" aria-label="Close search">×</button></div><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
 const search=overlay.querySelector(".command-search"),searchForm=overlay.querySelector(".command-search-form"),results=overlay.querySelector(".command-results");let active=0,items=[];
 searchForm.addEventListener("submit",e=>{e.preventDefault();render();if(search.value.trim()&&items[active])choose(items[active]);});
 search.addEventListener("input",render);
@@ -94,7 +94,7 @@ document.addEventListener("keydown",e=>{
  else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-const cssUrl="/css/command-bar.css?v=20261221-2";
+const cssUrl="/css/command-bar.css?v=20261223-1";
 const existingCommandCss=[...document.querySelectorAll('link[rel="stylesheet"][href*="command-bar.css"]')];
 if(existingCommandCss.length){
  existingCommandCss[0].href=cssUrl;
