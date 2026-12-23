@@ -525,7 +525,7 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:760px){.sc-launch-grid .sc-launch-wide{display:flex;align-items:flex-start;flex-direction:column}.sc-launch-grid .sc-launch-wide .sc-launch-icon{margin:15px 0 10px}}
 
 
-/* Keep mobile Creator and Unmess controls above the 44px touch-target baseline. */
+/* Keep Creator Studio tabs above the 44px touch-target baseline. */
 @media(max-width:1024px){
-  .creator-tab,.workspace-pill{min-height:48px!important;}
+  .creator-tab{min-height:48px!important;}
 }
