@@ -32,8 +32,8 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
  });
  if(overlay.classList.contains("open"))render();
 }).catch(()=>{});
-const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div></div><button class="command-close" type="button" aria-label="Close search">×</button><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
-const search=overlay.querySelector(".command-search"),searchForm=overlay.querySelector(".command-search-form"),results=overlay.querySelector(".command-results");let active=0,items=[];
+const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div><button class="command-close" type="button" aria-label="Close search">×</button></div><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
+const search=overlay.querySelector(".command-search"),searchForm=overlay.querySelector(".command-search-form"),results=overlay.querySelector(".command-results");let active=0,items=[],lastFocusedElement=null;
 searchForm.addEventListener("submit",e=>{e.preventDefault();render();if(search.value.trim()&&items[active])choose(items[active]);});
 search.addEventListener("input",render);
 search.addEventListener("change",render);
@@ -41,19 +41,25 @@ search.addEventListener("search",render);
 search.addEventListener("compositionend",render);
 function close(){
  if(!overlay.classList.contains("open"))return;
- overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");document.body.classList.remove("command-open");
- if(trigger)trigger.focus();
+ overlay.classList.remove("open");
+ overlay.setAttribute("aria-hidden","true");
+ document.body.classList.remove("command-open");
+ if(trigger)trigger.setAttribute("aria-expanded","false");
+ const returnTarget=lastFocusedElement&&lastFocusedElement.isConnected?lastFocusedElement:trigger;
+ if(returnTarget&&typeof returnTarget.focus==="function")returnTarget.focus();
 }
-overlay.querySelector(".command-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();close();});
+overlay.querySelector(".command-close")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();close();});
 function open(){
+ lastFocusedElement=document.activeElement;
  const header=document.querySelector(".header"),nav=header?.querySelector(".nav"),menu=header?.querySelector(".mobile-menu");
  nav?.classList.remove("open");
  const drawer=document.querySelector(".sc-liquid-drawer"),backdrop=document.querySelector(".sc-liquid-backdrop");
  drawer?.classList.remove("is-open");backdrop?.classList.remove("is-open");
  drawer?.setAttribute("aria-hidden","true");
  document.body.classList.remove("sc-menu-open","sc-drawer-open");
- if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';}
+ if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';}
  overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");document.body.classList.add("command-open");
+ if(trigger)trigger.setAttribute("aria-expanded","true");
  search.value="";render();setTimeout(()=>search.focus(),0);
 }
 function matchesQuery(haystack,query){
@@ -87,14 +93,24 @@ function choose(item){
  location.href=item[1];
 }
 document.addEventListener("keydown",e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}
- else if(e.key==="Escape"&&overlay.classList.contains("open")){e.preventDefault();close();}
- else if(overlay.classList.contains("open")&&e.key==="ArrowDown"){e.preventDefault();active=Math.min(active+1,Math.min(items.length,60)-1);highlight();}
- else if(overlay.classList.contains("open")&&e.key==="ArrowUp"){e.preventDefault();active=Math.max(active-1,0);highlight();}
- else if(overlay.classList.contains("open")&&e.key==="Enter"&&items[active])choose(items[active]);
+ const isOpen=overlay.classList.contains("open");
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();isOpen?close():open();return;}
+ if(!isOpen)return;
+ if(e.key==="Escape"){e.preventDefault();close();return;}
+ if(e.key==="Tab"){
+  const focusable=[...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  return;
+ }
+ if(e.key==="ArrowDown"&&items.length){e.preventDefault();active=Math.min(active+1,Math.min(items.length,60)-1);highlight();}
+ else if(e.key==="ArrowUp"&&items.length){e.preventDefault();active=Math.max(active-1,0);highlight();}
+ else if(e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-const cssUrl="/css/command-bar.css?v=20261221-2";
+const cssUrl="/css/command-bar.css?v=20261223-1";
 const existingCommandCss=[...document.querySelectorAll('link[rel="stylesheet"][href*="command-bar.css"]')];
 if(existingCommandCss.length){
  existingCommandCss[0].href=cssUrl;
@@ -114,6 +130,7 @@ if(!trigger&&header){
  trigger.setAttribute("title","Search tools and workspaces");
  trigger.setAttribute("aria-haspopup","dialog");
  trigger.setAttribute("aria-controls","sc-command-overlay");
+ trigger.setAttribute("aria-expanded","false");
  trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Search</span>';
  const account=header.querySelector("a.sc-account-control[href='/profile']")||header.querySelector(".nav-cta.sc-account-control");
  if(account) account.insertAdjacentElement("afterend",trigger);
