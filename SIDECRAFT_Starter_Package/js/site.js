@@ -424,7 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const themeStyles = document.createElement("link");
     themeStyles.id = "sc-theme-styles";
     themeStyles.rel = "stylesheet";
-    themeStyles.href = "/css/theme.css?v=20261221-1";
+    themeStyles.href = "/css/theme.css?v=20261223-1";
     document.head.appendChild(themeStyles);
   }
   if (nav && !document.getElementById("sc-theme-toggle")) {
