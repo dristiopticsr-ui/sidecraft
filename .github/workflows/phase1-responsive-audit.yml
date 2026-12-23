@@ -37,8 +37,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check Phase 2 JavaScript syntax
+      - name: Check shared navigation and Phase 2 JavaScript syntax
         run: |
+          node --check SIDECRAFT_Starter_Package/js/global-header.js
           node --check SIDECRAFT_Starter_Package/js/autopilot.js
           node --check SIDECRAFT_Starter_Package/js/autopilot-runner.js
           node --check SIDECRAFT_Starter_Package/js/xray.js
@@ -73,13 +74,19 @@ jobs:
       - name: Wait for Cloudflare Pages branch preview
         if: github.event_name == 'pull_request'
         run: |
+          ready=0
           for attempt in {1..12}; do
-            if curl -fsS https://bugfix-sidecraft-production.sidecraft.pages.dev/ >/dev/null; then
-              sleep 45
+            if curl --connect-timeout 5 --max-time 10 -fsS https://bugfix-sidecraft-production.sidecraft.pages.dev/ >/dev/null; then
+              ready=1
+              sleep 30
               break
             fi
             sleep 10
           done
+          if [ "$ready" -ne 1 ]; then
+            echo "Cloudflare Pages branch preview did not become available."
+            exit 1
+          fi
 
       - name: Test pages at five viewport widths
         env:
