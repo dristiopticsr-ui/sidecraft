@@ -90,7 +90,7 @@ try {
                 return rect.right>innerWidth+1 || rect.left < -1;
               })
             : false;
-          const hasHorizontalOverflow=bodyOverflow||(rootOverflow&&!clipsHorizontal)||visibleOverflow;
+          const hasHorizontalOverflow=(bodyOverflow&&!["clip","hidden"].includes(bodyOverflowX))||(rootOverflow&&!["clip","hidden"].includes(rootOverflowX))||visibleOverflow;
           const overflowingElements=hasHorizontalOverflow
             ? [...document.querySelectorAll("body *")].filter(visible).map(element=>{
                 const rect=rectOf(element);
@@ -239,6 +239,9 @@ try {
       }
     }
   }
+  if (process.env.SIDECRAFT_SKIP_AI_API_SMOKE === "1") {
+    report.warnings.push({route:"/api/*",width:"API",reason:"AI API smoke tests skipped for layout-only preview QA."});
+  } else {
   const apiContext=await browser.newContext();
   try {
     const autoResponse=await apiContext.request.post(new URL("/api/autopilot",base).toString(),{
@@ -260,6 +263,7 @@ try {
     report.failures.push({route:"Phase 2 API smoke",width:"API",issues:[String(error?.message||error)]});
   } finally {
     await apiContext.close();
+  }
   }
 } finally {
   await browser.close();
