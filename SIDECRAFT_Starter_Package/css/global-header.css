@@ -110,3 +110,13 @@ body.sc-drawer-open,body.sc-menu-open{overflow:hidden!important;overscroll-behav
 
 .header .sc-search-trigger,.header .sc-theme-header-control{height:44px!important;min-height:44px!important;width:44px!important;min-width:44px!important;line-height:44px!important;transform:none!important;box-sizing:border-box!important}
 .header .mobile-menu.sc-menu-trigger::before{content:none!important}
+
+
+/* One shared header height and aligned quick-navigation at every breakpoint. */
+.header{box-sizing:border-box!important;height:76px!important;min-height:76px!important;max-width:100%!important}
+.sc-top-links{gap:clamp(3px,.7vw,10px)!important}
+.sc-top-links a{min-height:44px!important;padding:7px clamp(4px,.55vw,8px)!important;font-size:clamp(10px,.78vw,12px)!important}
+@media(max-width:1024px){
+  .header{height:72px!important;min-height:72px!important}
+  .sc-top-links{display:none!important}
+}

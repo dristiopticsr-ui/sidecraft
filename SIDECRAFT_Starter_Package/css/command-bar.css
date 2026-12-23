@@ -213,3 +213,10 @@ html[data-theme="dark"] .command-item small{color:#c1cbb8!important}
 .command-search-submit:focus-visible{outline:2px solid #788b70;outline-offset:3px}
 @media(max-width:420px){.command-search-form{padding:9px 12px 0;gap:7px}.command-search-submit{min-width:66px;padding:0 11px}}
 html[data-theme="dark"] .command-search-submit{background:#71896a;border-color:#8da185;color:#fff}
+
+
+/* 2026-12-23: keep the Search dialog close control inside a single, non-overlapping header hit area. */
+.command-dialog{position:relative!important;pointer-events:auto!important}
+.command-dialog>.command-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:60px!important;padding:12px 14px 8px 18px!important;position:relative!important;z-index:5!important;pointer-events:auto!important}
+.command-dialog>.command-head>div{flex:1 1 auto!important;min-width:0!important;pointer-events:none!important}
+.command-dialog>.command-head>.command-close{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;z-index:10!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0 0 0 auto!important;pointer-events:auto!important;touch-action:manipulation!important}

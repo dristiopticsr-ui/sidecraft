@@ -79,7 +79,18 @@ try {
             fontSize:parseFloat(getComputedStyle(element).fontSize)
           })).filter(item=>item.fontSize<16);
           const hasSiteNav=Boolean(header?.querySelector(".nav"));
-          const hasHorizontalOverflow=document.documentElement.scrollWidth>innerWidth+1 || (document.body?.scrollWidth||0)>innerWidth+1;
+          const rootOverflowX=getComputedStyle(document.documentElement).overflowX;
+          const bodyOverflowX=getComputedStyle(document.body).overflowX;
+          const rootOverflow=document.documentElement.scrollWidth>innerWidth+1;
+          const bodyOverflow=(document.body?.scrollWidth||0)>innerWidth+1;
+          const clipsHorizontal=["clip","hidden"].includes(rootOverflowX)||["clip","hidden"].includes(bodyOverflowX);
+          const visibleOverflow=(rootOverflow||bodyOverflow)
+            ? [...document.querySelectorAll("body *")].filter(visible).some(element=>{
+                const rect=rectOf(element);
+                return rect.right>innerWidth+1 || rect.left < -1;
+              })
+            : false;
+          const hasHorizontalOverflow=(bodyOverflow&&!["clip","hidden"].includes(bodyOverflowX))||(rootOverflow&&!["clip","hidden"].includes(rootOverflowX))||visibleOverflow;
           const overflowingElements=hasHorizontalOverflow
             ? [...document.querySelectorAll("body *")].filter(visible).map(element=>{
                 const rect=rectOf(element);
@@ -103,7 +114,8 @@ try {
             viewport:innerWidth,
             documentWidth:document.documentElement.scrollWidth,
             bodyWidth:document.body?.scrollWidth||0,
-            horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1 || (document.body?.scrollWidth||0)>innerWidth+1,
+            rootOverflowX,bodyOverflowX,
+            horizontalOverflow:hasHorizontalOverflow,
             overflowingElements,
             headerItems,headerOverlaps:overlaps,
             visibleTargetCount:targets.length,undersizedTargets,
@@ -113,7 +125,7 @@ try {
             hasSearchTrigger:Boolean(document.querySelector("#sc-global-search-trigger")),
             hasCommandOverlay:Boolean(document.querySelector("#sc-command-overlay")),
             hasMobileMenu:Boolean(document.querySelector(".mobile-menu")),
-            hasAutopilot:Boolean(document.querySelector("#sc-autopilot .sc-auto-launch"))
+            hasAutopilot:(()=>{const launcher=document.querySelector("#sc-autopilot .sc-auto-launch");return Boolean(launcher&&visible(launcher));})()
           };
         });
 
@@ -227,6 +239,9 @@ try {
       }
     }
   }
+  if (process.env.SIDECRAFT_SKIP_AI_API_SMOKE === "1") {
+    report.warnings.push({route:"/api/*",width:"API",reason:"AI API smoke tests skipped for layout-only preview QA."});
+  } else {
   const apiContext=await browser.newContext();
   try {
     const autoResponse=await apiContext.request.post(new URL("/api/autopilot",base).toString(),{
@@ -248,6 +263,7 @@ try {
     report.failures.push({route:"Phase 2 API smoke",width:"API",issues:[String(error?.message||error)]});
   } finally {
     await apiContext.close();
+  }
   }
 } finally {
   await browser.close();

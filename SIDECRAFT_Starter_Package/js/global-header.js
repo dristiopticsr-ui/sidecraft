@@ -52,17 +52,16 @@
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
     [
-      ["Home","/","home"],["Filex AI","/ai","filex-ai"],
-      ["Image Studio","/image-studio","image-studio"],
-      ["Paper AI","/paper-ai.html","paper-ai"],
-      ["Tools","/creative-tools","library"],["Games","/games/","blox"]
+      ["Home","/","home"],["Tools","/creative-tools","library"],
+      ["Filex AI","/ai","filex-ai"],["Image Studio","/image-studio","image-studio"],
+      ["Creator Studio","/creator","creator"],["Blox Arcade","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
     brand.insertAdjacentElement("afterend", quick);
 
     const addGroupLink = (group,label,href,key) => {
       if (nav.querySelector('a[data-nav="'+key+'"]')) return;
       nav.querySelector(".nav-group-label")?.closest(".nav-group");
-      const groupName = ["creator","filex-ai","image-studio","flow","unmess-ai","paper-ai"].includes(key) ? "CREATE" : ["home","projects","vault","games"].includes(key) ? "WORKSPACE" : ["about","privacy"].includes(key) ? "ABOUT" : "EXPLORE";
+      const groupName = ["creator","filex-ai","image-studio","flow","unmess-ai","paper-ai","xray","labs","sidedrop","roast-hype","what-if"].includes(key) ? "CREATE" : ["home","projects","vault","blox"].includes(key) ? "WORKSPACE" : ["about","privacy"].includes(key) ? "ABOUT" : "EXPLORE";
       let target = [...nav.querySelectorAll(".nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent||"").trim().toUpperCase() === groupName);
       if (!target) { target=document.createElement("div");target.className="nav-group";nav.append(target); }
       const a=makeLink(label,href,key);
@@ -83,37 +82,73 @@
     addGroupLink(nav,"Project Vault","/vault","vault");
     addGroupLink(nav,"Useful Links","/useful-links","useful-links");
     addGroupLink(nav,"All Tools","/tools","all-tools");
+    addGroupLink(nav,"About","/about","about");
+    addGroupLink(nav,"Privacy","/privacy","privacy");
 
-    // Reorder existing links into their proper sections without changing destinations.
+    // Rebuild the menu from one canonical definition so legacy page markup cannot
+    // introduce duplicate links, inconsistent labels, or page-specific ordering.
     let navSectionsOrganized = false;
     const organizeNav = () => {
       if (!navSectionsOrganized) {
-        const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
-        const order = {
-          WORKSPACE:["home","projects","blox","vault"],
-          CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai","xray","labs","sidedrop","roast-hype","what-if"],
-          EXPLORE:["library","search","useful-links","tools-library","tool-requests","all-tools"],
-          ABOUT:["about","privacy"]
-        };
-        for (const [section, keys] of Object.entries(order)) {
-          let group = findGroup(section);
-          const aboutLinks = section === "ABOUT" ? [...nav.querySelectorAll("a[href]")].filter(link => {
-            const path = new URL(link.href, location.origin).pathname.replace(/\/$/, "").toLowerCase();
-            return path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html";
-          }) : [];
-          if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || aboutLinks.length)) {
-            group = document.createElement("div"); group.className = "nav-group";
-            const label = document.createElement("span"); label.className = "nav-group-label"; label.textContent = section;
-            group.append(label); nav.append(group);
-          }
-          if (!group) continue;
-          for (const key of keys) {
-            const link = nav.querySelector('a[data-nav="' + key + '"]');
-            if (link && link.parentElement !== group) group.append(link);
-          }
-          aboutLinks.forEach(link => { if (link.parentElement !== group) group.append(link); });
-        }
-        ["WORKSPACE","CREATE","EXPLORE","ABOUT"].forEach(name => { const group = findGroup(name); if (group) nav.append(group); });
+        const account = nav.querySelector(".sc-account-nav");
+        const byKey = new Map();
+        [...nav.querySelectorAll("a[data-nav]")].forEach(link => {
+          if (account?.contains(link)) return;
+          let key = link.dataset.nav;
+          if (key === "tools") key = "all-tools";
+          if (key === "search" || key === "tools-library") { link.remove(); return; }
+          if (byKey.has(key)) { link.remove(); return; }
+          byKey.set(key, link);
+        });
+        const sections = [
+          { name:"WORKSPACE", links:[
+            ["home","Home","/","home"],["projects","Projects","/projects","projects"],
+            ["vault","Project Vault","/vault","vault"],["blox","Blox Arcade","/games/","blox"]
+          ]},
+          { name:"CREATE", links:[
+            ["creator","Creator Studio","/creator","creator"],["filex-ai","Filex AI","/ai","filex-ai"],
+            ["paper-ai","Paper AI","/paper-ai.html","paper-ai"],["image-studio","AI Image Studio","/image-studio","image-studio"],
+            ["flow","Flow Studio","/flow","flow"],["unmess-ai","Unmess AI","/unmess-ai","unmess-ai"],
+            ["xray","SIDECRAFT X-Ray","/xray","xray"],["labs","SIDECRAFT Labs","/labs","labs"],
+            ["sidedrop","SideDrop","/labs#sidedrop","sidedrop"],["roast-hype","Roast / Hype","/labs#roast-hype","roast-hype"],
+            ["what-if","What If","/labs#what-if","what-if"]
+          ]},
+          { name:"EXPLORE", links:[
+            ["library","Tools Library","/creative-tools","library"],["useful-links","Useful Links","/useful-links","useful-links"],
+            ["tool-requests","Tool Requests","/labs#tool-requests","tool-requests"],["all-tools","All Tools","/tools","all-tools"]
+          ]},
+          { name:"ABOUT", links:[
+            ["about","About","/about","about"],["privacy","Privacy","/privacy","privacy"]
+          ]}
+        ];
+        const groups = sections.map(section => {
+          const group = document.createElement("div");
+          group.className = "nav-group";
+          const label = document.createElement("span");
+          label.className = "nav-group-label";
+          label.textContent = section.name;
+          group.append(label);
+          section.links.forEach(([key,title,href,iconKey]) => {
+            let link = byKey.get(key);
+            if (!link) link = makeLink(title,href,iconKey);
+            const icon = link.querySelector(".nav-icon") || makeLink(title,href,iconKey).querySelector(".nav-icon");
+            link.href = href;
+            link.dataset.nav = key;
+            link.replaceChildren(icon,document.createTextNode(title));
+            const currentPath = location.pathname.replace(/\/$/,"") || "/";
+            const targetPath = new URL(href,location.origin).pathname.replace(/\/$/,"") || "/";
+            if (targetPath === currentPath) {
+              link.classList.add("active");
+              link.setAttribute("aria-current","page");
+            } else {
+              link.classList.remove("active");
+              link.removeAttribute("aria-current");
+            }
+            group.append(link);
+          });
+          return group;
+        });
+        nav.replaceChildren(...groups,...(account?[account]:[]));
         navSectionsOrganized = true;
       }
       const account = nav.querySelector(".sc-account-nav");
@@ -173,7 +208,6 @@
       if(account&&account.parentElement!==actions)actions.prepend(account);
       const acct=nav.querySelector(".sc-account-nav");
       if(acct){
-        if(!acct.querySelector('[data-nav="account-vault"]'))acct.append(makeLink("Vault","/vault","account-vault"));
         if(!acct.querySelector('[data-nav="account-settings"]'))acct.append(makeLink("Settings","/profile#settings","account-settings"));
       }
       nav.querySelectorAll("a").forEach(a=>{if(a.textContent.trim()==="Sign in"&&a.closest(".nav-group")?.classList.contains("sc-account-nav"))a.remove();});
