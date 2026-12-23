@@ -411,7 +411,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   if (!commandPaletteLoaded) {
     const commandScript = document.createElement("script");
-    commandScript.src = "/js/command-bar.js?v=20261221-2";
+    commandScript.src = "/js/command-bar.js?v=20261223-1";
     commandScript.defer = true;
     document.body.append(commandScript);
   }
@@ -464,7 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
     script.onerror = reject;
     document.body.appendChild(script);
   });
-  loadSidecraftScript("/js/autopilot.js?v=20261221-1")
+  loadSidecraftScript("/js/autopilot.js?v=20261223-1")
     .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261221-1"))
     .catch(() => {});
   if (nav && !nav.querySelector('[data-nav="xray"]')) {
