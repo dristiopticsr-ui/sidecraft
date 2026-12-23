@@ -135,8 +135,8 @@
             link.href = href;
             link.dataset.nav = key;
             link.replaceChildren(icon,document.createTextNode(title));
-            const currentPath = location.pathname.replace(/\\/$/,"") || "/";
-            const targetPath = new URL(href,location.origin).pathname.replace(/\\/$/,"") || "/";
+            const currentPath = location.pathname.replace(/\/$/,"") || "/";
+            const targetPath = new URL(href,location.origin).pathname.replace(/\/$/,"") || "/";
             if (targetPath === currentPath) {
               link.classList.add("active");
               link.setAttribute("aria-current","page");
