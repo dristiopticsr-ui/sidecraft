@@ -1,10 +1,10 @@
 (() => {
 function init(){
  if(document.getElementById("sc-autopilot"))return;
- const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261221-4";document.head.append(css);
+ const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261223-1";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
- <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-expanded="false"><span aria-hidden="true">✳</span></button>
- <section class="sc-auto-panel" aria-label="SIDECRAFT Autopilot" hidden>
+ <button class="sc-auto-launch" type="button" aria-label="Open SIDECRAFT Autopilot" aria-controls="sc-autopilot-panel" aria-expanded="false"><span aria-hidden="true">✳</span></button>
+ <section class="sc-auto-panel" id="sc-autopilot-panel" role="region" aria-label="SIDECRAFT Autopilot" aria-hidden="true" hidden>
   <div class="sc-auto-head"><div><span class="sc-auto-kicker">SIDECRAFT / AUTOPILOT</span><h2>What should I do?</h2><p>Tell me the outcome. I’ll open the right tool and prepare it.</p></div><button class="sc-auto-close" type="button" aria-label="Close">×</button></div>
   <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
   <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run task ↗</button></div></form>
@@ -14,11 +14,27 @@ function init(){
  </section>`;
  document.body.append(wrap);
  const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),answerBox=wrap.querySelector(".sc-auto-answer"),answerText=answerBox.querySelector("p"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
- let installPrompt=null;
- const open=()=>{const menu=document.querySelector(".header .mobile-menu");if(menu?.getAttribute("aria-expanded")==="true")menu.click();panel.hidden=false;launcher.setAttribute("aria-expanded","true");document.body.classList.add("sc-autopilot-open");window.setTimeout(()=>input.focus(),80);};
- const shut=()=>{panel.hidden=true;launcher.setAttribute("aria-expanded","false");document.body.classList.remove("sc-autopilot-open");};
- launcher.addEventListener("click",()=>panel.hidden?open():shut());close.addEventListener("click",shut);
- document.addEventListener("keydown",e=>{if(e.key==="Escape")shut();});
+ let installPrompt=null,returnFocusTo=launcher;
+ const open=()=>{
+  returnFocusTo=document.activeElement&&document.activeElement!==document.body?document.activeElement:launcher;
+  const menu=document.querySelector(".header .mobile-menu");
+  if(menu?.getAttribute("aria-expanded")==="true")menu.click();
+  panel.hidden=false;panel.setAttribute("aria-hidden","false");
+  launcher.setAttribute("aria-expanded","true");
+  document.body.classList.add("sc-autopilot-open");
+  window.setTimeout(()=>input.focus(),80);
+ };
+ const shut=(restoreFocus=true)=>{
+  if(panel.hidden)return;
+  panel.hidden=true;panel.setAttribute("aria-hidden","true");
+  launcher.setAttribute("aria-expanded","false");
+  document.body.classList.remove("sc-autopilot-open");
+  const target=restoreFocus?(returnFocusTo&&returnFocusTo.isConnected?returnFocusTo:launcher):null;
+  if(target&&typeof target.focus==="function")target.focus();
+ };
+ launcher.addEventListener("click",()=>panel.hidden?open():shut(false));
+ close.addEventListener("click",()=>shut(true));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.preventDefault();shut(true);}});
  wrap.querySelectorAll(".sc-auto-chips button").forEach(b=>b.addEventListener("click",()=>{input.value=b.textContent.trim();form.requestSubmit();}));
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){mic.disabled=true;mic.title="Voice input is not supported in this browser.";}
