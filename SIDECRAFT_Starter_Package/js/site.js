@@ -23,6 +23,15 @@
       svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
       svg.setAttribute("stroke-width", "1.7"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
       const paths = {
+        home:"M3 10l9-7 9 7v10h-6v-6H9v6H3z",
+        creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
+        "filex-ai":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
+        "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
+        "image-studio":"M4 4h16v16H4z M7 15l3-3 3 3 2-2 3 3 M8 8h.01",
+        "tools-library":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
+        about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
+        privacy:"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4",
         flow:"M4 4h6v6H4z M14 14h6v6h-6z M10 7h2a3 3 0 0 1 3 3v4",
         "unmess-ai":"M4 6l2 2 3-3 M12 6h8 M4 12l2 2 3-3 M12 12h8 M4 18l2 2 3-3 M12 18h8",
         xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
@@ -44,6 +53,51 @@
       a.append(icon, document.createTextNode(label));
       return a;
     };
+    // One canonical navigation model prevents page-specific menus drifting apart.
+    const menuSections = [
+      ["WORKSPACE", [
+        ["Home", "/", "home"],
+        ["Projects", "/projects", "projects"],
+        ["Games", "/games/", "blox"],
+        ["Project Vault", "/vault", "vault"]
+      ]],
+      ["CREATE", [
+        ["Creator Studio", "/creator", "creator"],
+        ["Filex AI", "/ai", "filex-ai"],
+        ["Paper AI", "/paper-ai.html", "paper-ai"],
+        ["AI Image Studio", "/image-studio", "image-studio"],
+        ["Flow Studio", "/flow", "flow"],
+        ["Unmess AI", "/unmess-ai", "unmess-ai"],
+        ["SIDECRAFT X-Ray", "/xray", "xray"],
+        ["SIDECRAFT Labs", "/labs", "labs"],
+        ["SideDrop", "/labs#sidedrop", "sidedrop"],
+        ["Roast / Hype", "/labs#roast-hype", "roast-hype"],
+        ["What If", "/labs#what-if", "what-if"]
+      ]],
+      ["EXPLORE", [
+        ["Tools Library", "/creative-tools", "tools-library"],
+        ["Search Tools", "/creative-tools", "search"],
+        ["Useful Links", "/useful-links", "useful-links"],
+        ["Tool Requests", "/labs#tool-requests", "tool-requests"],
+        ["All Tools", "/tools", "all-tools"]
+      ]],
+      ["ABOUT", [
+        ["About SIDECRAFT", "/about", "about"],
+        ["Privacy", "/privacy", "privacy"]
+      ]]
+    ];
+    nav.replaceChildren();
+    menuSections.forEach(([sectionName, links]) => {
+      const group = document.createElement("div");
+      group.className = "nav-group";
+      const label = document.createElement("span");
+      label.className = "nav-group-label";
+      label.textContent = sectionName;
+      group.append(label);
+      links.forEach(([labelText, href, key]) => group.append(makeLink(labelText, href, key)));
+      nav.append(group);
+    });
+
     const quick = document.createElement("nav");
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
@@ -107,17 +161,18 @@
       menu.setAttribute("aria-label","Close menu");document.body.classList.add("sc-drawer-open","sc-menu-open");
       close.focus();
     };
-    const shut=()=>{
+    const shut=(restoreFocus=true)=>{
       drawer.classList.remove("is-open");backdrop.classList.remove("is-open");
       drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");
       menu.setAttribute("aria-label","Open menu");document.body.classList.remove("sc-drawer-open","sc-menu-open");
+      if(restoreFocus && menu.isConnected) menu.focus();
     };
-    menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut():open();},true);
+    menu.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();drawer.classList.contains("is-open")?shut(false):open();},true);
     window.addEventListener("pageshow",()=>{if(!drawer.classList.contains("is-open"))document.body.classList.remove("sc-drawer-open","sc-menu-open");});
     window.addEventListener("pagehide",()=>document.body.classList.remove("sc-drawer-open","sc-menu-open"));
-    close.addEventListener("click",shut);backdrop.addEventListener("click",shut);
-    drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
+    close.addEventListener("click",()=>shut(true));backdrop.addEventListener("click",()=>shut(true));
+    drawer.addEventListener("click",e=>{if(e.target.closest("a"))shut(false);});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open")){e.preventDefault();shut(true);}});
     const sync=()=>{
       moveControls();
       nav.querySelectorAll("a[href]").forEach(link=>{
@@ -153,9 +208,9 @@
 /* SIDECRAFT shared UI assets: load after page-specific CSS so one header/theme system wins. */
 (() => {
   const assets = [
-    "/css/responsive-fixes.css?v=20261221-2",
-    "/css/theme.css?v=20261221-2",
-    "/css/global-header.css?v=20261221-2"
+    "/css/responsive-fixes.css?v=20261223-1",
+    "/css/theme.css?v=20261223-1",
+    "/css/global-header.css?v=20261223-1"
   ];
   for (const href of assets) {
     const path = new URL(href, location.href).pathname;
@@ -222,12 +277,15 @@ document.addEventListener("DOMContentLoaded", () => {
     nav.append(accountNavGroup);
   }
   function closeAccountMenu() {
-    if (!nav) return;
-    nav.classList.remove("open");
-    document.body.classList.remove("sc-menu-open");
+    const drawer = document.querySelector(".sc-liquid-drawer");
+    const backdrop = document.querySelector(".sc-liquid-backdrop");
+    drawer?.classList.remove("is-open");
+    backdrop?.classList.remove("is-open");
+    drawer?.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("sc-menu-open", "sc-drawer-open");
     if (menuButton) {
       menuButton.setAttribute("aria-expanded", "false");
-      menuButton.setAttribute("aria-label", "Open navigation menu");
+      menuButton.setAttribute("aria-label", "Open menu");
       menuButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span>';
     }
   }
@@ -411,7 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   if (!commandPaletteLoaded) {
     const commandScript = document.createElement("script");
-    commandScript.src = "/js/command-bar.js?v=20261221-2";
+    commandScript.src = "/js/command-bar.js?v=20261223-1";
     commandScript.defer = true;
     document.body.append(commandScript);
   }
@@ -424,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const themeStyles = document.createElement("link");
     themeStyles.id = "sc-theme-styles";
     themeStyles.rel = "stylesheet";
-    themeStyles.href = "/css/theme.css?v=20261221-1";
+    themeStyles.href = "/css/theme.css?v=20261223-1";
     document.head.appendChild(themeStyles);
   }
   if (nav && !document.getElementById("sc-theme-toggle")) {
@@ -464,8 +522,8 @@ document.addEventListener("DOMContentLoaded", () => {
     script.onerror = reject;
     document.body.appendChild(script);
   });
-  loadSidecraftScript("/js/autopilot.js?v=20261221-1")
-    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261221-1"))
+  loadSidecraftScript("/js/autopilot.js?v=20261223-1")
+    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261223-1"))
     .catch(() => {});
   if (nav && !nav.querySelector('[data-nav="xray"]')) {
     const exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group => group.querySelector('[data-nav="library"]'));
