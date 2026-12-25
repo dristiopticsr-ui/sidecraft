@@ -2,9 +2,20 @@ document.addEventListener("DOMContentLoaded",()=>{
 "use strict";
 const $=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll(".cgl-tab")],panels=[...document.querySelectorAll(".cgl-panel")];
-function selectTab(name){tabs.forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on));});panels.forEach(p=>{const on=p.dataset.panel===name;p.hidden=!on;p.classList.toggle("active",on);});}
-tabs.forEach(t=>t.addEventListener("click",()=>{selectTab(t.dataset.tab);history.replaceState(null,"","#"+t.dataset.tab);}));
-if(location.hash&&tabs.some(t=>t.dataset.tab===location.hash.slice(1)))selectTab(location.hash.slice(1));
+function selectTab(name,focus=false){tabs.forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;});panels.forEach(p=>{const on=p.dataset.panel===name;p.hidden=!on;p.classList.toggle("active",on);});if(focus)tabs.find(t=>t.dataset.tab===name)?.focus();}
+tabs.forEach(t=>{
+ t.addEventListener("click",()=>{selectTab(t.dataset.tab);history.replaceState(null,"","#"+t.dataset.tab);});
+ t.addEventListener("keydown",event=>{
+  const keys=["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"];
+  if(!keys.includes(event.key))return;
+  event.preventDefault();
+  const index=tabs.indexOf(t);
+  const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:["ArrowRight","ArrowDown"].includes(event.key)?(index+1)%tabs.length:(index-1+tabs.length)%tabs.length;
+  const name=tabs[next].dataset.tab;
+  selectTab(name,true);history.replaceState(null,"","#"+name);
+ });
+});
+if(location.hash&&tabs.some(t=>t.dataset.tab===location.hash.slice(1)))selectTab(location.hash.slice(1));else if(tabs[0])selectTab(tabs[0].dataset.tab);
 const status=(target,msg,error=false)=>{target.innerHTML="";const p=document.createElement("p");p.className="cgl-status"+(error?" cgl-error":"");p.textContent=msg;target.append(p);};
 async function askAI(prompt,target,button){button.disabled=true;button.dataset.label=button.textContent;button.textContent="Working…";status(target,"SIDECRAFT AI is working on your brief…");try{const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({mode:"create",outputMode:"long",contents:[{role:"user",parts:[{text:prompt.slice(0,17500)}]}]})});const raw=await res.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{throw new Error("AI returned an unreadable response (HTTP "+res.status+").");}if(!res.ok||!data.text||data.complete===false)throw new Error(data.error||"AI could not complete this request.");return data.text;}catch(e){status(target,e.message||"Request failed. Please retry.",true);return null;}finally{button.disabled=false;button.textContent=button.dataset.label||"Generate";}}
 function showText(target,text){target.innerHTML="";const pre=document.createElement("div");pre.className="cgl-output-text";pre.textContent=text;target.append(pre);}
