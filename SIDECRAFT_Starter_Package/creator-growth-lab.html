@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+<title>SIDECRAFT Creator Growth Lab | Clips, Trends, Thumbnails & Carousels</title>
+<meta name="description" content="Turn transcripts into short-form content, explore creator opportunities, generate thumbnails and build Instagram carousels with SIDECRAFT Creator Growth Lab.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sidecraft.devs.li/creator-growth-lab">
+<meta property="og:title" content="SIDECRAFT Creator Growth Lab"><meta property="og:description" content="One workspace for creators: clips, trend ideas, thumbnails and carousels."><meta property="og:url" content="https://sidecraft.devs.li/creator-growth-lab"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
+<meta name="theme-color" content="#f7f7f4"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/command-bar.css"><link rel="stylesheet" href="/css/creator-growth-lab.css">
+</head><body><div class="shell">
+<header class="header"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav><a class="nav-cta" href="/creator">Creator Studio <span>↗</span></a></header>
+<main class="page-main cgl-main">
+<p class="eyebrow"><i></i> SIDECRAFT / CREATOR GROWTH LAB</p>
+<section class="cgl-hero"><div><span class="section-tag">ONE IDEA. FOUR CREATOR WORKFLOWS.</span><h1 class="page-title">Make more.<br><em>Make it matter.</em></h1><p class="lead narrow">Turn long-form ideas into short-form content, map creative opportunities, design thumbnails and build carousels — in one focused workspace.</p><div class="cgl-pills"><span>01 / REPURPOSE</span><span>02 / DISCOVER</span><span>03 / DESIGN</span><span>04 / PUBLISH</span></div></div><div class="cgl-hero-art" aria-hidden="true"><div class="cgl-orbit"></div><div class="cgl-orbit two"></div><div class="cgl-art-core"><b>04</b><small>CREATE / REFINE / REPEAT</small></div><span class="cgl-art-note">SIDECRAFT STUDIO</span></div></section>
+<div class="cgl-tabs" role="tablist" aria-label="Creator Growth tools">
+<button class="cgl-tab active" type="button" data-tab="clips" role="tab" aria-selected="true">01 / Clip-to-Content</button>
+<button class="cgl-tab" type="button" data-tab="trends" role="tab" aria-selected="false">02 / Trend Radar</button>
+<button class="cgl-tab" type="button" data-tab="thumbs" role="tab" aria-selected="false">03 / Thumbnail Lab</button>
+<button class="cgl-tab" type="button" data-tab="carousel" role="tab" aria-selected="false">04 / Carousel Maker</button>
+</div>
+<section class="cgl-panel active" data-panel="clips" role="tabpanel">
+<div class="cgl-heading"><span class="section-tag">01 / MAIN WORKFLOW</span><h2>Clip-to-Content <em>Studio.</em></h2><p>Start with a video or audio file and add its transcript. File preview stays in your browser; transcript analysis runs through SIDECRAFT AI.</p></div>
+<div class="cgl-grid"><div class="cgl-card">
+<label class="cgl-label" for="clip-file">VIDEO / AUDIO FILE <span>Optional preview</span></label>
+<label class="cgl-upload" for="clip-file"><span class="cgl-upload-icon">↥</span><b>Choose a video or audio file</b><small>MP4, MOV, WEBM, MP3, WAV · up to 150 MB preview</small><input id="clip-file" type="file" accept="video/*,audio/*"></label>
+<div id="clip-preview" class="cgl-preview" hidden></div>
+<label class="cgl-label" for="clip-transcript">TRANSCRIPT / SPOKEN CONTENT</label>
+<textarea id="clip-transcript" rows="9" maxlength="18000" placeholder="Paste your transcript here. Include timestamps if you have them, for example [00:01:24] ..."></textarea>
+<div class="cgl-fields"><label>Platform<select id="clip-platform"><option>Instagram Reels</option><option>YouTube Shorts</option><option>Both</option><option>LinkedIn</option></select></label><label>Language<select id="clip-language"><option>Match the transcript</option><option>Marathi</option><option>Hindi</option><option>English</option><option>Hinglish</option></select></label></div>
+<label class="cgl-label" for="clip-goal">CONTENT GOAL</label><select id="clip-goal"><option>Grow reach and retention</option><option>Teach something useful</option><option>Build personal brand</option><option>Promote a product or service</option><option>Drive viewers to a longer video</option></select>
+<button class="btn dark cgl-action" id="clip-generate" type="button">Find my best clips ↗</button>
+<p class="cgl-note">Honest workflow: this version previews the local file but does not transcribe its audio automatically. Paste a transcript to get grounded clip ideas and timestamps.</p>
+</div><div class="cgl-card cgl-result-card"><div class="cgl-result-top"><span class="section-tag">YOUR CONTENT PLAN</span><button class="line-link" data-copy="clip-result" type="button">Copy result ↗</button></div><div id="clip-result" class="cgl-result" aria-live="polite"><div class="cgl-empty"><b>One source. Many stories.</b><p>Your strongest moments, clip hooks, captions and calls to action will appear here.</p></div></div></div></div>
+</section>
+<section class="cgl-panel" data-panel="trends" role="tabpanel" hidden>
+<div class="cgl-heading"><span class="section-tag">02 / OPPORTUNITY FINDER</span><h2>Trend Radar <em>AI.</em></h2><p>Explore timely content angles for your niche. Add observations, links or topics you are seeing; AI will turn them into a structured opportunity brief.</p></div>
+<div class="cgl-grid"><div class="cgl-card">
+<label class="cgl-label" for="trend-niche">YOUR NICHE</label><input id="trend-niche" maxlength="140" placeholder="e.g. AI tools, Indian tech, skincare, gaming">
+<div class="cgl-fields"><label>Platform<select id="trend-platform"><option>Instagram + YouTube</option><option>Instagram</option><option>YouTube</option><option>LinkedIn</option></select></label><label>Audience<select id="trend-audience"><option>India</option><option>Global</option><option>Marathi-speaking audience</option><option>Hindi-speaking audience</option></select></label></div>
+<label class="cgl-label" for="trend-signals">WHAT ARE YOU NOTICING? <span>Optional but recommended</span></label><textarea id="trend-signals" rows="7" maxlength="7000" placeholder="Paste public post links, headlines, comments, topics, competitor observations or recent trend notes."></textarea>
+<button class="btn dark cgl-action" id="trend-generate" type="button">Build trend opportunity brief ↗</button>
+<p class="cgl-note">This is an AI opportunity brief, not a live Instagram/YouTube ranking feed. It will separate your supplied evidence from hypotheses and ideas.</p>
+</div><div class="cgl-card cgl-result-card"><div class="cgl-result-top"><span class="section-tag">TREND OPPORTUNITIES</span><button class="line-link" data-copy="trend-result" type="button">Copy result ↗</button></div><div id="trend-result" class="cgl-result" aria-live="polite"><div class="cgl-empty"><b>Find your next angle.</b><p>Choose a niche and generate a practical opportunity brief.</p></div></div></div></div>
+</section>
+<section class="cgl-panel" data-panel="thumbs" role="tabpanel" hidden>
+<div class="cgl-heading"><span class="section-tag">03 / VISUAL PACKAGING</span><h2>Thumbnail &amp; Cover <em>Lab.</em></h2><p>Create a visual direction and generate a ready-to-use image with SIDECRAFT Image Studio.</p></div>
+<div class="cgl-grid"><div class="cgl-card">
+<label class="cgl-label" for="thumb-topic">VIDEO / POST TOPIC</label><textarea id="thumb-topic" rows="4" maxlength="900" placeholder="e.g. I tested 7 free AI tools that can build a website"></textarea>
+<div class="cgl-fields"><label>Format<select id="thumb-format"><option value="16:9">YouTube thumbnail · 16:9</option><option value="9:16">Reel / Shorts cover · 9:16</option><option value="1:1">Square post · 1:1</option></select></label><label>Visual style<select id="thumb-style"><option>Premium editorial, bold typography space</option><option>High contrast creator thumbnail</option><option>Minimal professional photography</option><option>Playful colourful illustration</option><option>Clean technology aesthetic</option></select></label></div>
+<label class="cgl-label" for="thumb-words">WORDS ON IMAGE <span>Optional · keep short</span></label><input id="thumb-words" maxlength="70" placeholder="e.g. 7 AI TOOLS — FREE?">
+<button class="btn dark cgl-action" id="thumb-generate" type="button">Generate thumbnail ↗</button><p class="cgl-note">AI image generation uses the connected Cloudflare Workers AI allowance. Generated images may not render exact text perfectly; add final typography in an editor if needed.</p>
+</div><div class="cgl-card cgl-result-card"><div class="cgl-result-top"><span class="section-tag">GENERATED VISUAL</span><a class="line-link" id="thumb-download" href="#" download="sidecraft-thumbnail.jpg" hidden>Download ↗</a></div><div id="thumb-result" class="cgl-result"><div class="cgl-empty"><b>Package the idea visually.</b><p>Your generated thumbnail or cover will appear here.</p></div></div></div></div>
+</section>
+<section class="cgl-panel" data-panel="carousel" role="tabpanel" hidden>
+<div class="cgl-heading"><span class="section-tag">04 / MULTI-SLIDE STORYTELLING</span><h2>AI Carousel <em>Maker.</em></h2><p>Turn one useful idea into a coherent Instagram carousel. Review the copy, preview each slide and export individual PNGs.</p></div>
+<div class="cgl-grid"><div class="cgl-card">
+<label class="cgl-label" for="carousel-topic">CAROUSEL TOPIC</label><textarea id="carousel-topic" rows="4" maxlength="1200" placeholder="e.g. 5 mistakes beginners make when using AI tools"></textarea>
+<div class="cgl-fields"><label>Audience<select id="carousel-audience"><option>Beginners</option><option>Creators</option><option>Developers</option><option>Small business owners</option><option>Students</option></select></label><label>Slide count<select id="carousel-count"><option>7</option><option>5</option><option>8</option><option>10</option></select></label></div>
+<div class="cgl-fields"><label>Language<select id="carousel-language"><option>English</option><option>Marathi</option><option>Hindi</option><option>Hinglish</option></select></label><label>Design<select id="carousel-design"><option value="editorial">Editorial minimal</option><option value="bold">Bold creator</option><option value="sage">Soft sage</option></select></label></div>
+<button class="btn dark cgl-action" id="carousel-generate" type="button">Write my carousel ↗</button>
+</div><div class="cgl-card cgl-result-card"><div class="cgl-result-top"><span class="section-tag">SLIDE PREVIEW</span><button class="line-link" id="carousel-download-all" type="button" disabled>Export all PNGs ↗</button></div><div id="carousel-result" class="cgl-result"><div class="cgl-empty"><b>Swipe-worthy, not swipe-bait.</b><p>Your slide sequence and individual downloads will appear here.</p></div></div></div></div>
+</section>
+<section class="cgl-bottom"><span class="section-tag">BUILT FOR THE WORK BEHIND THE POST</span><p>Need captions, hooks or scripts? Keep using <a href="/creator">Creator Studio ↗</a>. Need custom images? Open <a href="/image-studio">AI Image Studio ↗</a>.</p></section>
+</main>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>IDEAS INTO USEFUL CREATION.</span><a href="/">HOME ↑</a><span>© 2026 SIDECRAFT</span></footer>
+</div><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/creator-growth-lab.js" defer></script><script src="/js/command-bar.js" defer></script></body></html>
