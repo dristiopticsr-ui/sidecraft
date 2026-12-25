@@ -454,6 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resetLinkForm() {
     linkEditingId = null; $("link-form").reset();
+    $("link-thumbnail-preview").hidden = true; $("link-thumbnail-preview").removeAttribute("src");
     $("link-category").value = "Useful"; $("link-order").value = "10"; $("link-published").checked = true;
     $("link-form-title").textContent = "Add a useful link"; $("link-save").textContent = "Save useful link ↗"; $("link-cancel").hidden = true;
   }
@@ -486,33 +487,29 @@ document.addEventListener("DOMContentLoaded", () => {
     if (file.size > 5 * 1024 * 1024) { showMessage($("links-status"),"Image is larger than 5 MB. Choose a smaller file.",true); event.target.value=""; return; }
     const button = event.target.closest(".admin-upload-box").querySelector("label.btn");
     button.style.pointerEvents="none"; button.style.opacity=".55";
-    showMessage($("links-status"),"Optimising and uploading thumbnail…",false);
+    showMessage($("links-status"),"Opening the image crop tool…",false);
     try {
-      let blob = file;
-      if (window.createImageBitmap) {
-        const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        const context = canvas.getContext("2d", { alpha: false });
-        context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
-        blob = await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image optimization failed.")),"image/webp",0.88));
-      }
-      const ext = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : blob.type === "image/avif" ? "avif" : "jpg";
-      const path = "links/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)) + "." + ext;
-      const { error } = await sb.storage.from("useful-link-thumbnails").upload(path,blob,{contentType:blob.type || file.type,cacheControl:"31536000",upsert:false});
+      if (!window.SidecraftImageCropper) throw new Error("The image crop tool could not load. Refresh Admin Desk and try again.");
+      const blob = await window.SidecraftImageCropper.open(file, {
+        aspectRatio: 16 / 9, outputWidth: 1200, quality: 0.9, title: "Crop useful link thumbnail"
+      });
+      if (!blob) { showMessage($("links-status"),"Image crop cancelled. The saved thumbnail is unchanged.",false); return; }
+      const path = "links/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)) + ".webp";
+      const { error } = await sb.storage.from("useful-link-thumbnails").upload(path,blob,{contentType:"image/webp",cacheControl:"31536000",upsert:false});
       if(error) throw error;
       const { data } = sb.storage.from("useful-link-thumbnails").getPublicUrl(path);
       $("link-thumbnail").value = data.publicUrl;
-      const preview = $("link-thumbnail-preview"); preview.src = data.publicUrl; preview.hidden = false;
-      showMessage($("links-status"),"Thumbnail uploaded. Save the useful link to publish this image.",false);
+      const preview = $("link-thumbnail-preview");
+      preview.onload = () => { preview.hidden = false; };
+      preview.onerror = () => { preview.hidden = true; };
+      preview.src = data.publicUrl;
+      showMessage($("links-status"),"Cropped thumbnail uploaded. Save the useful link to publish this image.",false);
     } catch(error) {
       showMessage($("links-status"),"Thumbnail upload failed: "+(error.message||"Check Storage permissions and try again."),true);
     } finally { button.style.pointerEvents=""; button.style.opacity=""; event.target.value=""; }
   });
-  $("link-thumbnail").addEventListener("change",()=>{const value=$("link-thumbnail").value.trim(),preview=$("link-thumbnail-preview");if(safeWebUrl(value)){preview.src=value;preview.hidden=false;}else{preview.hidden=true;}});
+  $("link-thumbnail").addEventListener("change",()=>{const value=$("link-thumbnail").value.trim(),preview=$("link-thumbnail-preview");if(safeWebUrl(value)){preview.src=value;preview.hidden=false;}else{preview.hidden=true;preview.removeAttribute("src");}});
+  $("link-thumbnail-remove").addEventListener("click",()=>{$("link-thumbnail").value="";$("link-thumbnail-preview").hidden=true;$("link-thumbnail-preview").removeAttribute("src");});
 
   $("link-form").addEventListener("submit",async(event)=>{
     event.preventDefault();const title=$("link-title").value.trim(),description=$("link-description").value.trim(),url=$("link-url").value.trim(),thumbnail=$("link-thumbnail").value.trim();

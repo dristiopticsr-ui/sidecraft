@@ -58,3 +58,16 @@
 .profile-activity-grid b{display:block;color:#374132;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 .profile-activity-note{margin:13px 0 0;color:#7c8576;font-size:10px;line-height:1.7}
 @media(max-width:420px){.profile-activity-grid{grid-template-columns:1fr}}
+
+/* Profile photo upload controls */
+.profile-photo-upload{display:grid;gap:9px;padding:15px;border:1px solid #e4e9e0;border-radius:12px;background:#f8faf6}
+.profile-photo-upload-copy{display:grid;gap:4px}
+.profile-photo-upload-copy>span{font:9px "DM Mono",monospace;letter-spacing:.12em;color:#78866b}
+.profile-photo-upload-copy>small{font-size:10px;line-height:1.6;color:#7a8373}
+.profile-photo-upload-actions{display:flex;flex-wrap:wrap;gap:8px}
+.profile-photo-upload-actions .btn{width:auto!important;min-height:42px!important;margin:0!important}
+.profile-photo-status{margin:0;color:#718066;font-size:10px;line-height:1.55}
+.profile-photo-status.is-error{color:#9b554b}
+@media(max-width:460px){.profile-photo-upload-actions{display:grid;grid-template-columns:1fr}.profile-photo-upload-actions .btn{width:100%!important}}
+html[data-theme="dark"] .profile-photo-upload{background:#20261d;border-color:#424a3b}
+html[data-theme="dark"] .profile-photo-upload-copy>small,html[data-theme="dark"] .profile-photo-status{color:#adb7a4}

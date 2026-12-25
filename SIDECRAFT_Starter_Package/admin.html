@@ -26,7 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/admin-profiles.css?v=20261217-3">
-<link rel="stylesheet" href="/css/command-bar.css"></head>
+<link rel="stylesheet" href="/css/command-bar.css"><link rel="stylesheet" href="/css/image-cropper.css?v=20261225-1"></head>
 <body class="admin-body">
 <div class="admin-login-shell" id="login-view">
   <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
@@ -182,7 +182,7 @@
             <label>Title<input id="link-title" maxlength="100" required placeholder="e.g. Canva"></label>
             <label>Short description<textarea id="link-description" rows="3" maxlength="500" placeholder="What is this resource useful for?"></textarea></label>
             <label>Website URL<input id="link-url" type="url" maxlength="1000" required placeholder="https://example.com"></label>
-            <label>Thumbnail image URL<input id="link-thumbnail" type="url" maxlength="1000" placeholder="Paste an image URL or upload a file"></label><div class="admin-upload-box"><div class="admin-upload-copy"><strong>Upload thumbnail image</strong><small>JPG, PNG, WEBP or AVIF · up to 5 MB. Images are optimized before upload.</small></div><label class="btn small" for="link-thumbnail-file">Choose image<input id="link-thumbnail-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden></label><img id="link-thumbnail-preview" alt="Thumbnail preview" hidden></div>
+            <label>Image URL (optional)<input id="link-thumbnail" type="url" maxlength="1000" placeholder="Or paste a public image URL"></label><div class="admin-upload-box"><div class="admin-upload-copy"><strong>Upload and crop thumbnail</strong><small>Choose a photo or graphic. Position it in a 16:9 frame before it is saved. JPG, PNG, WEBP or AVIF · up to 5 MB.</small></div><label class="btn small" for="link-thumbnail-file">Choose &amp; crop<input id="link-thumbnail-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden></label><button class="btn small" id="link-thumbnail-remove" type="button">Remove image</button><img id="link-thumbnail-preview" alt="Cropped thumbnail preview" hidden></div>
             <label>Category<input id="link-category" maxlength="60" value="Useful" placeholder="Design, Developer, AI…"></label>
             <label>Display order<input id="link-order" type="number" min="0" max="9999" value="10"></label>
             <label class="admin-checkbox"><input id="link-published" type="checkbox" checked> Show this link on the public website</label>
@@ -279,5 +279,5 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script>
-<script src="/js/admin.js?v=20261217-5" defer></script>
+<script src="/js/admin.js?v=20261225-1" defer></script>
 <script src="/js/command-bar.js" defer></script></body></html>

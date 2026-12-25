@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   let signedInUser = null;
   let profileData = null;
+  let pendingAvatarBlob = null;
+  let pendingAvatarPreviewUrl = "";
 
   function message(target, text, error = false) {
     if (!target) return;
@@ -56,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function setAvatar(url, name) {
     const image = $("profile-avatar-preview"), fallback = $("profile-avatar-fallback");
-    const safe = url ? safeHttpUrl(url) : "";
+    const safe = url ? (String(url).startsWith("blob:") ? url : safeHttpUrl(url)) : "";
     if (safe) {
       image.src = safe;
       image.hidden = false;
@@ -98,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("profile-job-title").value = profile.job_title || "";
     $("profile-location").value = profile.location || "";
     $("profile-website").value = profile.website || "";
-    $("profile-avatar-url").value = profile.avatar_url || "";
+    $("profile-avatar-url").value = profile.avatar_url || metadata.avatar_url || metadata.picture || metadata.photo_url || "";
     $("profile-bio").value = profile.bio || "";
     $("profile-bio-count").textContent = ($("profile-bio").value || "").length;
     $("profile-summary-name").textContent = name || "Your SIDECRAFT profile";
@@ -108,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showAccountActivity(profile, user);
     $("profile-new-email").placeholder = user.email || "new-address@example.com";
     $("profile-resend-confirmation").hidden = Boolean(user.email_confirmed_at);
-    setAvatar(profile.avatar_url || "", name);
+    setAvatar(profile.avatar_url || metadata.avatar_url || metadata.picture || metadata.photo_url || "", name);
     updateCompleteness(profile);
   }
   function attachPasswordToggle(input) {
@@ -217,11 +219,63 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  $("profile-avatar-url").addEventListener("input", () => {
-    const url = $("profile-avatar-url").value.trim();
-    if (url && !safeHttpUrl(url)) { setAvatar("", $("profile-display-name").value); return; }
-    setAvatar(url, $("profile-display-name").value);
+  function providerAvatarUrl(user) {
+    const metadata = user?.user_metadata || {};
+    return metadata.avatar_url || metadata.picture || metadata.photo_url || "";
+  }
+  function clearPendingAvatar() {
+    pendingAvatarBlob = null;
+    if (pendingAvatarPreviewUrl) URL.revokeObjectURL(pendingAvatarPreviewUrl);
+    pendingAvatarPreviewUrl = "";
+  }
+  $("profile-photo-choose").addEventListener("click", () => $("profile-photo-file").click());
+  $("profile-photo-file").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const photoStatus = $("profile-photo-status");
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowed.includes(file.type)) {
+      message(photoStatus, "Choose a JPG, PNG, WEBP or AVIF image.", true);
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      message(photoStatus, "Image is larger than 8 MB. Choose a smaller photo.", true);
+      event.target.value = "";
+      return;
+    }
+    try {
+      if (!window.SidecraftImageCropper) throw new Error("The image crop tool could not load. Refresh the page and try again.");
+      message(photoStatus, "Open the crop tool and frame your photo…");
+      const blob = await window.SidecraftImageCropper.open(file, {
+        aspectRatio: 1, outputWidth: 720, quality: 0.9, title: "Crop profile photo"
+      });
+      if (!blob) {
+        message(photoStatus, "Photo selection cancelled. Your current photo is unchanged.");
+        return;
+      }
+      clearPendingAvatar();
+      pendingAvatarBlob = blob;
+      pendingAvatarPreviewUrl = URL.createObjectURL(blob);
+      $("profile-avatar-url").value = "";
+      setAvatar(pendingAvatarPreviewUrl, $("profile-display-name").value);
+      updateCompleteness(currentProfileDraft());
+      message(photoStatus, "Photo cropped and ready. Select Save profile changes to apply it.");
+    } catch (error) {
+      message(photoStatus, "Photo could not be prepared: " + (error.message || "Please try another image."), true);
+    } finally {
+      event.target.value = "";
+    }
+  });
+  $("profile-photo-reset").addEventListener("click", () => {
+    clearPendingAvatar();
+    const accountPhoto = providerAvatarUrl(signedInUser);
+    $("profile-avatar-url").value = accountPhoto;
+    setAvatar(accountPhoto, $("profile-display-name").value);
     updateCompleteness(currentProfileDraft());
+    message($("profile-photo-status"), accountPhoto
+      ? "Your email account photo is selected. Save your profile to apply it."
+      : "No email account photo is available. Your initials will be shown instead.");
   });
   ["profile-display-name", "profile-username", "profile-job-title", "profile-location", "profile-website", "profile-bio"].forEach(id => {
     $(id).addEventListener("input", () => {
@@ -230,6 +284,13 @@ document.addEventListener("DOMContentLoaded", () => {
       updateCompleteness(currentProfileDraft());
     });
   });
+
+  function managedAvatarPath(url) {
+    const base = String(cfg.SUPABASE_URL || "").replace(/\/$/, "") + "/storage/v1/object/public/profile-avatars/";
+    if (!url || !String(url).startsWith(base)) return "";
+    try { return decodeURIComponent(String(url).slice(base.length).split("?")[0]); }
+    catch (_) { return ""; }
+  }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -241,46 +302,88 @@ document.addEventListener("DOMContentLoaded", () => {
       message(status, "Username must be 3–24 characters and contain only letters, numbers or underscores.", true); return;
     }
     if (draft.website && !safeHttpUrl(draft.website)) { message(status, "Enter a valid website URL starting with https:// or http://.", true); return; }
-    if (draft.avatar_url && !safeHttpUrl(draft.avatar_url)) { message(status, "Profile photo URL must start with https:// or http://.", true); return; }
+    if (draft.avatar_url && !safeHttpUrl(draft.avatar_url)) { message(status, "The selected profile photo is not a valid image URL.", true); return; }
+
     const button = $("profile-save");
-    button.disabled = true; button.textContent = "Saving profile…";
-    message(status, "Saving your profile securely…");
-    const values = {
-      display_name: draft.display_name, username,
-      job_title: draft.job_title || null,
-      location: draft.location || null,
-      website: draft.website || null,
-      avatar_url: draft.avatar_url || null,
-      bio: draft.bio || null,
-      updated_at: new Date().toISOString()
-    };
+    const previousAvatarUrl = profileData?.avatar_url || "";
+    let avatarUrl = draft.avatar_url;
+    let uploadedPath = "";
+    button.disabled = true;
+    button.textContent = pendingAvatarBlob ? "Uploading photo…" : "Saving profile…";
+    message(status, pendingAvatarBlob ? "Uploading your cropped photo securely…" : "Saving your profile securely…");
+
     try {
+      if (pendingAvatarBlob) {
+        const fileName = (window.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(36).slice(2))) + ".webp";
+        uploadedPath = signedInUser.id + "/" + fileName;
+        const { error: uploadError } = await sb.storage.from("profile-avatars").upload(uploadedPath, pendingAvatarBlob, {
+          contentType: "image/webp", cacheControl: "31536000", upsert: false
+        });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = sb.storage.from("profile-avatars").getPublicUrl(uploadedPath);
+        avatarUrl = publicData?.publicUrl || "";
+        if (!avatarUrl) throw new Error("The uploaded photo URL could not be created.");
+      }
+
+      const values = {
+        display_name: draft.display_name, username,
+        job_title: draft.job_title || null,
+        location: draft.location || null,
+        website: draft.website || null,
+        avatar_url: avatarUrl || null,
+        bio: draft.bio || null,
+        updated_at: new Date().toISOString()
+      };
+      button.textContent = "Saving profile…";
       const { data, error } = await sb.from("profiles").update(values)
         .eq("id", signedInUser.id)
         .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,created_at,updated_at")
         .maybeSingle();
       if (error) throw error;
       if (!data) throw new Error("No profile row was updated. Refresh the page and try again.");
+
       profileData = data;
-      const { error: metadataError } = await sb.auth.updateUser({ data: { display_name: draft.display_name } });
-      signedInUser.user_metadata = { ...(signedInUser.user_metadata || {}), display_name: draft.display_name };
+      const { error: metadataError } = await sb.auth.updateUser({
+        data: { display_name: draft.display_name, avatar_url: avatarUrl || null }
+      });
+      signedInUser.user_metadata = {
+        ...(signedInUser.user_metadata || {}),
+        display_name: draft.display_name,
+        avatar_url: avatarUrl || null
+      };
+      $("profile-avatar-url").value = avatarUrl || "";
       $("profile-summary-name").textContent = draft.display_name;
-      setAvatar(draft.avatar_url, draft.display_name);
+      setAvatar(avatarUrl || providerAvatarUrl(signedInUser), draft.display_name);
+      clearPendingAvatar();
+      message($("profile-photo-status"), avatarUrl ? "Profile photo saved successfully." : "Your email photo or initials will be used.");
       updateCompleteness(data);
+
+      const authState = window.SIDECRAFT_AUTH || {};
+      authState.profile = { ...(authState.profile || {}), ...data };
+      authState.user = signedInUser;
+      window.SIDECRAFT_AUTH = authState;
+      window.dispatchEvent(new CustomEvent("sidecraft:profile-updated", { detail: { profile: authState.profile } }));
+
+      const oldManagedPath = managedAvatarPath(previousAvatarUrl);
+      if (oldManagedPath && oldManagedPath !== uploadedPath && oldManagedPath.startsWith(signedInUser.id + "/")) {
+        await sb.storage.from("profile-avatars").remove([oldManagedPath]).catch(() => {});
+      }
       message(status, metadataError
-        ? "Profile saved. Your sign-in profile name could not be refreshed, but your details are safe."
+        ? "Profile saved. Your sign-in profile name or photo could not be refreshed, but your profile details are safe."
         : "Profile saved successfully.");
     } catch (error) {
+      if (uploadedPath) await sb.storage.from("profile-avatars").remove([uploadedPath]).catch(() => {});
       const text = /duplicate key|unique constraint/i.test(error.message)
         ? "That username is already taken. Choose another one."
         : "Profile could not be saved: " + error.message;
       message(status, text, true);
     } finally {
-      button.disabled = false; button.textContent = "Save profile changes ↗";
+      button.disabled = false;
+      button.textContent = "Save profile changes ↗";
     }
   });
 
-  $("profile-email-form").addEventListener("submit", async (event) => {
+    $("profile-email-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!signedInUser) return;
     const target = $("profile-email-status");

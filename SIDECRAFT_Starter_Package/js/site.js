@@ -398,6 +398,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     setAccountControl(cta, user, profile);
   }
+  window.addEventListener("sidecraft:profile-updated", (event) => {
+    const state = window.SIDECRAFT_AUTH || {};
+    if (event.detail?.profile) state.profile = { ...(state.profile || {}), ...event.detail.profile };
+    window.SIDECRAFT_AUTH = state;
+    setAccountControl(document.querySelector(".header .nav-cta.sc-account-control"), state.user, state.profile);
+  });
   let accountClient = null;
   let authRenderVersion = 0;
   window.SIDECRAFT_AUTH = window.SIDECRAFT_AUTH || { ready: false, user: null, profile: null, session: null, client: null };
