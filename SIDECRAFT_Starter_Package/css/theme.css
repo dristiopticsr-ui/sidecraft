@@ -85,3 +85,17 @@ html[data-theme="dark"] .line-link,html[data-theme="dark"] .contact a{color:#d5d
 html[data-theme="dark"] .line-link:hover,html[data-theme="dark"] .contact a:hover{color:#fff!important}
 
 .filex-engine-trigger{min-height:44px!important;box-sizing:border-box!important}
+
+/* Creator Growth Lab surfaces */
+html[data-theme="dark"] .cgl-card,html[data-theme="dark"] .cgl-slide{background:#1a1e18!important;border-color:#343b30!important;color:#e9e9e2!important}
+html[data-theme="dark"] .cgl-hero-art{background:linear-gradient(135deg,#1a1e18,#242b20);border-color:#343b30}
+html[data-theme="dark"] .cgl-art-core{background:#e6e8df;color:#171a15}
+html[data-theme="dark"] .cgl-tabs{border-color:#343b30}
+html[data-theme="dark"] .cgl-tab{background:#1a1e18;color:#c6cdbf;border-color:#343b30}
+html[data-theme="dark"] .cgl-tab.active{background:#e5e8dc;color:#171a15;border-color:#e5e8dc}
+html[data-theme="dark"] .cgl-upload{background:#171b16;border-color:#454b40}
+html[data-theme="dark"] .cgl-upload-icon{background:#293126}
+html[data-theme="dark"] .cgl-result-top,html[data-theme="dark"] .cgl-bottom{border-color:#343b30}
+html[data-theme="dark"] .cgl-output-text,html[data-theme="dark"] .cgl-slide p{color:#d0d5ca}
+html[data-theme="dark"] .cgl-empty b{color:#f0f0e9}
+html[data-theme="dark"] .cgl-slide canvas{border-color:#343b30}
