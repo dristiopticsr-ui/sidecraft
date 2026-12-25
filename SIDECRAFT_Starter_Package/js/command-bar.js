@@ -5,7 +5,8 @@ if(window.__SIDECRAFT_COMMAND_BAR_READY)return;window.__SIDECRAFT_COMMAND_BAR_RE
 const staticItems=[
 ["Home","/","Studio"],["Projects","/projects","Workspace"],["Project Vault","/vault","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools","Utilities"],
-["Creator Studio","/creator","AI studio"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],["Paper AI","/paper-ai","AI workspace"],
+["Creator Studio","/creator","AI studio"],
+["Creator Growth Lab","/creator-growth-lab","Clips · Trends · Thumbnails · Carousels"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],["Paper AI","/paper-ai","AI workspace"],
 ["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About SIDECRAFT","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
 ["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
