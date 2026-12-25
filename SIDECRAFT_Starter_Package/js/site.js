@@ -25,6 +25,7 @@
       const paths = {
         home:"M3 10l9-7 9 7v10h-6v-6H9v6H3z",
         creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
+        "creator-growth-lab":"M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h8",
         "filex-ai":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
         "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
         "image-studio":"M4 4h16v16H4z M7 15l3-3 3 3 2-2 3 3 M8 8h.01",
@@ -63,6 +64,7 @@
       ]],
       ["CREATE", [
         ["Creator Studio", "/creator", "creator"],
+        ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
