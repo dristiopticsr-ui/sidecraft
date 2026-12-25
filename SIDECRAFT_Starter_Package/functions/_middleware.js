@@ -89,7 +89,7 @@ export async function onRequest(context) {
     response = await context.next();
   } else {
     const originalPath = incoming.pathname;
-    const helpPath = (originalPath === "/" || originalPath === "/index.html") ? "/help/index.html" : "/help" + originalPath;
+    const helpPath = (originalPath === "/" || originalPath === "/index.html") ? "/help/" : "/help" + originalPath;
     const rewritten = new URL(incoming);
     rewritten.pathname = helpPath;
     response = await context.next(new Request(rewritten.toString(), context.request));
