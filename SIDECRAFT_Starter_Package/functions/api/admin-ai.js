@@ -238,8 +238,8 @@ ${page.text}
 `).join("\n")}
 `;
 
-    const aiController = new AbortController();
-    const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+    // Admin AI has no application-level 25-second timeout.
+    // Let the inspection finish; platform/network limits still apply.
     try {
     let providerIssue = false;
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) {
@@ -258,8 +258,7 @@ ${page.text}
                 maxOutputTokens: pageKey === "all-public" ? 2600 : 1100,
                 candidateCount: 1
               }
-            }),
-            signal: aiController.signal
+            })
           });
           const result = await upstream.json().catch(() => ({}));
           if (!upstream.ok) {
@@ -301,17 +300,11 @@ ${page.text}
           ];
         }
       } catch (error) {
-        if (aiController.signal.aborted || error?.name === "AbortError") {
-          return respond({ error: "Admin AI timed out after 25 seconds. Please retry." }, 504);
-        }
         providerIssue = true;
       }
     }
     return respond({ error: providerIssue ? "Admin AI is temporarily busy. Please try again." : "Admin AI is unavailable right now." }, 502);
-    } finally {
-      clearTimeout(aiTimeout);
-    }
-  } catch (error) {
+    } catch (error) {
     return respond({ error: error instanceof SyntaxError ? "The request could not be read." : error.message || "Unable to process this request." }, 400);
   }
 }
