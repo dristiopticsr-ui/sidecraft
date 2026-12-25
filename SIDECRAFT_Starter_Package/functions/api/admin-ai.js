@@ -240,7 +240,6 @@ ${page.text}
 
     // Admin AI has no application-level 25-second timeout.
     // Let the inspection finish; platform/network limits still apply.
-    try {
     let providerIssue = false;
     for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) {
       let workingMessages = messages.slice();
