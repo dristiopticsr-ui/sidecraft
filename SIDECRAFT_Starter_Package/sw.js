@@ -1,11 +1,12 @@
-const CACHE_NAME = "sidecraft-shell-v19";
+const CACHE_NAME = "sidecraft-shell-v20";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
   "/css/motion-system.css", "/css/responsive-fixes.css", "/css/theme.css", "/css/command-bar.css", "/css/global-header.css?v=20261221-2", "/js/site.js", "/js/global-runtime.js",
   "/js/motion-engine.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/icons/icon-192.svg", "/icons/icon-512.svg",
   "/xray.html", "/tools/photo-to-excel.html", "/tools/smart-compare.html", "/tools/passport-photo.html", "/tools/pdf-toolkit.html", "/tools/upi-qr-poster.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
-  "/unmess-ai", "/xray", "/creative-tools.html", "/creator.html", "/flow.html",
+  "/unmess-ai", "/xray", "/creator-growth-lab", "/creator-growth-lab.html", "/creative-tools.html", "/creator.html", "/flow.html",
+  "/css/creator-growth-lab.css", "/js/creator-growth-lab.js",
   "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",
   "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js",
   "/css/autopilot.css", "/css/xray.css", "/css/global-header.css?v=20261221-1", "/js/global-header.js?v=20261221-1", "/js/autopilot.js?v=20261221-1", "/js/autopilot-runner.js?v=20261221-1"
