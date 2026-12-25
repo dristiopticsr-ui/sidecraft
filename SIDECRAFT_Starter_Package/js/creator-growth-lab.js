@@ -17,9 +17,54 @@ tabs.forEach(t=>{
 });
 if(location.hash&&tabs.some(t=>t.dataset.tab===location.hash.slice(1)))selectTab(location.hash.slice(1));else if(tabs[0])selectTab(tabs[0].dataset.tab);
 const status=(target,msg,error=false)=>{target.innerHTML="";const p=document.createElement("p");p.className="cgl-status"+(error?" cgl-error":"");p.textContent=msg;target.append(p);};
-async function askAI(prompt,target,button){button.disabled=true;button.dataset.label=button.textContent;button.textContent="Working…";status(target,"SIDECRAFT AI is working on your brief…");try{const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({mode:"create",outputMode:"long",contents:[{role:"user",parts:[{text:prompt.slice(0,17500)}]}]})});const raw=await res.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{throw new Error("AI returned an unreadable response (HTTP "+res.status+").");}if(!res.ok||!data.text||data.complete===false)throw new Error(data.error||"AI could not complete this request.");return data.text;}catch(e){status(target,e.message||"Request failed. Please retry.",true);return null;}finally{button.disabled=false;button.textContent=button.dataset.label||"Generate";}}
-function showText(target,text){target.innerHTML="";const pre=document.createElement("div");pre.className="cgl-output-text";pre.textContent=text;target.append(pre);}
-document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",async()=>{const el=$(btn.dataset.copy);const txt=el?.innerText||"";if(!txt)return;try{await navigator.clipboard.writeText(txt);btn.textContent="Copied ✓";}catch{btn.textContent="Select and copy";}setTimeout(()=>btn.textContent="Copy result ↗",1500);}));
+async function askAI(prompt,target,button){
+ button.disabled=true;button.setAttribute("aria-busy","true");button.dataset.label=button.textContent;button.textContent="Working…";
+ status(target,"SIDECRAFT AI is preparing your deliverable. Keep this tab open…");
+ try{
+  const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({mode:"create",outputMode:"long",contents:[{role:"user",parts:[{text:prompt.slice(0,17500)}]}]})});
+  const raw=await res.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{throw new Error("AI returned an unreadable response (HTTP "+res.status+").");}
+  if(!res.ok||!data.text||data.complete===false)throw new Error(data.error||"AI could not complete this request.");
+  return data.text;
+ }catch(e){status(target,e.message||"Request failed. Please retry.",true);return null;}
+ finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent=button.dataset.label||"Generate";}
+}
+function renderMarkdown(target,source){
+ target.innerHTML="";
+ const root=document.createElement("div");root.className="cgl-output-text cgl-markdown";
+ const lines=String(source||"").replace(/\r\n?/g,"\n").split("\n");
+ let list=null,table=null,paragraph=[];
+ const flushParagraph=()=>{if(!paragraph.length)return;const p=document.createElement("p");p.textContent=paragraph.join(" ");root.append(p);paragraph=[];};
+ const flushList=()=>{if(list){root.append(list);list=null;}};
+ const flushTable=()=>{if(table){root.append(table);table=null;}};
+ const inline=(el,value)=>{
+  const raw=String(value||"");const re=/\*\*([^*]+)\*\*/g;let at=0,m;
+  while((m=re.exec(raw))){if(m.index>at)el.append(document.createTextNode(raw.slice(at,m.index)));const node=document.createElement("strong");node.textContent=m[1];el.append(node);at=re.lastIndex;}
+  if(at<raw.length)el.append(document.createTextNode(raw.slice(at)));
+ };
+ const isTableLine=line=>/^\s*\|.*\|\s*$/.test(line);
+ const isDivider=line=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+ const addTableRow=(line,header=false)=>{const cells=line.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim());const tr=document.createElement("tr");cells.forEach(value=>{const cell=document.createElement(header?"th":"td");inline(cell,value);tr.append(cell);});table.append(tr);};
+ for(const line of lines){
+  const trimmed=line.trim();
+  if(!trimmed){flushParagraph();flushList();continue;}
+  if(isTableLine(trimmed)){
+   flushParagraph();flushList();
+   if(isDivider(trimmed))continue;
+   if(!table){table=document.createElement("table");table.className="cgl-output-table";addTableRow(trimmed,true);}
+   else addTableRow(trimmed,false);
+   continue;
+  }else flushTable();
+  const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+  if(heading){flushParagraph();flushList();const h=document.createElement("h"+Math.min(4,Number(heading[1].length)+1));inline(h,heading[2]);root.append(h);continue;}
+  const bullet=trimmed.match(/^[-*•]\s+(.+)$/),numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||numbered){flushParagraph();const kind=bullet?"ul":"ol";if(!list||list.tagName.toLowerCase()!==kind){flushList();list=document.createElement(kind);}const li=document.createElement("li");inline(li,(bullet||numbered)[1]);list.append(li);continue;}
+  flushList();paragraph.push(trimmed);
+ }
+ flushParagraph();flushList();flushTable();target.append(root);
+}
+function showText(target,text){renderMarkdown(target,text);}
+document.querySelectorAll("[data-copy]").forEach(btn=>{const original=btn.textContent;btn.addEventListener("click",async()=>{const el=$(btn.dataset.copy);const txt=el?.innerText||"";if(!txt.trim())return;try{await navigator.clipboard.writeText(txt);btn.textContent="Copied ✓";}catch{btn.textContent="Select and copy";}setTimeout(()=>btn.textContent=original,1600);});});
+document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("click",()=>{const el=$(btn.dataset.export),txt=el?.innerText||"";if(!txt.trim())return;const slug=btn.dataset.export.replace(/-result$/,"").replace(/[^a-z0-9]+/gi,"-").toLowerCase();downloadTextFile("sidecraft-"+slug+"-brief.md",txt,"text/markdown;charset=utf-8");btn.textContent="Downloaded ✓";setTimeout(()=>btn.textContent=btn.dataset.export==="localize-result"?"Download brief ↓":"Download .md ↓",1600);}));
 let clipObjectUrl="";
 $("clip-file").addEventListener("change",e=>{const f=e.target.files?.[0],box=$("clip-preview");box.innerHTML="";if(clipObjectUrl)URL.revokeObjectURL(clipObjectUrl);clipObjectUrl="";if(!f){box.hidden=true;return;}if(f.size>150*1024*1024){status(box,"File exceeds 150 MB. Choose a smaller preview file.",true);box.hidden=false;return;}clipObjectUrl=URL.createObjectURL(f);const el=document.createElement(f.type.startsWith("video/")?"video":"audio");el.src=clipObjectUrl;el.controls=true;el.preload="metadata";box.append(el);box.hidden=false;});
 $("clip-generate").addEventListener("click",async()=>{const transcript=$("clip-transcript").value.trim(),target=$("clip-result"),btn=$("clip-generate");if(transcript.length<80){status(target,"Paste at least a short transcript (80 characters). The selected file is only previewed locally; automatic transcription is not enabled yet.",true);return;}const prompt="You are a senior short-form video editor and content strategist. Analyze ONLY the transcript supplied. Do not invent quotes, facts or timestamps. If timestamps are absent, say 'timestamp not supplied' and give approximate sequence markers only when inferable. Produce: 1) executive summary; 2) 5-8 strongest clip candidates ranked by hook strength, each with exact transcript excerpt, start/end timestamp if supplied, why it works, suggested on-screen text; 3) three opening hook alternatives per top clip; 4) platform-specific edit notes for "+$("clip-platform").value+"; 5) one caption and CTA per top clip; 6) moments to cut or fact-check. Language: "+$("clip-language").value+". Goal: "+$("clip-goal").value+". Keep output actionable and clearly separate direct transcript quotes from your suggestions. TRANSCRIPT:\n"+transcript;const out=await askAI(prompt,target,btn);if(out)showText(target,out);});
