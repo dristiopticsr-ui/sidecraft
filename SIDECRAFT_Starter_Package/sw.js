@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidecraft-shell-v21";
+const CACHE_NAME = "sidecraft-shell-v22";
 const CORE_ASSETS = [
   "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
   "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   "/js/motion-engine.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/icons/icon-192.svg", "/icons/icon-512.svg",
   "/xray.html", "/tools/photo-to-excel.html", "/tools/smart-compare.html", "/tools/passport-photo.html", "/tools/pdf-toolkit.html", "/tools/upi-qr-poster.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
   "/unmess-ai", "/xray", "/creator-growth-lab", "/creator-growth-lab.html", "/creative-tools.html", "/creator.html", "/flow.html",
+  "/css/creator-growth-lab.css?v=20261225-3", "/js/creator-growth-lab.js?v=20261225-3",
   "/css/creator-growth-lab.css?v=20261225-2", "/js/creator-growth-lab.js?v=20261225-2",
   "/css/creator-growth-lab.css", "/js/creator-growth-lab.js",
   "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",

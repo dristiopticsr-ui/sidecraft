@@ -74,3 +74,22 @@ body.creator-growth-lab-page .sc-filex-fab{display:none!important}
 html[data-theme="dark"] .cgl-pills span{background:#1a1e18;border-color:#343b30}
 html[data-theme="dark"] .cgl-tab{border-color:#343b30;background:#1a1e18;color:#d9ddd2}
 html[data-theme="dark"] .cgl-tab.active{background:#e5e8dc;border-color:#e5e8dc;color:#171a15}
+
+/* Creator Growth Lab — expanded seven-workflow system */
+.cgl-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible}
+.cgl-tab{width:100%;min-width:0;min-height:62px;flex:initial}
+.cgl-export-row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.cgl-export-row .btn{min-height:40px}
+.cgl-output-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
+.cgl-fields input[type="number"]{width:100%;min-width:0;max-width:100%;padding:11px 12px;margin:8px 0 14px;border:1px solid var(--sc-line,#dfe2da);border-radius:7px;background:var(--sc-surface,#fff);color:var(--sc-ink,#20231e);font:inherit}
+.cgl-card textarea{max-width:100%}
+.cgl-panel[hidden]{display:none!important}
+.cgl-export-row button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+ .cgl-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cgl-tab{min-height:58px}
+ .cgl-export-row{justify-content:stretch}
+ .cgl-export-row .btn{width:100%}
+}
+@media(min-width:761px) and (max-width:1050px){.cgl-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html[data-theme="dark"] .cgl-fields input[type="number"]{background:#171b15;color:#edf0e8;border-color:#394133}
