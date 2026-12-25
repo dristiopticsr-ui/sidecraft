@@ -274,8 +274,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setAvatar(accountPhoto, $("profile-display-name").value);
     updateCompleteness(currentProfileDraft());
     message($("profile-photo-status"), accountPhoto
-      ? "Your email account photo is selected. Save your profile to apply it."
-      : "No email account photo is available. Your initials will be shown instead.");
+      ? "Your account photo is selected. Save your profile to apply it."
+      : "No account photo is available. Your initials will be shown instead.");
   });
   ["profile-display-name", "profile-username", "profile-job-title", "profile-location", "profile-website", "profile-bio"].forEach(id => {
     $(id).addEventListener("input", () => {
