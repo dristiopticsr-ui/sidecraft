@@ -154,9 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (adminAiQuick) adminAiQuick.hidden = true;
       showMessage(adminAiStatus, "Verifying your Admin session and inspecting the selected public page…", false);
       adminAiSetBusy(true);
-      const aiController = new AbortController();
-      const aiTimeout = window.setTimeout(() => aiController.abort(), 25000);
-
+      // No application-level 25-second timeout for Admin AI.
       try {
         const { data: sessionData, error: sessionError } = await sb.auth.getSession();
         if (sessionError) throw sessionError;
@@ -173,8 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
           body: JSON.stringify({
             page: adminAiPage.value,
             messages: adminAiMessages
-          }),
-          signal: aiController.signal
+          })
         });
         const data = await result.json().catch(() => ({}));
         if (!result.ok || !data.answer) throw new Error(data.error || "Admin AI could not inspect this page.");
@@ -190,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } catch (error) {
         adminAiMessages.pop();
-        const message = error.name === "AbortError" ? "Admin AI timed out after 25 seconds. Please retry." : (error.message || "Admin AI is temporarily unavailable.");
+        const message = error.message || "Admin AI is temporarily unavailable. Please retry.";
         const errorWrap = adminAiAddMessage(message, "assistant", true);
         const retry = node("button", "admin-inline-link", "Retry");
         retry.type = "button";
@@ -199,7 +196,6 @@ document.addEventListener("DOMContentLoaded", () => {
         errorWrap.append(retry);
         showMessage(adminAiStatus, "No website changes were made. Retry the question or start a new chat.", true);
       } finally {
-        window.clearTimeout(aiTimeout);
         adminAiSetBusy(false);
         adminAiInput.focus();
       }
