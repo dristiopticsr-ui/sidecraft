@@ -32,7 +32,7 @@ try {
             return routeRequest.fulfill({
               status: 200,
               contentType: "application/json",
-              body: JSON.stringify({ text: "## Paper AI QA\\n\\nThis saved response is a test.\\n\\n| Feature | Result |\\n|---|---|\\n| Auto-save | Working |" })
+              body: JSON.stringify({ text: "## Paper AI QA\n\nThis saved response is a test.\n\n| Feature | Result |\n|---|---|\n| Auto-save | Working |" })
             });
           }
           return routeRequest.continue();
