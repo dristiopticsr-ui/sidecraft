@@ -228,6 +228,18 @@ $("micBtn").addEventListener("click",function(){
   recognition.onend=function(){recognition=null;$("micBtn").classList.remove("recording");setStatus("READY");input.focus();};
   recognition.start();
 });
+$("apiStatusBtn")&&$("apiStatusBtn").addEventListener("click",async function(){
+  $("apiModal").classList.add("open");
+  $("apiInfo").textContent="Checking the writing engine…";
+  try{
+    var response=await fetch("/api/paper-ai",{headers:{"Accept":"application/json"},cache:"no-store"});
+    var data=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(data.error||"The writing engine is unavailable right now.");
+    $("apiInfo").textContent=data.configured
+      ? "Connected · "+(data.model||"Paper AI model")+" · Conversation memory is active. Your saved chats remain in this browser."
+      : "The API is reachable, but its server key is not configured.";
+  }catch(error){$("apiInfo").textContent=error.message||"Could not check the writing engine.";}
+});
 $("closeApiBtn")&&$("closeApiBtn").addEventListener("click",function(){$("apiModal").classList.remove("open");});
 $("apiModal")&&$("apiModal").addEventListener("click",function(event){if(event.target===$("apiModal"))$("apiModal").classList.remove("open");});
 document.addEventListener("keydown",function(event){if(event.key==="Escape"){closeArchive();if($("apiModal"))$("apiModal").classList.remove("open");$("exportMenu").classList.remove("open");}});
