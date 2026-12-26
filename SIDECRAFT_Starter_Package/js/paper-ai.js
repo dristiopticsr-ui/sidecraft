@@ -146,30 +146,37 @@ function newChat(){if(busy)return;stopSpeaking();currentId=null;input.value="";t
 function resizeInput(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px";}
 function getAudioContext(){
   var AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)throw new Error("Audio is not supported in this browser.");
+  if(!AudioContextClass)throw new Error("Your browser does not support Web Audio. Open Paper AI in Chrome.");
   audio=audio||new AudioContextClass();
-  if(audio.state==="suspended")audio.resume().catch(function(){});
   return audio;
 }
 function playKeySound(){
   if(!soundOn)return;
   try{
-    var ctx=getAudioContext(),now=ctx.currentTime;
-    if(!keyNoiseBuffer){
-      var length=Math.floor(ctx.sampleRate*.04);
-      keyNoiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
-      var samples=keyNoiseBuffer.getChannelData(0);
-      for(var i=0;i<length;i++)samples[i]=(Math.random()*2-1)*(1-i/length);
-    }
-    var noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),clickGain=ctx.createGain();
-    noise.buffer=keyNoiseBuffer;filter.type="bandpass";filter.frequency.setValueAtTime(1900+Math.random()*900,now);filter.Q.value=.72;
-    clickGain.gain.setValueAtTime(.055,now);clickGain.gain.exponentialRampToValueAtTime(.0001,now+.036);
-    noise.connect(filter);filter.connect(clickGain);clickGain.connect(ctx.destination);noise.start(now);noise.stop(now+.04);
-    var body=ctx.createOscillator(),bodyGain=ctx.createGain();
-    body.type="triangle";body.frequency.setValueAtTime(145+Math.random()*45,now);
-    bodyGain.gain.setValueAtTime(.014,now);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+.024);
-    body.connect(bodyGain);bodyGain.connect(ctx.destination);body.start(now);body.stop(now+.026);
-  }catch(error){}
+    var ctx=getAudioContext();
+    var play=function(){
+      if(!soundOn||ctx.state!=="running")return;
+      var now=ctx.currentTime;
+      var click=ctx.createOscillator(),clickGain=ctx.createGain();
+      click.type="square";
+      click.frequency.setValueAtTime(1250+Math.random()*300,now);
+      click.frequency.exponentialRampToValueAtTime(520,now+.028);
+      clickGain.gain.setValueAtTime(.0001,now);
+      clickGain.gain.linearRampToValueAtTime(.105,now+.002);
+      clickGain.gain.exponentialRampToValueAtTime(.0001,now+.034);
+      click.connect(clickGain);clickGain.connect(ctx.destination);
+      click.start(now);click.stop(now+.036);
+      var thud=ctx.createOscillator(),thudGain=ctx.createGain();
+      thud.type="triangle";thud.frequency.setValueAtTime(185+Math.random()*35,now);
+      thudGain.gain.setValueAtTime(.0001,now);
+      thudGain.gain.linearRampToValueAtTime(.035,now+.002);
+      thudGain.gain.exponentialRampToValueAtTime(.0001,now+.045);
+      thud.connect(thudGain);thudGain.connect(ctx.destination);
+      thud.start(now);thud.stop(now+.047);
+    };
+    if(ctx.state==="running")play();
+    else ctx.resume().then(play).catch(function(){toast("Tap Key sound again and allow audio in your browser.");});
+  }catch(error){toast("Key sound is unavailable in this browser.");}
 }
 function resetSpeakButton(button){
   if(!button)return;
@@ -289,10 +296,16 @@ $("stampBtn").addEventListener("click",function(){$("stampBtn").classList.toggle
 $("soundBtn").addEventListener("click",function(){
   if(!soundOn){
     try{
-      getAudioContext();soundOn=true;
+      var ctx=getAudioContext();
+      soundOn=true;
+      var unlock=ctx.resume();
       try{localStorage.setItem("sidecraft.paperai.key-sound","1");}catch(storageError){}
-      $("soundBtn").classList.add("active");$("soundBtn").setAttribute("aria-pressed","true");playKeySound();toast("Typewriter key sound on");
-    }catch(error){toast(error.message||"Audio is unavailable in this browser.");}
+      $("soundBtn").classList.add("active");$("soundBtn").setAttribute("aria-pressed","true");
+      Promise.resolve(unlock).then(function(){
+        if(ctx.state==="running"){playKeySound();toast("Typewriter sound is on — type to hear it.");}
+        else{soundOn=false;$("soundBtn").classList.remove("active");$("soundBtn").setAttribute("aria-pressed","false");toast("Audio is blocked. Check your phone media volume and browser permissions.");}
+      }).catch(function(){soundOn=false;$("soundBtn").classList.remove("active");$("soundBtn").setAttribute("aria-pressed","false");toast("Audio could not start. Tap to enable it again.");});
+    }catch(error){soundOn=false;toast(error.message||"Audio is unavailable in this browser.");}
   }else{
     soundOn=false;
     try{localStorage.setItem("sidecraft.paperai.key-sound","0");}catch(storageError){}
