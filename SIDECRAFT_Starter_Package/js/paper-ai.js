@@ -311,15 +311,16 @@ $("micBtn").addEventListener("click",function(){
     recognition.onstart=function(){setVoiceRecording(true,"Listening · speak now");setStatus("LISTENING");};
     recognition.onresult=function(event){
       var interim="";
-      for(var i=0;i<event.results.length;i++){
+      for(var i=event.resultIndex;i<event.results.length;i++){
         var transcript=event.results[i][0].transcript||"";
-        if(event.results[i].isFinal)finalText=transcript;else interim=transcript;
+        if(event.results[i].isFinal)finalText+=(finalText?" ":"")+transcript;else interim=transcript;
       }
       input.value=[baseText,finalText,interim].filter(Boolean).join(" ");
       resizeInput();
       try{localStorage.setItem(DRAFT_KEY,input.value);}catch(error){}
       $("voiceIndicatorText").textContent=interim?"Hearing · "+interim:"Voice captured";
     };
+    setVoiceRecording(true,"Starting microphone…");setStatus("MIC REQUESTED");
     recognition.onerror=function(event){
       var messages={"not-allowed":"Microphone permission is blocked. Allow microphone access in browser settings.","service-not-allowed":"This browser cannot access the speech service.","no-speech":"No speech detected. Tap the mic and try again.","audio-capture":"No microphone was found on this device.","network":"Speech recognition needs an active internet connection."};
       toast(messages[event.error]||"Microphone error. Please try again.");
