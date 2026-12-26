@@ -94,10 +94,11 @@ body.lamp-on{--paper:#fff8e9}
 
 
 /* Ambient desk lamp, tactile typewriter sounds and animated voice controls */
-.topbar,.workspace{position:relative;z-index:1}
+.topbar{position:relative;z-index:1}
+body{isolation:isolate}
 body.lamp-on{--paper:#fff9eb;background:radial-gradient(ellipse at 51% -20%,#514332 0%,#211c16 58%,#171512 100%)}
 body.lamp-on:before{
-  content:"";position:fixed;z-index:0;inset:-10%;pointer-events:none;
+  content:"";position:fixed;z-index:-1;inset:-10%;pointer-events:none;
   background:radial-gradient(ellipse 48% 58% at 72% 0%,rgba(255,205,125,.23),transparent 72%),
              radial-gradient(ellipse 34% 46% at 16% 24%,rgba(255,222,160,.09),transparent 76%);
   animation:lamp-warmup .65s ease both;
@@ -212,6 +213,6 @@ body.lamp-on .paper-sheet:before{opacity:.26}
   </main>
 </div>
 <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiTitle"><div class="modal-card"><h3 id="apiTitle">Paper AI connection</h3><p id="apiInfo">Checking the writing engine…</p><button class="modal-close" id="closeApiBtn" type="button">Close</button></div></div>
-<script src="/js/paper-ai.js?v=20261226-2" defer></script>
+<script src="/js/paper-ai.js?v=20261226-3" defer></script>
 </body>
 </html>
