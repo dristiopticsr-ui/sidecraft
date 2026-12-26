@@ -144,7 +144,7 @@ function deleteThread(id){var item=archive.find(function(t){return t.id===id;});
 function newChat(){if(busy)return;currentId=null;input.value="";try{localStorage.removeItem(DRAFT_KEY);}catch(error){}resizeInput();renderMessages();renderArchive();closeArchive();setStatus("READY");input.focus();}
 function resizeInput(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px";}
 function playKey(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var osc=audio.createOscillator(),gain=audio.createGain();osc.type="square";osc.frequency.value=670;gain.gain.setValueAtTime(.012,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.022);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.024);}catch(error){}}
-function setBusy(value,failed){busy=value;send.disabled=value;input.disabled=value;setStatus(value?"THINKING":(failed?"RETRY NEEDED":"READY"));if(value){var wait=document.createElement("div");wait.className="thinking-card";wait.id="thinkingCard";wait.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span>Putting your thoughts into words…';threadEl.appendChild(wait);wait.scrollIntoView({block:"nearest",behavior:"smooth"});}else{var waitEl=$("thinkingCard");if(waitEl)waitEl.remove();input.disabled=false;send.disabled=false;}}
+function setBusy(value,failed){busy=value;send.disabled=value;input.disabled=value;setStatus(value?"THINKING":(failed?"RETRY NEEDED":(activeThread()?"SAVED":"READY")));if(value){var wait=document.createElement("div");wait.className="thinking-card";wait.id="thinkingCard";wait.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span>Putting your thoughts into words…';threadEl.appendChild(wait);wait.scrollIntoView({block:"nearest",behavior:"smooth"});}else{var waitEl=$("thinkingCard");if(waitEl)waitEl.remove();input.disabled=false;send.disabled=false;}}
 async function ask(raw){
   var prompt=String(raw||"").trim();if(!prompt||busy)return;
   var requestFailed=false;
@@ -163,7 +163,7 @@ async function ask(raw){
   }catch(error){
     requestFailed=true;
     var note=document.createElement("div");note.className="error-note";note.textContent=error&&error.message?error.message:"Something went wrong.";
-    var retry=document.createElement("button");retry.type="button";retry.textContent="Retry";retry.addEventListener("click",function(){note.remove();ask(prompt);});
+    var retry=document.createElement("button");retry.type="button";retry.textContent="Retry";retry.addEventListener("click",function(){note.remove();var active=activeThread();if(active&&active.messages.length){var last=active.messages[active.messages.length-1];if(last.role==="user"&&last.content===prompt){active.messages.pop();active.updatedAt=Date.now();persist();}}ask(prompt);});
     note.appendChild(retry);threadEl.appendChild(note);note.scrollIntoView({block:"nearest",behavior:"smooth"});setStatus("RETRY NEEDED");
   }finally{setBusy(false,requestFailed);input.focus();}
 }
