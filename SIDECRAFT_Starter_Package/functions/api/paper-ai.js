@@ -7,6 +7,22 @@ const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_TOTAL_CHARS = 36000;
 
+async function allowRequest(request, env) {
+  const kv = env.AI_RATE_LIMITS;
+  if (!kv || typeof kv.get !== "function" || typeof kv.put !== "function") return true;
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const fingerprint = Array.from(new Uint8Array(digest)).map(function(byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("").slice(0, 24);
+  const minute = Math.floor(Date.now() / 60000);
+  const key = "paper-ai:v1:" + fingerprint + ":" + minute;
+  const count = Number(await kv.get(key) || 0);
+  if (count >= 10) return false;
+  await kv.put(key, String(count + 1), { expirationTtl: 120 });
+  return true;
+}
+
 const SYSTEM_PROMPT = [
   "You are Paper AI, a precise writing and thinking assistant inside SIDECRAFT.",
   "Act like a thoughtful writing partner in an ongoing conversation. Use the previous messages for context and answer the latest user message directly.",
@@ -55,6 +71,17 @@ export async function onRequestPost({ request, env }) {
       return new Response(JSON.stringify({
         error: "Paper AI is not configured yet. Add GROQ_API_KEY in Cloudflare Pages environment secrets."
       }), { status: 503, headers });
+    }
+    let allowed = true;
+    try {
+      allowed = await allowRequest(request, env);
+    } catch (rateLimitError) {
+      console.warn("Paper AI rate-limit check failed open.");
+    }
+    if (!allowed) {
+      return new Response(JSON.stringify({
+        error: "Paper AI is receiving too many requests from this connection. Please wait a minute and try again."
+      }), { status: 429, headers: { ...headers, "Retry-After": "60" } });
     }
     const body = await request.json();
     const messages = normalizeMessages(body);
