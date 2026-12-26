@@ -6,6 +6,7 @@
 /requests /labs#tool-requests 302
 
 # Canonical public entry points for existing tools.
+/paper-ai /paper-ai.html 200
 /labs.html /labs 301
 /blox /games/ 302
 
