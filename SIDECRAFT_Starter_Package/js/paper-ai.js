@@ -163,11 +163,11 @@ function playKeySound(){
     }
     var noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),clickGain=ctx.createGain();
     noise.buffer=keyNoiseBuffer;filter.type="bandpass";filter.frequency.setValueAtTime(1900+Math.random()*900,now);filter.Q.value=.72;
-    clickGain.gain.setValueAtTime(.032,now);clickGain.gain.exponentialRampToValueAtTime(.0001,now+.036);
+    clickGain.gain.setValueAtTime(.055,now);clickGain.gain.exponentialRampToValueAtTime(.0001,now+.036);
     noise.connect(filter);filter.connect(clickGain);clickGain.connect(ctx.destination);noise.start(now);noise.stop(now+.04);
     var body=ctx.createOscillator(),bodyGain=ctx.createGain();
     body.type="triangle";body.frequency.setValueAtTime(145+Math.random()*45,now);
-    bodyGain.gain.setValueAtTime(.009,now);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+.024);
+    bodyGain.gain.setValueAtTime(.014,now);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+.024);
     body.connect(bodyGain);bodyGain.connect(ctx.destination);body.start(now);body.stop(now+.026);
   }catch(error){}
 }
