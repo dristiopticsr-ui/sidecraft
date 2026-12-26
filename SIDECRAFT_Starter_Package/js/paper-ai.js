@@ -267,7 +267,10 @@ function copyText(value){
 function closeArchive(){$("archivePanel").classList.remove("open");$("scrim").classList.remove("open");}
 function toggleArchive(){var open=!$("archivePanel").classList.contains("open");$("archivePanel").classList.toggle("open",open);$("scrim").classList.toggle("open",open);}
 form.addEventListener("submit",function(event){event.preventDefault();var value=input.value.trim();if(!value||busy)return;stopSpeaking();input.value="";resizeInput();ask(value);});
-input.addEventListener("input",function(){resizeInput();try{localStorage.setItem(DRAFT_KEY,input.value);}catch(error){}});
+input.addEventListener("input",function(){
+  var now=Date.now();if(soundOn&&now-lastKeyAt>35){lastKeyAt=now;playKeySound();}
+  resizeInput();try{localStorage.setItem(DRAFT_KEY,input.value);}catch(error){}
+});
 input.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
 $("newChatBtn").addEventListener("click",newChat);
 $("historyBtn").addEventListener("click",toggleArchive);
@@ -298,7 +301,7 @@ $("soundBtn").addEventListener("click",function(){
 });
 input.addEventListener("keydown",function(event){
   if(event.key!=="Shift"&&event.key!=="Control"&&event.key!=="Alt"&&event.key!=="Meta"&&event.key!=="Tab"&&event.key.indexOf("Arrow")!==0){
-    var now=Date.now();if(now-lastKeyAt>22){lastKeyAt=now;playKeySound();}
+    var now=Date.now();if(now-lastKeyAt>35){lastKeyAt=now;playKeySound();}
   }
 });
 $("micBtn").addEventListener("click",function(){
