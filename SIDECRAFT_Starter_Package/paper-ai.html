@@ -92,6 +92,58 @@ body.lamp-on{--paper:#fff8e9}
 }
 @media(prefers-reduced-motion:reduce){.archive-panel{transition:none!important}}
 
+
+/* Ambient desk lamp, tactile typewriter sounds and animated voice controls */
+.topbar,.workspace{position:relative;z-index:1}
+body.lamp-on{--paper:#fff9eb;background:radial-gradient(ellipse at 51% -20%,#514332 0%,#211c16 58%,#171512 100%)}
+body.lamp-on:before{
+  content:"";position:fixed;z-index:0;inset:-10%;pointer-events:none;
+  background:radial-gradient(ellipse 48% 58% at 72% 0%,rgba(255,205,125,.23),transparent 72%),
+             radial-gradient(ellipse 34% 46% at 16% 24%,rgba(255,222,160,.09),transparent 76%);
+  animation:lamp-warmup .65s ease both;
+}
+body.lamp-on .paper-sheet{
+  background:linear-gradient(118deg,rgba(255,247,222,.99),rgba(255,250,236,.99) 48%,rgba(246,235,211,.98));
+  border-color:#ead9b7;
+  box-shadow:0 30px 82px rgba(0,0,0,.46),0 0 0 1px rgba(255,218,157,.12),0 0 72px rgba(255,195,105,.13),inset 0 1px 0 #fffdf6;
+}
+body.lamp-on .paper-sheet:after{
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 78% 55% at 8% 0%,rgba(255,221,151,.43),transparent 72%),
+             linear-gradient(145deg,rgba(255,246,213,.18),transparent 50%);
+  mix-blend-mode:soft-light;
+}
+body.lamp-on .paper-sheet:before{opacity:.26}
+#lampBtn.active{color:#f3c98d;border-color:rgba(243,201,141,.48);background:rgba(189,113,62,.2);box-shadow:0 0 18px rgba(243,190,111,.12)}
+#lampBtn.active svg{filter:drop-shadow(0 0 5px rgba(255,203,120,.8))}
+#soundBtn.active{color:#e8bd98;border-color:rgba(214,157,112,.48);background:rgba(189,113,62,.16)}
+.mic-control{position:relative;overflow:visible}
+.mic-control.recording{z-index:1;background:#f6e1d8;color:#a34430}
+.mic-control.recording:before,.mic-control.recording:after{
+  content:"";position:absolute;inset:3px;border:1px solid rgba(178,74,52,.45);border-radius:10px;
+  animation:mic-pulse 1.55s ease-out infinite;pointer-events:none
+}
+.mic-control.recording:after{animation-delay:.72s}
+.mic-control.recording svg{opacity:.28}
+.mic-wave{display:none;position:absolute;inset:0;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.mic-wave i{display:block;width:2px;height:7px;border-radius:4px;background:#a34430;transform-origin:center;opacity:.9}
+.mic-control.recording .mic-wave{display:flex}
+.mic-control.recording .mic-wave i{animation:mic-wave .62s ease-in-out infinite alternate}
+.mic-control.recording .mic-wave i:nth-child(2){animation-delay:.12s}
+.mic-control.recording .mic-wave i:nth-child(3){animation-delay:.24s}
+.mic-control.recording .mic-wave i:nth-child(4){animation-delay:.08s}
+.mic-control.recording .mic-wave i:nth-child(5){animation-delay:.19s}
+.voice-indicator{display:none;align-items:center;gap:9px;margin:8px 3px 0;padding:8px 10px;border:1px solid rgba(189,113,62,.22);border-radius:8px;background:rgba(189,113,62,.075);color:#8f5435;font:9px var(--mono);letter-spacing:.04em}
+.voice-indicator.visible{display:flex}
+.voice-indicator>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#b96d3e;box-shadow:0 0 0 4px rgba(185,109,62,.13);animation:voice-dot 1.1s ease-in-out infinite}
+.message-action.speaking{background:#eee0cb;border-color:#bd9873;color:#74482f}
+@keyframes lamp-warmup{from{opacity:0}to{opacity:1}}
+@keyframes mic-pulse{0%{transform:scale(.86);opacity:.8}100%{transform:scale(1.48);opacity:0}}
+@keyframes mic-wave{from{height:5px}to{height:18px}}
+@keyframes voice-dot{50%{opacity:.45;box-shadow:0 0 0 7px rgba(185,109,62,.06)}}
+@media(max-width:700px){.voice-indicator{font-size:9px;margin-top:7px}body.lamp-on .paper-sheet{box-shadow:0 22px 62px rgba(0,0,0,.42),0 0 36px rgba(255,195,105,.12),inset 0 1px 0 #fffdf6}}
+@media(prefers-reduced-motion:reduce){body.lamp-on:before,.mic-control.recording:before,.mic-control.recording:after,.mic-control.recording .mic-wave i,.voice-indicator>i{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -133,18 +185,18 @@ body.lamp-on{--paper:#fff8e9}
         <form class="composer" id="promptForm">
           <textarea id="promptInput" rows="1" maxlength="6000" placeholder="Write your next thought..." aria-label="Write a message"></textarea>
           <div class="composer-tools">
-            <button class="icon-btn" id="micBtn" type="button" title="Voice input" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
+            <button class="icon-btn mic-control" id="micBtn" type="button" title="Start voice input" aria-label="Start voice input" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg><span class="mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
             <button class="send-btn" id="sendBtn" type="submit"><span class="send-label">Send</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
           </div>
         </form>
-        <div class="composer-hint"><span>ENTER TO SEND · SHIFT + ENTER FOR A NEW LINE</span><span id="saveText">SAVES AUTOMATICALLY</span></div>
+        <div class="voice-indicator" id="voiceIndicator" role="status" aria-live="polite"><i></i><span id="voiceIndicatorText">Listening · speak now</span></div><div class="composer-hint"><span>ENTER TO SEND · SHIFT + ENTER FOR A NEW LINE</span><span id="saveText">SAVES AUTOMATICALLY</span></div>
       </div>
     </section>
     <div class="desk-controls">
       <div class="control-group">
-        <button class="desk-btn" id="lampBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>Desk lamp</button>
+        <button class="desk-btn lamp-control" id="lampBtn" type="button" aria-pressed="false" title="Toggle the warm desk lamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h8l3 7H4l3-7Z"/><path d="m10 11 4 5 3 2M10 21h10M14 16l-1 5"/></svg>Desk lamp</button>
         <button class="desk-btn" id="stampBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>Stamp</button>
-        <button class="desk-btn" id="soundBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6"/></svg>Key sound</button>
+        <button class="desk-btn sound-control" id="soundBtn" type="button" aria-pressed="false" title="Toggle soft typewriter key sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 13h.01M10 13h.01M13 13h.01M16 13h.01M9 16h6"/></svg>Key sound</button>
       </div>
       <span class="desk-note">MADE FOR SLOWER, CLEARER THINKING</span>
       <div class="export-wrap">
@@ -160,6 +212,6 @@ body.lamp-on{--paper:#fff8e9}
   </main>
 </div>
 <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiTitle"><div class="modal-card"><h3 id="apiTitle">Paper AI connection</h3><p id="apiInfo">Checking the writing engine…</p><button class="modal-close" id="closeApiBtn" type="button">Close</button></div></div>
-<script src="/js/paper-ai.js?v=20261226-1" defer></script>
+<script src="/js/paper-ai.js?v=20261226-2" defer></script>
 </body>
 </html>
