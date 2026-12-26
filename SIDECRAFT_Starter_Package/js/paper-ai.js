@@ -5,7 +5,7 @@ var DRAFT_KEY="sidecraft.paperai.draft.v1";
 var MAX_THREADS=30,MAX_MESSAGES=48,MAX_STORAGE_CHARS=3500000;
 var $=function(id){return document.getElementById(id);};
 var input=$("promptInput"),form=$("promptForm"),send=$("sendBtn"),threadEl=$("chatThread");
-var archive=[],currentId=null,busy=false,recognition=null,soundOn=false,audio=null,toastTimer=null;
+var archive=[],currentId=null,busy=false,recognition=null,soundOn=false,audio=null,keyNoiseBuffer=null,lastKeyAt=0,toastTimer=null,speechUtterance=null,speakingId=null,speakingButton=null;
 function uid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function escapeHTML(value){return String(value||"").replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
 function toast(message){var el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2100);}
@@ -122,11 +122,12 @@ function renderMessages(){
   $("sheetDate").textContent="STARTED "+localDate(item.createdAt)+"  ·  UPDATED "+localDate(item.updatedAt);
   threadEl.innerHTML=item.messages.map(function(message){
     var user=message.role==="user";
-    var body=user?'<div class="message-body">'+escapeHTML(message.content).replace(/\n/g,"<br>")+'</div>':'<div class="message-body">'+renderMarkdown(message.content)+'</div><div class="message-actions"><button class="message-action" type="button" data-copy="'+message.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button><button class="message-action" type="button" data-download="'+message.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Download</button></div>';
+    var body=user?'<div class="message-body">'+escapeHTML(message.content).replace(/\n/g,"<br>")+'</div>':'<div class="message-body">'+renderMarkdown(message.content)+'</div><div class="message-actions"><button class="message-action" type="button" data-copy="'+message.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button><button class="message-action" type="button" data-download="'+message.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Download</button><button class="message-action" type="button" data-speak="'+message.id+'" aria-label="Read answer aloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>Listen</button></div>';
     return '<article class="message '+(user?"user":"assistant")+'" data-message="'+message.id+'"><div class="message-head"><span class="role-label">'+(user?"You":"Paper AI")+'</span><time class="message-time">'+new Date(message.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+body+'</article>';
   }).join("");
   threadEl.querySelectorAll("[data-copy]").forEach(function(btn){btn.addEventListener("click",function(){var msg=findMessage(btn.getAttribute("data-copy"));if(msg)copyText(msg.content);});});
   threadEl.querySelectorAll("[data-download]").forEach(function(btn){btn.addEventListener("click",function(){var msg=findMessage(btn.getAttribute("data-download"));if(msg)downloadTextFile("paper-ai-answer.md",msg.content);});});
+  threadEl.querySelectorAll("[data-speak]").forEach(function(btn){btn.addEventListener("click",function(){speakMessage(btn.getAttribute("data-speak"),btn);});});
 }
 function findMessage(id){var item=activeThread();return item?item.messages.find(function(m){return m.id===id;}):null;}
 function renderArchive(){
@@ -139,14 +140,75 @@ function renderArchive(){
   list.querySelectorAll("[data-thread]").forEach(function(el){el.addEventListener("click",function(e){if(e.target.closest("[data-delete]"))return;openThread(el.getAttribute("data-thread"));});});
   list.querySelectorAll("[data-delete]").forEach(function(btn){btn.addEventListener("click",function(e){e.stopPropagation();deleteThread(btn.getAttribute("data-delete"));});});
 }
-function openThread(id){if(busy)return;currentId=id;renderMessages();renderArchive();closeArchive();input.focus();setStatus("SAVED");}
+function openThread(id){if(busy)return;stopSpeaking();currentId=id;renderMessages();renderArchive();closeArchive();input.focus();setStatus("SAVED");}
 function deleteThread(id){var item=archive.find(function(t){return t.id===id;});if(!item)return;if(!window.confirm("Delete this saved paper from this browser?"))return;archive=archive.filter(function(t){return t.id!==id;});if(currentId===id)currentId=null;persist();renderMessages();toast("Paper deleted");}
-function newChat(){if(busy)return;currentId=null;input.value="";try{localStorage.removeItem(DRAFT_KEY);}catch(error){}resizeInput();renderMessages();renderArchive();closeArchive();setStatus("READY");input.focus();}
+function newChat(){if(busy)return;stopSpeaking();currentId=null;input.value="";try{localStorage.removeItem(DRAFT_KEY);}catch(error){}resizeInput();renderMessages();renderArchive();closeArchive();setStatus("READY");input.focus();}
 function resizeInput(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px";}
-function playKey(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();var osc=audio.createOscillator(),gain=audio.createGain();osc.type="square";osc.frequency.value=670;gain.gain.setValueAtTime(.012,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.022);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.024);}catch(error){}}
+function getAudioContext(){
+  var AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)throw new Error("Audio is not supported in this browser.");
+  audio=audio||new AudioContextClass();
+  if(audio.state==="suspended")audio.resume().catch(function(){});
+  return audio;
+}
+function playKeySound(){
+  if(!soundOn)return;
+  try{
+    var ctx=getAudioContext(),now=ctx.currentTime;
+    if(!keyNoiseBuffer){
+      var length=Math.floor(ctx.sampleRate*.04);
+      keyNoiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
+      var samples=keyNoiseBuffer.getChannelData(0);
+      for(var i=0;i<length;i++)samples[i]=(Math.random()*2-1)*(1-i/length);
+    }
+    var noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),clickGain=ctx.createGain();
+    noise.buffer=keyNoiseBuffer;filter.type="bandpass";filter.frequency.setValueAtTime(1900+Math.random()*900,now);filter.Q.value=.72;
+    clickGain.gain.setValueAtTime(.032,now);clickGain.gain.exponentialRampToValueAtTime(.0001,now+.036);
+    noise.connect(filter);filter.connect(clickGain);clickGain.connect(ctx.destination);noise.start(now);noise.stop(now+.04);
+    var body=ctx.createOscillator(),bodyGain=ctx.createGain();
+    body.type="triangle";body.frequency.setValueAtTime(145+Math.random()*45,now);
+    bodyGain.gain.setValueAtTime(.009,now);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+.024);
+    body.connect(bodyGain);bodyGain.connect(ctx.destination);body.start(now);body.stop(now+.026);
+  }catch(error){}
+}
+function resetSpeakButton(button){
+  if(!button)return;
+  button.classList.remove("speaking");
+  button.setAttribute("aria-label","Read answer aloud");
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>Listen';
+}
+function stopSpeaking(){
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  resetSpeakButton(speakingButton);speechUtterance=null;speakingId=null;speakingButton=null;
+}
+function speakMessage(id,button){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast("Voice playback is not supported in this browser.");return;}
+  if(speakingId===id&&window.speechSynthesis.speaking){stopSpeaking();return;}
+  stopSpeaking();
+  var message=findMessage(id);if(!message)return;
+  var spoken=String(message.content||"").replace(/[\x60]{3}[\s\S]*?[\x60]{3}/g," Code block omitted. ").replace(/[\x60]([^\x60]+)[\x60]/g,"$1").replace(/[#*_>|~]/g," ").replace(/\s+/g," ").trim();
+  if(!spoken){toast("There is no text to read.");return;}
+  speechUtterance=new SpeechSynthesisUtterance(spoken);
+  speechUtterance.lang=navigator.language||"en-IN";speechUtterance.rate=.96;speechUtterance.pitch=1;
+  var voices=window.speechSynthesis.getVoices(),preferred=voices.find(function(v){return v.lang&&v.lang.toLowerCase()===speechUtterance.lang.toLowerCase();})||voices.find(function(v){return v.lang&&v.lang.toLowerCase().indexOf(speechUtterance.lang.split("-")[0].toLowerCase())===0;});
+  if(preferred)speechUtterance.voice=preferred;
+  speakingId=id;speakingButton=button;button.classList.add("speaking");button.setAttribute("aria-label","Stop reading answer");button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop';
+  var finish=function(){if(speakingId===id){resetSpeakButton(speakingButton);speechUtterance=null;speakingId=null;speakingButton=null;}};
+  speechUtterance.onend=finish;speechUtterance.onerror=finish;
+  try{window.speechSynthesis.speak(speechUtterance);}catch(error){finish();toast("Could not start voice playback.");}
+}
+function setVoiceRecording(active,message){
+  var mic=$("micBtn"),indicator=$("voiceIndicator");
+  mic.classList.toggle("recording",active);mic.setAttribute("aria-pressed",active?"true":"false");
+  mic.title=active?"Stop voice input":"Start voice input";mic.setAttribute("aria-label",mic.title);
+  indicator.classList.toggle("visible",active);
+  if(message)$("voiceIndicatorText").textContent=message;
+}
+
 function setBusy(value,failed){busy=value;send.disabled=value;input.disabled=value;setStatus(value?"THINKING":(failed?"RETRY NEEDED":(activeThread()?"SAVED":"READY")));if(value){var wait=document.createElement("div");wait.className="thinking-card";wait.id="thinkingCard";wait.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span>Putting your thoughts into words…';threadEl.appendChild(wait);wait.scrollIntoView({block:"nearest",behavior:"smooth"});}else{var waitEl=$("thinkingCard");if(waitEl)waitEl.remove();input.disabled=false;send.disabled=false;}}
 async function ask(raw){
   var prompt=String(raw||"").trim();if(!prompt||busy)return;
+  stopSpeaking();
   var requestFailed=false;
   try{localStorage.removeItem(DRAFT_KEY);}catch(error){}
   addMessage("user",prompt);renderMessages();setBusy(true);
@@ -159,7 +221,7 @@ async function ask(raw){
     var answer=String(data.text||"").trim();if(!answer)throw new Error("Paper AI returned an empty answer.");
     addMessage("assistant",answer);renderMessages();setStatus("SAVED");
     if(threadEl.lastElementChild)threadEl.lastElementChild.scrollIntoView({block:"end",behavior:"smooth"});
-    playKey();
+
   }catch(error){
     requestFailed=true;
     var note=document.createElement("div");note.className="error-note";note.textContent=error&&error.message?error.message:"Something went wrong.";
@@ -204,7 +266,7 @@ function copyText(value){
 }
 function closeArchive(){$("archivePanel").classList.remove("open");$("scrim").classList.remove("open");}
 function toggleArchive(){var open=!$("archivePanel").classList.contains("open");$("archivePanel").classList.toggle("open",open);$("scrim").classList.toggle("open",open);}
-form.addEventListener("submit",function(event){event.preventDefault();var value=input.value.trim();if(!value||busy)return;input.value="";resizeInput();ask(value);});
+form.addEventListener("submit",function(event){event.preventDefault();var value=input.value.trim();if(!value||busy)return;stopSpeaking();input.value="";resizeInput();ask(value);});
 input.addEventListener("input",function(){resizeInput();try{localStorage.setItem(DRAFT_KEY,input.value);}catch(error){}});
 input.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
 $("newChatBtn").addEventListener("click",newChat);
@@ -214,19 +276,58 @@ $("historySearch").addEventListener("input",renderArchive);
 $("exportBtn").addEventListener("click",function(){$("exportMenu").classList.toggle("open");});
 document.querySelectorAll("[data-export]").forEach(function(button){button.addEventListener("click",function(){exportAction(button.getAttribute("data-export"));$("exportMenu").classList.remove("open");});});
 document.addEventListener("click",function(event){if(!event.target.closest(".export-wrap")&&event.target.id!=="exportBtn")$("exportMenu").classList.remove("open");});
-$("lampBtn").addEventListener("click",function(){document.body.classList.toggle("lamp-on");$("lampBtn").classList.toggle("active");});
+$("lampBtn").addEventListener("click",function(){
+  var enabled=!document.body.classList.contains("lamp-on");
+  document.body.classList.toggle("lamp-on",enabled);$("lampBtn").classList.toggle("active",enabled);
+  $("lampBtn").setAttribute("aria-pressed",enabled?"true":"false");
+  toast(enabled?"Warm desk lamp on":"Desk lamp off");
+});
 $("stampBtn").addEventListener("click",function(){$("stampBtn").classList.toggle("active");document.querySelector(".stamp").style.opacity=$("stampBtn").classList.contains("active")?".95":".55";});
-$("soundBtn").addEventListener("click",function(){soundOn=!soundOn;$("soundBtn").classList.toggle("active",soundOn);toast(soundOn?"Key sound on":"Key sound off");});
+$("soundBtn").addEventListener("click",function(){
+  if(!soundOn){
+    try{
+      getAudioContext();soundOn=true;
+      try{localStorage.setItem("sidecraft.paperai.key-sound","1");}catch(storageError){}
+      $("soundBtn").classList.add("active");$("soundBtn").setAttribute("aria-pressed","true");playKeySound();toast("Typewriter key sound on");
+    }catch(error){toast(error.message||"Audio is unavailable in this browser.");}
+  }else{
+    soundOn=false;
+    try{localStorage.setItem("sidecraft.paperai.key-sound","0");}catch(storageError){}
+    $("soundBtn").classList.remove("active");$("soundBtn").setAttribute("aria-pressed","false");toast("Key sound off");
+  }
+});
+input.addEventListener("keydown",function(event){
+  if(event.key!=="Shift"&&event.key!=="Control"&&event.key!=="Alt"&&event.key!=="Meta"&&event.key!=="Tab"&&event.key.indexOf("Arrow")!==0){
+    var now=Date.now();if(now-lastKeyAt>22){lastKeyAt=now;playKeySound();}
+  }
+});
 $("micBtn").addEventListener("click",function(){
   var Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){toast("Voice input is not supported in this browser.");return;}
-  if(recognition){recognition.stop();return;}
-  recognition=new Speech();recognition.lang=navigator.language||"en-IN";recognition.interimResults=true;recognition.continuous=false;
-  recognition.onstart=function(){$("micBtn").classList.add("recording");setStatus("LISTENING");};
-  recognition.onresult=function(event){var spoken="";for(var i=event.resultIndex;i<event.results.length;i++)spoken+=event.results[i][0].transcript;input.value=spoken;resizeInput();};
-  recognition.onerror=function(){toast("Check microphone permission and try again.");};
-  recognition.onend=function(){recognition=null;$("micBtn").classList.remove("recording");setStatus("READY");input.focus();};
-  recognition.start();
+  if(recognition){setVoiceRecording(true,"Stopping microphone…");recognition.stop();return;}
+  if(!Speech){toast("Voice input is not supported in this browser. Try Chrome on Android or desktop.");return;}
+  try{
+    var baseText=input.value.trim(),finalText="";
+    recognition=new Speech();recognition.lang=navigator.language||"en-IN";recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;
+    recognition.onstart=function(){setVoiceRecording(true,"Listening · speak now");setStatus("LISTENING");};
+    recognition.onresult=function(event){
+      var interim="";
+      for(var i=0;i<event.results.length;i++){
+        var transcript=event.results[i][0].transcript||"";
+        if(event.results[i].isFinal)finalText=transcript;else interim=transcript;
+      }
+      input.value=[baseText,finalText,interim].filter(Boolean).join(" ");
+      resizeInput();
+      try{localStorage.setItem(DRAFT_KEY,input.value);}catch(error){}
+      $("voiceIndicatorText").textContent=interim?"Hearing · "+interim:"Voice captured";
+    };
+    recognition.onerror=function(event){
+      var messages={"not-allowed":"Microphone permission is blocked. Allow microphone access in browser settings.","service-not-allowed":"This browser cannot access the speech service.","no-speech":"No speech detected. Tap the mic and try again.","audio-capture":"No microphone was found on this device.","network":"Speech recognition needs an active internet connection."};
+      toast(messages[event.error]||"Microphone error. Please try again.");
+      setVoiceRecording(false);setStatus("READY");
+    };
+    recognition.onend=function(){recognition=null;setVoiceRecording(false);setStatus("READY");input.focus();};
+    recognition.start();
+  }catch(error){recognition=null;setVoiceRecording(false);setStatus("READY");toast("Could not start the microphone. Check browser permission.");}
 });
 $("apiStatusBtn")&&$("apiStatusBtn").addEventListener("click",async function(){
   $("apiModal").classList.add("open");
@@ -245,6 +346,8 @@ $("apiModal")&&$("apiModal").addEventListener("click",function(event){if(event.t
 document.addEventListener("keydown",function(event){if(event.key==="Escape"){closeArchive();if($("apiModal"))$("apiModal").classList.remove("open");$("exportMenu").classList.remove("open");}});
 window.addEventListener("storage",function(event){if(event.key===STORAGE_KEY){loadArchive();renderArchive();if(currentId&&!activeThread())currentId=null;renderMessages();}});
 loadArchive();
+try{soundOn=localStorage.getItem("sidecraft.paperai.key-sound")==="1";}catch(error){}
+$("soundBtn").classList.toggle("active",soundOn);$("soundBtn").setAttribute("aria-pressed",soundOn?"true":"false");
 if(archive.length)currentId=archive[0].id;
 renderArchive();renderMessages();
 try{input.value=localStorage.getItem(DRAFT_KEY)||"";resizeInput();}catch(error){}
