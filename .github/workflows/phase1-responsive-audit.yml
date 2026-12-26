@@ -45,6 +45,8 @@ jobs:
           node --check SIDECRAFT_Starter_Package/js/labs.js
           node --check SIDECRAFT_Starter_Package/js/games.js
           node --check SIDECRAFT_Starter_Package/js/site.js
+          node --check SIDECRAFT_Starter_Package/js/paper-ai.js
+          node --input-type=module --check < SIDECRAFT_Starter_Package/functions/api/paper-ai.js
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('SIDECRAFT_Starter_Package/games/blox/index.html', 'utf8');

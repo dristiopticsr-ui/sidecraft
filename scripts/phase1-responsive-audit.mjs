@@ -5,7 +5,7 @@ const base = process.env.SIDECRAFT_BASE_URL || "https://sidecraft.devs.li";
 const routes = [
   "/", "/about", "/admin.html", "/ai", "/creative-tools", "/creator", "/flow",
   "/image-studio", "/login.html", "/portfolio.html", "/privacy.html", "/profile.html",
-  "/projects.html", "/register.html", "/tools.html", "/useful-links.html",
+  "/projects.html", "/register.html", "/tools.html", "/useful-links.html", "/paper-ai",
   "/unmess-ai", "/vault.html", "/help/", "/xray", "/labs.html", "/blox.html", "/blox-apex.html", "/games/", "/games/blox/", "/sidecraft-blox.html",
   "/tools/gst-calculator", "/tools/image-compressor", "/tools/photo-to-pdf",
   "/tools/qr-code-generator", "/tools/youtube-metadata-helper"
@@ -25,6 +25,19 @@ try {
       });
       const pageErrors = [];
       page.on("pageerror", error => pageErrors.push(error.message));
+
+      if (route === "/paper-ai") {
+        await page.route("**/api/paper-ai", routeRequest => {
+          if (routeRequest.request().method() === "POST") {
+            return routeRequest.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ text: "## Paper AI QA\\n\\nThis saved response is a test.\\n\\n| Feature | Result |\\n|---|---|\\n| Auto-save | Working |" })
+            });
+          }
+          return routeRequest.continue();
+        });
+      }
 
       try {
         const response = await page.goto(new URL(route, base).toString(), {
@@ -177,6 +190,57 @@ try {
           if(!autopilotState.visible||autopilotState.chips!==4||!autopilotState.input)issues.push("Autopilot panel/chips failed to open");
           await page.locator("#sc-autopilot .sc-auto-close").click();
         }
+        if (route === "/paper-ai") {
+          const paperState = await page.evaluate(() => ({
+            sheet: Boolean(document.querySelector(".paper-sheet")),
+            composer: Boolean(document.querySelector("#promptInput")),
+            history: Boolean(document.querySelector("#historyBtn")),
+            export: Boolean(document.querySelector("#exportBtn")),
+            newChat: Boolean(document.querySelector("#newChatBtn")),
+            title: document.title
+          }));
+          if (!paperState.sheet || !paperState.composer || !paperState.history || !paperState.export || !paperState.newChat) {
+            issues.push("Paper AI writing desk or archive controls are missing");
+          }
+          await page.locator("#promptInput").fill("Please save this Paper AI test chat.");
+          await page.locator("#sendBtn").click();
+          await page.locator(".message.assistant .message-body").last().waitFor({ timeout: 8000 });
+          const savedArchive = await page.evaluate(() => JSON.parse(localStorage.getItem("sidecraft.paperai.archive.v2") || "[]"));
+          if (savedArchive.length !== 1 || savedArchive[0].messages.length !== 2) {
+            issues.push("Paper AI did not automatically save the user message and assistant reply");
+          }
+          if (await page.locator(".message.assistant .message-body table").count() !== 1) {
+            issues.push("Paper AI Markdown table rendering failed");
+          }
+          await page.locator("#exportBtn").click();
+          const [download] = await Promise.all([
+            page.waitForEvent("download"),
+            page.locator('[data-export="chat-md"]').click()
+          ]);
+          if (download.suggestedFilename() !== "paper-ai-chat.md") {
+            issues.push("Paper AI full-chat Markdown export used an unexpected filename");
+          }
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await page.locator(".message.assistant .message-body").last().waitFor({ timeout: 8000 });
+          const restored = await page.evaluate(() => JSON.parse(localStorage.getItem("sidecraft.paperai.archive.v2") || "[]"));
+          if (!restored.length || restored[0].messages.length !== 2) {
+            issues.push("Paper AI did not restore the saved conversation after reload");
+          }
+          await page.locator("#newChatBtn").click();
+          if (await page.locator(".welcome-card").count() !== 1) {
+            issues.push("Paper AI New action did not open a fresh sheet");
+          }
+          await page.locator("#historyBtn").click();
+          const historyCount = await page.locator("#historyCount").innerText();
+          if (historyCount !== "1" || await page.locator("#historyList .history-item").count() !== 1) {
+            issues.push("Paper AI history did not retain the previous chat after starting a new one");
+          }
+          if (width <= 700) {
+            const drawerOpen = await page.locator("#archivePanel").evaluate(element => element.classList.contains("open"));
+            if (!drawerOpen) issues.push("Paper AI mobile History drawer did not open");
+          }
+        }
+
         if (route==="/xray") {
           const xrayState=await page.evaluate(()=>({
             form:Boolean(document.querySelector("#xray-form")),
