@@ -107,6 +107,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!depthMenu.hidden && !event.target.closest(".filex-depth-picker")) closeDepthMenu();
     });
   }
+  const workOsParams = new URLSearchParams(window.location.search);
+  const workOsMode = workOsParams.get("workos") === "1";
+  const workOsProjectId = String(workOsParams.get("workos_project_id") || "").slice(0, 90);
   const CHAT_KEY = "sidecraft.filex.chats.v1", MEMORY_KEY = "sidecraft.filex.memory.v1";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } };
   let chats = read(CHAT_KEY, []), memories = read(MEMORY_KEY, []), activeId = null, history = [], activeMode = "smart", activeAction = null, attachedText = "", attachedName = "";
@@ -225,6 +228,24 @@ document.addEventListener("DOMContentLoaded", () => {
       input.value = "Take this further with a deeper explanation, practical examples, and the next useful steps: ";
       input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
     });
+    if (workOsMode) {
+      const sendToWorkOs = document.createElement("button");
+      sendToWorkOs.type = "button";
+      sendToWorkOs.textContent = "Send to Work OS";
+      sendToWorkOs.addEventListener("click", () => {
+        try {
+          localStorage.setItem("sidecraft.workos.inbox.v1", JSON.stringify({
+            projectId: workOsProjectId,
+            text: String(text || "").slice(0, 30000),
+            createdAt: Date.now()
+          }));
+          window.location.assign("/work-os?import=1");
+        } catch (_) {
+          sendToWorkOs.textContent = "Storage unavailable";
+        }
+      });
+      bar.append(sendToWorkOs);
+    }
     bar.append(copy, save, follow); node.append(bar);
   }
   function detectDirectAction(prompt) {
@@ -629,4 +650,13 @@ document.addEventListener("DOMContentLoaded", () => {
       send.disabled = false; send.textContent = "↑"; send.setAttribute("aria-label", "Send message"); input.focus();
     }
   });
+  if (workOsMode) {
+    const projectPrompt = workOsParams.get("prompt") || "";
+    if (projectPrompt) {
+      input.value = projectPrompt.slice(0, 12000);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      if (status) status.textContent = "Work OS project brief loaded. Review the request, then send it to Filex.";
+      window.setTimeout(() => input.focus(), 120);
+    }
+  }
 });
