@@ -19,7 +19,7 @@ const template={
 function normTask(t){t=t&&typeof t==="object"?t:{};return{id:String(t.id||uid()).slice(0,90),title:String(t.title||"Untitled task").trim().slice(0,140),description:String(t.description||"").slice(0,1000),status:STATES.includes(t.status)?t.status:"Backlog",priority:PRIORITIES.includes(t.priority)?t.priority:"Normal",dueDate:validDate(t.dueDate)?t.dueDate:"",phase:String(t.phase||"").slice(0,60),estimateMinutes:Math.max(0,Math.min(100000,Number(t.estimateMinutes)||0)),timeSpentSeconds:Math.max(0,Math.min(1e8,Number(t.timeSpentSeconds)||0)),checklist:checklistOf(t.checklist),createdAt:t.createdAt||new Date().toISOString(),updatedAt:t.updatedAt||t.createdAt||new Date().toISOString()};}
 function normProject(p){p=p&&typeof p==="object"?p:{};return{id:String(p.id||uid()).slice(0,90),title:String(p.title||"Untitled project").trim().slice(0,90),goal:String(p.goal||"").slice(0,700),category:String(p.category||"Personal").slice(0,40),dueDate:validDate(p.dueDate)?p.dueDate:"",notes:String(p.notes||"").slice(0,20000),tasks:Array.isArray(p.tasks)?p.tasks.slice(0,500).map(normTask):[],createdAt:p.createdAt||new Date().toISOString(),updatedAt:p.updatedAt||p.createdAt||new Date().toISOString()};}
 function readData(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(!v||v.version!==1||!Array.isArray(v.projects))return{version:1,projects:[],selectedId:null};const projects=v.projects.slice(0,100).map(normProject);return{version:1,projects,selectedId:projects.some(p=>p.id===v.selectedId)?v.selectedId:(projects[0]?.id||null)};}catch(_){return{version:1,projects:[],selectedId:null};}}
-let data=readData(),selectedId=data.selectedId,scope="all",view="dashboard",editingTask=null,editingProject=null,notesTimer=null,aiBusy=false,pendingPlan=null,focusTaskId=null,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),timer=readTimer(),timerInterval=null;
+let data=readData(),selectedId=data.selectedId,scope="all",view="dashboard",editingTask=null,editingProject=null,notesTimer=null,aiBusy=false,pendingPlan=null,pendingChecklist=[],focusTaskId=null,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),timer=readTimer(),timerInterval=null;
 function readTimer(){try{const v=JSON.parse(localStorage.getItem(TIMER_KEY)||"null");return v?{taskId:String(v.taskId||""),duration:Math.max(60,Math.min(7200,Number(v.duration)||1500)),elapsed:Math.max(0,Number(v.elapsed)||0),startedAt:Number(v.startedAt)||null,running:!!(v.running&&v.startedAt)}:{taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};}catch(_){return{taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};}}
 function saveTimer(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(timer));}catch(_){}}
 function status(msg,error=false){const n=$("wo-status");if(n){n.textContent=msg;n.dataset.state=error?"error":"ok";}}
@@ -144,15 +144,40 @@ function projectMenu(){
  if(action==="rename")openProject("blank",p.id);
  if(action==="delete"&&confirm("Delete this project and its tasks? Export a backup first if you need them.")){data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save("Project deleted.");}
 }
+function renderChecklistEditor(){
+ const host=$("wo-task-checklist-items");host.replaceChildren();const items=pendingChecklist||[],done=items.filter(x=>x.done).length;
+ if(!items.length){host.append(el("p","wo-checklist-empty","Add one small step per line. You can tick each step here."));return;}
+ host.append(el("div","wo-checklist-head",done+" of "+items.length+" steps complete"));
+ items.forEach(item=>{const label=el("label","wo-checklist-item"),check=el("input");check.type="checkbox";check.checked=!!item.done;check.addEventListener("change",()=>{item.done=check.checked;renderChecklistEditor();});label.append(check,el("span","",item.text));if(item.done)label.classList.add("is-done");host.append(label);});
+}
 function openTask(taskId=null,presetDate=""){
- const found=taskId?findTask(taskId):null;if(found){selectedId=found.project.id;scope="project";}const p=found?.project||current()||data.projects[0];if(!p){openProject();status("Create a project first, then add its tasks.");return;}if(!selectedId)selectedId=p.id;
- editingTask=found?.task.id||null;const t=found?.task;$("wo-task-dialog-title").textContent=t?"Edit task.":"Add a task."; $("wo-task-title").value=t?.title||"";$("wo-task-description").value=t?.description||"";$("wo-task-status").value=t?.status||"Backlog";$("wo-task-priority").value=t?.priority||"Normal";$("wo-task-due").value=t?.dueDate||(validDate(presetDate)?presetDate:"");$("wo-task-estimate").value=t?.estimateMinutes||"";$("wo-task-checklist").value=(t?.checklist||[]).map(x=>x.text).join("\n");$("wo-task-delete").hidden=!t;$("wo-task-dialog").showModal();$("wo-task-title").focus();
+ const found=taskId?findTask(taskId):null;
+ if(found){selectedId=found.project.id;scope="project";}
+ const p=found?.project||current()||data.projects[0];
+ if(!p){openProject();status("Create a project first, then add its tasks.");return;}
+ if(!selectedId)selectedId=p.id;
+ editingTask=found?.task.id||null;
+ const t=found?.task;
+ pendingChecklist=checklistOf(t?.checklist||[]);
+ $("wo-task-time-spent").textContent=Math.floor((t?.timeSpentSeconds||0)/60)+" min";
+ $("wo-task-dialog-title").textContent=t?"Edit task.":"Add a task.";
+ $("wo-task-title").value=t?.title||"";
+ $("wo-task-description").value=t?.description||"";
+ $("wo-task-status").value=t?.status||"Backlog";
+ $("wo-task-priority").value=t?.priority||"Normal";
+ $("wo-task-due").value=t?.dueDate||(validDate(presetDate)?presetDate:"");
+ $("wo-task-estimate").value=t?.estimateMinutes||"";
+ $("wo-task-checklist").value=pendingChecklist.map(x=>x.text).join("\\n");
+ renderChecklistEditor();
+ $("wo-task-delete").hidden=!t;
+ $("wo-task-dialog").showModal();
+ $("wo-task-title").focus();
 }
 function saveTask(){
- const title=$("wo-task-title").value.trim();if(!title)return;const p=current()||data.projects[0];if(!p)return;const old=p.tasks.find(x=>x.id===editingTask);const lines=$("wo-task-checklist").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,80),oldChecklist=old?.checklist||[];
+ const title=$("wo-task-title").value.trim();if(!title)return;const p=current()||data.projects[0];if(!p)return;const old=p.tasks.find(x=>x.id===editingTask);const lines=$("wo-task-checklist").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,80),oldChecklist=pendingChecklist||[];
  const checklist=lines.map(text=>{const prev=oldChecklist.find(x=>x.text.toLowerCase()===text.toLowerCase());return{id:prev?.id||uid(),text:text.slice(0,180),done:!!prev?.done};});
  const t=normTask({...old,id:old?.id||uid(),title,description:$("wo-task-description").value.trim(),status:$("wo-task-status").value,priority:$("wo-task-priority").value,dueDate:$("wo-task-due").value,estimateMinutes:$("wo-task-estimate").value,checklist,updatedAt:new Date().toISOString()});
- if(old)Object.assign(old,t);else p.tasks.push(t);p.updatedAt=new Date().toISOString();$("wo-task-form").reset();$("wo-task-dialog").close();editingTask=null;render();save(old?"Task updated.":"Task added.");
+ if(old)Object.assign(old,t);else p.tasks.push(t);p.updatedAt=new Date().toISOString();$("wo-task-form").reset();$("wo-task-dialog").close();editingTask=null;pendingChecklist=[];render();save(old?"Task updated.":"Task added.");
 }
 function removeTask(){const f=findTask(editingTask);if(!f||!confirm("Delete this task?"))return;f.project.tasks=f.project.tasks.filter(t=>t.id!==editingTask);$("wo-task-dialog").close();editingTask=null;if(timer.taskId===f.task.id)resetTimer();render();save("Task deleted.");}
 function moveTask(id,state){const f=findTask(id);if(!f||!STATES.includes(state))return;f.task.status=state;f.task.updatedAt=new Date().toISOString();f.project.updatedAt=f.task.updatedAt;render();save("Task moved to "+state+".");}
@@ -247,7 +272,7 @@ function bind(){
  $("wo-quick-focus").addEventListener("click",()=>{switchView("dashboard");$("wo-focus-task").focus();});
  $("wo-global-search").addEventListener("input",()=>{if(["list","board","timeline"].includes(view))renderView();});
  $("wo-filter-status").addEventListener("change",renderList);$("wo-filter-priority").addEventListener("change",renderList);$("wo-sort").addEventListener("change",renderList);
- $("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",removeTask);
+ $("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",removeTask);$("wo-task-checklist").addEventListener("input",()=>{const values=$("wo-task-checklist").value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,80),old=pendingChecklist||[];pendingChecklist=values.map(text=>{const prev=old.find(x=>x.text.toLowerCase()===text.toLowerCase());return{id:prev?.id||uid(),text,done:!!prev?.done};});renderChecklistEditor();});
  $("wo-focus-open").addEventListener("click",()=>{if(focusTaskId)openTask(focusTaskId);});
  $("wo-focus-task").addEventListener("change",()=>{if(timer.running)stopTimer(false);timer.taskId=$("wo-focus-task").value;timer.elapsed=0;timer.startedAt=null;timer.running=false;saveTimer();renderTimer();});
  $("wo-timer-start").addEventListener("click",startTimer);$("wo-timer-reset").addEventListener("click",resetTimer);
