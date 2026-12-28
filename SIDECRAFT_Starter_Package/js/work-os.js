@@ -1,123 +1,278 @@
 (() => {
 "use strict";
-const KEY="sidecraft.workos.v1", INBOX="sidecraft.workos.inbox.v1";
-const STATUSES=["Backlog","In Progress","Review","Done"];
-const TEMPLATES={
- website:[
-  ["Confirm the goal, audience and success criteria","Write a short definition of the result and who it is for.","High","Discovery"],
-  ["Map the pages and user journey","List the pages, navigation and the primary actions.","High","Structure"],
-  ["Create the visual direction","Choose layout, typography, colour and interaction principles.","High","Design"],
-  ["Build the first working version","Implement the core pages and essential interactions.","High","Build"],
-  ["Test on mobile and desktop","Check responsive layouts, keyboard access, forms and errors.","Normal","Quality"],
-  ["Prepare launch details","Add metadata, analytics, sitemap and launch checklist.","Normal","Launch"],
-  ["Publish and review","Deploy, verify the live domain and record follow-up improvements.","Normal","Launch"]
- ],
- content:[
-  ["Define the audience and campaign goal","Clarify who the content is for and the action it should drive.","High","Strategy"],
-  ["Choose the core message","Write one clear message and supporting talking points.","High","Strategy"],
-  ["Plan the content calendar","Choose formats, channels and publishing dates.","Normal","Planning"],
-  ["Create the first batch of assets","Draft captions, scripts, visuals and calls to action.","High","Production"],
-  ["Review brand consistency","Check language, design, links and accessibility.","Normal","Review"],
-  ["Publish and measure results","Track reach, engagement and the next improvement.","Normal","Launch"]
- ],
- study:[
-  ["List the subjects and exam dates","Collect the syllabus, deadlines and current confidence level.","High","Plan"],
-  ["Break the syllabus into small topics","Group the work into realistic daily study sessions.","High","Plan"],
-  ["Complete the first learning block","Study one topic and write a short recall summary.","High","Study"],
-  ["Practise questions without notes","Use active recall and record gaps to revisit.","Normal","Practice"],
-  ["Review weak areas","Repeat difficult concepts and solve another practice set.","Normal","Review"],
-  ["Run a final revision session","Use a timed test and prepare the final checklist.","High","Revision"]
- ],
- product:[
-  ["Define the user problem","Describe the user, the pain point and the desired outcome.","High","Discovery"],
-  ["Research alternatives and constraints","Review existing options, technical limits and risks.","Normal","Research"],
-  ["Choose the smallest useful release","Define the first version and what is intentionally excluded.","High","Scope"],
-  ["Design the core experience","Map the key flow and create a testable interface.","High","Design"],
-  ["Build and validate the core workflow","Implement the main path and test it with realistic inputs.","High","Build"],
-  ["Prepare release and feedback loop","Publish, collect feedback and prioritise the next iteration.","Normal","Launch"]
- ]
+const $=id=>document.getElementById(id), KEY="sidecraft.workos.v1", TIMER_KEY="sidecraft.workos.timer.v1";
+const STATES=["Backlog","In Progress","Review","Done"], PRIORITIES=["High","Normal","Low"];
+const nowISO=()=>{const d=new Date(),local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);};
+const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))&&!Number.isNaN(new Date(v+"T00:00:00").getTime());
+const addDays=(v,n)=>{const d=new Date((validDate(v)?v:nowISO())+"T12:00:00");d.setDate(d.getDate()+Math.max(0,Math.min(365,Number(n)||0)));return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const dateText=v=>validDate(v)?new Date(v+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"No date";
+const dayDiff=v=>validDate(v)?Math.round((new Date(v+"T00:00:00")-new Date(nowISO()+"T00:00:00"))/86400000):null;
+const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"wo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;};
+const checklistOf=v=>(Array.isArray(v)?v:[]).slice(0,80).map(x=>typeof x==="string"?{id:uid(),text:x.slice(0,180),done:false}:{id:String(x?.id||uid()),text:String(x?.text||"").slice(0,180),done:!!x?.done}).filter(x=>x.text.trim());
+const template={
+ website:[["Confirm the goal and audience","Define the outcome and who the site is for.","High","Discovery"],["Map pages and user journey","List the pages, navigation and primary actions.","High","Structure"],["Set the visual direction","Choose layout, type, colour and interactions.","High","Design"],["Build the core experience","Implement the essential pages and interactions.","High","Build"],["Test mobile and desktop","Check layouts, keyboard, forms and errors.","Normal","Quality"],["Prepare launch essentials","Review metadata, analytics, sitemap and redirects.","Normal","Launch"],["Publish and review","Deploy, verify the live domain and record improvements.","Normal","Launch"]],
+ content:[["Define audience and campaign goal","Clarify who this is for and the action it should drive.","High","Strategy"],["Choose the core message","Write one clear message and supporting points.","High","Strategy"],["Plan the content calendar","Choose formats, channels and dates.","Normal","Planning"],["Create the first asset batch","Draft captions, scripts, visuals and calls to action.","High","Production"],["Review brand consistency","Check language, design, links and accessibility.","Normal","Review"],["Publish and measure","Track reach, engagement and next improvements.","Normal","Launch"]],
+ study:[["List subjects and exam dates","Collect the syllabus, deadlines and confidence level.","High","Plan"],["Break the syllabus into small topics","Group work into realistic study sessions.","High","Plan"],["Complete the first learning block","Study one topic and write a recall summary.","High","Study"],["Practise without notes","Use active recall and record gaps.","Normal","Practice"],["Review weak areas","Repeat difficult concepts and solve practice questions.","Normal","Review"],["Run a final revision session","Use a timed test and final checklist.","High","Revision"]],
+ product:[["Define the user problem","Describe the user, pain point and desired outcome.","High","Discovery"],["Research options and constraints","Review alternatives, limits and risks.","Normal","Research"],["Choose the smallest useful release","Define the first version and exclusions.","High","Scope"],["Design the core experience","Map the main flow and testable interface.","High","Design"],["Build and validate the workflow","Implement and test realistic inputs.","High","Build"],["Prepare launch and feedback","Publish, collect feedback and prioritise iteration.","Normal","Launch"]]
 };
-let data=readData(),selectedId=data.selectedId||null,currentView="overview",editingTaskId=null,notesTimer=null,pendingPlan=null,focusedTaskId=null;
-const $=id=>document.getElementById(id);
-function readData(){
+function normTask(t){t=t&&typeof t==="object"?t:{};return{id:String(t.id||uid()).slice(0,90),title:String(t.title||"Untitled task").trim().slice(0,140),description:String(t.description||"").slice(0,1000),status:STATES.includes(t.status)?t.status:"Backlog",priority:PRIORITIES.includes(t.priority)?t.priority:"Normal",dueDate:validDate(t.dueDate)?t.dueDate:"",phase:String(t.phase||"").slice(0,60),estimateMinutes:Math.max(0,Math.min(100000,Number(t.estimateMinutes)||0)),timeSpentSeconds:Math.max(0,Math.min(1e8,Number(t.timeSpentSeconds)||0)),checklist:checklistOf(t.checklist),createdAt:t.createdAt||new Date().toISOString(),updatedAt:t.updatedAt||t.createdAt||new Date().toISOString()};}
+function normProject(p){p=p&&typeof p==="object"?p:{};return{id:String(p.id||uid()).slice(0,90),title:String(p.title||"Untitled project").trim().slice(0,90),goal:String(p.goal||"").slice(0,700),category:String(p.category||"Personal").slice(0,40),dueDate:validDate(p.dueDate)?p.dueDate:"",notes:String(p.notes||"").slice(0,20000),tasks:Array.isArray(p.tasks)?p.tasks.slice(0,500).map(normTask):[],createdAt:p.createdAt||new Date().toISOString(),updatedAt:p.updatedAt||p.createdAt||new Date().toISOString()};}
+function readData(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(!v||v.version!==1||!Array.isArray(v.projects))return{version:1,projects:[],selectedId:null};const projects=v.projects.slice(0,100).map(normProject);return{version:1,projects,selectedId:projects.some(p=>p.id===v.selectedId)?v.selectedId:(projects[0]?.id||null)};}catch(_){return{version:1,projects:[],selectedId:null};}}
+let data=readData(),selectedId=data.selectedId,scope="all",view="dashboard",editingTask=null,editingProject=null,notesTimer=null,aiBusy=false,pendingPlan=null,focusTaskId=null,calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),timer=readTimer(),timerInterval=null;
+function readTimer(){try{const v=JSON.parse(localStorage.getItem(TIMER_KEY)||"null");return v?{taskId:String(v.taskId||""),duration:Math.max(60,Math.min(7200,Number(v.duration)||1500)),elapsed:Math.max(0,Number(v.elapsed)||0),startedAt:Number(v.startedAt)||null,running:!!(v.running&&v.startedAt)}:{taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};}catch(_){return{taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};}}
+function saveTimer(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(timer));}catch(_){}}
+function status(msg,error=false){const n=$("wo-status");if(n){n.textContent=msg;n.dataset.state=error?"error":"ok";}}
+function save(msg="Saved on this device."){try{data.selectedId=selectedId;localStorage.setItem(KEY,JSON.stringify(data));status(msg);return true;}catch(_){status("Save failed. Browser storage may be full. Export a backup and reduce large notes.",true);return false;}}
+const project=id=>data.projects.find(p=>p.id===id)||null, current=()=>project(selectedId);
+function all(){return data.projects.flatMap(p=>p.tasks.map(t=>({project:p,task:t})));}
+function findTask(id){for(const p of data.projects){const t=p.tasks.find(x=>x.id===id);if(t)return{project:p,task:t};}return null;}
+function days(v){return validDate(v)?dayDiff(v):null;}
+function scoped(){
+ let rows=all();
+ if(scope==="project"&&selectedId)rows=rows.filter(x=>x.project.id===selectedId);
+ if(scope==="today")rows=rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate===nowISO());
+ if(scope==="upcoming")rows=rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate>nowISO());
+ if(scope==="overdue")rows=rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate<nowISO());
+ if(scope==="completed")rows=rows.filter(x=>x.task.status==="Done");
+ const q=$("wo-global-search")?.value.trim().toLowerCase()||"";
+ if(q)rows=rows.filter(x=>[x.task.title,x.task.description,x.task.phase,x.project.title].some(v=>String(v||"").toLowerCase().includes(q)));
+ return rows;
+}
+function newTask(title,extra={}){return normTask({id:uid(),title,status:"Backlog",priority:"Normal",createdAt:new Date().toISOString(),...extra});}
+function saveAndRender(msg){render();save(msg);}
+function switchView(next){if(!["dashboard","list","board","calendar","timeline","notes","ai"].includes(next))return;view=next;document.querySelectorAll(".wo-tab").forEach(b=>{const active=b.dataset.view===next;b.classList.toggle("is-active",active);b.setAttribute("aria-selected",String(active));});document.querySelectorAll(".wo-view").forEach(p=>p.classList.toggle("is-visible",p.id==="wo-view-"+next));renderView();}
+function renderSidebar(){
+ const host=$("wo-project-list");host.replaceChildren();$("wo-project-count").textContent=data.projects.length;
+ if(!data.projects.length)host.append(el("p","wo-sidebar-empty","Your projects will appear here."));
+ data.projects.slice().sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).forEach(p=>{const b=el("button","wo-project-link"+(scope==="project"&&selectedId===p.id?" is-active":""));b.type="button";const dot=el("i","wo-project-dot"),wrap=el("span"),done=p.tasks.filter(t=>t.status==="Done").length;wrap.append(el("strong","",p.title),el("small","",done+" / "+p.tasks.length+" complete"));b.append(dot,wrap);b.addEventListener("click",()=>{selectedId=p.id;scope="project";render();save("Showing "+p.title+".");});host.append(b);});
+ const rows=all();const counts={all:rows.filter(x=>x.task.status!=="Done").length,today:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate===nowISO()).length,upcoming:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate>nowISO()).length,overdue:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate<nowISO()).length,completed:rows.filter(x=>x.task.status==="Done").length};
+ Object.entries(counts).forEach(([k,v])=>$("wo-scope-"+k).textContent=v);
+ document.querySelectorAll(".wo-scope").forEach(b=>b.classList.toggle("is-active",b.dataset.scope===scope));
+}
+function renderMetrics(){
+ const rows=all(),open=rows.filter(x=>x.task.status!=="Done"),done=rows.filter(x=>x.task.status==="Done"),overdue=open.filter(x=>x.task.dueDate&&x.task.dueDate<nowISO()),next=open.filter(x=>x.task.dueDate&&x.task.dueDate>=nowISO()).sort((a,b)=>a.task.dueDate.localeCompare(b.task.dueDate))[0];
+ $("wo-stat-projects").textContent=data.projects.length;$("wo-stat-projects-hint").textContent=data.projects.length?"Across your workspace":"Create your first project";
+ $("wo-stat-open").textContent=open.length;$("wo-stat-overdue-hint").textContent=overdue.length?overdue.length+" need attention":"No overdue work";$("wo-stat-overdue-hint").style.color=overdue.length?"var(--wo-red)":"";
+ $("wo-stat-done").textContent=done.length;$("wo-stat-completion-hint").textContent=rows.length?Math.round(done.length/rows.length*100)+"% of all tasks":"Across all projects";
+ $("wo-stat-next").textContent=next?dateText(next.task.dueDate):"—";$("wo-stat-next-hint").textContent=next?next.task.title:"Nothing scheduled";$("wo-tab-task-count").textContent=open.length;
+}
+function sortRows(rows,mode="smart"){
+ const rank={High:0,Normal:1,Low:2};const out=rows.slice();
+ if(mode==="due")out.sort((a,b)=>(a.task.dueDate||"9999-12-31").localeCompare(b.task.dueDate||"9999-12-31"));
+ else if(mode==="priority")out.sort((a,b)=>rank[a.task.priority]-rank[b.task.priority]);
+ else if(mode==="created")out.sort((a,b)=>(b.task.createdAt||"").localeCompare(a.task.createdAt||""));
+ else if(mode==="title")out.sort((a,b)=>a.task.title.localeCompare(b.task.title));
+ else out.sort((a,b)=>{const score=x=>{if(x.task.status==="Done")return 99;const d=days(x.task.dueDate),due=d===null?4:d<0?-4:d===0?-3:d<=2?-2:2,st=x.task.status==="In Progress"?-1:x.task.status==="Review"?0:1;return due*3+(rank[x.task.priority]||1)+st;};return score(a)-score(b);});
+ return out;
+}
+function best(rows){return sortRows(rows.filter(x=>x.task.status!=="Done"))[0]||null;}
+function renderHeader(){
+ const p=current(),isProject=scope==="project"&&p;
+ $("wo-view-context").textContent=(isProject?p.title:({all:"All work",today:"Today",upcoming:"Upcoming",overdue:"Overdue",completed:"Completed"}[scope]||"All work")).toUpperCase();
+ $("wo-context-title").textContent=isProject?p.title:({today:"Your day, in focus",upcoming:"What is coming up",overdue:"Needs your attention",completed:"Work well done"}[scope]||"Your command center");
+ $("wo-context-description").textContent=isProject?(p.goal||p.category+" project · Keep the next step moving."):({today:"Tasks due today, across every project.",upcoming:"The next dated tasks across your workspace.",overdue:"Open tasks with due dates in the past.",completed:"A record of what you have finished."}[scope]||"A live view of everything you have in motion.");
+}
+function renderFocus(rows){
+ const next=best(rows),open=$("wo-focus-open");
+ if(!next){$("wo-focus-title").textContent=data.projects.length?"All clear. Choose the next outcome.":"Make your first project.";$("wo-focus-description").textContent=data.projects.length?"Add a task or ask Filex to create a practical plan.":"Create a project and give your next idea a place to live.";$("wo-focus-reason").textContent="READY";focusTaskId=null;open.disabled=true;return;}
+ focusTaskId=next.task.id;$("wo-focus-title").textContent=next.task.title;$("wo-focus-description").textContent=next.project.title+" · "+(next.task.description||next.task.status);
+ const d=days(next.task.dueDate);$("wo-focus-reason").textContent=d===null?next.task.priority.toUpperCase()+" PRIORITY":d<0?Math.abs(d)+"D OVERDUE":d===0?"DUE TODAY":"DUE "+dateText(next.task.dueDate).toUpperCase();open.disabled=false;
+}
+function miniTask(x){
+ const row=el("div","wo-mini-task");row.append(el("i","wo-priority-dot "+x.task.priority.toLowerCase()));const copy=el("span");copy.append(el("strong","",x.task.title),el("small","",x.project.title+" · "+x.task.status));row.append(copy,el("span","",x.task.dueDate?dateText(x.task.dueDate):x.task.priority));row.addEventListener("click",()=>openTask(x.task.id));return row;
+}
+function renderDashboard(){
+ const rows=all(),open=rows.filter(x=>x.task.status!=="Done"),overdue=open.filter(x=>x.task.dueDate&&x.task.dueDate<nowISO()),high=open.filter(x=>x.task.priority==="High"),review=open.filter(x=>x.task.status==="Review");
+ const health=$("wo-health-list");health.replaceChildren();
+ [["Overdue tasks",overdue.length,overdue.length?"is-risk":"is-good"],["High priority open",high.length,high.length?"is-risk":"is-good"],["In review / waiting",review.length,review.length?"":"is-good"],["Tasks without a date",open.filter(x=>!x.task.dueDate).length,""]].forEach(([label,value,cls])=>{const r=el("div","wo-health-item "+cls);r.append(el("span","",label),el("b","",value));health.append(r);});
+ const priority=$("wo-priority-list");priority.replaceChildren();const picks=sortRows(open).slice(0,5);if(!picks.length)priority.append(el("p","wo-muted","No open tasks. Add a next step or create a project."));picks.forEach(x=>priority.append(miniTask(x)));
+ const upcoming=$("wo-upcoming-list");upcoming.replaceChildren();const dates=open.filter(x=>x.task.dueDate).sort((a,b)=>a.task.dueDate.localeCompare(b.task.dueDate)).slice(0,5);if(!dates.length)upcoming.append(el("p","wo-muted","No dated tasks yet. Add a due date to see your schedule."));dates.forEach(x=>upcoming.append(miniTask(x)));
+ const pulse=$("wo-project-pulse");pulse.replaceChildren();if(!data.projects.length)pulse.append(el("p","wo-muted","Create a project to see progress here."));data.projects.forEach(p=>{const done=p.tasks.filter(t=>t.status==="Done").length,pct=p.tasks.length?Math.round(done/p.tasks.length*100):0,row=el("div","wo-pulse-row"),track=el("span","wo-pulse-track"),fill=el("i");fill.style.width=pct+"%";track.append(fill);row.append(el("strong","",p.title),track,el("small","",pct+"%"));row.addEventListener("click",()=>{selectedId=p.id;scope="project";render();});pulse.append(row);});
+}
+function renderList(){
+ const host=$("wo-task-list");host.replaceChildren();let rows=scoped(),st=$("wo-filter-status").value,pr=$("wo-filter-priority").value;
+ if(st!=="all")rows=rows.filter(x=>x.task.status===st);if(pr!=="all")rows=rows.filter(x=>x.task.priority===pr);rows=sortRows(rows,$("wo-sort").value);
+ rows.forEach(x=>{const row=el("div","wo-task-row"),check=el("input","wo-task-check");check.type="checkbox";check.checked=x.task.status==="Done";check.setAttribute("aria-label","Mark "+x.task.title+" complete");check.addEventListener("change",()=>moveTask(x.task.id,check.checked?"Done":"Backlog"));
+ const main=el("div","wo-task-main");main.append(el("strong","",x.task.title),el("small","",x.project.title+(x.task.phase?" · "+x.task.phase:"")+(x.task.estimateMinutes?" · "+x.task.estimateMinutes+" min":"")));main.addEventListener("click",()=>openTask(x.task.id));
+ const state=el("select","wo-task-status");state.setAttribute("aria-label","Status");STATES.forEach(v=>{const o=el("option","",v);o.value=v;o.selected=v===x.task.status;state.append(o);});state.addEventListener("change",()=>moveTask(x.task.id,state.value));
+ const priority=el("select","wo-task-priority");priority.setAttribute("aria-label","Priority");PRIORITIES.forEach(v=>{const o=el("option","",v);o.value=v;o.selected=v===x.task.priority;priority.append(o);});priority.addEventListener("change",()=>patchTask(x.task.id,{priority:priority.value}));
+ const date=el("span","wo-task-date",x.task.dueDate?dateText(x.task.dueDate):"No date"),edit=el("button","wo-task-edit","···");edit.type="button";edit.setAttribute("aria-label","Edit task");edit.addEventListener("click",()=>openTask(x.task.id));row.append(check,main,state,priority,date,edit);if(x.task.status==="Done")row.classList.add("is-done");host.append(row);});
+ $("wo-list-empty").hidden=rows.length>0;
+}
+function renderBoard(){
+ const host=$("wo-board");host.replaceChildren();const rows=scoped();STATES.forEach(state=>{const col=el("section","wo-board-column"),head=el("div","wo-column-head"),items=rows.filter(x=>x.task.status===state),drop=el("div","wo-dropzone");head.append(el("strong","",state),el("span","",String(items.length).padStart(2,"0")));drop.dataset.status=state;
+ drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("is-over");});drop.addEventListener("dragleave",()=>drop.classList.remove("is-over"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("is-over");const id=e.dataTransfer?.getData("text/plain");if(id)moveTask(id,state);});
+ if(!items.length)drop.append(el("p","wo-column-empty","Drop tasks here"));
+ items.forEach(x=>{const card=el("article","wo-board-card");card.draggable=true;card.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",x.task.id);e.dataTransfer.effectAllowed="move";});card.append(el("strong","",x.task.title));if(x.task.description)card.append(el("p","",x.task.description));card.append(el("small","",x.project.title+" · "+(x.task.dueDate?dateText(x.task.dueDate):"No date")));const b=el("button","wo-text-link","Open task ↗");b.type="button";b.addEventListener("click",()=>openTask(x.task.id));card.append(b);drop.append(card);});col.append(head,drop);host.append(col);});
+}
+function renderCalendar(){
+ const host=$("wo-calendar");host.replaceChildren();const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$("wo-calendar-title").textContent=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(n=>host.append(el("div","wo-calendar-dayname",n)));
+ const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset),rows=all().filter(x=>x.task.dueDate);
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),cell=el("div","wo-calendar-cell"+(d.getMonth()!==m?" is-outside":"")+(iso===nowISO()?" is-today":"")),head=el("div","wo-calendar-cell-head"),plus=el("button","","+");head.append(el("b","",d.getDate()));plus.type="button";plus.setAttribute("aria-label","Add task on "+iso);plus.addEventListener("click",()=>openTask(null,iso));head.append(plus);cell.append(head);
+ rows.filter(x=>x.task.dueDate===iso).slice(0,3).forEach(x=>{const chip=el("button","wo-calendar-task"+(x.task.priority==="High"?" is-high":"")+(x.task.status==="Done"?" is-done":""),x.task.title);chip.type="button";chip.title=x.project.title+" · "+x.task.title;chip.addEventListener("click",()=>openTask(x.task.id));cell.append(chip);});
+ const extra=rows.filter(x=>x.task.dueDate===iso).length-3;if(extra>0)cell.append(el("small","wo-muted","+"+extra+" more"));host.append(cell);}
+}
+function renderTimeline(){
+ const host=$("wo-timeline");host.replaceChildren();const head=el("div","wo-timeline-row wo-timeline-head");["TASK","DUE DATE","PROJECT","STATUS"].forEach(v=>head.append(el("span","",v)));host.append(head);const rows=sortRows(scoped(),"due");
+ if(!rows.length){const r=el("div","wo-timeline-row");r.append(el("strong","","No tasks in this view yet."));host.append(r);return;}
+ rows.forEach(x=>{const row=el("div","wo-timeline-row"),name=el("div"),b=el("button","",x.task.title);b.type="button";b.addEventListener("click",()=>openTask(x.task.id));name.append(b);if(x.task.phase)name.append(el("small","",x.task.phase));row.append(name,el("span","",dateText(x.task.dueDate)),el("span","",x.project.title),el("span","",x.task.status));host.append(row);});
+}
+function renderNotes(){
+ const p=current(),input=$("wo-notes");input.disabled=!p;input.value=p?.notes||"";$("wo-notes-state").textContent=p?"Saved locally":"Select a project";$("wo-notes-count").textContent=input.value.length.toLocaleString()+" / 20,000";input.placeholder=p?"Write decisions, useful links, ideas and definition-of-done notes…":"Select a project in the left panel to edit its notes.";
+}
+function renderFocusPicker(){
+ const select=$("wo-focus-task"),prior=timer.taskId||select.value;select.replaceChildren();const placeholder=el("option","","Choose a task…");placeholder.value="";select.append(placeholder);
+ sortRows(all().filter(x=>x.task.status!=="Done")).forEach(x=>{const o=el("option","",x.task.title+" · "+x.project.title);o.value=x.task.id;select.append(o);});select.value=findTask(prior)?prior:"";
+}
+function renderView(){
+ if(view==="dashboard")renderDashboard();if(view==="list")renderList();if(view==="board")renderBoard();if(view==="calendar")renderCalendar();if(view==="timeline")renderTimeline();if(view==="notes")renderNotes();
+}
+function render(){renderSidebar();renderMetrics();renderHeader();renderFocus(all());renderFocusPicker();renderView();}
+function setScope(next){scope=next;selectedId=null;render();}
+function openProject(templateKey="blank",projectId=null){
+ editingProject=projectId;const p=project(projectId);$("wo-project-dialog-title").textContent=p?"Update project.":"Create a project."; $("wo-new-title").value=p?.title||"";$("wo-new-goal").value=p?.goal||"";$("wo-new-category").value=p?.category||"Personal";$("wo-new-due").value=p?.dueDate||"";$("wo-new-template").value=templateKey;$("wo-new-template").disabled=!!p;$("wo-project-dialog").showModal();$("wo-new-title").focus();
+}
+function saveProject(){
+ const title=$("wo-new-title").value.trim();if(!title)return;const now=new Date().toISOString();
+ if(editingProject){const p=project(editingProject);if(!p)return;Object.assign(p,{title,goal:$("wo-new-goal").value.trim(),category:$("wo-new-category").value,dueDate:$("wo-new-due").value,updatedAt:now});}
+ else{const key=$("wo-new-template").value,tasks=(template[key]||[]).map(t=>newTask(t[0],{description:t[1],priority:t[2],phase:t[3]})),p=normProject({id:uid(),title,goal:$("wo-new-goal").value.trim(),category:$("wo-new-category").value,dueDate:$("wo-new-due").value,tasks,createdAt:now,updatedAt:now});data.projects.unshift(p);selectedId=p.id;scope="project";}
+ $("wo-project-form").reset();$("wo-project-dialog").close();editingProject=null;render();save("Project saved.");
+}
+function projectMenu(){
+ const p=current();if(!p){status("Select a project first.",true);return;}const action=prompt("Project options: type rename or delete.");
+ if(action==="rename")openProject("blank",p.id);
+ if(action==="delete"&&confirm("Delete this project and its tasks? Export a backup first if you need them.")){data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save("Project deleted.");}
+}
+function openTask(taskId=null,presetDate=""){
+ const found=taskId?findTask(taskId):null;if(found){selectedId=found.project.id;scope="project";}const p=found?.project||current()||data.projects[0];if(!p){openProject();status("Create a project first, then add its tasks.");return;}if(!selectedId)selectedId=p.id;
+ editingTask=found?.task.id||null;const t=found?.task;$("wo-task-dialog-title").textContent=t?"Edit task.":"Add a task."; $("wo-task-title").value=t?.title||"";$("wo-task-description").value=t?.description||"";$("wo-task-status").value=t?.status||"Backlog";$("wo-task-priority").value=t?.priority||"Normal";$("wo-task-due").value=t?.dueDate||(validDate(presetDate)?presetDate:"");$("wo-task-estimate").value=t?.estimateMinutes||"";$("wo-task-checklist").value=(t?.checklist||[]).map(x=>x.text).join("\n");$("wo-task-delete").hidden=!t;$("wo-task-dialog").showModal();$("wo-task-title").focus();
+}
+function saveTask(){
+ const title=$("wo-task-title").value.trim();if(!title)return;const p=current()||data.projects[0];if(!p)return;const old=p.tasks.find(x=>x.id===editingTask);const lines=$("wo-task-checklist").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,80),oldChecklist=old?.checklist||[];
+ const checklist=lines.map(text=>{const prev=oldChecklist.find(x=>x.text.toLowerCase()===text.toLowerCase());return{id:prev?.id||uid(),text:text.slice(0,180),done:!!prev?.done};});
+ const t=normTask({...old,id:old?.id||uid(),title,description:$("wo-task-description").value.trim(),status:$("wo-task-status").value,priority:$("wo-task-priority").value,dueDate:$("wo-task-due").value,estimateMinutes:$("wo-task-estimate").value,checklist,updatedAt:new Date().toISOString()});
+ if(old)Object.assign(old,t);else p.tasks.push(t);p.updatedAt=new Date().toISOString();$("wo-task-form").reset();$("wo-task-dialog").close();editingTask=null;render();save(old?"Task updated.":"Task added.");
+}
+function removeTask(){const f=findTask(editingTask);if(!f||!confirm("Delete this task?"))return;f.project.tasks=f.project.tasks.filter(t=>t.id!==editingTask);$("wo-task-dialog").close();editingTask=null;if(timer.taskId===f.task.id)resetTimer();render();save("Task deleted.");}
+function moveTask(id,state){const f=findTask(id);if(!f||!STATES.includes(state))return;f.task.status=state;f.task.updatedAt=new Date().toISOString();f.project.updatedAt=f.task.updatedAt;render();save("Task moved to "+state+".");}
+function patchTask(id,patch){const f=findTask(id);if(!f)return;Object.assign(f.task,patch,{updatedAt:new Date().toISOString()});f.project.updatedAt=f.task.updatedAt;render();save("Task updated.");}
+function quickAdd(){
+ const input=$("wo-quick-input"),raw=input.value.trim();if(!raw){input.focus();return;}const p=current()||data.projects[0];if(!p){openProject();status("Create a project first, then capture its first task.");return;}
+ let dueDate="";const match=raw.match(/\b(today|tomorrow)\b/i);if(match)dueDate=match[1].toLowerCase()==="today"?nowISO():addDays(nowISO(),1);
+ const title=raw.replace(/\b(today|tomorrow)\b/ig,"").trim()||raw;p.tasks.push(newTask(title,{priority:$("wo-quick-priority").value,dueDate}));p.updatedAt=new Date().toISOString();input.value="";render();save("Task captured in "+p.title+".");
+}
+function timerElapsed(){return timer.elapsed+(timer.running&&timer.startedAt?Math.floor((Date.now()-timer.startedAt)/1000):0);}
+function renderTimer(){
+ const elapsed=timerElapsed(),left=Math.max(0,timer.duration-elapsed);$("wo-timer-display").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("wo-timer-caption").textContent=timer.running?"FOCUS IN PROGRESS":elapsed?"SESSION PAUSED":"READY WHEN YOU ARE";$("wo-timer-start").textContent=timer.running?"Pause focus":elapsed?"Resume focus":"Start focus";
+ const f=findTask(timer.taskId);$("wo-timer-status").textContent=f?f.task.title+" · "+Math.floor(f.task.timeSpentSeconds/60)+" min previously recorded":"A focused 25-minute session.";
+ if(timer.running&&left<=0)stopTimer(true);
+}
+function startTimer(){
+ const chosen=$("wo-focus-task").value||timer.taskId;if(!chosen||!findTask(chosen)){status("Choose an open task before starting a focus session.",true);return;}
+ if(timer.running){stopTimer(false);return;}if(timer.taskId!==chosen)timer.elapsed=0;timer.taskId=chosen;timer.startedAt=Date.now();timer.running=true;saveTimer();if(!timerInterval)timerInterval=setInterval(renderTimer,1000);renderTimer();status("Focus session started.");
+}
+function stopTimer(completed=false){
+ if(!timer.running)return;const spent=Math.max(0,Math.floor((Date.now()-timer.startedAt)/1000)),f=findTask(timer.taskId);if(f&&spent){f.task.timeSpentSeconds=Math.min(1e8,f.task.timeSpentSeconds+spent);f.task.updatedAt=new Date().toISOString();f.project.updatedAt=f.task.updatedAt;save("Focus time saved.");}
+ timer.elapsed=Math.min(timer.duration,timer.elapsed+spent);timer.startedAt=null;timer.running=false;saveTimer();if(completed){timer.elapsed=0;timer.taskId="";saveTimer();status("Focus session complete. Take a short break.");}render();renderTimer();
+}
+function resetTimer(){if(timer.running)stopTimer(false);timer={taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};saveTimer();renderTimer();}
+function saveNotes(){const p=current();if(!p)return;p.notes=$("wo-notes").value.slice(0,20000);p.updatedAt=new Date().toISOString();$("wo-notes-state").textContent="Saved locally";$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";save("Project notes saved.");}
+function contextForAI(){
+ const p=current(),rows=scope==="project"&&p?p.tasks.map(task=>({project:p,task})):all(),tasks=sortRows(rows,"smart").slice(0,60).map(x=>({project:x.project.title,title:x.task.title,status:x.task.status,priority:x.task.priority,dueDate:x.task.dueDate||null,phase:x.task.phase||null,estimateMinutes:x.task.estimateMinutes||null}));
+ const projects=scope==="project"&&p?[p]:data.projects;
+ return JSON.stringify({asOf:nowISO(),scope:scope,projects:projects.map(x=>({title:x.title,goal:x.goal,category:x.category,dueDate:x.dueDate||null,taskCount:x.tasks.length})),totals:{total:rows.length,open:rows.filter(x=>x.task.status!=="Done").length,done:rows.filter(x=>x.task.status==="Done").length,overdue:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate<nowISO()).length},tasks},null,2);
+}
+function extractObject(raw){
+ const value=String(raw||"").trim().replace(/^\`{3}(?:json)?\s*/i,"").replace(/\s*\`{3}$/,""),start=value.indexOf("{");if(start<0)return null;let depth=0,quoted=false,escaped=false;
+ for(let i=start;i<value.length;i++){const ch=value[i];if(quoted){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch==='"')quoted=false;}else if(ch==='"')quoted=true;else if(ch==="{")depth++;else if(ch==="}"&&--depth===0){try{return JSON.parse(value.slice(start,i+1));}catch(_){return null;}}}return null;
+}
+function parsePlan(raw){
+ const obj=extractObject(raw);if(Array.isArray(obj?.tasks))return obj.tasks.map(t=>({title:String(t.title||t.task||"").trim().slice(0,140),description:String(t.description||"").slice(0,1000),priority:PRIORITIES.includes(t.priority)?t.priority:"Normal",phase:String(t.phase||t.milestone||"").slice(0,60),dueInDays:t.dueInDays!==undefined&&t.dueInDays!==null&&Number.isFinite(Number(t.dueInDays))?Number(t.dueInDays):null})).filter(t=>t.title).slice(0,30);
+ return String(raw||"").split(/\r?\n/).map(l=>l.trim()).filter(l=>/^([-*•]|\d+[.)])\s+/.test(l)).map(l=>({title:l.replace(/^([-*•]|\d+[.)])\s+/,"").slice(0,140),description:"Suggested by Filex AI.",priority:"Normal",phase:"AI plan",dueInDays:null})).slice(0,30);
+}
+async function requestFilex(prompt){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),95000);
  try{
-  const value=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(!value||value.version!==1||!Array.isArray(value.projects))return{version:1,projects:[],selectedId:null};
-  const projects=value.projects.slice(0,100).filter(p=>p&&typeof p==="object"&&typeof p.id==="string").map(p=>({
-   id:p.id.slice(0,90),title:String(p.title||"Untitled project").slice(0,90),goal:String(p.goal||"").slice(0,700),
-   category:String(p.category||"Personal").slice(0,40),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(p.dueDate||"")?p.dueDate:"",
-   notes:String(p.notes||"").slice(0,20000),
-   tasks:Array.isArray(p.tasks)?p.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({
-    id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),
-    status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",
-    phase:String(t.phase||"").slice(0,60),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||"")?t.dueDate:"",
-    createdAt:t.createdAt||new Date().toISOString()
-   })):[],createdAt:p.createdAt||new Date().toISOString(),updatedAt:p.updatedAt||new Date().toISOString()
-  }));
-  const selectedId=projects.some(p=>p.id===value.selectedId)?value.selectedId:(projects[0]?.id||null);
-  return{version:1,projects,selectedId};
- }catch(_){return{version:1,projects:[],selectedId:null};}
+  const response=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:String(prompt).slice(0,18000)}]}],mode:"smart",outputMode:"standard",provider:"auto"}),signal:controller.signal});
+  const raw=await response.text();let body={};try{body=raw?JSON.parse(raw):{};}catch(_){throw new Error("Filex returned an invalid response. Please retry.");}
+  if(!response.ok)throw new Error(body.error||("Filex request failed (HTTP "+response.status+")."));if(!body.text)throw new Error(body.error||"Filex returned an empty response.");return body;
+ }catch(e){if(e.name==="AbortError")throw new Error("Filex took too long to respond. Please retry.");throw e;}finally{clearTimeout(timeout);}
 }
-function saveData(message="Saved on this device."){try{localStorage.setItem(KEY,JSON.stringify(data));$("wo-status").textContent=message;return true;}catch(e){$("wo-status").textContent="Could not save. Browser storage may be full; export a backup and remove large notes.";return false;}}
-function id(){return window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"wo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
-function dateLabel(value){if(!value)return"No date";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?"No date":d.toLocaleDateString(undefined,{day:"numeric",month:"short"});}
-function safeText(value){return String(value??"");}
-function currentProject(){return data.projects.find(p=>p.id===selectedId)||null;}
-function createTask(tuple){return{id:id(),title:tuple[0],description:tuple[1]||"",priority:tuple[2]||"Normal",status:"Backlog",phase:tuple[3]||"",dueDate:"",createdAt:new Date().toISOString()};}
-function makeEl(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
-function setView(view){if(!["overview","board","timeline","notes"].includes(view))return;currentView=view;document.querySelectorAll(".wo-tab").forEach(b=>{const active=b.dataset.view===view;b.classList.toggle("is-active",active);b.setAttribute("aria-selected",String(active));});document.querySelectorAll(".wo-view").forEach(v=>v.classList.toggle("is-visible",v.id==="wo-view-"+view));}
-function render(){renderSidebar();renderStats();const p=currentProject();$("wo-empty").hidden=!!p;$("wo-project-view").hidden=!p;if(!p)return;
-$("wo-project-title").textContent=p.title;$("wo-project-goal").textContent=p.goal||"A project without a written goal yet.";$("wo-project-category").textContent=(p.category||"Project").toUpperCase();$("wo-project-due").textContent=p.dueDate?"Target · "+dateLabel(p.dueDate):"No target date";
-const tasks=Array.isArray(p.tasks)?p.tasks:[],done=tasks.filter(t=>t.status==="Done").length,progress=tasks.length?Math.round(done/tasks.length*100):0;
-$("wo-progress-label").textContent=progress+"% complete";$("wo-progress-count").textContent=done+" of "+tasks.length+" tasks done";$("wo-progress-fill").style.width=progress+"%";$("wo-board-count").textContent=String(tasks.filter(t=>t.status!=="Done").length);
-$("wo-mini-backlog").textContent=tasks.filter(t=>t.status==="Backlog").length;$("wo-mini-progress").textContent=tasks.filter(t=>t.status==="In Progress").length;$("wo-mini-review").textContent=tasks.filter(t=>t.status==="Review").length;
-renderOverview(p);renderBoard(p);renderTimeline(p);$("wo-notes").value=p.notes||"";$("wo-notes-count").textContent=($("wo-notes").value.length).toLocaleString()+" / 20,000";
+function busy(v,msg){aiBusy=v;["wo-ai-plan","wo-ai-brief","wo-ai-ask"].forEach(id=>$(id).disabled=v);$("wo-ai-status").textContent=msg||(v?"Filex is thinking…":"Filex is ready when you are.");}
+function showResponse(text,meta){$("wo-ai-result").hidden=false;$("wo-ai-result-text").textContent=String(text||"");$("wo-ai-result-meta").textContent=meta||"Filex AI";}
+async function askAI(kind){
+ if(aiBusy)return;const project=current(),ctx=contextForAI();let prompt=$("wo-ai-prompt").value.trim();
+ if(kind==="plan"){
+  if(!project&&!data.projects.length){status("Create a project before asking Filex to plan it.",true);return;}
+  prompt="Act as a careful project manager. Create a realistic, actionable plan for "+(project?project.title:"this workspace")+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+ctx;
+ }else if(kind==="brief"){
+  prompt="Create a concise daily briefing from this workspace. Include overdue tasks, the best 1-3 next actions, upcoming dates, likely risks, and what can wait. Use concrete task names. Never invent facts or claim to have completed work.\nWORKSPACE:\n"+ctx;
+ }else{
+  if(!prompt){$("wo-ai-prompt").focus();busy(false,"Write a question or choose a suggested prompt.");return;}
+  prompt="Answer the user's request using only this workspace context. Separate facts from suggestions. Do not claim that you changed tasks or completed actions.\nWORKSPACE:\n"+ctx+"\nUSER REQUEST:\n"+prompt;
+ }
+ pendingPlan=null;$("wo-ai-plan-preview").hidden=true;$("wo-ai-result").hidden=true;busy(true,"Connecting to Filex…");
+ try{
+  const result=await requestFilex(prompt),meta=result.provider?(result.provider+(result.model?" · "+result.model:"")):"Filex AI";showResponse(result.text,meta);
+  if(kind==="plan"){
+   const obj=extractObject(result.text),tasks=parsePlan(result.text);
+   if(tasks.length){pendingPlan={tasks,summary:obj?.summary||""};const host=$("wo-ai-plan-list");host.replaceChildren();$("wo-ai-plan-title").textContent=pendingPlan.summary||"Review suggested tasks";$("wo-ai-plan-count").textContent=tasks.length+" tasks suggested";
+    tasks.forEach((t,i)=>{const row=el("div","wo-ai-plan-item"),check=el("input");check.type="checkbox";check.checked=true;check.dataset.planIndex=i;const copy=el("span");copy.append(el("strong","",t.title),el("small","",t.description+(t.phase?" · "+t.phase:"")));row.append(check,copy,el("label","",t.priority));host.append(row);});$("wo-ai-plan-preview").hidden=false;busy(false,"Review the plan. Nothing is added until you confirm.");
+   }else busy(false,"Filex replied, but no task list could be extracted. Refine the request and retry.");
+  }else busy(false,"Filex reply received. Review it below.");
+ }catch(e){pendingPlan=null;$("wo-ai-plan-preview").hidden=true;busy(false,"Filex error: "+(e.message||"Request failed."));status("Filex could not complete the request. Your existing data was not changed.",true);}
 }
-function renderSidebar(){const host=$("wo-project-list");host.replaceChildren();if(!data.projects.length){host.append(makeEl("p","wo-sidebar-empty","No projects yet. Create one to start planning."));return;}data.projects.slice().sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).forEach(p=>{const b=makeEl("button","wo-project-link"+(p.id===selectedId?" is-active":""));b.type="button";const dot=makeEl("span","wo-project-dot");const wrap=makeEl("span");wrap.append(makeEl("strong","",p.title),makeEl("small","",(p.tasks||[]).filter(t=>t.status==="Done").length+" / "+(p.tasks||[]).length+" done"));b.append(dot,wrap);b.addEventListener("click",()=>selectProject(p.id));host.append(b);});}
-function renderStats(){const tasks=data.projects.flatMap(p=>p.tasks||[]);$("wo-stat-projects").textContent=data.projects.length;$("wo-stat-open").textContent=tasks.filter(t=>t.status!=="Done").length;$("wo-stat-done").textContent=tasks.filter(t=>t.status==="Done").length;const next=tasks.filter(t=>t.status!=="Done"&&t.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];$("wo-stat-next").textContent=next?dateLabel(next.dueDate):"—";}
-function renderOverview(p){const tasks=p.tasks||[];const next=tasks.filter(t=>t.status!=="Done").sort((a,b)=>{const da=a.dueDate||"9999-12-31",db=b.dueDate||"9999-12-31";return da.localeCompare(db)||(a.priority==="High"?-1:1);})[0];const box=$("wo-next-action");box.replaceChildren();if(next){box.append(makeEl("strong","",next.title),makeEl("p","",next.description||"No extra details. Define the next small action and move it forward."),makeEl("small","",(next.priority||"Normal")+" priority · "+next.status));focusedTaskId=next.id;}else{box.append(makeEl("strong","","Nothing is blocking the next step."),makeEl("p","","Add a task or ask Filex to break the goal into a practical plan."));focusedTaskId=null;}
-const upcoming=$("wo-upcoming-list");upcoming.replaceChildren();const rows=tasks.filter(t=>t.status!=="Done").sort((a,b)=>(a.dueDate||"9999-12-31").localeCompare(b.dueDate||"9999-12-31")).slice(0,5);if(!rows.length){upcoming.append(makeEl("p","wo-upcoming-empty","Your upcoming tasks will appear here. Add your first task to get moving."));return;}rows.forEach(t=>{const row=makeEl("div","wo-upcoming-row"),copy=makeEl("div");copy.append(makeEl("strong","",t.title),makeEl("small","",t.phase||t.status));row.append(copy,makeEl("span","wo-due-tag",dateLabel(t.dueDate)),makeEl("span","wo-priority",t.priority||"Normal"));upcoming.append(row);});}
-function taskCard(t){const card=makeEl("article","wo-task-card");card.draggable=true;card.dataset.taskId=t.id;card.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",t.id);e.dataTransfer.effectAllowed="move";});card.addEventListener("click",e=>{if(e.target.closest("select"))return;openTask(t.id);});card.append(makeEl("strong","",t.title));if(t.description)card.append(makeEl("p","",t.description));const foot=makeEl("div","wo-task-card-foot");const small=makeEl("small","");const dot=makeEl("i","wo-priority-dot "+String(t.priority||"Normal").toLowerCase());small.append(dot,document.createTextNode((t.priority||"Normal").toUpperCase()));foot.append(small,makeEl("small","",dateLabel(t.dueDate)));card.append(foot);
-const select=makeEl("select");select.setAttribute("aria-label","Move task status");STATUSES.forEach(s=>{const o=makeEl("option","",s);o.value=s;if(s===t.status)o.selected=true;select.append(o);});select.addEventListener("change",()=>moveTask(t.id,select.value));card.append(select);return card;}
-function renderBoard(p){const host=$("wo-board");host.replaceChildren();STATUSES.forEach((status,index)=>{const col=makeEl("section","wo-board-column"),head=makeEl("div","wo-column-head");const tasks=(p.tasks||[]).filter(t=>t.status===status);head.append(makeEl("strong","",status),makeEl("span","",String(tasks.length).padStart(2,"0")));const drop=makeEl("div","wo-dropzone");drop.dataset.status=status;drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("is-over");});drop.addEventListener("dragleave",()=>drop.classList.remove("is-over"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("is-over");const taskId=e.dataTransfer.getData("text/plain");moveTask(taskId,status);});if(!tasks.length)drop.append(makeEl("p","wo-column-empty","Drop a task here"));tasks.forEach(t=>drop.append(taskCard(t)));col.append(head,drop);host.append(col);});}
-function renderTimeline(p){const host=$("wo-timeline");host.replaceChildren();const head=makeEl("div","wo-timeline-row wo-timeline-head");["TASK","DUE","STATUS","PRIORITY"].forEach(t=>head.append(makeEl("span","",t)));host.append(head);const tasks=(p.tasks||[]).slice().sort((a,b)=>(a.dueDate||"9999-12-31").localeCompare(b.dueDate||"9999-12-31"));if(!tasks.length){const row=makeEl("div","wo-timeline-row");row.append(makeEl("strong","","No tasks planned yet. Add a task or ask Filex to prepare a plan."));host.append(row);return;}tasks.forEach(t=>{const row=makeEl("div","wo-timeline-row"),copy=makeEl("div");copy.append(makeEl("strong","",t.title),makeEl("small","",t.phase||"General"));row.append(copy,makeEl("span","",dateLabel(t.dueDate)),makeEl("span","",t.status),makeEl("span","",t.priority||"Normal"));row.addEventListener("click",()=>openTask(t.id));row.style.cursor="pointer";host.append(row);});}
-function selectProject(projectId){selectedId=projectId;data.selectedId=projectId;pendingPlan=null;const url=new URL(location.href);url.searchParams.delete("import");history.replaceState({}, "",url.pathname+url.search);render();setView(currentView);saveData("Project opened.");}
-function openProjectDialog(template="blank"){const d=$("wo-project-dialog");$("wo-new-template").value=template;d.showModal();$("wo-new-title").focus();}
-function createProject(){const title=$("wo-new-title").value.trim();if(!title)return;const template=$("wo-new-template").value;const tasks=(TEMPLATES[template]||[]).map(createTask);const project={id:id(),title,goal:$("wo-new-goal").value.trim(),category:$("wo-new-category").value,dueDate:$("wo-new-due").value,notes:"",tasks,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};data.projects.unshift(project);selectedId=project.id;data.selectedId=selectedId;$("wo-project-form").reset();$("wo-project-dialog").close();setView("overview");render();saveData(tasks.length?"Project created with "+tasks.length+" starter tasks.":"Project created.");}
-function openTask(taskId=null){const p=currentProject();if(!p)return;editingTaskId=taskId;const t=taskId?(p.tasks||[]).find(x=>x.id===taskId):null;$("wo-task-dialog-title").textContent=t?"Edit task.":"Add a task."; $("wo-task-title").value=t?.title||"";$("wo-task-description").value=t?.description||"";$("wo-task-status").value=t?.status||"Backlog";$("wo-task-priority").value=t?.priority||"Normal";$("wo-task-due").value=t?.dueDate||"";$("wo-task-phase").value=t?.phase||"";$("wo-task-delete").hidden=!t;$("wo-task-dialog").showModal();$("wo-task-title").focus();}
-function saveTask(){const p=currentProject();if(!p)return;const title=$("wo-task-title").value.trim();if(!title)return;p.tasks=Array.isArray(p.tasks)?p.tasks:[];const old=p.tasks.find(t=>t.id===editingTaskId);const task={id:old?.id||id(),title,description:$("wo-task-description").value.trim(),status:$("wo-task-status").value,priority:$("wo-task-priority").value,dueDate:$("wo-task-due").value,phase:$("wo-task-phase").value.trim(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(old)Object.assign(old,task);else p.tasks.push(task);p.updatedAt=new Date().toISOString();$("wo-task-form").reset();$("wo-task-dialog").close();render();saveData(old?"Task updated.":"Task added.");}
-function deleteTask(){const p=currentProject();if(!p||!editingTaskId)return;if(!confirm("Delete this task?"))return;p.tasks=p.tasks.filter(t=>t.id!==editingTaskId);$("wo-task-dialog").close();render();saveData("Task deleted.");}
-function moveTask(taskId,status){const p=currentProject();const t=p?.tasks?.find(x=>x.id===taskId);if(!t||!STATUSES.includes(status))return;t.status=status;t.updatedAt=new Date().toISOString();p.updatedAt=t.updatedAt;render();saveData("Task moved to "+status+".");}
-function planPrompt(p){return "Act as a practical project manager. Create a realistic, actionable execution plan for this project.\nProject: "+p.title+"\nGoal: "+(p.goal||"Not specified") +"\nCategory: "+(p.category||"General")+"\nTarget date: "+(p.dueDate||"Not set")+"\n\nReturn ONLY one valid JSON object, no markdown fences or commentary, using this exact shape: { \"summary\": \"one sentence\", \"milestones\": [{\"title\":\"...\",\"description\":\"...\"}], \"tasks\": [{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"status\":\"Backlog\",\"phase\":\"milestone name\",\"dueInDays\":3}] }. Provide 6 to 14 useful tasks in a sensible order. Keep tasks small enough to complete. Do not invent external research or claim that actions were completed. Use a reasonable dueInDays only when a target date exists; otherwise omit it.";}
-function startFilexPlan(){const p=currentProject();if(!p)return;const prompt=planPrompt(p);location.href="/ai?workos=1&workos_project_id="+encodeURIComponent(p.id)+"&prompt="+encodeURIComponent(prompt);}
-function parsePlan(raw){let obj=null;const txt=String(raw||"").trim();const fenced=txt.match(/```(?:json)?\s*([\s\S]*?)```/i);const candidate=fenced?fenced[1]:txt;const start=candidate.indexOf("{"),end=candidate.lastIndexOf("}");if(start>=0&&end>start){try{obj=JSON.parse(candidate.slice(start,end+1));}catch(_){}}if(Array.isArray(obj?.tasks)){return obj.tasks.map(t=>({title:String(t.title||t.task||"").trim(),description:String(t.description||""),priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",status:"Backlog",phase:String(t.phase||""),dueInDays:t.dueInDays!==undefined&&t.dueInDays!==null&&Number.isFinite(Number(t.dueInDays))?Number(t.dueInDays):null})).filter(t=>t.title).slice(0,40);}const bullets=txt.split(/\r?\n/).map(line=>line.trim()).filter(line=>/^([-*•]|\d+[.)])\s+/.test(line)).map(line=>({title:line.replace(/^([-*•]|\d+[.)])\s+/,"").replace(/^\[[ xX]\]\s*/,"").slice(0,140),description:"Imported from Filex AI.",priority:"Normal",status:"Backlog",phase:"AI plan",dueInDays:null})).filter(t=>t.title);return bullets.slice(0,40);}
-function checkInbox(){try{const raw=localStorage.getItem(INBOX);if(!raw)return;const v=JSON.parse(raw);if(!v||!v.text)return;pendingPlan={...v,tasks:parsePlan(v.text)};const p=data.projects.find(x=>x.id===v.projectId);if(p){selectedId=p.id;data.selectedId=p.id;}if(!currentProject()&&data.projects[0]){selectedId=data.projects[0].id;data.selectedId=selectedId;}render();if(pendingPlan.tasks.length){$("wo-ai-inbox-copy").textContent=pendingPlan.tasks.length+" structured tasks are ready to import into "+(currentProject()?.title||"your project")+".";}else{$("wo-ai-inbox-copy").textContent="Filex’s response is ready. It did not contain a task list, so you can keep it as a project note.";$("wo-ai-import").textContent="Save as project note";}$("wo-ai-inbox").hidden=false;}catch(_){}}
-function importPlan(){const p=currentProject();if(!p||!pendingPlan)return;if(pendingPlan.tasks.length){const existing=new Set((p.tasks||[]).map(t=>t.title.trim().toLowerCase()));let added=0;pendingPlan.tasks.forEach(item=>{const key=item.title.trim().toLowerCase();if(existing.has(key))return;existing.add(key);let dueDate="";if(item.dueInDays!==null&&item.dueInDays>=0&&p.dueDate){const d=new Date();d.setDate(d.getDate()+Math.min(item.dueInDays,365));dueDate=d.toISOString().slice(0,10);}p.tasks.push({...item,id:id(),dueDate,createdAt:new Date().toISOString()});added++;});saveData(added+" Filex task(s) added to this project.");}else{p.notes=(p.notes? p.notes+"\n\n":"")+"FILEX PLAN\n"+pendingPlan.text.slice(0,10000);saveData("Filex response saved in project notes.");}try{localStorage.removeItem(INBOX);}catch(_){}pendingPlan=null;$("wo-ai-inbox").hidden=true;render();setView("board");}
-function exportData(){try{const payload={app:"SIDECRAFT Work OS",version:1,exportedAt:new Date().toISOString(),projects:data.projects};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob),a=makeEl("a");a.href=url;a.download="sidecraft-work-os-backup-"+new Date().toISOString().slice(0,10)+".json";a.style.display="none";document.body.append(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);$("wo-status").textContent="Backup prepared. Check your Downloads folder."; }catch(e){$("wo-status").textContent="Export failed: "+(e?.message||"This browser could not create the backup file.");}}
-async function importData(file){
-  try{
-   if(!file)throw new Error("Choose a backup file first.");
-   if(file.size>5*1024*1024)throw new Error("Backup is larger than 5 MB. Export a smaller workspace backup.");
-   const backup=JSON.parse(await file.text());
-   if(backup.app!=="SIDECRAFT Work OS"||backup.version!==1||!Array.isArray(backup.projects))throw new Error("This file is not a valid SIDECRAFT Work OS backup. Choose a JSON backup exported from Work OS.");
-   if(backup.projects.length>100)throw new Error("This backup contains more than 100 projects and cannot be imported safely.");
-   if(!confirm("Import "+backup.projects.length+" project(s)? Projects with matching IDs will be replaced."))return;
-   const map=new Map(data.projects.map(p=>[p.id,p])),imported=[];
-   backup.projects.forEach(source=>{
-    if(!source||typeof source!=="object")return;
-    const projectId=String(source.id||id()).slice(0,90);
-    const p={id:projectId,title:String(source.title||"Untitled project").slice(0,90),goal:String(source.goal||"").slice(0,700),category:String(source.category||"Personal").slice(0,40),
-     dueDate:/^\d{4}-\d{2}-\d{2}$/.test(source.dueDate||"")?source.dueDate:"",notes:String(source.notes||"").slice(0,20000),
-     tasks:Array.isArray(source.tasks)?source.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",phase:String(t.phase||"").slice(0,60),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||"")?t.dueDate:"",createdAt:t.createdAt||new Date().toISOString()})):[],
-     createdAt:source.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
-    map.set(p.id,p);imported.push(p.id);
-   });
-   data.projects=[...map.values()];selectedId=imported[0]||data.projects[0]?.id||null;data.selectedId=selectedId;
-   render();saveData("Workspace backup imported. "+imported.length+" project(s) added or updated.");
-  }catch(e){$("wo-status").textContent="Import failed: "+(e?.message||"Invalid backup file.");}
+function importPlan(){
+ if(!pendingPlan?.tasks?.length)return;const p=current()||data.projects[0];if(!p){status("Create a project first.",true);return;}
+ const chosen=[...$("wo-ai-plan-list").querySelectorAll('input[type="checkbox"]:checked')].map(x=>pendingPlan.tasks[Number(x.dataset.planIndex)]).filter(Boolean),known=new Set(p.tasks.map(t=>t.title.toLowerCase()));let count=0;
+ chosen.forEach(t=>{const key=t.title.toLowerCase();if(!key||known.has(key))return;known.add(key);p.tasks.push(newTask(t.title,{description:t.description,priority:t.priority,phase:t.phase,dueDate:t.dueInDays===null?"":addDays(nowISO(),t.dueInDays)}));count++;});
+ p.updatedAt=new Date().toISOString();pendingPlan=null;$("wo-ai-plan-preview").hidden=true;render();save(count+" task(s) added to "+p.title+".");switchView("board");
 }
-function bind(){ $("wo-new-project").addEventListener("click",()=>openProjectDialog());$("wo-sidebar-add").addEventListener("click",()=>openProjectDialog());$("wo-empty-create").addEventListener("click",()=>openProjectDialog());document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>{openProjectDialog(b.dataset.template);}));
-$("wo-project-form").addEventListener("submit",e=>{e.preventDefault();createProject();});$("wo-add-task").addEventListener("click",()=>openTask());$("wo-board-add").addEventListener("click",()=>openTask());$("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",deleteTask);$("wo-plan-with-filex").addEventListener("click",startFilexPlan);$("wo-ai-import").addEventListener("click",importPlan);$("wo-ai-dismiss").addEventListener("click",()=>{$("wo-ai-inbox").hidden=true;pendingPlan=null;try{localStorage.removeItem(INBOX);}catch(_){}});$("wo-focus-open").addEventListener("click",()=>{if(focusedTaskId)openTask(focusedTaskId);});document.querySelectorAll(".wo-tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));document.querySelectorAll("[data-switch-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.switchView)));$("wo-project-menu").addEventListener("click",()=>{const p=currentProject();if(!p)return;const choice=prompt("Project options: type 'rename' or 'delete'. Leave blank to cancel.");if(choice==="rename"){const title=prompt("New project name",p.title);if(title?.trim()){p.title=title.trim().slice(0,90);p.updatedAt=new Date().toISOString();render();saveData("Project renamed.");}}else if(choice==="delete"&&confirm("Delete this project and all its tasks? This cannot be undone.")){data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;data.selectedId=selectedId;render();saveData("Project deleted.");}});$("wo-export").addEventListener("click",exportData);$("wo-import-trigger").addEventListener("click",()=>$("wo-import-file").click());$("wo-import-file").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)importData(file);e.target.value="";});$("wo-notes").addEventListener("input",()=>{const p=currentProject();if(!p)return;$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";$("wo-notes-state").textContent="Saving…";clearTimeout(notesTimer);notesTimer=setTimeout(()=>{p.notes=$("wo-notes").value;p.updatedAt=new Date().toISOString();if(saveData("Project notes saved."))$("wo-notes-state").textContent="Saved locally";},320);});document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.closeDialog).close()));}
-try{bind();if(data.projects.length&&!data.projects.some(p=>p.id===selectedId))selectedId=data.projects[0].id;data.selectedId=selectedId;render();checkInbox();}
-catch(error){console.error("SIDECRAFT Work OS initialization failed:",error);const status=$("wo-status");if(status)status.textContent="Work OS could not start correctly. Reload this page; if the problem continues, export/restore your backup and contact support.";}
+function exportBackup(){
+ try{const payload={app:"SIDECRAFT Work OS",version:1,exportedAt:new Date().toISOString(),projects:data.projects},blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="sidecraft-work-os-backup-"+nowISO()+".json";a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);status("Backup prepared. Check your Downloads folder.");}
+ catch(e){status("Export failed: "+(e.message||"Browser could not create the file."),true);}
+}
+async function importBackup(file){
+ try{if(!file)throw new Error("Choose a JSON backup file first.");if(file.size>5*1024*1024)throw new Error("Backup is larger than 5 MB.");const v=JSON.parse(await file.text());if(v.app!=="SIDECRAFT Work OS"||v.version!==1||!Array.isArray(v.projects))throw new Error("Not a valid SIDECRAFT Work OS backup. Use a JSON file exported from Work OS.");if(v.projects.length>100)throw new Error("Backup contains more than 100 projects.");if(!confirm("Import "+v.projects.length+" project(s)? Matching project IDs will be replaced."))return;const map=new Map(data.projects.map(p=>[p.id,p])),ids=[];v.projects.forEach(src=>{const p=normProject(src);map.set(p.id,p);ids.push(p.id);});data.projects=[...map.values()];selectedId=ids[0]||data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save(ids.length+" project(s) imported or updated.");}
+ catch(e){status("Import failed: "+(e.message||"Invalid backup file."),true);}
+}
+function renderAll(){
+ renderSidebar();renderMetrics();renderHeader();renderFocus(all());renderFocusPicker();renderView();renderTimer();
+}
+function bind(){
+ $("wo-new-project").addEventListener("click",()=>openProject());$("wo-sidebar-add").addEventListener("click",()=>openProject());
+ $("wo-project-form").addEventListener("submit",e=>{e.preventDefault();saveProject();});
+ $("wo-add-task").addEventListener("click",()=>openTask());$("wo-quick-add").addEventListener("click",quickAdd);$("wo-quick-input").addEventListener("keydown",e=>{if(e.key==="Enter")quickAdd();});
+ $("wo-quick-focus").addEventListener("click",()=>{switchView("dashboard");$("wo-focus-task").focus();});
+ $("wo-global-search").addEventListener("input",()=>{if(["list","board","timeline"].includes(view))renderView();});
+ $("wo-filter-status").addEventListener("change",renderList);$("wo-filter-priority").addEventListener("change",renderList);$("wo-sort").addEventListener("change",renderList);
+ $("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",removeTask);
+ $("wo-focus-open").addEventListener("click",()=>{if(focusTaskId)openTask(focusTaskId);});
+ $("wo-focus-task").addEventListener("change",()=>{timer.taskId=$("wo-focus-task").value;timer.elapsed=0;timer.startedAt=null;timer.running=false;saveTimer();renderTimer();});
+ $("wo-timer-start").addEventListener("click",startTimer);$("wo-timer-reset").addEventListener("click",resetTimer);
+ $("wo-export").addEventListener("click",exportBackup);$("wo-import-trigger").addEventListener("click",()=>$("wo-import-file").click());
+ $("wo-import-file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)importBackup(f);e.target.value="";});
+ $("wo-calendar-prev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();});
+ $("wo-calendar-next").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();});
+ $("wo-calendar-today").addEventListener("click",()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderCalendar();});
+ $("wo-notes").addEventListener("input",()=>{$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";$("wo-notes-state").textContent="Saving…";clearTimeout(notesTimer);notesTimer=setTimeout(saveNotes,350);});
+ $("wo-ai-plan").addEventListener("click",()=>askAI("plan"));$("wo-ai-brief").addEventListener("click",()=>askAI("brief"));$("wo-ai-ask").addEventListener("click",()=>askAI("ask"));$("wo-ai-import-plan").addEventListener("click",importPlan);
+ $("wo-ai-discard-plan").addEventListener("click",()=>{pendingPlan=null;$("wo-ai-plan-preview").hidden=true;busy(false,"Plan discarded. Your workspace was not changed.");});
+ $("wo-ai-prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))askAI("ask");});
+ document.querySelectorAll(".wo-ai-prompt-chip").forEach(b=>b.addEventListener("click",()=>{$("wo-ai-prompt").value=b.dataset.aiPrompt;askAI("ask");}));
+ document.querySelectorAll(".wo-tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+ document.querySelectorAll("[data-open-view]").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.openView)));
+ document.querySelectorAll(".wo-scope").forEach(b=>b.addEventListener("click",()=>{scope=b.dataset.scope;selectedId=null;renderAll();}));
+ $("wo-project-list").addEventListener("contextmenu",e=>{const b=e.target.closest(".wo-project-link");if(!b)return;e.preventDefault();const ordered=data.projects.slice().sort((a,c)=>(c.updatedAt||"").localeCompare(a.updatedAt||""));const p=ordered[[...$("wo-project-list").children].indexOf(b)];if(p){selectedId=p.id;scope="project";renderAll();projectMenu();}});
+ document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.closeDialog).close()));
+}
+function recoverOldInbox(){
+ try{const raw=localStorage.getItem("sidecraft.workos.inbox.v1");if(!raw)return;const v=JSON.parse(raw),p=project(v.projectId)||current();if(!p||!v.text)return;const tasks=parsePlan(v.text),existing=new Set(p.tasks.map(t=>t.title.toLowerCase()));let n=0;tasks.forEach(t=>{if(existing.has(t.title.toLowerCase()))return;p.tasks.push(newTask(t.title,{description:t.description,priority:t.priority,phase:t.phase}));existing.add(t.title.toLowerCase());n++;});localStorage.removeItem("sidecraft.workos.inbox.v1");if(n)save("Recovered "+n+" task(s) from an earlier Filex plan.");}catch(_){}
+}
+function init(){
+ bind();if(data.projects.length&&!project(selectedId))selectedId=data.projects[0].id;data.selectedId=selectedId;renderAll();recoverOldInbox();if(timer.running)timerInterval=setInterval(renderTimer,1000);
+ window.addEventListener("storage",e=>{if(e.key===KEY){data=readData();if(!project(selectedId))selectedId=data.selectedId;renderAll();status("Workspace refreshed from another browser tab.");}if(e.key===TIMER_KEY){timer=readTimer();renderTimer();}});
+}
+try{init();}catch(e){console.error("SIDECRAFT Work OS initialization error:",e);status("Work OS could not start. Reload the page. Your saved data was not intentionally changed.",true);}
 })();
