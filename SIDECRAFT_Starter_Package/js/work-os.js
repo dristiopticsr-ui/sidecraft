@@ -202,9 +202,8 @@ async function requestFilex(prompt){
 function busy(v,msg){aiBusy=v;["wo-ai-plan","wo-ai-brief","wo-ai-ask"].forEach(id=>$(id).disabled=v);$("wo-ai-status").textContent=msg||(v?"Filex is thinking…":"Filex is ready when you are.");}
 function showResponse(text,meta){$("wo-ai-result").hidden=false;$("wo-ai-result-text").textContent=String(text||"");$("wo-ai-result-meta").textContent=meta||"Filex AI";}
 async function askAI(kind){
- if(aiBusy)return;const project=current(),ctx=contextForAI();let prompt=$("wo-ai-prompt").value.trim();
+ if(aiBusy)return;const project=current(),ctx=contextForAI();let planProject=project||data.projects[0],prompt=$("wo-ai-prompt").value.trim();
  if(kind==="plan"){
-  const planProject=project||data.projects[0];
   if(!planProject){status("Create a project before asking Filex to plan it.",true);return;}
   prompt="Act as a careful project manager. Create a realistic, actionable plan for "+planProject.title+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+contextForAI(planProject);
  }else if(kind==="brief"){
