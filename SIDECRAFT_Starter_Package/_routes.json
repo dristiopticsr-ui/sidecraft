@@ -52,7 +52,9 @@
     "/unmess-ai",
     "/useful-links",
     "/vault",
-    "/xray"
+    "/xray",
+    "/agent",
+    "/api/agent"
   ],
   "exclude": []
 }
