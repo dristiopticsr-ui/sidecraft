@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#faf9f6">
 <title>Work OS | SIDECRAFT</title>
-<meta name="description" content="A private, local-first project workspace from SIDECRAFT. Plan projects, organise tasks, track progress and work with Filex AI.">
+<meta name="description" content="One focused workspace for projects, tasks, planning, time, notes and Filex AI.">
 <link rel="canonical" href="https://sidecraft.devs.li/work-os">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/product-system.css?v=20261221-1">
 <link rel="stylesheet" href="/css/command-bar.css">
-<link rel="stylesheet" href="/css/work-os.css?v=3">
+<link rel="stylesheet" href="/css/work-os.css?v=4">
 <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 </head>
 <body>
@@ -24,190 +24,184 @@
 <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
 <button class="mobile-menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
-  <div class="nav-group">
-    <span class="nav-group-label">WORKSPACE</span>
-    <a href="/" data-nav="home">Home</a>
-    <a href="/projects" data-nav="projects">Projects</a>
-    <a href="/work-os" data-nav="work-os" aria-current="page">Work OS</a>
-    <a href="/vault" data-nav="vault">Project Vault</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">CREATE</span>
-    <a href="/creator" data-nav="creator">Creator Studio</a>
-    <a href="/ai" data-nav="filex-ai">Filex AI</a>
-    <a href="/image-studio" data-nav="image-studio">AI Image Studio</a>
-    <a href="/flow" data-nav="flow">Flow Studio</a>
-  </div>
-  <div class="nav-group">
-    <span class="nav-group-label">EXPLORE</span>
-    <a href="/creative-tools" data-nav="library">Tools Library</a>
-    <a href="/useful-links" data-nav="useful-links">Useful Links</a>
-  </div>
+  <div class="nav-group"><span class="nav-group-label">WORKSPACE</span><a href="/" data-nav="home">Home</a><a href="/projects" data-nav="projects">Projects</a><a href="/work-os" data-nav="work-os" aria-current="page">Work OS</a><a href="/vault" data-nav="vault">Project Vault</a></div>
+  <div class="nav-group"><span class="nav-group-label">CREATE</span><a href="/creator" data-nav="creator">Creator Studio</a><a href="/ai" data-nav="filex-ai">Filex AI</a><a href="/image-studio" data-nav="image-studio">AI Image Studio</a><a href="/flow" data-nav="flow">Flow Studio</a></div>
+  <div class="nav-group"><span class="nav-group-label">EXPLORE</span><a href="/creative-tools" data-nav="library">Tools Library</a><a href="/useful-links" data-nav="useful-links">Useful Links</a></div>
 </nav>
 <a class="nav-cta" href="/ai">Ask Filex ↗</a>
 </header>
 
-<main class="wo-main">
-  <div class="wo-topline"><span class="wo-eyebrow"><i></i> SIDECRAFT / WORK OS</span><span class="wo-private"><span></span> PRIVATE · SAVED ON THIS DEVICE</span></div>
-  <section class="wo-hero">
-    <div class="wo-hero-copy">
-      <p class="wo-kicker">YOUR PROJECT COMMAND CENTER</p>
-      <h1>Turn plans into<br><em>progress.</em></h1>
-      <p>One calm place for projects, tasks, notes and next steps. Start with a blank page or let Filex help shape the plan.</p>
-      <div class="wo-hero-actions">
-        <button class="wo-btn wo-btn-dark" id="wo-new-project">Create a project <span>↗</span></button>
-        <button class="wo-btn wo-btn-quiet" id="wo-import-trigger">Import backup</button>
-        <input id="wo-import-file" type="file" accept=".json,application/json,text/json" hidden>
+<main class="wo-shell">
+  <div class="wo-topline">
+    <div><span class="wo-eyebrow"><i></i> SIDECRAFT / WORK OS</span><span class="wo-topline-note">YOUR PERSONAL OPERATING DESK</span></div>
+    <div class="wo-top-actions"><span class="wo-local-state"><i></i> LOCAL WORKSPACE</span><button id="wo-export" class="wo-btn wo-btn-quiet" type="button">Export backup ↓</button><button id="wo-import-trigger" class="wo-btn wo-btn-quiet" type="button">Import ↑</button><input id="wo-import-file" type="file" accept=".json,application/json,text/json" hidden></div>
+  </div>
+
+  <section class="wo-heading-row">
+    <div><p class="wo-kicker">ONE SPACE. CLEAR NEXT STEPS.</p><h1>Make work <em>move.</em></h1><p class="wo-heading-sub">Projects, tasks, focus time and Filex intelligence — together, without the clutter.</p></div>
+    <div class="wo-heading-actions"><button id="wo-new-project" class="wo-btn wo-btn-outline" type="button">＋ New project</button><button id="wo-quick-focus" class="wo-btn wo-btn-dark" type="button">Start focus ↗</button></div>
+  </section>
+
+  <section class="wo-command-row" aria-label="Quick capture">
+    <div class="wo-command-label"><span class="wo-command-icon">＋</span><div><b>Quick capture</b><small>Get it out of your head.</small></div></div>
+    <input id="wo-quick-input" type="text" maxlength="180" autocomplete="off" placeholder="Add a task, idea or next step…">
+    <select id="wo-quick-priority" aria-label="Quick task priority"><option value="Normal">Normal</option><option value="High">High</option><option value="Low">Low</option></select>
+    <button id="wo-quick-add" class="wo-btn wo-btn-dark" type="button">Add task ↗</button>
+  </section>
+
+  <section class="wo-metrics" aria-label="Workspace overview">
+    <article class="wo-metric"><span>ACTIVE PROJECTS</span><b id="wo-stat-projects">0</b><small id="wo-stat-projects-hint">Ready to move</small></article>
+    <article class="wo-metric"><span>OPEN TASKS</span><b id="wo-stat-open">0</b><small id="wo-stat-overdue-hint">No overdue work</small></article>
+    <article class="wo-metric"><span>COMPLETED</span><b id="wo-stat-done">0</b><small id="wo-stat-completion-hint">Across all projects</small></article>
+    <article class="wo-metric wo-metric-next"><span>NEXT DEADLINE</span><b id="wo-stat-next">—</b><small id="wo-stat-next-hint">Nothing scheduled</small></article>
+  </section>
+
+  <section class="wo-workspace">
+    <aside class="wo-rail" aria-label="Workspace navigation">
+      <div class="wo-rail-head"><span class="wo-section-label">YOUR SPACE</span><button id="wo-sidebar-add" class="wo-rail-add" type="button" aria-label="Create project">＋</button></div>
+      <div class="wo-scope-nav" aria-label="Smart views">
+        <button data-scope="all" class="wo-scope is-active" type="button"><span>◫</span> All work <b id="wo-scope-all">0</b></button>
+        <button data-scope="today" class="wo-scope" type="button"><span>◷</span> Today <b id="wo-scope-today">0</b></button>
+        <button data-scope="upcoming" class="wo-scope" type="button"><span>▤</span> Upcoming <b id="wo-scope-upcoming">0</b></button>
+        <button data-scope="overdue" class="wo-scope" type="button"><span>!</span> Overdue <b id="wo-scope-overdue">0</b></button>
+        <button data-scope="completed" class="wo-scope" type="button"><span>✓</span> Completed <b id="wo-scope-completed">0</b></button>
       </div>
-    </div>
-    <div class="wo-hero-art" aria-hidden="true">
-      <div class="wo-art-grid"></div><div class="wo-art-ring wo-art-ring-a"></div><div class="wo-art-ring wo-art-ring-b"></div>
-      <div class="wo-art-core"><b>W</b><span>IDEA<br>IN MOTION</span></div>
-      <span class="wo-art-code">SC—WORK / 001</span>
-    </div>
-  </section>
-
-  <section class="wo-stats" aria-label="Workspace summary">
-    <div class="wo-stat"><span>ACTIVE PROJECTS</span><b id="wo-stat-projects">0</b></div>
-    <div class="wo-stat"><span>OPEN TASKS</span><b id="wo-stat-open">0</b></div>
-    <div class="wo-stat"><span>COMPLETED</span><b id="wo-stat-done">0</b></div>
-    <div class="wo-stat"><span>UP NEXT</span><b id="wo-stat-next">—</b></div>
-  </section>
-
-  <section class="wo-app">
-    <aside class="wo-sidebar" aria-label="Project navigation">
-      <div class="wo-sidebar-head"><span class="wo-section-label">YOUR WORKSPACE</span><button id="wo-sidebar-add" type="button" aria-label="Create project">+</button></div>
+      <div class="wo-rail-divider"></div>
+      <div class="wo-rail-head"><span class="wo-section-label">PROJECTS</span><span id="wo-project-count" class="wo-count">0</span></div>
       <div id="wo-project-list" class="wo-project-list"></div>
-      <div class="wo-sidebar-foot"><p>LOCAL-FIRST BY DESIGN</p><span>Your plans stay in this browser. Export a backup any time.</span></div>
+      <div class="wo-rail-foot"><span class="wo-foot-mark">SC / OS</span><p>YOUR DATA STAYS HERE</p><small>This version saves to this browser. Export a backup before changing devices.</small></div>
     </aside>
 
-    <section class="wo-content" aria-live="polite">
-      <div id="wo-empty" class="wo-empty">
-        <span class="wo-empty-mark">W</span>
-        <p class="wo-kicker">A CLEAR SPACE TO START</p>
-        <h2>Your next idea<br><em>starts here.</em></h2>
-        <p>Create a project, choose a template, and turn the big goal into smaller, trackable steps.</p>
-        <button class="wo-btn wo-btn-dark" id="wo-empty-create">Create your first project ↗</button>
-        <div class="wo-template-row">
-          <button class="wo-template-chip" data-template="website">Website launch</button>
-          <button class="wo-template-chip" data-template="content">Content campaign</button>
-          <button class="wo-template-chip" data-template="study">Study sprint</button>
-        </div>
+    <section class="wo-main-panel" aria-live="polite">
+      <div class="wo-main-header">
+        <div class="wo-main-title"><div class="wo-breadcrumb"><span>WORKSPACE</span><b>/</b><span id="wo-view-context">ALL WORK</span></div><h2 id="wo-context-title">Your command center</h2><p id="wo-context-description">A live view of everything you have in motion.</p></div>
+        <div class="wo-main-tools"><label class="wo-search"><span>⌕</span><input id="wo-global-search" type="search" placeholder="Search tasks…" aria-label="Search tasks"></label><button id="wo-add-task" class="wo-btn wo-btn-dark" type="button">＋ Task</button></div>
       </div>
 
-      <div id="wo-project-view" hidden>
-        <div class="wo-project-head">
-          <div class="wo-project-title-wrap">
-            <div class="wo-breadcrumb"><span>WORK OS</span><b>/</b><span id="wo-project-category">PROJECT</span></div>
-            <h2 id="wo-project-title">Project title</h2>
-            <p id="wo-project-goal"></p>
-          </div>
-          <div class="wo-project-actions">
-            <button id="wo-plan-with-filex" class="wo-btn wo-btn-outline" type="button"><span class="wo-spark">✳</span> Plan with Filex</button>
-            <button id="wo-add-task" class="wo-btn wo-btn-dark" type="button">+ Add task</button>
-            <button id="wo-project-menu" class="wo-icon-btn" type="button" aria-label="Project options">···</button>
-          </div>
-        </div>
+      <div class="wo-focus-strip">
+        <div class="wo-focus-copy"><span class="wo-section-label">YOUR NEXT BEST MOVE</span><strong id="wo-focus-title">Make your first project.</strong><small id="wo-focus-description">A clear next action keeps momentum going.</small></div>
+        <div class="wo-focus-right"><span id="wo-focus-reason" class="wo-focus-reason">START HERE</span><button id="wo-focus-open" class="wo-btn wo-btn-quiet" type="button">Open task ↗</button></div>
+      </div>
 
-        <div id="wo-ai-inbox" class="wo-ai-inbox" hidden>
-          <div><span class="wo-kicker">FILEX PLAN READY</span><p id="wo-ai-inbox-copy">An AI-generated plan is ready to add to this project.</p></div>
-          <div class="wo-ai-inbox-actions"><button id="wo-ai-import" class="wo-btn wo-btn-dark" type="button">Add tasks to project</button><button id="wo-ai-dismiss" class="wo-btn wo-btn-quiet" type="button">Dismiss</button></div>
-        </div>
+      <div class="wo-view-tabs" role="tablist" aria-label="Work views">
+        <button class="wo-tab is-active" data-view="dashboard" role="tab" aria-selected="true" type="button">Overview</button>
+        <button class="wo-tab" data-view="list" role="tab" aria-selected="false" type="button">Tasks <span id="wo-tab-task-count">0</span></button>
+        <button class="wo-tab" data-view="board" role="tab" aria-selected="false" type="button">Board</button>
+        <button class="wo-tab" data-view="calendar" role="tab" aria-selected="false" type="button">Calendar</button>
+        <button class="wo-tab" data-view="timeline" role="tab" aria-selected="false" type="button">Timeline</button>
+        <button class="wo-tab" data-view="notes" role="tab" aria-selected="false" type="button">Notes</button>
+        <button class="wo-tab wo-tab-ai" data-view="ai" role="tab" aria-selected="false" type="button"><span>✳</span> Filex AI</button>
+      </div>
 
-        <div class="wo-progress-panel">
-          <div class="wo-progress-copy"><span class="wo-section-label">PROJECT PROGRESS</span><strong id="wo-progress-label">0% complete</strong></div>
-          <div class="wo-progress-track"><span id="wo-progress-fill"></span></div>
-          <div class="wo-progress-meta"><span id="wo-progress-count">0 of 0 tasks done</span><span id="wo-project-due">No target date</span></div>
-        </div>
-
-        <div class="wo-tabs" role="tablist" aria-label="Project views">
-          <button class="wo-tab is-active" type="button" data-view="overview" role="tab" aria-selected="true">Overview</button>
-          <button class="wo-tab" type="button" data-view="board" role="tab" aria-selected="false">Board <span id="wo-board-count">0</span></button>
-          <button class="wo-tab" type="button" data-view="timeline" role="tab" aria-selected="false">Timeline</button>
-          <button class="wo-tab" type="button" data-view="notes" role="tab" aria-selected="false">Notes</button>
-        </div>
-
-        <section class="wo-view is-visible" id="wo-view-overview" role="tabpanel">
-          <div class="wo-overview-grid">
-            <div class="wo-panel wo-focus-panel">
-              <div class="wo-panel-head"><div><span class="wo-section-label">NEXT BEST ACTION</span><h3>Keep the momentum.</h3></div><span class="wo-panel-mark">01</span></div>
-              <div id="wo-next-action" class="wo-next-action"></div>
-              <button id="wo-focus-open" class="wo-text-link" type="button">Open task details ↗</button>
-            </div>
-            <div class="wo-panel">
-              <div class="wo-panel-head"><div><span class="wo-section-label">PROJECT SNAPSHOT</span><h3>At a glance.</h3></div><span class="wo-panel-mark">02</span></div>
-              <div class="wo-mini-stats"><div><b id="wo-mini-backlog">0</b><span>Backlog</span></div><div><b id="wo-mini-progress">0</b><span>In progress</span></div><div><b id="wo-mini-review">0</b><span>Review</span></div></div>
-            </div>
-          </div>
-          <div class="wo-panel wo-upcoming-panel">
-            <div class="wo-panel-head"><div><span class="wo-section-label">UPCOMING WORK</span><h3>What’s coming up.</h3></div><button class="wo-text-link" data-switch-view="timeline" type="button">View timeline ↗</button></div>
+      <section class="wo-view is-visible" id="wo-view-dashboard" role="tabpanel">
+        <div class="wo-dashboard-grid">
+          <article class="wo-card wo-focus-card">
+            <div class="wo-card-head"><div><span class="wo-section-label">FOCUS SESSION</span><h3>Do one thing well.</h3></div><span class="wo-card-index">01</span></div>
+            <p class="wo-card-intro">Choose a task and protect a little time for it.</p>
+            <select id="wo-focus-task" class="wo-control" aria-label="Choose focus task"><option value="">Choose a task…</option></select>
+            <div class="wo-timer"><strong id="wo-timer-display">25:00</strong><span id="wo-timer-caption">READY WHEN YOU ARE</span></div>
+            <div class="wo-timer-actions"><button id="wo-timer-start" class="wo-btn wo-btn-dark" type="button">Start focus</button><button id="wo-timer-reset" class="wo-btn wo-btn-outline" type="button">Reset</button></div>
+            <p id="wo-timer-status" class="wo-inline-status">A focused 25-minute session.</p>
+          </article>
+          <article class="wo-card wo-health-card">
+            <div class="wo-card-head"><div><span class="wo-section-label">WORK HEALTH</span><h3>Know what needs attention.</h3></div><span class="wo-card-index">02</span></div>
+            <div id="wo-health-list" class="wo-health-list"></div>
+          </article>
+          <article class="wo-card wo-priority-card">
+            <div class="wo-card-head"><div><span class="wo-section-label">PRIORITY QUEUE</span><h3>Start with what matters.</h3></div><button class="wo-text-link" data-open-view="list" type="button">All tasks ↗</button></div>
+            <div id="wo-priority-list" class="wo-priority-list"></div>
+          </article>
+          <article class="wo-card wo-upcoming-card">
+            <div class="wo-card-head"><div><span class="wo-section-label">COMING UP</span><h3>Keep the next dates visible.</h3></div><button class="wo-text-link" data-open-view="calendar" type="button">Calendar ↗</button></div>
             <div id="wo-upcoming-list" class="wo-upcoming-list"></div>
+          </article>
+        </div>
+        <article class="wo-card wo-project-health">
+          <div class="wo-card-head"><div><span class="wo-section-label">PROJECT PULSE</span><h3>Progress across your projects.</h3></div><button class="wo-text-link" data-open-view="list" type="button">Review work ↗</button></div>
+          <div id="wo-project-pulse" class="wo-project-pulse"></div>
+        </article>
+        <div class="wo-dashboard-footer"><span>✳ FILEX IS READY WHEN YOU ARE</span><button class="wo-btn wo-btn-outline" data-open-view="ai" type="button">Ask about my work ↗</button></div>
+      </section>
+
+      <section class="wo-view" id="wo-view-list" role="tabpanel">
+        <div class="wo-view-heading"><div><span class="wo-section-label">TASK MANAGEMENT</span><h3>Everything that needs doing.</h3></div><div class="wo-view-controls"><select id="wo-filter-status" class="wo-control" aria-label="Filter by status"><option value="all">All statuses</option><option>Backlog</option><option>In Progress</option><option>Review</option><option>Done</option></select><select id="wo-filter-priority" class="wo-control" aria-label="Filter by priority"><option value="all">All priorities</option><option>High</option><option>Normal</option><option>Low</option></select><select id="wo-sort" class="wo-control" aria-label="Sort tasks"><option value="smart">Smart order</option><option value="due">Due date</option><option value="priority">Priority</option><option value="created">Recently added</option><option value="title">Title A–Z</option></select></div></div>
+        <div id="wo-task-list" class="wo-task-list"></div>
+        <div id="wo-list-empty" class="wo-empty-state" hidden><span>✓</span><b>Nothing in this view.</b><small>Add a task or change your filters.</small></div>
+      </section>
+
+      <section class="wo-view" id="wo-view-board" role="tabpanel">
+        <div class="wo-view-heading"><div><span class="wo-section-label">KANBAN WORKFLOW</span><h3>Move work forward.</h3></div><span class="wo-muted">Drag on desktop or use each task’s status selector.</span></div>
+        <div id="wo-board" class="wo-board"></div>
+      </section>
+
+      <section class="wo-view" id="wo-view-calendar" role="tabpanel">
+        <div class="wo-view-heading"><div><span class="wo-section-label">SCHEDULE</span><h3>Dates with a purpose.</h3></div><div class="wo-calendar-nav"><button id="wo-calendar-prev" class="wo-icon-btn" type="button" aria-label="Previous month">←</button><strong id="wo-calendar-title">Month 2026</strong><button id="wo-calendar-next" class="wo-icon-btn" type="button" aria-label="Next month">→</button><button id="wo-calendar-today" class="wo-btn wo-btn-outline" type="button">Today</button></div></div>
+        <div class="wo-calendar-legend"><span><i class="wo-dot-high"></i> High</span><span><i class="wo-dot-normal"></i> Normal</span><span><i class="wo-dot-done"></i> Done</span></div>
+        <div id="wo-calendar" class="wo-calendar"></div>
+        <p class="wo-calendar-hint">Select a date to add a task. Select a task chip to edit it.</p>
+      </section>
+
+      <section class="wo-view" id="wo-view-timeline" role="tabpanel">
+        <div class="wo-view-heading"><div><span class="wo-section-label">PROJECT SCHEDULE</span><h3>See the order of the work.</h3></div><span class="wo-muted">Tasks with dates appear first.</span></div>
+        <div id="wo-timeline" class="wo-timeline"></div>
+      </section>
+
+      <section class="wo-view" id="wo-view-notes" role="tabpanel">
+        <div class="wo-notes-head"><div><span class="wo-section-label">PROJECT KNOWLEDGE</span><h3>Keep the thinking close.</h3><p>Decisions, useful links, ideas and definition-of-done notes.</p></div><span id="wo-notes-state" class="wo-save-state">Saved locally</span></div>
+        <textarea id="wo-notes" class="wo-notes" rows="14" maxlength="20000" placeholder="Write project notes here…"></textarea>
+        <div class="wo-notes-foot"><span>Autosaves as you type.</span><span id="wo-notes-count">0 / 20,000</span></div>
+      </section>
+
+      <section class="wo-view" id="wo-view-ai" role="tabpanel">
+        <div class="wo-ai-layout">
+          <div class="wo-ai-main">
+            <div class="wo-ai-heading"><span class="wo-ai-mark">✳</span><div><span class="wo-section-label">FILEX INTELLIGENCE</span><h3>Your work, understood.</h3><p>Filex reads the current workspace context you send and helps turn it into useful next steps.</p></div></div>
+            <label class="wo-ai-label" for="wo-ai-prompt">What should Filex help with?</label>
+            <textarea id="wo-ai-prompt" class="wo-ai-prompt" rows="4" maxlength="4000" placeholder="For example: Break this project into a realistic 7-day plan, find the biggest risk, and tell me what to do first."></textarea>
+            <div class="wo-ai-actions"><button id="wo-ai-plan" class="wo-btn wo-btn-dark" type="button">✳ Generate task plan</button><button id="wo-ai-brief" class="wo-btn wo-btn-outline" type="button">Create daily brief</button><button id="wo-ai-ask" class="wo-btn wo-btn-quiet" type="button">Ask Filex</button></div>
+            <div id="wo-ai-status" class="wo-ai-status" role="status" aria-live="polite">Filex will only run when you choose an action.</div>
+            <article id="wo-ai-result" class="wo-ai-result" hidden><div class="wo-ai-result-head"><span class="wo-section-label">FILEX RESPONSE</span><span id="wo-ai-result-meta"></span></div><pre id="wo-ai-result-text"></pre></article>
+            <article id="wo-ai-plan-preview" class="wo-ai-plan-preview" hidden><div class="wo-ai-result-head"><div><span class="wo-section-label">PLAN PREVIEW</span><h4 id="wo-ai-plan-title">Ready to review</h4></div><span id="wo-ai-plan-count"></span></div><div id="wo-ai-plan-list"></div><div class="wo-ai-preview-actions"><button id="wo-ai-import-plan" class="wo-btn wo-btn-dark" type="button">Add tasks to workspace</button><button id="wo-ai-discard-plan" class="wo-btn wo-btn-quiet" type="button">Discard plan</button></div></article>
           </div>
-          <div class="wo-panel wo-tools-panel">
-            <div class="wo-panel-head"><div><span class="wo-section-label">CONNECTED TOOLKIT</span><h3>Make the next thing here.</h3></div><span class="wo-panel-mark">03</span></div>
-            <div class="wo-tools-grid">
-              <a href="/ai" data-tool="filex"> <span>✳</span><b>Filex AI</b><small>Think, plan and write</small></a>
-              <a href="/flow"><span>↗</span><b>Flow Studio</b><small>Build repeatable flows</small></a>
-              <a href="/creator"><span>✎</span><b>Creator Studio</b><small>Captions and scripts</small></a>
-              <a href="/image-studio"><span>▧</span><b>Image Studio</b><small>Create visuals</small></a>
-              <a href="/paper-ai"><span>▤</span><b>Paper AI</b><small>Write beautifully</small></a>
-              <a href="/creative-tools"><span>⌘</span><b>Tools Library</b><small>Everyday utilities</small></a>
-            </div>
-          </div>
-        </section>
-
-        <section class="wo-view" id="wo-view-board" role="tabpanel">
-          <div class="wo-view-heading"><div><span class="wo-section-label">KANBAN WORKFLOW</span><h3>Move work forward.</h3></div><button id="wo-board-add" class="wo-text-link" type="button">+ Add task</button></div>
-          <div id="wo-board" class="wo-board"></div>
-        </section>
-
-        <section class="wo-view" id="wo-view-timeline" role="tabpanel">
-          <div class="wo-view-heading"><div><span class="wo-section-label">PROJECT SCHEDULE</span><h3>See the shape of the work.</h3></div><span class="wo-muted" id="wo-timeline-hint">Tasks sorted by target date</span></div>
-          <div id="wo-timeline" class="wo-timeline"></div>
-        </section>
-
-        <section class="wo-view" id="wo-view-notes" role="tabpanel">
-          <div class="wo-notes-head"><div><span class="wo-section-label">PROJECT KNOWLEDGE</span><h3>Keep the thinking close.</h3><p>Decisions, references, ideas and details that should stay with this project.</p></div><span class="wo-save-state" id="wo-notes-state">Saved locally</span></div>
-          <textarea id="wo-notes" class="wo-notes" rows="12" maxlength="20000" placeholder="Write your project notes here…"></textarea>
-          <div class="wo-notes-foot"><span>Autosaves on this device.</span><span id="wo-notes-count">0 / 20,000</span></div>
-        </section>
-      </div>
+          <aside class="wo-ai-side"><span class="wo-section-label">QUICK INTELLIGENCE</span><h4>Choose a starting point.</h4>
+            <button class="wo-ai-prompt-chip" data-ai-prompt="Review all open work. Identify overdue items, bottlenecks, risks and the three most valuable next actions. Be specific and use only the supplied workspace data.">Find my bottlenecks <b>↗</b></button>
+            <button class="wo-ai-prompt-chip" data-ai-prompt="Create a concise daily briefing from my workspace: what is due today, what is overdue, what should I focus on first, and what can wait?">Brief my day <b>↗</b></button>
+            <button class="wo-ai-prompt-chip" data-ai-prompt="Review my active projects and create a practical plan for the next seven days. Prioritize work and identify dependencies or risks. Do not invent dates or completed actions.">Plan my next 7 days <b>↗</b></button>
+            <button class="wo-ai-prompt-chip" data-ai-prompt="Review my task list and suggest which tasks should be split into smaller steps. Return a clear parent task and suggested subtasks.">Break down big tasks <b>↗</b></button>
+            <div class="wo-ai-privacy"><b>Context stays scoped.</b><p>Only the task and project summary displayed on this page is sent to Filex when you run it. Notes are excluded unless you explicitly include them in your prompt.</p></div>
+          </aside>
+        </div>
+      </section>
     </section>
   </section>
 
-  <section class="wo-bottom-bar">
-    <div><span class="wo-section-label">BUILT FOR FINISHING, NOT JUST PLANNING</span><p>Start small. Keep the next step visible. Let the work compound.</p></div>
-    <button id="wo-export" class="wo-btn wo-btn-outline" type="button">Export workspace ↓</button>
-  </section>
-  <p id="wo-status" class="wo-status" role="status" aria-live="polite">Workspace ready. Your projects are stored locally in this browser.</p>
+  <div class="wo-status-row"><p id="wo-status" role="status" aria-live="polite">Ready. Changes save to this browser automatically.</p><span>LOCAL-FIRST · EXPORT YOUR BACKUP ANYTIME</span></div>
 </main>
 
 <dialog id="wo-project-dialog" class="wo-dialog">
 <form id="wo-project-form" method="dialog">
-  <div class="wo-dialog-head"><div><span class="wo-section-label">NEW WORKSPACE</span><h2>Create a project.</h2></div><button class="wo-icon-btn" type="button" data-close-dialog="wo-project-dialog" aria-label="Close">×</button></div>
-  <label>Project name<input id="wo-new-title" maxlength="90" required placeholder="e.g. Launch my new website"></label>
-  <label>What does success look like?<textarea id="wo-new-goal" rows="3" maxlength="700" placeholder="Describe the outcome you want to achieve…"></textarea></label>
-  <div class="wo-form-row"><label>Category<select id="wo-new-category"><option>Personal</option><option>Website</option><option>Business</option><option>Content</option><option>Study</option><option>Development</option><option>Other</option></select></label><label>Target date<input id="wo-new-due" type="date"></label></div>
-  <label>Start from a template<select id="wo-new-template"><option value="blank">Blank project</option><option value="website">Website launch plan</option><option value="content">Content campaign</option><option value="study">Study sprint</option><option value="product">Product launch</option></select></label>
-  <div class="wo-dialog-actions"><button class="wo-btn wo-btn-quiet" type="button" data-close-dialog="wo-project-dialog">Cancel</button><button class="wo-btn wo-btn-dark" type="submit">Create project ↗</button></div>
-</form>
-</dialog>
+<div class="wo-dialog-head"><div><span class="wo-section-label">WORKSPACE SETUP</span><h2 id="wo-project-dialog-title">Create a project.</h2></div><button class="wo-icon-btn" type="button" data-close-dialog="wo-project-dialog" aria-label="Close">×</button></div>
+<label>Project name<input id="wo-new-title" maxlength="90" required placeholder="e.g. Launch my new website"></label>
+<label>Outcome / goal<textarea id="wo-new-goal" rows="3" maxlength="700" placeholder="What does success look like?"></textarea></label>
+<div class="wo-form-row"><label>Category<select id="wo-new-category"><option>Personal</option><option>Website</option><option>Business</option><option>Content</option><option>Study</option><option>Development</option><option>Other</option></select></label><label>Target date<input id="wo-new-due" type="date"></label></div>
+<label>Start with a template<select id="wo-new-template"><option value="blank">Blank project</option><option value="website">Website launch</option><option value="content">Content campaign</option><option value="study">Study sprint</option><option value="product">Product launch</option></select></label>
+<div class="wo-dialog-actions"><button class="wo-btn wo-btn-quiet" type="button" data-close-dialog="wo-project-dialog">Cancel</button><button class="wo-btn wo-btn-dark" type="submit">Save project ↗</button></div>
+</form></dialog>
 
 <dialog id="wo-task-dialog" class="wo-dialog">
 <form id="wo-task-form" method="dialog">
-  <div class="wo-dialog-head"><div><span class="wo-section-label">PROJECT TASK</span><h2 id="wo-task-dialog-title">Add a task.</h2></div><button class="wo-icon-btn" type="button" data-close-dialog="wo-task-dialog" aria-label="Close">×</button></div>
-  <label>Task title<input id="wo-task-title" maxlength="140" required placeholder="What needs to get done?"></label>
-  <label>Details<textarea id="wo-task-description" rows="3" maxlength="1000" placeholder="Useful context or definition of done…"></textarea></label>
-  <div class="wo-form-row"><label>Status<select id="wo-task-status"><option>Backlog</option><option>In Progress</option><option>Review</option><option>Done</option></select></label><label>Priority<select id="wo-task-priority"><option>Normal</option><option>High</option><option>Low</option></select></label></div>
-  <div class="wo-form-row"><label>Due date<input id="wo-task-due" type="date"></label><label>Phase<input id="wo-task-phase" maxlength="60" placeholder="e.g. Research"></label></div>
-  <div class="wo-dialog-actions"><button id="wo-task-delete" class="wo-btn wo-btn-danger" type="button" hidden>Delete task</button><span></span><button class="wo-btn wo-btn-quiet" type="button" data-close-dialog="wo-task-dialog">Cancel</button><button class="wo-btn wo-btn-dark" type="submit">Save task ↗</button></div>
-</form>
-</dialog>
+<div class="wo-dialog-head"><div><span class="wo-section-label">TASK DETAILS</span><h2 id="wo-task-dialog-title">Add a task.</h2></div><button class="wo-icon-btn" type="button" data-close-dialog="wo-task-dialog" aria-label="Close">×</button></div>
+<label>Task title<input id="wo-task-title" maxlength="140" required placeholder="What needs to get done?"></label>
+<label>Details<textarea id="wo-task-description" rows="3" maxlength="1000" placeholder="Context or definition of done…"></textarea></label>
+<div class="wo-form-row"><label>Status<select id="wo-task-status"><option>Backlog</option><option>In Progress</option><option>Review</option><option>Done</option></select></label><label>Priority<select id="wo-task-priority"><option>High</option><option selected>Normal</option><option>Low</option></select></label></div>
+<div class="wo-form-row"><label>Due date<input id="wo-task-due" type="date"></label><label>Estimate (minutes)<input id="wo-task-estimate" type="number" min="0" max="100000" step="5" placeholder="e.g. 45"></label></div>
+<label>Checklist <textarea id="wo-task-checklist" rows="3" maxlength="3000" placeholder="One small step per line…"></textarea></label>
+<div class="wo-dialog-actions"><button id="wo-task-delete" class="wo-btn wo-btn-danger" type="button" hidden>Delete</button><span></span><button class="wo-btn wo-btn-quiet" type="button" data-close-dialog="wo-task-dialog">Cancel</button><button class="wo-btn wo-btn-dark" type="submit">Save task ↗</button></div>
+</form></dialog>
 
 <footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>THOUGHT INTO FORM.</span><a href="/privacy">PRIVACY</a><a href="#top">BACK TO TOP ↑</a><span>© 2026 SIDECRAFT</span></footer>
 </div>
 <script src="/js/site.js" defer></script>
 <script src="/js/command-bar.js?v=20261218-2" defer></script>
-<script src="/js/work-os.js?v=3" defer></script>
-</body>
-</html>
+<script src="/js/work-os.js?v=5" defer></script>
+</body></html>
