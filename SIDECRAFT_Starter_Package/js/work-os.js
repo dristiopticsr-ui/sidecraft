@@ -45,12 +45,12 @@ function readData(){
   if(!value||value.version!==1||!Array.isArray(value.projects))return{version:1,projects:[],selectedId:null};
   const projects=value.projects.slice(0,100).filter(p=>p&&typeof p==="object"&&typeof p.id==="string").map(p=>({
    id:p.id.slice(0,90),title:String(p.title||"Untitled project").slice(0,90),goal:String(p.goal||"").slice(0,700),
-   category:String(p.category||"Personal").slice(0,40),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(p.dueDate||"")?p.dueDate:"",
+   category:String(p.category||"Personal").slice(0,40),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(p.dueDate||"")?p.dueDate:"",
    notes:String(p.notes||"").slice(0,20000),
    tasks:Array.isArray(p.tasks)?p.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({
     id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),
     status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",
-    phase:String(t.phase||"").slice(0,60),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(t.dueDate||"")?t.dueDate:"",
+    phase:String(t.phase||"").slice(0,60),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||"")?t.dueDate:"",
     createdAt:t.createdAt||new Date().toISOString()
    })):[],createdAt:p.createdAt||new Date().toISOString(),updatedAt:p.updatedAt||new Date().toISOString()
   }));
@@ -107,8 +107,8 @@ async function importData(file){
     if(!source||typeof source!=="object")return;
     const projectId=String(source.id||id()).slice(0,90);
     const p={id:projectId,title:String(source.title||"Untitled project").slice(0,90),goal:String(source.goal||"").slice(0,700),category:String(source.category||"Personal").slice(0,40),
-     dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(source.dueDate||"")?source.dueDate:"",notes:String(source.notes||"").slice(0,20000),
-     tasks:Array.isArray(source.tasks)?source.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",phase:String(t.phase||"").slice(0,60),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(t.dueDate||"")?t.dueDate:"",createdAt:t.createdAt||new Date().toISOString()})):[],
+     dueDate:/^\d{4}-\d{2}-\d{2}$/.test(source.dueDate||"")?source.dueDate:"",notes:String(source.notes||"").slice(0,20000),
+     tasks:Array.isArray(source.tasks)?source.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",phase:String(t.phase||"").slice(0,60),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||"")?t.dueDate:"",createdAt:t.createdAt||new Date().toISOString()})):[],
      createdAt:source.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     map.set(p.id,p);imported.push(p.id);
    });
