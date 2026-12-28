@@ -167,7 +167,7 @@ function openTask(taskId=null,presetDate=""){
  $("wo-task-priority").value=t?.priority||"Normal";
  $("wo-task-due").value=t?.dueDate||(validDate(presetDate)?presetDate:"");
  $("wo-task-estimate").value=t?.estimateMinutes||"";
- $("wo-task-checklist").value=pendingChecklist.map(x=>x.text).join("\\n");
+ $("wo-task-checklist").value=pendingChecklist.map(x=>x.text).join(String.fromCharCode(10));
  renderChecklistEditor();
  $("wo-task-delete").hidden=!t;
  $("wo-task-dialog").showModal();
