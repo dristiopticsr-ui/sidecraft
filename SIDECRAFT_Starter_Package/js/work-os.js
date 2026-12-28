@@ -206,7 +206,7 @@ async function askAI(kind){
  if(kind==="plan"){
   const planProject=project||data.projects[0];
   if(!planProject){status("Create a project before asking Filex to plan it.",true);return;}
-  prompt="Act as a careful project manager. Create a realistic, actionable plan for "+planProject.title+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+ctx;
+  prompt="Act as a careful project manager. Create a realistic, actionable plan for "+planProject.title+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+contextForAI(planProject);
  }else if(kind==="brief"){
   prompt="Create a concise daily briefing from this workspace. Include overdue tasks, the best 1-3 next actions, upcoming dates, likely risks, and what can wait. Use concrete task names. Never invent facts or claim to have completed work.\nWORKSPACE:\n"+ctx;
  }else{
