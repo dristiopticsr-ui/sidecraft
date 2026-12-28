@@ -142,7 +142,7 @@ function saveProject(){
 function projectMenu(){
  const p=current();if(!p){status("Select a project first.",true);return;}const action=prompt("Project options: type rename or delete.");
  if(action==="rename")openProject("blank",p.id);
- if(action==="delete"&&confirm("Delete this project and its tasks? Export a backup first if you need them.")){data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save("Project deleted.");}
+ if(action==="delete"&&confirm("Delete this project and its tasks? Export a backup first if you need them.")){if(timer.taskId&&p.tasks.some(t=>t.id===timer.taskId))resetTimer();data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save("Project deleted.");}
 }
 function renderChecklistEditor(){
  const host=$("wo-task-checklist-items");host.replaceChildren();const items=pendingChecklist||[],done=items.filter(x=>x.done).length;
