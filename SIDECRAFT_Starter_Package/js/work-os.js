@@ -68,7 +68,7 @@ function sortRows(rows,mode="smart"){
 }
 function best(rows){return sortRows(rows.filter(x=>x.task.status!=="Done"))[0]||null;}
 function renderHeader(){
- const p=current(),isProject=scope==="project"&&p;
+ const p=current(),isProject=scope==="project"&&p;$("wo-project-options").hidden=!isProject;
  $("wo-view-context").textContent=(isProject?p.title:({all:"All work",today:"Today",upcoming:"Upcoming",overdue:"Overdue",completed:"Completed"}[scope]||"All work")).toUpperCase();
  $("wo-context-title").textContent=isProject?p.title:({today:"Your day, in focus",upcoming:"What is coming up",overdue:"Needs your attention",completed:"Work well done"}[scope]||"Your command center");
  $("wo-context-description").textContent=isProject?(p.goal||p.category+" project · Keep the next step moving."):({today:"Tasks due today, across every project.",upcoming:"The next dated tasks across your workspace.",overdue:"Open tasks with due dates in the past.",completed:"A record of what you have finished."}[scope]||"A live view of everything you have in motion.");
@@ -180,7 +180,7 @@ function resetTimer(){if(timer.running)stopTimer(false);timer={taskId:"",duratio
 function saveNotes(){const p=current();if(!p)return;p.notes=$("wo-notes").value.slice(0,20000);p.updatedAt=new Date().toISOString();$("wo-notes-state").textContent="Saved locally";$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";save("Project notes saved.");}
 function contextForAI(projectOverride=null){
  const p=projectOverride||current(),rows=projectOverride?p.tasks.map(task=>({project:p,task})):scope==="project"&&p?p.tasks.map(task=>({project:p,task})):all(),tasks=sortRows(rows,"smart").slice(0,60).map(x=>({project:x.project.title,title:x.task.title,status:x.task.status,priority:x.task.priority,dueDate:x.task.dueDate||null,phase:x.task.phase||null,estimateMinutes:x.task.estimateMinutes||null}));
- const projects=scope==="project"&&p?[p]:data.projects;
+ const projects=projectOverride?[projectOverride]:scope==="project"&&p?[p]:data.projects;
  return JSON.stringify({asOf:nowISO(),scope:scope,projects:projects.map(x=>({title:x.title,goal:x.goal,category:x.category,dueDate:x.dueDate||null,taskCount:x.tasks.length})),totals:{total:rows.length,open:rows.filter(x=>x.task.status!=="Done").length,done:rows.filter(x=>x.task.status==="Done").length,overdue:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate<nowISO()).length},tasks},null,2);
 }
 function extractObject(raw){
