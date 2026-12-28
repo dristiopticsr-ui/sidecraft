@@ -178,8 +178,8 @@ function stopTimer(completed=false){
 }
 function resetTimer(){if(timer.running)stopTimer(false);timer={taskId:"",duration:1500,elapsed:0,startedAt:null,running:false};saveTimer();renderTimer();}
 function saveNotes(){const p=current();if(!p)return;p.notes=$("wo-notes").value.slice(0,20000);p.updatedAt=new Date().toISOString();$("wo-notes-state").textContent="Saved locally";$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";save("Project notes saved.");}
-function contextForAI(){
- const p=current(),rows=scope==="project"&&p?p.tasks.map(task=>({project:p,task})):all(),tasks=sortRows(rows,"smart").slice(0,60).map(x=>({project:x.project.title,title:x.task.title,status:x.task.status,priority:x.task.priority,dueDate:x.task.dueDate||null,phase:x.task.phase||null,estimateMinutes:x.task.estimateMinutes||null}));
+function contextForAI(projectOverride=null){
+ const p=projectOverride||current(),rows=projectOverride?p.tasks.map(task=>({project:p,task})):scope==="project"&&p?p.tasks.map(task=>({project:p,task})):all(),tasks=sortRows(rows,"smart").slice(0,60).map(x=>({project:x.project.title,title:x.task.title,status:x.task.status,priority:x.task.priority,dueDate:x.task.dueDate||null,phase:x.task.phase||null,estimateMinutes:x.task.estimateMinutes||null}));
  const projects=scope==="project"&&p?[p]:data.projects;
  return JSON.stringify({asOf:nowISO(),scope:scope,projects:projects.map(x=>({title:x.title,goal:x.goal,category:x.category,dueDate:x.dueDate||null,taskCount:x.tasks.length})),totals:{total:rows.length,open:rows.filter(x=>x.task.status!=="Done").length,done:rows.filter(x=>x.task.status==="Done").length,overdue:rows.filter(x=>x.task.status!=="Done"&&x.task.dueDate&&x.task.dueDate<nowISO()).length},tasks},null,2);
 }
@@ -204,8 +204,9 @@ function showResponse(text,meta){$("wo-ai-result").hidden=false;$("wo-ai-result-
 async function askAI(kind){
  if(aiBusy)return;const project=current(),ctx=contextForAI();let prompt=$("wo-ai-prompt").value.trim();
  if(kind==="plan"){
-  if(!project&&!data.projects.length){status("Create a project before asking Filex to plan it.",true);return;}
-  prompt="Act as a careful project manager. Create a realistic, actionable plan for "+(project?project.title:"this workspace")+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+ctx;
+  const planProject=project||data.projects[0];
+  if(!planProject){status("Create a project before asking Filex to plan it.",true);return;}
+  prompt="Act as a careful project manager. Create a realistic, actionable plan for "+planProject.title+". Use only the workspace context below as facts. Return ONLY valid JSON, no markdown, with schema {\"summary\":\"one sentence\",\"tasks\":[{\"title\":\"clear action\",\"description\":\"definition of done\",\"priority\":\"High|Normal|Low\",\"phase\":\"milestone\",\"dueInDays\":3}]}. Give 6 to 12 small useful tasks in a sensible order. Omit dueInDays if no timing is justified. Never claim a task is already complete.\nWORKSPACE:\n"+ctx;
  }else if(kind==="brief"){
   prompt="Create a concise daily briefing from this workspace. Include overdue tasks, the best 1-3 next actions, upcoming dates, likely risks, and what can wait. Use concrete task names. Never invent facts or claim to have completed work.\nWORKSPACE:\n"+ctx;
  }else{
@@ -217,14 +218,14 @@ async function askAI(kind){
   const result=await requestFilex(prompt),meta=result.provider?(result.provider+(result.model?" · "+result.model:"")):"Filex AI";showResponse(result.text,meta);
   if(kind==="plan"){
    const obj=extractObject(result.text),tasks=parsePlan(result.text);
-   if(tasks.length){pendingPlan={tasks,summary:obj?.summary||""};const host=$("wo-ai-plan-list");host.replaceChildren();$("wo-ai-plan-title").textContent=pendingPlan.summary||"Review suggested tasks";$("wo-ai-plan-count").textContent=tasks.length+" tasks suggested";
+   if(tasks.length){pendingPlan={tasks,summary:obj?.summary||"",projectId:planProject.id};const host=$("wo-ai-plan-list");host.replaceChildren();$("wo-ai-plan-title").textContent=pendingPlan.summary||"Review suggested tasks";$("wo-ai-plan-count").textContent=tasks.length+" tasks suggested";
     tasks.forEach((t,i)=>{const row=el("div","wo-ai-plan-item"),check=el("input");check.type="checkbox";check.checked=true;check.dataset.planIndex=i;const copy=el("span");copy.append(el("strong","",t.title),el("small","",t.description+(t.phase?" · "+t.phase:"")));row.append(check,copy,el("label","",t.priority));host.append(row);});$("wo-ai-plan-preview").hidden=false;busy(false,"Review the plan. Nothing is added until you confirm.");
    }else busy(false,"Filex replied, but no task list could be extracted. Refine the request and retry.");
   }else busy(false,"Filex reply received. Review it below.");
  }catch(e){pendingPlan=null;$("wo-ai-plan-preview").hidden=true;busy(false,"Filex error: "+(e.message||"Request failed."));status("Filex could not complete the request. Your existing data was not changed.",true);}
 }
 function importPlan(){
- if(!pendingPlan?.tasks?.length)return;const p=current()||data.projects[0];if(!p){status("Create a project first.",true);return;}
+ if(!pendingPlan?.tasks?.length)return;const p=project(pendingPlan.projectId)||current()||data.projects[0];if(!p){status("Create a project first.",true);return;}
  const chosen=[...$("wo-ai-plan-list").querySelectorAll('input[type="checkbox"]:checked')].map(x=>pendingPlan.tasks[Number(x.dataset.planIndex)]).filter(Boolean),known=new Set(p.tasks.map(t=>t.title.toLowerCase()));let count=0;
  chosen.forEach(t=>{const key=t.title.toLowerCase();if(!key||known.has(key))return;known.add(key);p.tasks.push(newTask(t.title,{description:t.description,priority:t.priority,phase:t.phase,dueDate:t.dueInDays===null?"":addDays(nowISO(),t.dueInDays)}));count++;});
  p.updatedAt=new Date().toISOString();pendingPlan=null;$("wo-ai-plan-preview").hidden=true;render();save(count+" task(s) added to "+p.title+".");switchView("board");
@@ -241,7 +242,7 @@ function renderAll(){
  renderSidebar();renderMetrics();renderHeader();renderFocus(all());renderFocusPicker();renderView();renderTimer();
 }
 function bind(){
- $("wo-new-project").addEventListener("click",()=>openProject());$("wo-sidebar-add").addEventListener("click",()=>openProject());
+ $("wo-new-project").addEventListener("click",()=>openProject());$("wo-sidebar-add").addEventListener("click",()=>openProject());$("wo-project-options").addEventListener("click",projectMenu);
  $("wo-project-form").addEventListener("submit",e=>{e.preventDefault();saveProject();});
  $("wo-add-task").addEventListener("click",()=>openTask());$("wo-quick-add").addEventListener("click",quickAdd);$("wo-quick-input").addEventListener("keydown",e=>{if(e.key==="Enter")quickAdd();});
  $("wo-quick-focus").addEventListener("click",()=>{switchView("dashboard");$("wo-focus-task").focus();});
@@ -249,7 +250,7 @@ function bind(){
  $("wo-filter-status").addEventListener("change",renderList);$("wo-filter-priority").addEventListener("change",renderList);$("wo-sort").addEventListener("change",renderList);
  $("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",removeTask);
  $("wo-focus-open").addEventListener("click",()=>{if(focusTaskId)openTask(focusTaskId);});
- $("wo-focus-task").addEventListener("change",()=>{timer.taskId=$("wo-focus-task").value;timer.elapsed=0;timer.startedAt=null;timer.running=false;saveTimer();renderTimer();});
+ $("wo-focus-task").addEventListener("change",()=>{if(timer.running)stopTimer(false);timer.taskId=$("wo-focus-task").value;timer.elapsed=0;timer.startedAt=null;timer.running=false;saveTimer();renderTimer();});
  $("wo-timer-start").addEventListener("click",startTimer);$("wo-timer-reset").addEventListener("click",resetTimer);
  $("wo-export").addEventListener("click",exportBackup);$("wo-import-trigger").addEventListener("click",()=>$("wo-import-file").click());
  $("wo-import-file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)importBackup(f);e.target.value="";});
