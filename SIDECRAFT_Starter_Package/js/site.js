@@ -44,6 +44,7 @@
         "tool-requests":"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5",
         blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
         projects:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        "work-os":"M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
         vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
         "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
         "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z"
@@ -59,6 +60,7 @@
       ["WORKSPACE", [
         ["Home", "/", "home"],
         ["Projects", "/projects", "projects"],
+        ["Work OS", "/work-os", "work-os"],
         ["Games", "/games/", "blox"],
         ["Project Vault", "/vault", "vault"]
       ]],
