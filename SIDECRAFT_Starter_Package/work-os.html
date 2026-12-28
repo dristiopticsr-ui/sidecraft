@@ -195,7 +195,7 @@
 <label>Details<textarea id="wo-task-description" rows="3" maxlength="1000" placeholder="Context or definition of done…"></textarea></label>
 <div class="wo-form-row"><label>Status<select id="wo-task-status"><option>Backlog</option><option>In Progress</option><option>Review</option><option>Done</option></select></label><label>Priority<select id="wo-task-priority"><option>High</option><option selected>Normal</option><option>Low</option></select></label></div>
 <div class="wo-form-row"><label>Due date<input id="wo-task-due" type="date"></label><label>Estimate (minutes)<input id="wo-task-estimate" type="number" min="0" max="100000" step="5" placeholder="e.g. 45"></label></div>
-<label>Checklist <textarea id="wo-task-checklist" rows="3" maxlength="3000" placeholder="One small step per line…"></textarea></label>
+<label>Checklist <textarea id="wo-task-checklist" rows="3" maxlength="3000" placeholder="One small step per line…"></textarea></label><div id="wo-task-checklist-items" class="wo-task-checklist-items"></div><div class="wo-task-time-line">Time recorded on this task: <strong id="wo-task-time-spent">0 min</strong></div>
 <div class="wo-dialog-actions"><button id="wo-task-delete" class="wo-btn wo-btn-danger" type="button" hidden>Delete</button><span></span><button class="wo-btn wo-btn-quiet" type="button" data-close-dialog="wo-task-dialog">Cancel</button><button class="wo-btn wo-btn-dark" type="submit">Save task ↗</button></div>
 </form></dialog>
 
