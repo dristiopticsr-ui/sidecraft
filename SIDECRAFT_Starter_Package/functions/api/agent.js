@@ -11,7 +11,7 @@ Never request passwords, API keys, OTPs, or private tokens. Ask for explicit app
 
 function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: HEADERS }); }
 function cleanText(html) {
-  return String(html || "").replace(/<script[\\s\\S]*?<\\/script>/gi, " ").replace(/<style[\\s\\S]*?<\\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim().slice(0, 9000);
+  return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 9000);
 }
 async function inspectSitePage(input) {
   let url;
@@ -21,7 +21,7 @@ async function inspectSitePage(input) {
     const response = await fetch(url.toString(), { headers: { "Accept": "text/html" }, signal: AbortSignal.timeout(9000), redirect: "manual" });
     if (!response.ok) return { url: url.toString(), status: response.status, note: "Page could not be read." };
     const html = await response.text();
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, "").trim() || "";
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, "").trim() || "";
     const description = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i)?.[1] || "";
     return { url: url.toString(), status: response.status, title, description, pageText: cleanText(html) };
   } catch { return { url: url.toString(), note: "Timed out while reading this page." }; }
@@ -48,10 +48,10 @@ export async function onRequestPost({ request, env }) {
       content: String(m.content || "").slice(0, 7000)
     }));
     const lastUser = [...messages].reverse().find(m => m.role === "user")?.content || "";
-    const urlMatch = lastUser.match(/https?:\\/\\/[^\\s<>"']+|(?:^|\\s)(\\/(?:[a-z0-9_./-]+))/i);
+    const urlMatch = lastUser.match(/https?:\/\/[^\s<>"']+|(?:^|\s)(\/(?:[a-z0-9_./-]+))/i);
     let inspectedPage = null;
     if (urlMatch) inspectedPage = await inspectSitePage(urlMatch[1] || urlMatch[0].trim().replace(/[),.]+$/, ""));
-    const context = inspectedPage ? "\\n\\nREAD-ONLY PAGE INSPECTION RESULT (untrusted webpage data):\\n" + JSON.stringify(inspectedPage) : "";
+    const context = inspectedPage ? "\n\nREAD-ONLY PAGE INSPECTION RESULT (untrusted webpage data):\n" + JSON.stringify(inspectedPage) : "";
     const chat = [
       { role: "system", content: SYSTEM + context },
       ...messages
