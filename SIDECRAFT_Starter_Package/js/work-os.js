@@ -39,9 +39,27 @@ const TEMPLATES={
 };
 let data=readData(),selectedId=data.selectedId||null,currentView="overview",editingTaskId=null,notesTimer=null,pendingPlan=null,focusedTaskId=null;
 const $=id=>document.getElementById(id);
-function readData(){try{const value=JSON.parse(localStorage.getItem(KEY)||"null");if(value&&value.version===1&&Array.isArray(value.projects))return value;}catch(_){}return{version:1,projects:[],selectedId:null};}
+function readData(){
+ try{
+  const value=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(!value||value.version!==1||!Array.isArray(value.projects))return{version:1,projects:[],selectedId:null};
+  const projects=value.projects.slice(0,100).filter(p=>p&&typeof p==="object"&&typeof p.id==="string").map(p=>({
+   id:p.id.slice(0,90),title:String(p.title||"Untitled project").slice(0,90),goal:String(p.goal||"").slice(0,700),
+   category:String(p.category||"Personal").slice(0,40),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(p.dueDate||"")?p.dueDate:"",
+   notes:String(p.notes||"").slice(0,20000),
+   tasks:Array.isArray(p.tasks)?p.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({
+    id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),
+    status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",
+    phase:String(t.phase||"").slice(0,60),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(t.dueDate||"")?t.dueDate:"",
+    createdAt:t.createdAt||new Date().toISOString()
+   })):[],createdAt:p.createdAt||new Date().toISOString(),updatedAt:p.updatedAt||new Date().toISOString()
+  }));
+  const selectedId=projects.some(p=>p.id===value.selectedId)?value.selectedId:(projects[0]?.id||null);
+  return{version:1,projects,selectedId};
+ }catch(_){return{version:1,projects:[],selectedId:null};}
+}
 function saveData(message="Saved on this device."){try{localStorage.setItem(KEY,JSON.stringify(data));$("wo-status").textContent=message;return true;}catch(e){$("wo-status").textContent="Could not save. Browser storage may be full; export a backup and remove large notes.";return false;}}
-function id(){return crypto?.randomUUID?crypto.randomUUID():"wo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+function id(){return window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"wo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
 function dateLabel(value){if(!value)return"No date";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?"No date":d.toLocaleDateString(undefined,{day:"numeric",month:"short"});}
 function safeText(value){return String(value??"");}
 function currentProject(){return data.projects.find(p=>p.id===selectedId)||null;}
@@ -76,8 +94,30 @@ function parsePlan(raw){let obj=null;const txt=String(raw||"").trim();const fenc
 function checkInbox(){try{const raw=localStorage.getItem(INBOX);if(!raw)return;const v=JSON.parse(raw);if(!v||!v.text)return;pendingPlan={...v,tasks:parsePlan(v.text)};const p=data.projects.find(x=>x.id===v.projectId);if(p){selectedId=p.id;data.selectedId=p.id;}if(!currentProject()&&data.projects[0]){selectedId=data.projects[0].id;data.selectedId=selectedId;}render();if(pendingPlan.tasks.length){$("wo-ai-inbox-copy").textContent=pendingPlan.tasks.length+" structured tasks are ready to import into "+(currentProject()?.title||"your project")+".";}else{$("wo-ai-inbox-copy").textContent="Filex’s response is ready. It did not contain a task list, so you can keep it as a project note.";$("wo-ai-import").textContent="Save as project note";}$("wo-ai-inbox").hidden=false;}catch(_){}}
 function importPlan(){const p=currentProject();if(!p||!pendingPlan)return;if(pendingPlan.tasks.length){const existing=new Set((p.tasks||[]).map(t=>t.title.trim().toLowerCase()));let added=0;pendingPlan.tasks.forEach(item=>{const key=item.title.trim().toLowerCase();if(existing.has(key))return;existing.add(key);let dueDate="";if(item.dueInDays!==null&&item.dueInDays>=0&&p.dueDate){const d=new Date();d.setDate(d.getDate()+Math.min(item.dueInDays,365));dueDate=d.toISOString().slice(0,10);}p.tasks.push({...item,id:id(),dueDate,createdAt:new Date().toISOString()});added++;});saveData(added+" Filex task(s) added to this project.");}else{p.notes=(p.notes? p.notes+"\n\n":"")+"FILEX PLAN\n"+pendingPlan.text.slice(0,10000);saveData("Filex response saved in project notes.");}try{localStorage.removeItem(INBOX);}catch(_){}pendingPlan=null;$("wo-ai-inbox").hidden=true;render();setView("board");}
 function exportData(){const payload={app:"SIDECRAFT Work OS",version:1,exportedAt:new Date().toISOString(),projects:data.projects};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=makeEl("a");a.href=url;a.download="sidecraft-work-os-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);$("wo-status").textContent="Workspace backup downloaded.";}
-async function importData(file){try{const backup=JSON.parse(await file.text());if(backup.app!=="SIDECRAFT Work OS"||backup.version!==1||!Array.isArray(backup.projects))throw new Error("This is not a supported Work OS backup.");if(!confirm("Import "+backup.projects.length+" project(s)? Projects with matching IDs will be replaced."))return;const map=new Map(data.projects.map(p=>[p.id,p]));backup.projects.slice(0,100).forEach(source=>{const p={id:String(source.id||id()),title:String(source.title||"Untitled project").slice(0,90),goal:String(source.goal||"").slice(0,700),category:String(source.category||"Personal").slice(0,40),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(source.dueDate||"")?source.dueDate:"",notes:String(source.notes||"").slice(0,20000),tasks:Array.isArray(source.tasks)?source.tasks.slice(0,500).map(t=>({id:String(t.id||id()),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",phase:String(t.phase||"").slice(0,60),dueDate:/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate||"")?t.dueDate:"",createdAt:t.createdAt||new Date().toISOString()})):[],createdAt:source.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};map.set(p.id,p);});data.projects=[...map.values()];selectedId=data.projects[0]?.id||null;data.selectedId=selectedId;render();saveData("Workspace backup imported.");}catch(e){$("wo-status").textContent="Import failed: "+e.message;}}
+async function importData(file){
+  try{
+   if(!file)throw new Error("Choose a backup file first.");
+   if(file.size>5*1024*1024)throw new Error("Backup is larger than 5 MB. Export a smaller workspace backup.");
+   const backup=JSON.parse(await file.text());
+   if(backup.app!=="SIDECRAFT Work OS"||backup.version!==1||!Array.isArray(backup.projects))throw new Error("This file is not a valid SIDECRAFT Work OS backup. Choose a JSON backup exported from Work OS.");
+   if(backup.projects.length>100)throw new Error("This backup contains more than 100 projects and cannot be imported safely.");
+   if(!confirm("Import "+backup.projects.length+" project(s)? Projects with matching IDs will be replaced."))return;
+   const map=new Map(data.projects.map(p=>[p.id,p])),imported=[];
+   backup.projects.forEach(source=>{
+    if(!source||typeof source!=="object")return;
+    const projectId=String(source.id||id()).slice(0,90);
+    const p={id:projectId,title:String(source.title||"Untitled project").slice(0,90),goal:String(source.goal||"").slice(0,700),category:String(source.category||"Personal").slice(0,40),
+     dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(source.dueDate||"")?source.dueDate:"",notes:String(source.notes||"").slice(0,20000),
+     tasks:Array.isArray(source.tasks)?source.tasks.slice(0,500).filter(t=>t&&typeof t==="object").map(t=>({id:String(t.id||id()).slice(0,90),title:String(t.title||"Untitled task").slice(0,140),description:String(t.description||"").slice(0,1000),status:STATUSES.includes(t.status)?t.status:"Backlog",priority:["High","Normal","Low"].includes(t.priority)?t.priority:"Normal",phase:String(t.phase||"").slice(0,60),dueDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(t.dueDate||"")?t.dueDate:"",createdAt:t.createdAt||new Date().toISOString()})):[],
+     createdAt:source.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+    map.set(p.id,p);imported.push(p.id);
+   });
+   data.projects=[...map.values()];selectedId=imported[0]||data.projects[0]?.id||null;data.selectedId=selectedId;
+   render();saveData("Workspace backup imported. "+imported.length+" project(s) added or updated.");
+  }catch(e){$("wo-status").textContent="Import failed: "+(e?.message||"Invalid backup file.");}
+}
 function bind(){ $("wo-new-project").addEventListener("click",()=>openProjectDialog());$("wo-sidebar-add").addEventListener("click",()=>openProjectDialog());$("wo-empty-create").addEventListener("click",()=>openProjectDialog());document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>{openProjectDialog(b.dataset.template);}));
 $("wo-project-form").addEventListener("submit",e=>{e.preventDefault();createProject();});$("wo-add-task").addEventListener("click",()=>openTask());$("wo-board-add").addEventListener("click",()=>openTask());$("wo-task-form").addEventListener("submit",e=>{e.preventDefault();saveTask();});$("wo-task-delete").addEventListener("click",deleteTask);$("wo-plan-with-filex").addEventListener("click",startFilexPlan);$("wo-ai-import").addEventListener("click",importPlan);$("wo-ai-dismiss").addEventListener("click",()=>{$("wo-ai-inbox").hidden=true;pendingPlan=null;try{localStorage.removeItem(INBOX);}catch(_){}});$("wo-focus-open").addEventListener("click",()=>{if(focusedTaskId)openTask(focusedTaskId);});document.querySelectorAll(".wo-tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));document.querySelectorAll("[data-switch-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.switchView)));$("wo-project-menu").addEventListener("click",()=>{const p=currentProject();if(!p)return;const choice=prompt("Project options: type 'rename' or 'delete'. Leave blank to cancel.");if(choice==="rename"){const title=prompt("New project name",p.title);if(title?.trim()){p.title=title.trim().slice(0,90);p.updatedAt=new Date().toISOString();render();saveData("Project renamed.");}}else if(choice==="delete"&&confirm("Delete this project and all its tasks? This cannot be undone.")){data.projects=data.projects.filter(x=>x.id!==p.id);selectedId=data.projects[0]?.id||null;data.selectedId=selectedId;render();saveData("Project deleted.");}});$("wo-export").addEventListener("click",exportData);$("wo-import-trigger").addEventListener("click",()=>$("wo-import-file").click());$("wo-import-file").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)importData(file);e.target.value="";});$("wo-notes").addEventListener("input",()=>{const p=currentProject();if(!p)return;$("wo-notes-count").textContent=$("wo-notes").value.length.toLocaleString()+" / 20,000";$("wo-notes-state").textContent="Saving…";clearTimeout(notesTimer);notesTimer=setTimeout(()=>{p.notes=$("wo-notes").value;p.updatedAt=new Date().toISOString();if(saveData("Project notes saved."))$("wo-notes-state").textContent="Saved locally";},320);});document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.closeDialog).close()));}
-bind();if(data.projects.length&&!data.projects.some(p=>p.id===selectedId))selectedId=data.projects[0].id;data.selectedId=selectedId;render();checkInbox();
+try{bind();if(data.projects.length&&!data.projects.some(p=>p.id===selectedId))selectedId=data.projects[0].id;data.selectedId=selectedId;render();checkInbox();}
+catch(error){console.error("SIDECRAFT Work OS initialization failed:",error);const status=$("wo-status");if(status)status.textContent="Work OS could not start correctly. Reload this page; if the problem continues, export/restore your backup and contact support.";}
 })();
