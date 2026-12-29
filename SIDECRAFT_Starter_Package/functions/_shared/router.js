@@ -1,12 +1,12 @@
 const ENDPOINTS = {
   groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:[] },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"openrouter/free", fallbackModels:[] }
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"z-ai/glm-5.3:free", fallbackModels:[] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const ROUTE_TIMEOUT_MS=85000, PROVIDER_TIMEOUT_MS=24000;
 
-function remainingMs(deadline){const left=deadline-Date.now();if(left<=0)throw new Error("AI routing time budget exhausted");return Math.min(PROVIDER_TIMEOUT_MS,left);}
+function remainingMs(deadline,cap=PROVIDER_TIMEOUT_MS){const left=deadline-Date.now();if(left<=0)throw new Error("AI routing time budget exhausted");return Math.min(cap,left);}
 function timeoutFetch(url,options,ms=PROVIDER_TIMEOUT_MS){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
  return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
@@ -18,7 +18,7 @@ function messagesForGemini(messages){
 }
 function providerOrder(task,preferred){
  const defaults=task==="prompt"||task==="flow"?["gemini","groq","workers","openrouter"]:["groq","gemini","workers","openrouter"];
- const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"]};
+ const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"],quality:["openrouter","groq","gemini","workers"]};
  return preferred&&preferred!=="auto"&&options[preferred]?options[preferred]:defaults;
 }
 function providerName(p){return p==="workers"?"Cloudflare Workers AI":p==="openrouter"?"OpenRouter":p==="groq"?"Groq":"Gemini";}
@@ -30,7 +30,7 @@ async function openAI(provider,messages,env,maxTokens,temperature,deadline){
  let lastError;
  for(const model of [spec.model,...(spec.fallbackModels||[])]){
   try{
-   const response=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline));
+   const response=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline,provider==="openrouter"?60000:PROVIDER_TIMEOUT_MS));
    const data=await response.json().catch(()=>({}));
    if(!response.ok){lastError=new Error(provider+" HTTP "+response.status);if([400,404,429,503].includes(response.status))continue;throw lastError;}
    const text=data.choices?.[0]?.message?.content;
