@@ -116,7 +116,7 @@ export async function onRequestGet({ env }) {
       gemini: Boolean(env.GEMINI_API_KEY),
       workersAI: Boolean(env.AI?.run)
     },
-    recommendedBuildModel: "z-ai/glm-5.3:free"
+    recommendedBuildModel: "z-ai/glm-latest:free"
   });
 }
 
