@@ -997,7 +997,8 @@ body.agent-body {
 
 /* Panel 2: Code Editor */
 .agent-editor-toolbar {
-  display: flex;  align-items: center;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 12px 16px;
@@ -1566,5 +1567,210 @@ body.agent-body {
   .agent-mobile-tab {
     font-size: 10.5px;
     padding: 0 2px;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   SIDECRAFT Agent — layout reliability and responsive polish
+   --------------------------------------------------------- */
+.agent-body .agent-workspace,
+.agent-body .agent-workspace * {
+  box-sizing: border-box;
+}
+
+.agent-workspace button:focus-visible,
+.agent-workspace input:focus-visible,
+.agent-workspace textarea:focus-visible,
+.agent-workspace select:focus-visible {
+  outline: 2px solid var(--ag-accent);
+  outline-offset: 2px;
+}
+
+.agent-topbar-new-chat {
+  display: none;
+  flex: none;
+  min-height: 42px;
+  padding: 0 11px;
+}
+
+.agent-topbar-new-chat svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 1080px) {
+  .agent-grid {
+    height: clamp(560px, calc(100dvh - 210px), 820px);
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .agent-sidebar,
+  .agent-pane {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .agent-sidebar {
+    position: relative;
+    top: auto;
+  }
+
+  .agent-sidebar-scroll,
+  .agent-feed,
+  .agent-work-panel {
+    min-height: 0;
+  }
+
+  .agent-editor-wrap,
+  .agent-preview-stage {
+    min-height: 0;
+  }
+
+  .agent-editor {
+    height: 100%;
+    min-height: 100%;
+  }
+
+  .agent-preview {
+    height: 100%;
+    min-height: 100%;
+  }
+}
+
+@media (max-width: 1079px) {
+  .agent-topbar-new-chat {
+    display: inline-flex;
+  }
+
+  .agent-topbar-left {
+    gap: 9px;
+  }
+
+  .agent-identity {
+    flex: 1 1 auto;
+  }
+
+  .agent-sidebar {
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .agent-work-pane,
+  .agent-chat-pane {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .agent-mobile-tab {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 600px) {
+  .agent-topbar-left {
+    align-items: center;
+  }
+
+  .agent-topbar-new-chat {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .agent-topbar-right {
+    min-width: 0;
+  }
+
+  .agent-mobile-tabs {
+    position: sticky;
+    top: 6px;
+    z-index: 20;
+  }
+
+  .agent-mobile-tab {
+    min-height: 44px;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+
+  .agent-pane {
+    min-height: calc(100dvh - 224px);
+  }
+
+  .agent-work-panel {
+    min-height: calc(100dvh - 280px);
+  }
+
+  .agent-editor-wrap {
+    min-height: 52dvh;
+  }
+
+  .agent-editor {
+    min-height: 52dvh;
+    font-size: 12px;
+    line-height: 1.65;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .agent-preview-stage,
+  .agent-preview {
+    min-height: 55dvh;
+  }
+
+  .agent-pipeline-actions {
+    flex-direction: column;
+  }
+
+  .agent-pipeline-actions .agent-btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .agent-topbar-new-chat span {
+    display: none;
+  }
+
+  .agent-topbar-new-chat {
+    width: 44px;
+    padding: 0;
+  }
+
+  .agent-topbar-left {
+    gap: 7px;
+  }
+
+  .agent-identity {
+    gap: 8px;
+  }
+
+  .agent-identity-copy h1 {
+    font-size: 14px;
+  }
+
+  .agent-mobile-tab {
+    font-size: 10px;
+    padding: 0 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-workspace *,
+  .agent-workspace *::before,
+  .agent-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
