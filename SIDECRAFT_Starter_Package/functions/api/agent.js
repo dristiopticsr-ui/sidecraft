@@ -11,7 +11,7 @@ Never request passwords, API keys, OTPs, or private tokens. Ask for explicit app
 
 function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: HEADERS }); }\nfunction extractArtifacts(text) {
   const files = [];
-  const pattern = /```file:([^\n`]+)\n([\s\S]*?)```/gi;
+  const pattern = /<<<FILE ([^>]+)>>>\\n([\\s\\S]*?)<<<END FILE>>>/gi;
   let match;
   while ((match = pattern.exec(String(text || ""))) !== null) {
     const path = match[1].trim().replace(/\\/g, "/");
