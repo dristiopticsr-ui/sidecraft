@@ -13,6 +13,99 @@
 
 @media(max-width:800px){.agent-layout{grid-template-columns:1fr}.agent-workbench{grid-template-columns:1fr}.agent-side{display:grid;grid-template-columns:1fr 1fr}.agent-hero{display:block}.agent-state{display:block;margin-top:14px}.agent-chat{min-height:530px}.agent-feed{min-height:330px}.agent-preview{height:340px}}
 @media(max-width:520px){.agent-page{padding-top:35px}.agent-side{grid-template-columns:1fr}.agent-message{max-width:96%}.agent-composer{padding:10px}.agent-send{padding:0 14px}}
+
+/* Agent workspace usability refresh */
+.agent-page{display:flex;flex-direction:column;gap:0}
+.agent-hero{order:0}
+.agent-layout{order:1;grid-template-columns:minmax(0,1fr) 250px;align-items:start}
+.agent-files-card{order:2;width:100%;margin-top:24px}
+.agent-chat{min-width:0;border-radius:12px;overflow:hidden;min-height:620px;box-shadow:0 8px 32px rgba(25,30,24,.045)}
+.agent-chat-head{min-height:76px;padding:14px 18px;justify-content:space-between;flex-wrap:wrap}
+.agent-chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.agent-chat-heading{min-width:0}
+.agent-chat-heading strong{display:block;font-size:14px;letter-spacing:-.01em}
+.agent-chat-heading small{display:block;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#858b80;font:10px "DM Mono",monospace;margin-top:5px}
+.agent-chat-actions{display:flex;align-items:center;gap:8px}
+.agent-chat-action,.agent-chat-new{min-height:40px;border:1px solid var(--sc-border,#e5e2dc);border-radius:8px;padding:0 13px;background:var(--sc-surface,#fff);color:inherit;font:600 11px Manrope,Arial,sans-serif;cursor:pointer}
+.agent-chat-action span{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;border-radius:99px;background:var(--sc-panel,#f5f5f0);font-size:9px}
+.agent-chat-new{background:#252a23;color:#fff;border-color:#252a23}
+.agent-chat-action:hover,.agent-chat-new:hover{filter:brightness(.96)}
+.agent-history-panel{padding:13px 16px;background:var(--sc-panel,#faf9f6);border-bottom:1px solid var(--sc-border,#e5e2dc)}
+.agent-history-panel[hidden]{display:none}
+.agent-history-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.agent-history-top strong{font-size:11px}
+.agent-history-top span{font:9px "DM Mono",monospace;color:#858b80}
+.agent-history-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;max-height:190px;overflow:auto}
+.agent-history-item{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;border:1px solid var(--sc-border,#e5e2dc);border-radius:8px;background:var(--sc-surface,#fff);padding:9px 10px;color:inherit;cursor:pointer}
+.agent-history-item.active{border-color:#7a876f;background:#f1f3ed}
+.agent-history-copy{display:block;min-width:0;flex:1}
+.agent-history-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}
+.agent-history-date{display:block;margin-top:3px;color:#8a9086;font:9px "DM Mono",monospace}
+.agent-history-delete{flex:none;width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#858b80;font-size:16px;cursor:pointer}
+.agent-history-delete:hover{background:#f3ece9;color:#8b5144}
+.agent-history-empty{padding:12px;color:#858b80;font-size:11px;border:1px dashed var(--sc-border,#e5e2dc);border-radius:8px}
+.agent-feed{min-height:390px;max-height:620px;padding:22px}
+.agent-message{border-radius:10px}
+.agent-composer{padding:14px 16px;gap:9px}
+.agent-composer textarea{min-height:54px;border-radius:9px;font-size:14px;line-height:1.55}
+.agent-send{min-height:48px;border-radius:8px}
+.agent-workbench{gap:12px}
+.agent-workbench-panel{overflow:hidden;border-radius:10px}
+.agent-workbench-head{min-height:54px;padding:12px 14px}
+.agent-editor{white-space:pre;overflow-wrap:normal;word-break:normal;overflow:auto;min-height:360px;font-size:12px;line-height:1.7;border-radius:0}
+.agent-preview{height:420px}
+.agent-file{border-radius:9px}
+.agent-file button,.agent-workbench-actions button,.agent-pipeline-actions button{min-height:38px;border-radius:7px}
+.agent-pipeline{border-radius:10px}
+.agent-card{border-radius:10px}
+.agent-chip{border-radius:7px}
+.agent-notice{border-radius:7px}
+@media(max-width:800px){
+.agent-layout{grid-template-columns:1fr;gap:14px}
+.agent-chat{min-height:560px}
+.agent-feed{min-height:330px;max-height:55vh;padding:16px}
+.agent-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.agent-workbench{grid-template-columns:1fr}
+.agent-preview{height:380px}
+.agent-chat-heading small{max-width:50vw}
+}
+@media(max-width:520px){
+.agent-page{padding-top:26px;gap:0}
+.agent-hero{margin-bottom:18px}
+.agent-title{font-size:42px}
+.agent-layout{gap:12px}
+.agent-chat{min-height:0;border-radius:10px}
+.agent-chat-head{padding:12px;gap:10px}
+.agent-chat-brand{flex:1 1 100%}
+.agent-chat-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+.agent-chat-action,.agent-chat-new{width:100%;min-height:44px}
+.agent-history-panel{padding:11px}
+.agent-history-list{grid-template-columns:1fr;max-height:210px}
+.agent-feed{min-height:320px;max-height:52vh;padding:12px}
+.agent-message{max-width:100%;padding:12px;font-size:12px}
+.agent-composer{padding:10px;align-items:stretch}
+.agent-composer textarea{min-height:48px;padding:12px;font-size:16px}
+.agent-send{height:auto;min-width:82px;padding:0 10px}
+.agent-side{grid-template-columns:1fr}
+.agent-files-heading{align-items:center}
+.agent-files-heading>span{font-size:9px}
+.agent-file{padding:11px}
+.agent-workbench{gap:10px}
+.agent-editor{min-height:300px;font-size:12px;overflow-x:auto}
+.agent-preview{height:340px}
+.agent-workbench-head select{max-width:62%}
+.agent-workbench-actions{padding:9px}
+.agent-workbench-actions button{flex:1}
+.agent-pipeline{padding:12px}
+.agent-pipeline-top{display:block}
+.agent-pipeline-state{display:block;margin-top:8px}
+.agent-pipeline-actions button{flex:1}
+}
+@media(min-width:801px){
+.agent-chat{position:relative}
+.agent-feed{max-height:560px}
+}
+
 </style>
 </head>
 <body><div class="shell">
@@ -26,9 +119,13 @@
 <div class="agent-pipeline-log" id="agent-pipeline-log" aria-live="polite">Ready. Build checks the project structure, tests local links and scripts, and attempts up to two automatic repair rounds.</div>
 <div class="agent-pipeline-summary" id="agent-pipeline-summary"><span>STATIC SITE PIPELINE</span><span>ADMIN SIGN-IN REQUIRED TO DEPLOY</span></div>
 <p class="agent-deploy-note">Deployment creates a separate *.pages.dev project. The main SIDECRAFT site and production database are never deployment targets. Framework builds requiring npm, server functions and backend services are not yet supported by this static build runner.</p>
-</div><div id="agent-files" class="agent-files">No project files yet.</div><div class="agent-workbench"><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Code editor</strong><select id="agent-file-select" aria-label="Choose project file"><option value="">No files</option></select></div><textarea id="agent-editor" class="agent-editor" spellcheck="false" aria-label="Edit selected project file" placeholder="Select a generated file to edit…" disabled></textarea><div class="agent-workbench-actions"><button class="primary" id="agent-save" disabled>Save changes</button><button id="agent-file-download" disabled>Download this file</button></div></div><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Live preview</strong><span id="agent-preview-status">Waiting for HTML</span></div><iframe id="agent-preview" class="agent-preview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="agent-workbench-actions"><button class="primary" id="agent-preview-run" disabled>Run / Refresh preview</button></div><div class="agent-workbench-note">Preview runs in an isolated sandbox. Backend APIs, server routes and local binary assets may need a real hosting environment.</div></div></div></section><div class="agent-layout">
+</div><div id="agent-files" class="agent-files">No project files yet.</div><div class="agent-workbench"><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Code editor</strong><select id="agent-file-select" aria-label="Choose project file"><option value="">No files</option></select></div><textarea id="agent-editor" class="agent-editor" wrap="off" spellcheck="false" aria-label="Edit selected project file" placeholder="Select a generated file to edit…" disabled></textarea><div class="agent-workbench-actions"><button class="primary" id="agent-save" disabled>Save changes</button><button id="agent-file-download" disabled>Download this file</button></div></div><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Live preview</strong><span id="agent-preview-status">Waiting for HTML</span></div><iframe id="agent-preview" class="agent-preview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="agent-workbench-actions"><button class="primary" id="agent-preview-run" disabled>Run / Refresh preview</button></div><div class="agent-workbench-note">Preview runs in an isolated sandbox. Backend APIs, server routes and local binary assets may need a real hosting environment.</div></div></div></section><div class="agent-layout">
 <section class="agent-chat" aria-label="Agent chat">
-<div class="agent-chat-head"><div class="agent-mark">S</div><div><strong>SIDECRAFT Agent</strong><small>CODING AGENT · PROJECT WORKSPACE</small></div></div>
+<div class="agent-chat-head">
+<div class="agent-chat-brand"><div class="agent-mark">S</div><div class="agent-chat-heading"><strong>SIDECRAFT Agent</strong><small id="agent-chat-title">New chat · Ready when you are</small></div></div>
+<div class="agent-chat-actions"><button type="button" class="agent-chat-action" id="agent-history-toggle" aria-expanded="false" aria-controls="agent-history-panel">History <span id="agent-history-count">0</span></button><button type="button" class="agent-chat-new" id="agent-new-chat">＋ New chat</button></div>
+</div>
+<div class="agent-history-panel" id="agent-history-panel" hidden><div class="agent-history-top"><strong>Recent chats</strong><span>Saved on this device</span></div><div class="agent-history-list" id="agent-history-list"></div></div>
 <div class="agent-feed" id="agent-feed" aria-live="polite"><div class="agent-message assistant"><span class="meta">SIDECRAFT AGENT</span>Hi. Tell me the outcome you want. I’ll break it into steps, identify the tools needed and inspect SIDECRAFT pages when you share a link.</div></div>
 <form class="agent-composer" id="agent-form"><textarea id="agent-input" placeholder="Example: Audit my SIDECRAFT homepage and make a prioritized improvement plan…" aria-label="Describe your task" required></textarea><button class="agent-send" id="agent-send" type="submit">Run task ↗</button></form>
 <div class="agent-foot">Generated files stay in this isolated workspace. SIDECRAFT production files, secrets and database are excluded. Folder access is granted only when you select a folder.</div>
@@ -90,10 +187,70 @@ pipelineBtn.addEventListener("click",runBuildTestFix);deployBtn.addEventListener
 folderBtn.onclick=async()=>{if(!window.showDirectoryPicker){add("assistant","Direct folder saving is not supported in this browser. Use Download files or desktop Chrome/Edge.","WORKSPACE");return;}try{folder=await window.showDirectoryPicker({mode:"readwrite"});add("assistant","Project folder connected. New files will be saved there.","WORKSPACE");}catch(e){}};
 downloadBtn.onclick=downloadProjectZip;previewBtn.addEventListener("click",runPreview);
 renderFiles();
-const feed=document.getElementById("agent-feed"),form=document.getElementById("agent-form"),input=document.getElementById("agent-input"),send=document.getElementById("agent-send"),status=document.getElementById("agent-status");const history=[];
+const feed=document.getElementById("agent-feed"),form=document.getElementById("agent-form"),input=document.getElementById("agent-input"),send=document.getElementById("agent-send"),status=document.getElementById("agent-status");let history=[];
+const CHAT_STORAGE_KEY="sc_agent_chats_v1";
+const CHAT_ACTIVE_KEY="sc_agent_active_chat_v1";
+let chatSessions=[];
+let activeChatId="";
+const historyPanel=document.getElementById("agent-history-panel");
+const historyList=document.getElementById("agent-history-list");
+const historyToggle=document.getElementById("agent-history-toggle");
+const historyCount=document.getElementById("agent-history-count");
+const newChatButton=document.getElementById("agent-new-chat");
+const activeChatTitle=document.getElementById("agent-chat-title");
+function makeChatId(){return "chat-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+function activeChat(){return chatSessions.find(item=>item.id===activeChatId)||null;}
+function shortChatTitle(value){const clean=String(value||"").replace(/\\s+/g," ").trim();return clean?clean.slice(0,42)+(clean.length>42?"…":""):"New chat";}
+function displayChatText(value){return String(value||"").replace(/<<<FILE\\s+([^>]+)>>>[\\r\\n]+[\\s\\S]*?<<<END FILE>>>/gi,"[Generated file saved in Project files.]");}
+function persistChatHistory(){
+ const chat=activeChat();
+ if(chat){chat.messages=history.slice(-16).map(item=>({role:item.role==="assistant"?"assistant":"user",content:String(item.content||"").slice(0,6000)}));chat.updatedAt=Date.now();}
+ chatSessions.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+ chatSessions=chatSessions.slice(0,12);
+ try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chatSessions));localStorage.setItem(CHAT_ACTIVE_KEY,activeChatId);}catch(error){if(storageStatus)storageStatus.textContent="Chat history could not be saved because browser storage is full. Download your project ZIP to keep a backup.";}
+ renderChatHistory();
+}
+function renderChatHistory(){
+ if(!historyList)return;
+ historyList.replaceChildren();
+ const sorted=[...chatSessions].sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+ historyCount.textContent=String(sorted.length);
+ if(activeChatTitle){const current=activeChat();activeChatTitle.textContent=current?current.title+" · Saved on this device":"New chat · Ready when you are";}
+ if(!sorted.length){const empty=document.createElement("div");empty.className="agent-history-empty";empty.textContent="Your recent conversations will appear here.";historyList.append(empty);return;}
+ sorted.forEach(chat=>{
+  const item=document.createElement("div");item.className="agent-history-item"+(chat.id===activeChatId?" active":"");item.setAttribute("role","group");
+  const choose=document.createElement("button");choose.type="button";choose.className="agent-history-copy";choose.style.cssText="border:0;background:transparent;padding:0;text-align:left;color:inherit;cursor:pointer;min-width:0;flex:1";
+  const name=document.createElement("span");name.className="agent-history-name";name.textContent=chat.title||"New chat";
+  const date=document.createElement("span");date.className="agent-history-date";date.textContent=new Date(chat.updatedAt||chat.createdAt||Date.now()).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+  choose.append(name,date);choose.addEventListener("click",()=>loadChat(chat.id));
+  const remove=document.createElement("button");remove.type="button";remove.className="agent-history-delete";remove.setAttribute("aria-label","Delete conversation");remove.title="Delete conversation";remove.textContent="×";
+  remove.addEventListener("click",event=>{event.stopPropagation();chatSessions=chatSessions.filter(entry=>entry.id!==chat.id);if(chat.id===activeChatId){const next=chatSessions[0];if(next)loadChat(next.id);else startNewChat();}else persistChatHistory();});
+  item.append(choose,remove);historyList.append(item);
+ });
+}
+function loadChat(id){
+ const chat=chatSessions.find(item=>item.id===id);if(!chat)return;
+ activeChatId=id;history=Array.isArray(chat.messages)?chat.messages.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").map(item=>({role:item.role,content:item.content})):[];
+ feed.replaceChildren();
+ if(history.length){history.forEach(item=>add(item.role,displayChatText(item.content),item.role==="user"?"YOU":"SIDECRAFT AGENT"));}else add("assistant","Hi. Tell me what you want to achieve. I’ll help you plan it and work through the steps.","SIDECRAFT AGENT");
+ input.value="";historyPanel.hidden=true;historyToggle.setAttribute("aria-expanded","false");persistChatHistory();
+}
+function startNewChat(){
+ const chat={id:makeChatId(),title:"New chat",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};
+ chatSessions.unshift(chat);activeChatId=chat.id;history=[];feed.replaceChildren();add("assistant","Hi. Tell me what you want to achieve. I’ll help you plan it and work through the steps.","SIDECRAFT AGENT");input.value="";historyPanel.hidden=true;historyToggle.setAttribute("aria-expanded","false");persistChatHistory();input.focus();
+}
+function initChatHistory(){
+ try{const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)||"[]");if(Array.isArray(saved))chatSessions=saved.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages)).slice(0,12);}catch(error){chatSessions=[];}
+ const wanted=localStorage.getItem(CHAT_ACTIVE_KEY);
+ const current=chatSessions.find(item=>item.id===wanted)||chatSessions.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];
+ if(current)loadChat(current.id);else startNewChat();
+}
+historyToggle.addEventListener("click",()=>{historyPanel.hidden=!historyPanel.hidden;historyToggle.setAttribute("aria-expanded",String(!historyPanel.hidden));if(!historyPanel.hidden)renderChatHistory();});
+newChatButton.addEventListener("click",startNewChat);
 function add(role,text,meta){const el=document.createElement("div");el.className="agent-message "+role;const tag=document.createElement("span");tag.className="meta";tag.textContent=meta|| (role==="user"?"YOU":"SIDECRAFT AGENT");const body=document.createElement("div");body.textContent=text;el.append(tag,body);feed.append(el);feed.scrollTop=feed.scrollHeight;}
 function addFilesMessage(files){const el=document.createElement("div");el.className="agent-message assistant";const tag=document.createElement("span");tag.className="meta";tag.textContent="FILES CREATED";const body=document.createElement("div");body.textContent=files.length+" project files are now visible in the Project files section above. Use Open / Edit or Download on each file, or download one ZIP.";const list=document.createElement("div");list.className="agent-created-files";for(const file of files){const row=document.createElement("div");row.className="agent-created-file";const code=document.createElement("code");code.textContent=file.path;const button=document.createElement("button");button.textContent="Open";button.onclick=()=>{openFile(file.path);filesCard.scrollIntoView({behavior:"smooth",block:"start"});};row.append(code,button);list.append(row);}el.append(tag,body,list);feed.append(el);feed.scrollTop=feed.scrollHeight;}
-async function runTask(text){if(selectedPath){projectFiles[selectedPath]=editor.value;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}}history.push({role:"user",content:text});add("user",text,"YOU");send.disabled=true;send.textContent="Working…";status.textContent="● WORKING";const waiting=document.createElement("div");waiting.className="agent-message assistant";waiting.textContent="Thinking through the task…";feed.append(waiting);try{const response=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history,workspaceFiles:projectFiles,selectedFile:selectedPath})});const data=await response.json();waiting.remove();if(!response.ok)throw new Error(data.error||"Agent request failed");history.push({role:"assistant",content:data.text});const markerFiles=[...String(data.text||"").matchAll(/<<<FILE\s+([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi)].map(match=>({path:match[1].trim(),content:match[2].replace(/^\r?\n|\r?\n$/g,"")}));const rawArtifacts=Array.isArray(data.artifacts)&&data.artifacts.length?data.artifacts:markerFiles;const savedNow=[];for(const item of rawArtifacts){if(!item||typeof item.path!=="string"||typeof item.content!=="string")continue;const path=item.path.replace(/\\/g,"/").trim();if(!path||path.startsWith("/")||path.length>180||path.split("/").some(part=>!part||part==="."||part==="..")||path.split("/").some(part=>part.toLowerCase()===".env"||part.toLowerCase().startsWith(".env.")))continue;projectFiles[path]=item.content;savedNow.push({path,content:item.content});if(folder){try{await writeFolder(path,item.content);}catch(e){folder=null;storageStatus.textContent="Browser folder permission ended. Files remain in this workspace; download the project ZIP.";}}}let persisted=true;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){persisted=false;}renderFiles();if(savedNow.length){storageStatus.textContent=persisted?"Saved in this browser workspace. Download the ZIP for a portable backup.":"Files are available for this session but browser storage is full. Download the ZIP now.";addFilesMessage(savedNow);}else if(/build|create|generate|website|project|file/i.test(text)){add("assistant","I received the AI response, but it did not contain machine-readable file blocks. No files were saved. Ask: “Regenerate every file using <<<FILE path>>> and <<<END FILE>>> markers.”","FILE OUTPUT NOT DETECTED");}const answer=data.text.replace(/<<<FILE [^>]+>>>[\s\S]*?<<<END FILE>>>/gi,"[File content saved in Project files.]");add("assistant",answer,(data.provider||"AI")+" · RESPONSE");if(data.inspectedPage)status.textContent="● PAGE INSPECTED · READ ONLY";else status.textContent="● READY";}catch(error){waiting.remove();add("assistant",error.message+"\nCheck provider configuration or try again.","AGENT NOTICE");status.textContent="● NEEDS ATTENTION";}finally{send.disabled=false;send.textContent="Run task ↗";input.focus();}}
+initChatHistory();
+async function runTask(text){if(selectedPath){projectFiles[selectedPath]=editor.value;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}}const firstMessage=history.length===0;history.push({role:"user",content:text});if(firstMessage){const chat=activeChat();if(chat)chat.title=shortChatTitle(text);}add("user",text,"YOU");persistChatHistory();send.disabled=true;send.textContent="Working…";status.textContent="● WORKING";const waiting=document.createElement("div");waiting.className="agent-message assistant";waiting.textContent="Thinking through the task…";feed.append(waiting);try{const response=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-16),workspaceFiles:projectFiles,selectedFile:selectedPath})});const data=await response.json();waiting.remove();if(!response.ok)throw new Error(data.error||"Agent request failed");history.push({role:"assistant",content:data.text});persistChatHistory();const markerFiles=[...String(data.text||"").matchAll(/<<<FILE\s+([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi)].map(match=>({path:match[1].trim(),content:match[2].replace(/^\r?\n|\r?\n$/g,"")}));const rawArtifacts=Array.isArray(data.artifacts)&&data.artifacts.length?data.artifacts:markerFiles;const savedNow=[];for(const item of rawArtifacts){if(!item||typeof item.path!=="string"||typeof item.content!=="string")continue;const path=item.path.replace(/\\/g,"/").trim();if(!path||path.startsWith("/")||path.length>180||path.split("/").some(part=>!part||part==="."||part==="..")||path.split("/").some(part=>part.toLowerCase()===".env"||part.toLowerCase().startsWith(".env.")))continue;projectFiles[path]=item.content;savedNow.push({path,content:item.content});if(folder){try{await writeFolder(path,item.content);}catch(e){folder=null;storageStatus.textContent="Browser folder permission ended. Files remain in this workspace; download the project ZIP.";}}}let persisted=true;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){persisted=false;}renderFiles();if(savedNow.length){storageStatus.textContent=persisted?"Saved in this browser workspace. Download the ZIP for a portable backup.":"Files are available for this session but browser storage is full. Download the ZIP now.";addFilesMessage(savedNow);}else if(/build|create|generate|website|project|file/i.test(text)){add("assistant","I received the AI response, but it did not contain machine-readable file blocks. No files were saved. Ask: “Regenerate every file using <<<FILE path>>> and <<<END FILE>>> markers.”","FILE OUTPUT NOT DETECTED");}const answer=data.text.replace(/<<<FILE [^>]+>>>[\s\S]*?<<<END FILE>>>/gi,"[File content saved in Project files.]");add("assistant",answer,(data.provider||"AI")+" · RESPONSE");if(data.inspectedPage)status.textContent="● PAGE INSPECTED · READ ONLY";else status.textContent="● READY";}catch(error){waiting.remove();add("assistant",error.message+"\nCheck provider configuration or try again.","AGENT NOTICE");status.textContent="● NEEDS ATTENTION";}finally{send.disabled=false;send.textContent="Run task ↗";input.focus();}}
 form.addEventListener("submit",e=>{e.preventDefault();const value=input.value.trim();if(!value)return;input.value="";runTask(value);});document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.prompt;input.focus();}));fetch("/api/agent").then(r=>r.json()).then(d=>{status.textContent=d.aiAvailable?"● READY · AI ROUTER AVAILABLE":"● AI PROVIDER NOT CONFIGURED";}).catch(()=>{status.textContent="● OFFLINE";});fetch("https://sidecraft-agent-deployer.dristiopticsr.workers.dev/health").then(r=>r.json()).then(d=>{const tag=document.createElement("span");tag.textContent=d.configured?"CLOUDFLARE DEPLOY READY":"ADD CF_API_TOKEN SECRET";pipelineSummary.append(tag);}).catch(()=>{const tag=document.createElement("span");tag.textContent="DEPLOY SERVICE CHECK UNAVAILABLE";pipelineSummary.append(tag);});
 })();
 </script>
