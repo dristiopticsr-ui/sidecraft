@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/css/theme.css?v=20261223-1">
 <link rel="stylesheet" href="/css/command-bar.css?v=20261223-1">
 <link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
-<link rel="stylesheet" href="/css/agent.css?v=20261229-3">
+<link rel="stylesheet" href="/css/agent.css?v=20261229-4">
 <script src="/js/global-runtime.js?v=20261223-1" defer></script>
 <script src="/js/motion-engine.js?v=20261223-1" defer></script>
 <script src="/js/global-header.js?v=20261223-1" defer></script>
@@ -162,6 +162,14 @@
 
         <form class="agent-composer" id="agent-form">
           <div class="agent-composer-box">
+            <div class="agent-model-row">
+              <label class="agent-model-label" for="agent-model-mode">AI MODEL</label>
+              <select id="agent-model-mode" class="agent-model-select" aria-label="Choose AI model quality">
+                <option value="quality" selected>Deep build · GLM 5.3 Free</option>
+                <option value="auto">Auto · balanced</option>
+              </select>
+              <span class="agent-model-hint" id="agent-model-hint">Large coding model · automatic fallback</span>
+            </div>
             <textarea id="agent-input" rows="2" placeholder="Describe what you want to plan, inspect, or build…" aria-label="Describe your task" required></textarea>
             <div class="agent-composer-bar">
               <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
@@ -308,6 +316,6 @@
 
 <script src="/js/config.js"></script>
 <script src="/js/site.js"></script>
-<script src="/js/agent.js?v=20261229-3"></script>
+<script src="/js/agent.js?v=20261229-4"></script>
 </body>
 </html>
