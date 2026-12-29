@@ -91,7 +91,7 @@
   function updateModelHint(openrouterReady) {
     if (!modelHintEl || !modelSelect) return;
     if (modelSelect.value === "auto") modelHintEl.textContent = "Automatically selects an available model";
-    else if (openrouterReady === true) modelHintEl.textContent = "GLM 5.3 Free selected · free endpoint";
+    else if (openrouterReady === true) modelHintEl.textContent = "GLM Latest Free selected · free endpoint";
     else if (openrouterReady === false) modelHintEl.textContent = "GLM unavailable · automatic backup model";
     else modelHintEl.textContent = "Large coding model · automatic fallback";
   }
@@ -1341,7 +1341,7 @@
       } else if (data.expectsFiles) {
         addMessage(
           "assistant",
-          "The model answered, but complete project files were not detected. Choose Deep build · GLM 5.3 Free and run the build request again. Files will appear here when the model returns complete file blocks.",
+          "The model answered, but complete project files were not detected. Choose Deep build · GLM Latest Free and run the build request again. Files will appear here when the model returns complete file blocks.",
           "FILES NOT GENERATED"
         );
       }
