@@ -33,6 +33,8 @@
   const inputEl = document.getElementById("agent-input");
   const sendBtn = document.getElementById("agent-send");
   const stopBtn = document.getElementById("agent-stop");
+  const modelSelect = document.getElementById("agent-model-mode");
+  const modelHintEl = document.getElementById("agent-model-hint");
 
   const filesBox = document.getElementById("agent-files");
   const fileCountEl = document.getElementById("agent-file-count");
@@ -74,6 +76,25 @@
   let pipelineBusy = false;
   let activeController = null;
   let isTaskRunning = false;
+
+  if (modelSelect) {
+    try {
+      const savedModelMode = localStorage.getItem("sc_agent_model_mode");
+      if (savedModelMode === "auto" || savedModelMode === "quality") modelSelect.value = savedModelMode;
+    } catch (_) {}
+    modelSelect.addEventListener("change", () => {
+      try { localStorage.setItem("sc_agent_model_mode", modelSelect.value); } catch (_) {}
+      updateModelHint(null);
+    });
+  }
+
+  function updateModelHint(openrouterReady) {
+    if (!modelHintEl || !modelSelect) return;
+    if (modelSelect.value === "auto") modelHintEl.textContent = "Automatically selects an available model";
+    else if (openrouterReady === true) modelHintEl.textContent = "GLM 5.3 Free selected · free endpoint";
+    else if (openrouterReady === false) modelHintEl.textContent = "GLM unavailable · automatic backup model";
+    else modelHintEl.textContent = "Large coding model · automatic fallback";
+  }
 
   let history = [];
   let chatSessions = [];
@@ -1273,7 +1294,8 @@
         body: JSON.stringify({
           messages: history.slice(-16),
           workspaceFiles: projectFiles,
-          selectedFile: selectedPath
+          selectedFile: selectedPath,
+          modelMode: modelSelect?.value === "auto" ? "auto" : "quality"
         })
       });
       const data = await response.json();
@@ -1316,16 +1338,17 @@
           ? "Saved in this browser workspace. Download the ZIP for a portable backup."
           : "Files are available for this session but browser storage is full. Download the ZIP now.";
         addFilesMessage(savedNow);
-      } else if (/build|create|generate|website|project|file/i.test(text)) {
+      } else if (data.expectsFiles) {
         addMessage(
           "assistant",
-          "I received the AI response, but it did not contain machine-readable file blocks. No files were saved. Ask: “Regenerate every file using <<<FILE path>>> and <<<END FILE>>> markers.”",
-          "FILE OUTPUT NOT DETECTED"
+          "The model answered, but complete project files were not detected. Choose Deep build · GLM 5.3 Free and run the build request again. Files will appear here when the model returns complete file blocks.",
+          "FILES NOT GENERATED"
         );
       }
 
       const answer = String(data.text || "").replace(/<<<FILE [^>]+>>>[\s\S]*?<<<END FILE>>>/gi, "[File content saved in Project files.]");
-      addMessage("assistant", answer, (data.provider || "AI") + " · RESPONSE");
+      const modelLabel = [data.provider, data.model].filter(Boolean).join(" · ") || "AI";
+      addMessage("assistant", answer, modelLabel + " · RESPONSE");
       setStatus(data.inspectedPage ? "PAGE INSPECTED · READ ONLY" : "READY", "ready");
     } catch (error) {
       waiting.remove();
@@ -1389,6 +1412,7 @@
     .then((r) => r.json())
     .then((d) => {
       setStatus(d.aiAvailable ? "READY · AI ROUTER AVAILABLE" : "AI PROVIDER NOT CONFIGURED", d.aiAvailable ? "ready" : "error");
+      updateModelHint(Boolean(d.providers?.openrouter));
     })
     .catch(() => {
       setStatus("OFFLINE", "error");
