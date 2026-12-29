@@ -12,17 +12,22 @@ Never request passwords, API keys, OTPs, or private tokens. Ask for explicit app
 function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: HEADERS }); }
 function extractArtifacts(text) {
   const files = [];
-  const pattern = /<<<FILE ([^>]+)>>>\\n([\\s\\S]*?)<<<END FILE>>>/gi;
-  let match;
+  const pattern = /<<<FILE ([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi;
+  let match, totalBytes = 0;
   while ((match = pattern.exec(String(text || ""))) !== null) {
     const path = match[1].trim().replace(/\\/g, "/");
-    if (!path || path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") || path.length > 180) continue;
-    files.push({ path, content: match[2].replace(/^\n|\n$/g, "") });
+    const parts = path.split("/");
+    if (!path || path.startsWith("/") || parts.some(part => !part || part === "." || part === "..") || path.length > 180) continue;
+    if (parts.some(part => part.toLowerCase() === ".env" || part.toLowerCase().startsWith(".env."))) continue;
+    const fileContent = match[2].replace(/^\r?\n|\r?\n$/g, "");
+    totalBytes += new TextEncoder().encode(fileContent).length;
+    if (totalBytes > 500000) break;
+    if (files.some(file => file.path === path)) continue;
+    files.push({ path, content: fileContent });
     if (files.length >= 40) break;
   }
   return files;
 }
-
 function cleanText(html) {
   return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 9000);
 }
