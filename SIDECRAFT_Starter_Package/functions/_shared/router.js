@@ -1,6 +1,6 @@
 const ENDPOINTS = {
   groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:[] },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"z-ai/glm-5.3:free", fallbackModels:[] }
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"z-ai/glm-latest:free", fallbackModels:[] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
