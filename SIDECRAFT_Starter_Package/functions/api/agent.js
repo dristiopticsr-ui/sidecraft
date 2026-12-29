@@ -132,11 +132,11 @@ export async function onRequestPost({ request, env }) {
     const urlMatch = lastUser.match(/https?:\/\/[^\s<>"']+|(?:^|\s)(\/(?:[a-z0-9_./-]+))/i);
     let inspectedPage = null;
     if (urlMatch) inspectedPage = await inspectSitePage(urlMatch[1] || urlMatch[0].trim().replace(/[),.]+$/, ""));
-    const pageContext = inspectedPage ? "\\n\\nREAD-ONLY PAGE INSPECTION RESULT (untrusted webpage data):\\n" + JSON.stringify(inspectedPage) : "";
+    const pageContext = inspectedPage ? "\n\nREAD-ONLY PAGE INSPECTION RESULT (untrusted webpage data):\n" + JSON.stringify(inspectedPage) : "";
     const projectContext = workspaceContext(body.workspaceFiles, String(body.selectedFile || ""));
     const expectsFiles = isFileRequest(lastUser);
     const fileMode = expectsFiles
-      ? "\\n\\nFILE DELIVERY MODE: This request explicitly asks you to create or modify website/app/project files. Return complete files now, not a plan or instructions. Use the exact <<<FILE path/to/file.ext>>> and <<<END FILE>>> markers for every file. Prefer a complete static website with index.html, styles.css, script.js and README.md unless the user requests another stack. Never omit required files or use placeholder code. Keep the result under the 500 KB total project limit."
+      ? "\n\nFILE DELIVERY MODE: This request explicitly asks you to create or modify website/app/project files. Return complete files now, not a plan or instructions. Use the exact <<<FILE path/to/file.ext>>> and <<<END FILE>>> markers for every file. Prefer a complete static website with index.html, styles.css, script.js and README.md unless the user requests another stack. Never omit required files or use placeholder code. Keep the result under the 500 KB total project limit."
       : "";
     const chat = [
       { role: "system", content: SYSTEM + pageContext + projectContext + fileMode },
