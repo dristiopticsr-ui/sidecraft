@@ -24,9 +24,16 @@
       svg.setAttribute("stroke-width", "1.7"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
       const paths = {
         home:"M3 10l9-7 9 7v10h-6v-6H9v6H3z",
+        creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
+        "creator-growth-lab":"M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h8",
         "filex-ai":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
+        agent:"M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
+        "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
         "image-studio":"M4 4h16v16H4z M7 15l3-3 3 3 2-2 3 3 M8 8h.01",
-        library:"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z",
+        "tools-library":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
+        about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
+        privacy:"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4",
         flow:"M4 4h6v6H4z M14 14h6v6h-6z M10 7h2a3 3 0 0 1 3 3v4",
         "unmess-ai":"M4 6l2 2 3-3 M12 6h8 M4 12l2 2 3-3 M12 12h8 M4 18l2 2 3-3 M12 18h8",
         xray:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
@@ -38,14 +45,10 @@
         "tool-requests":"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5",
         blox:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
         projects:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        "work-os":"M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
         vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
         "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
-        "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z",
-        creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
-        "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
-        search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
-        about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
-        privacy:"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4"
+        "all-tools":"M4 4h16v16H4z M8 8h3v3H8z M14 8h3v3h-3z M8 14h3v3H8z M14 14h3v3h-3z"
       };
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", paths[key] || "M4 4h16v16H4z M8 8h8v8H8z");
@@ -53,17 +56,20 @@
       a.append(icon, document.createTextNode(label));
       return a;
     };
-    // Rebuild the drawer from a single canonical menu so each page exposes the same navigation.
+    // One canonical navigation model prevents page-specific menus drifting apart.
     const menuSections = [
       ["WORKSPACE", [
         ["Home", "/", "home"],
         ["Projects", "/projects", "projects"],
+        ["Work OS", "/work-os", "work-os"],
         ["Games", "/games/", "blox"],
         ["Project Vault", "/vault", "vault"]
       ]],
       ["CREATE", [
         ["Creator Studio", "/creator", "creator"],
+        ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
+        ["SIDECRAFT Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
         ["Flow Studio", "/flow", "flow"],
@@ -90,10 +96,10 @@
     menuSections.forEach(([sectionName, links]) => {
       const group = document.createElement("div");
       group.className = "nav-group";
-      const sectionLabel = document.createElement("span");
-      sectionLabel.className = "nav-group-label";
-      sectionLabel.textContent = sectionName;
-      group.append(sectionLabel);
+      const label = document.createElement("span");
+      label.className = "nav-group-label";
+      label.textContent = sectionName;
+      group.append(label);
       links.forEach(([labelText, href, key]) => group.append(makeLink(labelText, href, key)));
       nav.append(group);
     });
@@ -104,7 +110,6 @@
     [
       ["Home","/","home"],["Filex AI","/ai","filex-ai"],
       ["Image Studio","/image-studio","image-studio"],
-      ["Paper AI","/paper-ai.html","paper-ai"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
     brand.insertAdjacentElement("afterend", quick);
@@ -112,15 +117,13 @@
     const addGroupLink = (group,label,href,key) => {
       if (nav.querySelector('a[data-nav="'+key+'"]')) return;
       nav.querySelector(".nav-group-label")?.closest(".nav-group");
-      const groupName = ["creator","filex-ai","image-studio","flow","unmess-ai","paper-ai"].includes(key) ? "CREATE" : ["home","projects","vault","games"].includes(key) ? "WORKSPACE" : ["about","privacy"].includes(key) ? "ABOUT" : "EXPLORE";
+      const groupName = ["flow","unmess-ai"].includes(key) ? "CREATE" : ["projects","vault"].includes(key) ? "WORKSPACE" : "EXPLORE";
       let target = [...nav.querySelectorAll(".nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent||"").trim().toUpperCase() === groupName);
       if (!target) { target=document.createElement("div");target.className="nav-group";nav.append(target); }
-      const a=makeLink(label,href,key);
-      if(key==="paper-ai"){const filex=target.querySelector('a[data-nav="filex-ai"]');if(filex)filex.insertAdjacentElement("afterend",a);else target.append(a);}else target.append(a);
+      const a=makeLink(label,href,key);target.append(a);
     };
     addGroupLink(nav,"Flow Studio","/flow","flow");
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
-    addGroupLink(nav,"Paper AI","/paper-ai.html","paper-ai");
     addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
     addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
@@ -134,41 +137,6 @@
     addGroupLink(nav,"Useful Links","/useful-links","useful-links");
     addGroupLink(nav,"All Tools","/tools","all-tools");
 
-    // Reorder existing links into their proper sections without changing destinations.
-    let navSectionsOrganized = false;
-    const organizeNav = () => {
-      if (!navSectionsOrganized) {
-        const findGroup = name => [...nav.querySelectorAll(":scope > .nav-group")].find(g => (g.querySelector(".nav-group-label")?.textContent || "").trim().toUpperCase() === name);
-        const order = {
-          WORKSPACE:["home","projects","blox","vault"],
-          CREATE:["creator","filex-ai","paper-ai","image-studio","flow","unmess-ai","xray","labs","sidedrop","roast-hype","what-if"],
-          EXPLORE:["tools-library","search","useful-links","tool-requests","all-tools"],
-          ABOUT:["about","privacy"]
-        };
-        for (const [section, keys] of Object.entries(order)) {
-          let group = findGroup(section);
-          const aboutLinks = section === "ABOUT" ? [...nav.querySelectorAll("a[href]")].filter(link => {
-            const path = new URL(link.href, location.origin).pathname.replace(/\/$/, "").toLowerCase();
-            return path === "/about" || path === "/about.html" || path === "/privacy" || path === "/privacy.html";
-          }) : [];
-          if (!group && (keys.some(key => nav.querySelector('a[data-nav="' + key + '"]')) || aboutLinks.length)) {
-            group = document.createElement("div"); group.className = "nav-group";
-            const label = document.createElement("span"); label.className = "nav-group-label"; label.textContent = section;
-            group.append(label); nav.append(group);
-          }
-          if (!group) continue;
-          for (const key of keys) {
-            const link = nav.querySelector('a[data-nav="' + key + '"]');
-            if (link && link.parentElement !== group) group.append(link);
-          }
-          aboutLinks.forEach(link => { if (link.parentElement !== group) group.append(link); });
-        }
-        ["WORKSPACE","CREATE","EXPLORE","ABOUT"].forEach(name => { const group = findGroup(name); if (group) nav.append(group); });
-        navSectionsOrganized = true;
-      }
-      const account = nav.querySelector(".sc-account-nav");
-      if (account && account !== nav.lastElementChild) nav.append(account);
-    };
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
     backdrop.setAttribute("aria-label","Close SIDECRAFT menu");
@@ -213,7 +181,6 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open")){e.preventDefault();shut(true);}});
     const sync=()=>{
       moveControls();
-      organizeNav();
       nav.querySelectorAll("a[href]").forEach(link=>{
         if(link.querySelector(".nav-icon"))return;
         const icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");
