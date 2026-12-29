@@ -46,7 +46,7 @@ export async function onRequestGet({ env }) {
     name: "SIDECRAFT Agent",
     version: "0.1.0",
     modelRouting: "shared SIDECRAFT provider router",
-    capabilities: ["task-planning", "checklist-generation", "sidecraft-page-inspection"],
+    capabilities: ["task-planning", "checklist-generation", "website-code-generation", "project-file-artifacts", "sidecraft-page-inspection-read-only"],
     pluginSystem: "registry-ready; external MCP connectors require explicit server configuration",
     aiAvailable: Boolean(env.AI?.run || env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY)
   });
@@ -75,6 +75,7 @@ export async function onRequestPost({ request, env }) {
     });
     return json({
       text: result.text,
+      artifacts: extractArtifacts(result.text),
       provider: result.provider,
       model: result.model,
       fallback: result.fallback,
