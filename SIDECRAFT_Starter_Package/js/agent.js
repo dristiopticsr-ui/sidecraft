@@ -25,6 +25,7 @@
   const historyListEl = document.getElementById("agent-history-list");
   const historyCountEl = document.getElementById("agent-history-count");
   const newChatBtn = document.getElementById("agent-new-chat");
+  const topNewChatBtn = document.getElementById("agent-new-chat-top");
 
   const feedEl = document.getElementById("agent-feed");
   const startersEl = document.getElementById("agent-starters");
@@ -140,11 +141,16 @@
   }
 
   function setMobileTab(tab) {
+    // Mobile tabs own the view on compact screens. Reset any desktop-only
+    // hide state so a resized desktop Chat/Workspace view cannot hide both panes.
+    if (window.innerWidth < 1080 && workspaceEl.dataset.desktopView !== "split") {
+      setDesktopView("split");
+    }
     workspaceEl.dataset.activeTab = tab;
     document.querySelectorAll("[data-mobile-tab]").forEach((btn) => {
       const active = btn.dataset.mobileTab === tab;
       btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
+      btn.setAttribute("aria-pressed", String(active));
     });
     if (tab !== "chat") {
       setWorkspaceTab(tab);
@@ -190,6 +196,15 @@
       setDrawerOpen(false);
     }
   });
+
+  function syncViewportLayout() {
+    if (window.innerWidth < 1080 && workspaceEl.dataset.desktopView !== "split") {
+      const previousView = workspaceEl.dataset.desktopView;
+      setDesktopView("split");
+      setMobileTab(previousView === "chat" ? "chat" : (activeWorkTab || "files"));
+    }
+  }
+  window.addEventListener("resize", syncViewportLayout, { passive: true });
 
   // Projects Persistence (synced with sc_agent_project_files for full backward compatibility)
   function saveProjectsState() {
@@ -997,6 +1012,7 @@
 
   pipelineBtn.addEventListener("click", runBuildTestFix);
   deployBtn.addEventListener("click", deployProject);
+
   // Chat History & Messaging (Preserved localStorage keys + Stop control)
   function activeChat() {
     return chatSessions.find((item) => item.id === activeChatId) || null;
@@ -1207,11 +1223,13 @@
   }
 
   newChatBtn.addEventListener("click", startNewChat);
+  if (topNewChatBtn) topNewChatBtn.addEventListener("click", startNewChat);
 
   function setRunningUI(running) {
     isTaskRunning = running;
     sendBtn.disabled = running;
     newChatBtn.disabled = running;
+    if (topNewChatBtn) topNewChatBtn.disabled = running;
     newProjectBtn.disabled = running;
     stopBtn.hidden = !running;
     if (taskHint) {
@@ -1364,6 +1382,7 @@
   initProjects();
   renderFiles();
   initChatHistory();
+  if (window.innerWidth < 1080) setMobileTab(workspaceEl.dataset.activeTab || "chat");
 
   // Live Health Checks (Preserved)
   fetch("/api/agent")
