@@ -237,9 +237,11 @@
     }
     let persisted = true;
     try {
-      localStorage.setItem(FILES_STORAGE_KEY, JSON.stringify(projectFiles));
+      // Store each project only once. The legacy key is read during migration, then removed
+      // only after the canonical project list and active ID have both been saved.
       localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects.slice(0, 8)));
       localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
+      localStorage.removeItem(FILES_STORAGE_KEY);
     } catch (e) {
       persisted = false;
       storageStatusEl.textContent = "Browser storage is full. Download your project ZIP to keep a backup.";
@@ -364,6 +366,9 @@
     active.files = { ...projectFiles };
     projectNameInput.value = active.name || "my-website";
     renderProjectsList();
+    // One-time migration: write the active project's files inside its project record,
+    // then remove the redundant legacy copy from localStorage.
+    saveProjectsState();
   }
 
   newProjectBtn.addEventListener("click", createNewProject);
