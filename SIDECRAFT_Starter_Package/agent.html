@@ -1,258 +1,313 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="SIDECRAFT Agent: plan tasks, inspect SIDECRAFT pages and work through multi-step tasks with AI.">
-<meta name="robots" content="index,follow"><link rel="canonical" href="https://sidecraft.devs.li/agent">
-<meta property="og:title" content="SIDECRAFT Agent | Agentic AI Workspace"><meta property="og:description" content="A practical AI agent workspace for planning and multi-step work."><meta property="og:url" content="https://sidecraft.devs.li/agent"><meta property="og:type" content="website">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://sidecraft.devs.li/agent">
+<meta property="og:title" content="SIDECRAFT Agent | Agentic AI Workspace">
+<meta property="og:description" content="A practical AI agent workspace for planning and multi-step work.">
+<meta property="og:url" content="https://sidecraft.devs.li/agent">
+<meta property="og:type" content="website">
 <title>SIDECRAFT Agent — Agentic Workspace</title>
 <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
-<link rel="manifest" href="/manifest.json"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css">
-<style>
-.agent-page{padding:58px 0 90px}.agent-hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.agent-kicker{font:10px "DM Mono",monospace;letter-spacing:.13em;color:#7c8872}.agent-title{font-size:clamp(42px,6vw,72px);letter-spacing:-.07em;line-height:1;margin:17px 0}.agent-title em{font-family:Georgia,serif;color:#7a876f;font-weight:400}.agent-sub{max-width:570px;color:#70766b;font-size:14px;line-height:1.8}.agent-state{font:10px "DM Mono",monospace;color:#77836c;white-space:nowrap}.agent-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}.agent-chat{background:var(--sc-surface,#fff);border:1px solid var(--sc-border,#e5e2dc);min-height:560px;display:flex;flex-direction:column}.agent-chat-head{padding:17px 20px;border-bottom:1px solid var(--sc-border,#e5e2dc);display:flex;align-items:center;gap:12px}.agent-mark{width:36px;height:36px;background:#20251f;color:#f8f7f2;border-radius:50%;display:grid;place-items:center;font:23px Georgia,serif}.agent-chat-head strong{font-size:13px}.agent-chat-head small{display:block;color:#858b80;font:9px "DM Mono",monospace;margin-top:4px}.agent-feed{padding:22px;flex:1;min-height:350px;max-height:580px;overflow:auto;background:var(--sc-panel,#faf9f6)}.agent-message{max-width:90%;margin:0 0 16px;padding:14px 16px;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.agent-message.assistant{background:var(--sc-surface,#fff);border:1px solid var(--sc-border,#e5e2dc)}.agent-message.user{margin-left:auto;background:#252a23;color:#fff}.agent-message .meta{font:9px "DM Mono",monospace;color:#88917f;display:block;margin-bottom:7px}.agent-message.user .meta{color:#cbd2c4}.agent-composer{display:flex;gap:10px;padding:15px;border-top:1px solid var(--sc-border,#e5e2dc);align-items:end}.agent-composer textarea{flex:1;min-height:52px;max-height:150px;resize:vertical;border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-surface,#fff);padding:14px;font:13px Manrope,Arial,sans-serif;color:inherit;border-radius:2px}.agent-send{background:#252a23;color:#fff;border:0;padding:0 20px;height:48px;cursor:pointer;font:600 11px Manrope,Arial,sans-serif}.agent-send:disabled{opacity:.5;cursor:wait}.agent-side{display:flex;flex-direction:column;gap:12px}.agent-card{border:1px solid var(--sc-border,#e5e2dc);padding:18px;background:var(--sc-surface,#fff)}.agent-card h3{font-size:15px;margin:0 0 12px}.agent-card p,.agent-card li{font-size:11px;line-height:1.75;color:#747a70}.agent-card ul{padding-left:17px;margin:8px 0}.agent-chip{display:block;text-align:left;width:100%;border:1px solid var(--sc-border,#e5e2dc);background:transparent;padding:10px;margin:7px 0;cursor:pointer;color:inherit;font:11px Manrope,Arial,sans-serif}.agent-chip:hover{border-color:#87947d;background:#f3f4ef}.agent-cap{display:flex;justify-content:space-between;gap:8px;font:9px "DM Mono",monospace;padding:9px 0;border-bottom:1px solid var(--sc-border,#e5e2dc);color:#697166}.agent-cap:last-child{border:0}.agent-cap b{color:#77836c;font-weight:500}.agent-foot{font-size:10px;color:#858b80;line-height:1.6;padding:0 18px 15px}.agent-notice{padding:10px 13px;background:#f0f2ec;color:#626b5d;font-size:10px;line-height:1.6;margin-top:12px}.agent-files-card{margin:22px 0 24px;scroll-margin-top:20px}.agent-files-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.agent-files-heading h3{margin:0 0 6px}.agent-files-heading p{margin:0}.agent-files-heading>span{font:10px "DM Mono",monospace;color:#77836c;white-space:nowrap;padding-top:4px}.agent-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:15px}.agent-file{border:1px solid var(--sc-border,#e5e2dc);padding:12px;min-width:0}.agent-file strong{display:block;overflow-wrap:anywhere;font:11px "DM Mono",monospace}.agent-file small{display:block;color:#858b80;font-size:10px;margin-top:5px}.agent-file-actions{display:flex;gap:7px;flex-wrap:wrap}.agent-file button{margin-top:9px;border:1px solid var(--sc-border,#e5e2dc);background:transparent;padding:7px 10px;color:inherit;font:10px Manrope,Arial,sans-serif;cursor:pointer}.agent-file button.primary{background:#252a23;color:#fff}.agent-empty{grid-column:1/-1;margin:0;padding:18px;border:1px dashed var(--sc-border,#e5e2dc);color:#858b80;font-size:12px}.agent-created-files{display:grid;gap:7px;margin-top:10px}.agent-created-file{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-panel,#faf9f6)}.agent-created-file code{font-size:11px;overflow-wrap:anywhere}.agent-created-file button{border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-surface,#fff);padding:6px 9px;font-size:10px;cursor:pointer}.agent-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}.agent-workbench-panel{border:1px solid var(--sc-border,#e5e2dc);min-width:0}.agent-workbench-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--sc-border,#e5e2dc);font-size:11px}.agent-workbench-head select,.agent-workbench-head button{max-width:58%;font:11px Manrope,Arial,sans-serif;padding:8px;border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-surface,#fff);color:inherit}.agent-editor{display:block;width:100%;min-height:340px;resize:vertical;border:0;background:var(--sc-panel,#faf9f6);color:inherit;padding:14px;font:12px/1.65 "DM Mono",monospace;tab-size:2}.agent-preview{display:block;width:100%;height:390px;border:0;background:#fff}.agent-workbench-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--sc-border,#e5e2dc)}.agent-workbench-actions button{border:1px solid var(--sc-border,#e5e2dc);background:transparent;padding:9px 12px;color:inherit;font:11px Manrope,Arial,sans-serif;cursor:pointer}.agent-workbench-actions button.primary{background:#252a23;color:#fff}.agent-workbench-note{padding:0 12px 12px;color:#858b80;font-size:10px;line-height:1.5}.agent-pipeline{border:1px solid var(--sc-border,#e5e2dc);padding:15px;margin:16px 0;background:var(--sc-panel,#faf9f6)}.agent-pipeline-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.agent-pipeline-top strong{font-size:12px}.agent-pipeline-top p{font-size:10px;color:#858b80;line-height:1.6;margin:5px 0 0}.agent-pipeline-state{font:9px "DM Mono",monospace;color:#77836c;white-space:nowrap}.agent-pipeline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.agent-pipeline-actions button{border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-surface,#fff);padding:9px 12px;color:inherit;font:10px Manrope,Arial,sans-serif;cursor:pointer}.agent-pipeline-actions button.primary{background:#252a23;color:#fff}.agent-pipeline-actions button:disabled{opacity:.45;cursor:not-allowed}.agent-pipeline-log{font:10px/1.65 "DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:10px;background:var(--sc-surface,#fff);border:1px solid var(--sc-border,#e5e2dc);max-height:180px;overflow:auto;color:#697166}.agent-deploy-row{display:flex;align-items:center;gap:10px;margin-top:12px}.agent-deploy-row label{font-size:10px;color:#747a70;white-space:nowrap}.agent-deploy-row input{min-width:0;flex:1;border:1px solid var(--sc-border,#e5e2dc);background:var(--sc-surface,#fff);padding:9px 10px;color:inherit;font:11px "DM Mono",monospace}.agent-deploy-note{font-size:10px;color:#858b80;line-height:1.6;margin:10px 0 0}.agent-deploy-result a{color:#64775b;text-decoration:underline;overflow-wrap:anywhere}.agent-pipeline-summary{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:9px "DM Mono",monospace;color:#7b8375}
-
-@media(max-width:800px){.agent-layout{grid-template-columns:1fr}.agent-workbench{grid-template-columns:1fr}.agent-side{display:grid;grid-template-columns:1fr 1fr}.agent-hero{display:block}.agent-state{display:block;margin-top:14px}.agent-chat{min-height:530px}.agent-feed{min-height:330px}.agent-preview{height:340px}}
-@media(max-width:520px){.agent-page{padding-top:35px}.agent-side{grid-template-columns:1fr}.agent-message{max-width:96%}.agent-composer{padding:10px}.agent-send{padding:0 14px}}
-
-/* Agent workspace usability refresh */
-.agent-chat-action:disabled,.agent-chat-new:disabled{opacity:.45;cursor:not-allowed}
-.agent-page{display:flex;flex-direction:column;gap:0}
-.agent-hero{order:0}
-.agent-layout{order:1;grid-template-columns:minmax(0,1fr) 250px;align-items:start}
-.agent-files-card{order:2;width:100%;margin-top:24px}
-.agent-chat{min-width:0;border-radius:12px;overflow:hidden;min-height:620px;box-shadow:0 8px 32px rgba(25,30,24,.045)}
-.agent-chat-head{min-height:76px;padding:14px 18px;justify-content:space-between;flex-wrap:wrap}
-.agent-chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.agent-chat-heading{min-width:0}
-.agent-chat-heading strong{display:block;font-size:14px;letter-spacing:-.01em}
-.agent-chat-heading small{display:block;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#858b80;font:10px "DM Mono",monospace;margin-top:5px}
-.agent-chat-actions{display:flex;align-items:center;gap:8px}
-.agent-chat-action,.agent-chat-new{min-height:40px;border:1px solid var(--sc-border,#e5e2dc);border-radius:8px;padding:0 13px;background:var(--sc-surface,#fff);color:inherit;font:600 11px Manrope,Arial,sans-serif;cursor:pointer}
-.agent-chat-action span{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;border-radius:99px;background:var(--sc-panel,#f5f5f0);font-size:9px}
-.agent-chat-new{background:#252a23;color:#fff;border-color:#252a23}
-.agent-chat-action:hover,.agent-chat-new:hover{filter:brightness(.96)}
-.agent-history-panel{padding:13px 16px;background:var(--sc-panel,#faf9f6);border-bottom:1px solid var(--sc-border,#e5e2dc)}
-.agent-history-panel[hidden]{display:none}
-.agent-history-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
-.agent-history-top strong{font-size:11px}
-.agent-history-top span{font:9px "DM Mono",monospace;color:#858b80}
-.agent-history-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;max-height:190px;overflow:auto}
-.agent-history-item{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;border:1px solid var(--sc-border,#e5e2dc);border-radius:8px;background:var(--sc-surface,#fff);padding:9px 10px;color:inherit;cursor:pointer}
-.agent-history-item.active{border-color:#7a876f;background:#f1f3ed}
-.agent-history-copy{display:block;min-width:0;flex:1}
-.agent-history-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}
-.agent-history-date{display:block;margin-top:3px;color:#8a9086;font:9px "DM Mono",monospace}
-.agent-history-delete{flex:none;width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#858b80;font-size:16px;cursor:pointer}
-.agent-history-delete:hover{background:#f3ece9;color:#8b5144}
-.agent-history-empty{padding:12px;color:#858b80;font-size:11px;border:1px dashed var(--sc-border,#e5e2dc);border-radius:8px}
-.agent-feed{min-height:390px;max-height:620px;padding:22px}
-.agent-message{border-radius:10px}
-.agent-composer{padding:14px 16px;gap:9px}
-.agent-composer textarea{min-height:54px;border-radius:9px;font-size:14px;line-height:1.55}
-.agent-send{min-height:48px;border-radius:8px}
-.agent-workbench{gap:12px}
-.agent-workbench-panel{overflow:hidden;border-radius:10px}
-.agent-workbench-head{min-height:54px;padding:12px 14px}
-.agent-editor{white-space:pre;overflow-wrap:normal;word-break:normal;overflow:auto;min-height:360px;font-size:12px;line-height:1.7;border-radius:0}
-.agent-preview{height:420px}
-.agent-file{border-radius:9px}
-.agent-file button,.agent-workbench-actions button,.agent-pipeline-actions button{min-height:38px;border-radius:7px}
-.agent-pipeline{border-radius:10px}
-.agent-card{border-radius:10px}
-.agent-chip{border-radius:7px}
-.agent-notice{border-radius:7px}
-@media(max-width:800px){
-.agent-layout{grid-template-columns:1fr;gap:14px}
-.agent-chat{min-height:560px}
-.agent-feed{min-height:330px;max-height:55vh;padding:16px}
-.agent-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.agent-workbench{grid-template-columns:1fr}
-.agent-preview{height:380px}
-.agent-chat-heading small{max-width:50vw}
-}
-@media(max-width:520px){
-.agent-page{padding-top:26px;gap:0}
-.agent-hero{margin-bottom:18px}
-.agent-title{font-size:42px}
-.agent-layout{gap:12px}
-.agent-chat{min-height:0;border-radius:10px}
-.agent-chat-head{padding:12px;gap:10px}
-.agent-chat-brand{flex:1 1 100%}
-.agent-chat-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
-.agent-chat-action,.agent-chat-new{width:100%;min-height:44px}
-.agent-history-panel{padding:11px}
-.agent-history-list{grid-template-columns:1fr;max-height:210px}
-.agent-feed{min-height:320px;max-height:52vh;padding:12px}
-.agent-message{max-width:100%;padding:12px;font-size:12px}
-.agent-composer{padding:10px;align-items:stretch}
-.agent-composer textarea{min-height:48px;padding:12px;font-size:16px}
-.agent-send{height:auto;min-width:82px;padding:0 10px}
-.agent-side{grid-template-columns:1fr}
-.agent-files-heading{align-items:center}
-.agent-files-heading>span{font-size:9px}
-.agent-file{padding:11px}
-.agent-workbench{gap:10px}
-.agent-editor{min-height:300px;font-size:12px;overflow-x:auto}
-.agent-preview{height:340px}
-.agent-workbench-head select{max-width:62%}
-.agent-workbench-actions{padding:9px}
-.agent-workbench-actions button{flex:1}
-.agent-pipeline{padding:12px}
-.agent-pipeline-top{display:block}
-.agent-pipeline-state{display:block;margin-top:8px}
-.agent-pipeline-actions button{flex:1}
-}
-@media(min-width:801px){
-.agent-chat{position:relative}
-.agent-feed{max-height:560px}
-}
-
-</style>
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/product-system.css?v=20261214-1">
+<link rel="stylesheet" href="/css/motion-system.css?v=20261223-1">
+<link rel="stylesheet" href="/css/responsive-fixes.css?v=20261223-1">
+<link rel="stylesheet" href="/css/theme.css?v=20261223-1">
+<link rel="stylesheet" href="/css/command-bar.css?v=20261223-1">
+<link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
+<link rel="stylesheet" href="/css/agent.css?v=20261229-2">
+<script src="/js/global-runtime.js?v=20261223-1" defer></script>
+<script src="/js/motion-engine.js?v=20261223-1" defer></script>
+<script src="/js/global-header.js?v=20261223-1" defer></script>
 </head>
-<body><div class="shell">
-<header class="header"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav></header>
-<main class="agent-page">
-<div class="agent-hero"><div><div class="agent-kicker">SIDECRAFT / AUTONOMOUS WORKSPACE</div><h1 class="agent-title">Think. Plan. <em>Do.</em></h1><p class="agent-sub">A practical agent for breaking down complex work, creating execution plans and inspecting SIDECRAFT pages. More tools can be connected as secure plugins.</p></div><div class="agent-state" id="agent-status">● CONNECTING TO AGENT</div></div>
-<section class="agent-card agent-files-card" id="agent-files-card"><div class="agent-files-heading"><div><h3>Project files</h3><p id="agent-storage-status">Your generated files are kept in this browser workspace.</p></div><span id="agent-file-count">0 files</span></div><button class="agent-chip" id="agent-folder">Connect project folder</button><button class="agent-chip" id="agent-download" disabled>Download project ZIP</button><div class="agent-notice">Separate project workspace · SIDECRAFT production files, secrets and database are excluded.</div><div class="agent-pipeline" id="agent-pipeline">
-<div class="agent-pipeline-top"><div><strong>Build · Test · Auto-fix · Deploy</strong><p>Run real checks on your generated static website, let the Agent repair issues, then publish it to a separate Cloudflare Pages project.</p></div><span class="agent-pipeline-state" id="agent-pipeline-state">NOT RUN</span></div>
-<div class="agent-pipeline-actions"><button class="primary" id="agent-run-pipeline">Run Build + Tests + Auto-fix</button><button id="agent-deploy-button" disabled>Deploy to Cloudflare ↗</button></div>
-<div class="agent-deploy-row"><label for="agent-project-name">Project name</label><input id="agent-project-name" value="my-website" maxlength="30" autocomplete="off"></div>
-<div class="agent-pipeline-log" id="agent-pipeline-log" aria-live="polite">Ready. Build checks the project structure, tests local links and scripts, and attempts up to two automatic repair rounds.</div>
-<div class="agent-pipeline-summary" id="agent-pipeline-summary"><span>STATIC SITE PIPELINE</span><span>ADMIN SIGN-IN REQUIRED TO DEPLOY</span></div>
-<p class="agent-deploy-note">Deployment creates a separate *.pages.dev project. The main SIDECRAFT site and production database are never deployment targets. Framework builds requiring npm, server functions and backend services are not yet supported by this static build runner.</p>
-</div><div id="agent-files" class="agent-files">No project files yet.</div><div class="agent-workbench"><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Code editor</strong><select id="agent-file-select" aria-label="Choose project file"><option value="">No files</option></select></div><textarea id="agent-editor" class="agent-editor" wrap="off" spellcheck="false" aria-label="Edit selected project file" placeholder="Select a generated file to edit…" disabled></textarea><div class="agent-workbench-actions"><button class="primary" id="agent-save" disabled>Save changes</button><button id="agent-file-download" disabled>Download this file</button></div></div><div class="agent-workbench-panel"><div class="agent-workbench-head"><strong>Live preview</strong><span id="agent-preview-status">Waiting for HTML</span></div><iframe id="agent-preview" class="agent-preview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="agent-workbench-actions"><button class="primary" id="agent-preview-run" disabled>Run / Refresh preview</button></div><div class="agent-workbench-note">Preview runs in an isolated sandbox. Backend APIs, server routes and local binary assets may need a real hosting environment.</div></div></div></section><div class="agent-layout">
-<section class="agent-chat" aria-label="Agent chat">
-<div class="agent-chat-head">
-<div class="agent-chat-brand"><div class="agent-mark">S</div><div class="agent-chat-heading"><strong>SIDECRAFT Agent</strong><small id="agent-chat-title">New chat · Ready when you are</small></div></div>
-<div class="agent-chat-actions"><button type="button" class="agent-chat-action" id="agent-history-toggle" aria-expanded="false" aria-controls="agent-history-panel">History <span id="agent-history-count">0</span></button><button type="button" class="agent-chat-new" id="agent-new-chat">＋ New chat</button></div>
+<body class="agent-body">
+<div class="shell agent-shell">
+  <header class="header">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+    <button class="mobile-menu" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav>
+  </header>
+
+  <main class="agent-workspace" id="agent-workspace" data-desktop-view="split" data-active-tab="chat">
+    <!-- Top Workspace Utility Bar -->
+    <div class="agent-topbar">
+      <div class="agent-topbar-left">
+        <button type="button" class="agent-icon-btn agent-drawer-trigger" id="agent-drawer-open" aria-label="Open conversations and projects sidebar" aria-controls="agent-sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          <span>History</span>
+        </button>
+        <div class="agent-identity">
+          <div class="agent-logo-mark" aria-hidden="true">S</div>
+          <div class="agent-identity-copy">
+            <h1>SIDECRAFT Agent</h1>
+            <small id="agent-chat-title">New chat · Ready when you are</small>
+          </div>
+        </div>
+        <button type="button" class="agent-icon-btn agent-topbar-new-chat" id="agent-new-chat-top" aria-label="Start a new chat" title="New chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <div class="agent-topbar-right">
+        <div class="agent-status-pill" id="agent-status" role="status" aria-live="polite">
+          <span class="agent-status-dot" aria-hidden="true"></span>
+          <span class="agent-status-label">CONNECTING TO AGENT</span>
+        </div>
+
+        <div class="agent-view-switch" role="group" aria-label="Desktop layout mode">
+          <button type="button" class="agent-view-btn is-active" data-view-mode="split" aria-pressed="true">Split</button>
+          <button type="button" class="agent-view-btn" data-view-mode="chat" aria-pressed="false">Chat</button>
+          <button type="button" class="agent-view-btn" data-view-mode="workspace" aria-pressed="false">Workspace</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Primary Navigation Tabs -->
+    <nav class="agent-mobile-tabs" aria-label="Workspace sections">
+      <button type="button" class="agent-mobile-tab is-active" data-mobile-tab="chat" aria-pressed="true">Chat</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="files" aria-pressed="false">Files <span class="agent-badge" id="agent-mobile-file-count">0</span></button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="editor" aria-pressed="false">Editor</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="preview" aria-pressed="false">Preview</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="deploy" aria-pressed="false">Deploy</button>
+    </nav>
+
+    <!-- Mobile Sidebar Drawer Backdrop -->
+    <div class="agent-drawer-backdrop" id="agent-drawer-backdrop" hidden></div>
+
+    <!-- 3-Zone App Shell -->
+    <div class="agent-grid">
+      <!-- 1. Left Sidebar: New Chat, Projects, Chat History -->
+      <aside class="agent-sidebar" id="agent-sidebar" aria-label="Conversations and projects">
+        <div class="agent-sidebar-head">
+          <button type="button" class="agent-btn agent-btn-primary agent-new-chat-btn" id="agent-new-chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New chat</span>
+          </button>
+          <button type="button" class="agent-icon-btn agent-drawer-close" id="agent-drawer-close" aria-label="Close sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="agent-sidebar-scroll">
+          <!-- Projects Section -->
+          <section class="agent-sidebar-section" aria-labelledby="sidebar-projects-heading">
+            <div class="agent-sidebar-label">
+              <span id="sidebar-projects-heading">Projects</span>
+              <button type="button" class="agent-text-action" id="agent-new-project">+ New</button>
+            </div>
+            <div class="agent-project-list" id="agent-project-list"></div>
+          </section>
+
+          <!-- Chat History / Recent Conversations -->
+          <section class="agent-sidebar-section" aria-labelledby="sidebar-history-heading">
+            <div class="agent-sidebar-label">
+              <span id="sidebar-history-heading">Recent conversations</span>
+              <span class="agent-count-pill" id="agent-history-count">0</span>
+            </div>
+            <div class="agent-history-list" id="agent-history-list"></div>
+          </section>
+        </div>
+
+        <div class="agent-sidebar-footer">
+          <button type="button" class="agent-sidebar-util" id="agent-folder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span id="agent-folder-label">Connect local folder</span>
+          </button>
+          <button type="button" class="agent-sidebar-util" id="agent-download" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Download project ZIP</span>
+          </button>
+          <p class="agent-sidebar-note">Isolated browser workspace. SIDECRAFT production files, secrets and database are never accessed.</p>
+        </div>
+      </aside>
+
+      <!-- 2. Main Area: Agent Conversation & Prompt Composer -->
+      <section class="agent-pane agent-chat-pane" id="agent-chat-pane" aria-label="Agent conversation">
+        <div class="agent-feed" id="agent-feed" aria-live="polite"></div>
+
+        <!-- Starter Suggestions (shown automatically on empty new chats) -->
+        <div class="agent-starters" id="agent-starters">
+          <div class="agent-starters-head">
+            <span class="agent-kicker">AUTONOMOUS WORKSPACE</span>
+            <h2>Think. Plan. <em>Build.</em></h2>
+            <p>Describe an outcome, audit a SIDECRAFT page, or generate a complete static web project with live preview and Cloudflare Pages deploy.</p>
+          </div>
+          <div class="agent-starter-grid">
+            <button type="button" class="agent-starter-card" data-prompt="Build a clean, responsive portfolio landing page in HTML, CSS and JS with a dark/light toggle and contact section.">
+              <strong>Build a responsive landing page</strong>
+              <span>Generates HTML, CSS &amp; JS directly into Project Files</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Inspect https://sidecraft.devs.li and give me a prioritized website audit.">
+              <strong>Audit the SIDECRAFT homepage</strong>
+              <span>Read-only page inspection with prioritized fixes</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Create a step-by-step plan to improve SIDECRAFT SEO and Google indexing.">
+              <strong>Plan SEO &amp; indexing improvements</strong>
+              <span>Actionable checklist with milestones and verification</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Build a minimal interactive Pomodoro timer and task list web app with localStorage persistence.">
+              <strong>Create an interactive web app</strong>
+              <span>Full static app ready for Live Preview &amp; deploy</span>
+            </button>
+          </div>
+        </div>
+
+        <form class="agent-composer" id="agent-form">
+          <div class="agent-composer-box">
+            <textarea id="agent-input" rows="2" placeholder="Describe what you want to plan, inspect, or build…" aria-label="Describe your task" required></textarea>
+            <div class="agent-composer-bar">
+              <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
+              <div class="agent-composer-controls">
+                <button type="button" class="agent-btn agent-btn-stop" id="agent-stop" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                  <span>Stop</span>
+                </button>
+                <button type="submit" class="agent-btn agent-btn-primary" id="agent-send">
+                  <span>Run task</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. Workspace Pane: Project Files, Code Editor, Live Preview & Build/Deploy -->
+      <section class="agent-pane agent-work-pane" id="agent-files-card" aria-label="Project workspace">
+        <div class="agent-work-tabs" role="tablist" aria-label="Workspace panels">
+          <button type="button" class="agent-work-tab is-active" role="tab" id="tab-files" data-work-tab="files" aria-selected="true" aria-controls="panel-files">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            <span>Files</span>
+            <span class="agent-badge" id="agent-file-count">0 files</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-editor" data-work-tab="editor" aria-selected="false" aria-controls="panel-editor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+            <span>Code Editor</span>
+            <span class="agent-dirty-dot" id="agent-editor-dirty" hidden title="Unsaved changes"></span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-preview" data-work-tab="preview" aria-selected="false" aria-controls="panel-preview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Live Preview</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-deploy" data-work-tab="deploy" aria-selected="false" aria-controls="panel-deploy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 7l8 5 8-5-8-5z"/><path d="m4 12 8 5 8-5"/><path d="m4 17 8 5 8-5"/></svg>
+            <span>Build &amp; Deploy</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Project Files -->
+        <div class="agent-work-panel is-active" id="panel-files" role="tabpanel" aria-labelledby="tab-files" data-work-panel="files">
+          <div class="agent-panel-header">
+            <div>
+              <h2>Project files</h2>
+              <p id="agent-storage-status">Your generated files are kept in this browser workspace.</p>
+            </div>
+            <div class="agent-panel-actions">
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-folder-panel">Connect folder</button>
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-download-panel" disabled>Download ZIP</button>
+            </div>
+          </div>
+
+          <div class="agent-files-list" id="agent-files"></div>
+
+          <div class="agent-callout">
+            Separate project workspace · SIDECRAFT production files, secrets and database are excluded.
+          </div>
+        </div>
+
+        <!-- Panel 2: Code Editor -->
+        <div class="agent-work-panel" id="panel-editor" role="tabpanel" aria-labelledby="tab-editor" data-work-panel="editor" hidden>
+          <div class="agent-editor-toolbar">
+            <div class="agent-editor-picker">
+              <label for="agent-file-select" class="sr-only">Choose project file</label>
+              <select id="agent-file-select" aria-label="Choose project file">
+                <option value="">No files</option>
+              </select>
+              <span class="agent-editor-meta" id="agent-editor-meta">No file selected</span>
+            </div>
+            <div class="agent-editor-actions">
+              <button type="button" class="agent-btn agent-btn-primary" id="agent-save" disabled>Save changes</button>
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-file-download" disabled>Download</button>
+            </div>
+          </div>
+          <div class="agent-editor-wrap">
+            <textarea id="agent-editor" class="agent-editor" wrap="off" spellcheck="false" aria-label="Edit selected project file" placeholder="Select a generated file to inspect or edit…" disabled></textarea>
+          </div>
+        </div>
+
+        <!-- Panel 3: Live Preview -->
+        <div class="agent-work-panel" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" data-work-panel="preview" hidden>
+          <div class="agent-preview-toolbar">
+            <div class="agent-preview-info">
+              <strong>Live Preview</strong>
+              <span id="agent-preview-status">Waiting for HTML</span>
+            </div>
+            <button type="button" class="agent-btn agent-btn-primary" id="agent-preview-run" disabled>Run / Refresh preview</button>
+          </div>
+          <div class="agent-preview-stage">
+            <iframe id="agent-preview" class="agent-preview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p class="agent-panel-footnote">Preview runs in an isolated sandbox. Backend APIs, server routes and local binary assets may need a real hosting environment.</p>
+        </div>
+
+        <!-- Panel 4: Build, Test, Auto-fix & Deploy -->
+        <div class="agent-work-panel" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" data-work-panel="deploy" hidden>
+          <div class="agent-pipeline" id="agent-pipeline">
+            <div class="agent-pipeline-header">
+              <div>
+                <h2>Build · Test · Auto-fix · Deploy</h2>
+                <p>Validate generated static files, run up to two automatic Agent repair passes, then publish to an isolated Cloudflare Pages project.</p>
+              </div>
+              <span class="agent-pipeline-badge" id="agent-pipeline-state">NOT RUN</span>
+            </div>
+
+            <div class="agent-deploy-field">
+              <label for="agent-project-name">Cloudflare Pages project name</label>
+              <div class="agent-deploy-input-wrap">
+                <input id="agent-project-name" value="my-website" maxlength="30" autocomplete="off" spellcheck="false">
+                <span class="agent-deploy-suffix">.pages.dev</span>
+              </div>
+            </div>
+
+            <div class="agent-pipeline-actions">
+              <button type="button" class="agent-btn agent-btn-primary" id="agent-run-pipeline">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Run Build + Tests + Auto-fix</span>
+              </button>
+              <button type="button" class="agent-btn agent-btn-outline" id="agent-deploy-button" disabled>
+                <span>Deploy to Cloudflare</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+            </div>
+
+            <div class="agent-pipeline-summary" id="agent-pipeline-summary">
+              <span>STATIC SITE PIPELINE</span>
+              <span>ADMIN SIGN-IN REQUIRED TO DEPLOY</span>
+            </div>
+
+            <div class="agent-pipeline-log-wrap">
+              <div class="agent-pipeline-log-label">Pipeline output</div>
+              <div class="agent-pipeline-log" id="agent-pipeline-log" aria-live="polite">Ready. Build checks the project structure, tests local links and scripts, and attempts up to two automatic repair rounds.</div>
+            </div>
+
+            <p class="agent-deploy-note">Deployment creates a separate <code>*.pages.dev</code> project. The main SIDECRAFT site and production database are never deployment targets. Framework builds requiring npm, server functions and backend services are not yet supported by this static build runner.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 </div>
-<div class="agent-history-panel" id="agent-history-panel" hidden><div class="agent-history-top"><strong>Recent chats</strong><span>Saved on this device</span></div><div class="agent-history-list" id="agent-history-list"></div></div>
-<div class="agent-feed" id="agent-feed" aria-live="polite"><div class="agent-message assistant"><span class="meta">SIDECRAFT AGENT</span>Hi. Tell me the outcome you want. I’ll break it into steps, identify the tools needed and inspect SIDECRAFT pages when you share a link.</div></div>
-<form class="agent-composer" id="agent-form"><textarea id="agent-input" placeholder="Example: Audit my SIDECRAFT homepage and make a prioritized improvement plan…" aria-label="Describe your task" required></textarea><button class="agent-send" id="agent-send" type="submit">Run task ↗</button></form>
-<div class="agent-foot">Generated files stay in this isolated workspace. SIDECRAFT production files, secrets and database are excluded. Folder access is granted only when you select a folder.</div>
-</section>
-<aside class="agent-side">
-<div class="agent-card"><h3>Try a task</h3><button class="agent-chip" data-prompt="Create a step-by-step plan to improve SIDECRAFT SEO and Google indexing.">Plan my SEO improvements ↗</button><button class="agent-chip" data-prompt="Inspect https://sidecraft.devs.li and give me a prioritized website audit.">Audit my homepage ↗</button><button class="agent-chip" data-prompt="Design a safe plugin architecture for GitHub, Cloudflare and Supabase integrations.">Design plugin architecture ↗</button><button class="agent-chip" data-prompt="Break building an autonomous coding agent into milestones, tests and approval gates.">Plan an autonomous coding agent ↗</button></div>
-<div class="agent-card"><h3>Active capabilities</h3><div class="agent-cap"><span>Task planning</span><b>ACTIVE</b></div><div class="agent-cap"><span>Checklist generation</span><b>ACTIVE</b></div><div class="agent-cap"><span>Own-site page inspection</span><b>READ ONLY</b></div><div class="agent-cap"><span>External MCP plugins</span><b>PHASE 2</b></div><div class="agent-cap"><span>Code changes / deploy</span><b>APPROVAL GATED</b></div></div>
-<div class="agent-card"><h3>Plugin architecture</h3><p>Designed for a permissioned connector registry. External services are not connected by this page yet.</p><ul><li>GitHub · repository tools</li><li>Cloudflare · deployment tools</li><li>Supabase · database tools</li><li>Browser · read and interact</li></ul></div>
-</aside></div></main>
-</div>
-<script src="/js/config.js"></script><script src="/js/site.js"></script><script>
-(()=>{const filesBox=document.getElementById("agent-files"),folderBtn=document.getElementById("agent-folder"),downloadBtn=document.getElementById("agent-download"),fileCount=document.getElementById("agent-file-count"),storageStatus=document.getElementById("agent-storage-status"),filesCard=document.getElementById("agent-files-card"),fileSelect=document.getElementById("agent-file-select"),editor=document.getElementById("agent-editor"),saveBtn=document.getElementById("agent-save"),fileDownloadBtn=document.getElementById("agent-file-download"),previewBtn=document.getElementById("agent-preview-run"),previewFrame=document.getElementById("agent-preview"),previewStatus=document.getElementById("agent-preview-status"),pipelineState=document.getElementById("agent-pipeline-state"),pipelineLog=document.getElementById("agent-pipeline-log"),pipelineSummary=document.getElementById("agent-pipeline-summary"),pipelineBtn=document.getElementById("agent-run-pipeline"),deployBtn=document.getElementById("agent-deploy-button"),projectNameInput=document.getElementById("agent-project-name");let projectFiles={};let folder=null;let selectedPath="";let buildReady=false;let buildSnapshot=null;let pipelineBusy=false;try{const stored=JSON.parse(localStorage.getItem("sc_agent_project_files")||"{}");if(stored&&typeof stored==="object"&&!Array.isArray(stored))for(const [path,value] of Object.entries(stored)){if(typeof value==="string"&&path.length<=180&&!path.startsWith("/")&&!path.split("/").some(part=>!part||part==="."||part===".."))projectFiles[path]=value;}}catch(e){storageStatus.textContent="Could not read saved browser files. You can still create and download files in this session.";}
-function openFile(path){selectedPath=path||"";const content=projectFiles[selectedPath];editor.value=typeof content==="string"?content:"";editor.disabled=!selectedPath;saveBtn.disabled=!selectedPath;fileDownloadBtn.disabled=!selectedPath;fileSelect.value=selectedPath;}
-function renderFiles(){buildReady=false;buildSnapshot=null;deployBtn.disabled=true;filesBox.replaceChildren();const entries=Object.entries(projectFiles);fileCount.textContent=entries.length+" "+(entries.length===1?"file":"files");downloadBtn.disabled=!entries.length;previewBtn.disabled=!entries.some(([p])=>/\.html?$/i.test(p));fileSelect.replaceChildren();const empty=document.createElement("option");empty.value="";empty.textContent=entries.length?"Choose a file":"No files";fileSelect.append(empty);if(!entries.length){const hint=document.createElement("p");hint.className="agent-empty";hint.textContent="No generated files yet. Ask the Agent to build a project; each file will appear here with Open, Edit and Download actions.";filesBox.append(hint);openFile("");previewStatus.textContent="Waiting for HTML";return;}entries.forEach(([path,content])=>{const option=document.createElement("option");option.value=path;option.textContent=path;fileSelect.append(option);const card=document.createElement("div");card.className="agent-file";const name=document.createElement("strong");name.textContent=path;const size=document.createElement("small");size.textContent=new TextEncoder().encode(content).length.toLocaleString()+" bytes";const actions=document.createElement("div");actions.className="agent-file-actions";const open=document.createElement("button");open.className="primary";open.textContent="Open / Edit";open.onclick=()=>{openFile(path);filesCard.scrollIntoView({behavior:"smooth",block:"start"});};const btn=document.createElement("button");btn.textContent="Download";btn.onclick=()=>downloadFile(path,content);actions.append(open,btn);card.append(name,size,actions);filesBox.append(card);});if(!selectedPath||!projectFiles[selectedPath])openFile(entries.find(([p])=>/^index\.html?$/i.test(p.split("/").pop()))?.[0]||entries[0][0]);else openFile(selectedPath);}function downloadFile(path,content){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content]));a.href=url;a.download=path.split("/").pop();a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
-function downloadProjectZip(){
- const entries=Object.entries(projectFiles);
- if(!entries.length)return;
- const encoder=new TextEncoder();
- const crcTable=new Uint32Array(256);
- for(let n=0;n<256;n++){let v=n;for(let k=0;k<8;k++)v=(v&1)?(0xedb88320^(v>>>1)):(v>>>1);crcTable[n]=v>>>0;}
- const crc32=bytes=>{let crc=0xffffffff;for(const byte of bytes)crc=crcTable[(crc^byte)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;};
- const u16=(view,offset,value)=>view.setUint16(offset,value,true);
- const u32=(view,offset,value)=>view.setUint32(offset,value>>>0,true);
- const localParts=[],centralParts=[];let offset=0;
- for(const [path,content] of entries){
-  const name=encoder.encode(path),data=encoder.encode(content),crc=crc32(data);
-  const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
-  u32(lv,0,0x04034b50);u16(lv,4,20);u16(lv,6,0x0800);u16(lv,8,0);u16(lv,10,0);u16(lv,12,0);u32(lv,14,crc);u32(lv,18,data.length);u32(lv,22,data.length);u16(lv,26,name.length);u16(lv,28,0);local.set(name,30);
-  localParts.push(local,data);
-  const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
-  u32(cv,0,0x02014b50);u16(cv,4,20);u16(cv,6,20);u16(cv,8,0x0800);u16(cv,10,0);u16(cv,12,0);u16(cv,14,0);u32(cv,16,crc);u32(cv,20,data.length);u32(cv,24,data.length);u16(cv,28,name.length);u16(cv,30,0);u16(cv,32,0);u16(cv,34,0);u16(cv,36,0);u32(cv,38,0);u32(cv,42,offset);central.set(name,46);centralParts.push(central);offset+=local.length+data.length;
- }
- const centralSize=centralParts.reduce((n,p)=>n+p.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
- u32(ev,0,0x06054b50);u16(ev,4,0);u16(ev,6,0);u16(ev,8,entries.length);u16(ev,10,entries.length);u32(ev,12,centralSize);u32(ev,16,offset);u16(ev,20,0);
- const blob=new Blob([...localParts,...centralParts,end],{type:"application/zip"});
- const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="sidecraft-project.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-async function writeFolder(path,content){if(!folder)return;let dir=folder;const parts=path.split("/");for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p,{create:true});const file=await dir.getFileHandle(parts[parts.length-1],{create:true});const w=await file.createWritable();await w.write(content);await w.close();}
-async function persistFile(path,content){projectFiles[path]=content;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){add("assistant","Browser storage is full. Download your project files to keep a backup.","WORKSPACE");}if(folder){try{await writeFolder(path,content);}catch(e){folder=null;add("assistant","Folder access ended. Your changes remain in this browser workspace; reconnect the folder to write there.","WORKSPACE");}}renderFiles();openFile(path);}
-fileSelect.addEventListener("change",()=>openFile(fileSelect.value));
-saveBtn.addEventListener("click",()=>{if(!selectedPath)return;persistFile(selectedPath,editor.value).then(()=>add("assistant","Saved "+selectedPath+" in the project workspace.","WORKSPACE"));});
-fileDownloadBtn.addEventListener("click",()=>{if(selectedPath)downloadFile(selectedPath,editor.value);});
-function runPreview(){if(selectedPath){projectFiles[selectedPath]=editor.value;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}}const htmlPath=/\.html?$/i.test(selectedPath)?selectedPath:(Object.keys(projectFiles).find(p=>/^index\.html?$/i.test(p.split("/").pop()))||Object.keys(projectFiles).find(p=>/\.html?$/i.test(p)));if(!htmlPath){previewStatus.textContent="No HTML file";return;}if(selectedPath===htmlPath)projectFiles[htmlPath]=editor.value;const parser=new DOMParser();const doc=parser.parseFromString(projectFiles[htmlPath],"text/html");const resolve=(base,ref)=>{if(!ref||/^(?:[a-z]+:|\/\/|#|data:|blob:)/i.test(ref))return null;try{const u=new URL(ref,"https://workspace.invalid/"+base);return decodeURIComponent(u.pathname.replace(/^\//,""));}catch(e){return null;}};doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach(node=>{const p=resolve(htmlPath,node.getAttribute("href"));if(p&&typeof projectFiles[p]==="string"){const style=doc.createElement("style");style.textContent=projectFiles[p].replace(/<\/style/gi,"<\\/style");node.replaceWith(style);}});doc.querySelectorAll("script[src]").forEach(node=>{const p=resolve(htmlPath,node.getAttribute("src"));if(p&&typeof projectFiles[p]==="string"){node.removeAttribute("src");node.textContent=projectFiles[p].replace(/<\/script/gi,"<\\/script");}});previewFrame.srcdoc="<!doctype html>"+doc.documentElement.outerHTML;previewStatus.textContent="Previewing "+htmlPath;}
-
-function logPipeline(text,state){pipelineLog.textContent=text;pipelineState.textContent=state||"CHECKING";pipelineLog.scrollTop=pipelineLog.scrollHeight;}
-function currentFiles(){if(selectedPath)projectFiles[selectedPath]=editor.value;return Object.entries(projectFiles).map(([path,content])=>({path,content}));}
-function resolveProjectPath(base,ref){const raw=String(ref||"").trim();if(!raw||/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw))return null;try{const url=new URL(raw,"https://workspace.invalid/"+base);let path=decodeURIComponent(url.pathname.replace(/^\/+/,""));if(!path||path.endsWith("/"))path+="index.html";return path;}catch(e){return null;}}
-function cssBalance(source){const clean=String(source).replace(/\/\*[\s\S]*?\*\//g,"").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,"");let depth=0;for(const ch of clean){if(ch==="{")depth++;if(ch==="}"){depth--;if(depth<0)return false;}}return depth===0;}
-function validateProject(){const issues=[],warnings=[],entries=Object.entries(projectFiles),paths=new Set(entries.map(([p])=>p));let total=0;const issue=(severity,file,message)=> (severity==="error"?issues:warnings).push({severity,file,message});if(!entries.length)issue("error","Project","No files were generated.");if(!paths.has("index.html"))issue("error","Project","Missing root index.html entry page.");if(entries.length>200)issue("error","Project","Static deploy limit is 200 files.");for(const [path,content] of entries){const bytes=new TextEncoder().encode(content).length;total+=bytes;if(!path||path.startsWith("/")||path.split("/").some(p=>!p||p==="."||p==="..")||path.includes("\\")||path.length>180)issue("error",path,"Unsafe or invalid file path.");if(path.split("/").some(p=>p.toLowerCase()===".env"||p.toLowerCase().startsWith(".env.")||p.toLowerCase()===".git"||p.toLowerCase()==="node_modules"))issue("error",path,"Private or generated system files cannot be included.");if(bytes>500000)issue("error",path,"File exceeds the 500 KB per-file deployment limit.");if(total>2000000)issue("error",path,"Project exceeds the 2 MB total static deployment limit.");const ext=path.includes(".")?path.split(".").pop().toLowerCase():"";if(ext&&!["html","htm","css","js","mjs","json","svg","txt","xml","webmanifest","md","map"].includes(ext))issue("error",path,"Unsupported binary or server asset. Current static deploy supports HTML, CSS, JS, JSON, SVG and text files.");if(path.toLowerCase()==="package.json"){try{const pkg=JSON.parse(content);if(pkg.scripts?.build||Object.keys(pkg.dependencies||{}).length||Object.keys(pkg.devDependencies||{}).length)issue("error",path,"This project needs an npm build runner. The current pipeline supports static HTML/CSS/JS only.");}catch(e){issue("error",path,"Invalid package.json: "+e.message);}}if(path.startsWith("functions/")||["_worker.js","_routes.json"].includes(path.toLowerCase())||/^wrangler\.(toml|json|jsonc)$/i.test(path))issue("error",path,"Server-side or Worker files need a separate runtime build and are not part of the static pipeline.");if(/\.json$/i.test(path)){try{JSON.parse(content);}catch(e){issue("error",path,"Invalid JSON: "+e.message);}}if(/\.css$/i.test(path)){if(!cssBalance(content))issue("error",path,"CSS braces are unbalanced.");const refs=[...content.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)].map(m=>m[2]);for(const ref of refs){const target=resolveProjectPath(path,ref);if(target&&!paths.has(target))issue("error",path,"Missing CSS asset: "+ref);}const imports=[...content.matchAll(/@import\s+(?:url\()?['"]([^'"]+)['"]/gi)].map(m=>m[1]);for(const ref of imports){const target=resolveProjectPath(path,ref);if(target&&!paths.has(target))issue("error",path,"Missing imported stylesheet: "+ref);}}if(/\.js$/i.test(path)){if(/^\s*(?:import\s|export\s)/m.test(content))warnings.push({severity:"warning",file:path,message:"ES module syntax detected; browser-side syntax compilation is skipped. Full module build requires the sandbox runner."});else{try{new Function(content);}catch(e){issue("error",path,"JavaScript syntax error: "+e.message);}}}}
-for(const [path,content] of entries.filter(([p])=>/\.html?$/i.test(p))){const doc=new DOMParser().parseFromString(content,"text/html");if(doc.querySelector("parsererror"))issue("error",path,"HTML parser reported an error.");if(!doc.querySelector("title")||!doc.title.trim())warnings.push({severity:"warning",file:path,message:"Page is missing a descriptive title."});const ids=[...doc.querySelectorAll("[id]")].map(n=>n.id),seen=new Set();for(const id of ids){if(seen.has(id))issue("error",path,"Duplicate HTML id: "+id);seen.add(id);}for(const node of doc.querySelectorAll("a[href],link[href],script[src],img[src],source[src],video[src],audio[src],iframe[src]")){const attr=node.hasAttribute("href")?"href":"src",ref=node.getAttribute(attr)||"";if(ref.startsWith("#")){if(node.tagName.toLowerCase()==="a"&&ref.length>1&&!seen.has(decodeURIComponent(ref.slice(1))))warnings.push({severity:"warning",file:path,message:"Anchor target not found: "+ref});continue;}const target=resolveProjectPath(path,ref);if(target&&!paths.has(target))issue("error",path,"Missing local "+attr+": "+ref);if(node.tagName.toLowerCase()==="img"&&!node.hasAttribute("alt"))warnings.push({severity:"warning",file:path,message:"Image is missing alt text."});}for(const script of doc.querySelectorAll("script:not([src])")){if(script.type==="module")warnings.push({severity:"warning",file:path,message:"Inline module script was not syntax-compiled."});else if(script.textContent.trim()){try{new Function(script.textContent);}catch(e){issue("error",path,"Inline JavaScript syntax error: "+e.message);}}}for(const style of doc.querySelectorAll("style"))if(!cssBalance(style.textContent))issue("error",path,"Inline CSS braces are unbalanced.");}
-return {issues,warnings,fileCount:entries.length,bytes:total};}
-function showValidation(result,rounds){const lines=["TEST REPORT · "+new Date().toLocaleString(),"Files: "+result.fileCount+" · Size: "+result.bytes.toLocaleString()+" bytes","Errors: "+result.issues.length+" · Warnings: "+result.warnings.length];for(const item of result.issues)lines.push("✕ "+item.file+" — "+item.message);for(const item of result.warnings)lines.push("! "+item.file+" — "+item.message);if(rounds)lines.push("Auto-fix rounds: "+rounds);logPipeline(lines.join("\n"),result.issues.length?"TEST FAILED":"TEST PASSED");pipelineSummary.replaceChildren();for(const label of ["FILES "+result.fileCount,"ERRORS "+result.issues.length,"WARNINGS "+result.warnings.length]){const span=document.createElement("span");span.textContent=label;pipelineSummary.append(span);}}
-async function askAgentToFix(issues,round){const prompt="AUTOMATIC CODE REPAIR PASS "+round+". Inspect the current isolated project files and fix the following concrete test failures without changing unrelated design or features. Return complete replacement file blocks only for files that need changes, using exactly <<<FILE path>>> then full contents then <<<END FILE>>>. Do not claim a fix unless you output the changed file. Do not add dependencies, server code, secrets, or deployment configuration. Issues:\n"+issues.map(x=>"- "+x.file+": "+x.message).join("\n");const messages=[...history.slice(-8),{role:"user",content:prompt}];const response=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,workspaceFiles:projectFiles,selectedFile:selectedPath})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Automatic repair request failed.");history.push({role:"user",content:prompt},{role:"assistant",content:data.text||""});const markers=[...String(data.text||"").matchAll(/<<<FILE\s+([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi)];const artifacts=Array.isArray(data.artifacts)&&data.artifacts.length?data.artifacts:markers.map(m=>({path:m[1].trim(),content:m[2].replace(/^\r?\n|\r?\n$/g,"")}));let changed=0;for(const item of artifacts){if(!item||typeof item.path!=="string"||typeof item.content!=="string")continue;const path=item.path.replace(/\\/g,"/").trim();if(!path||path.startsWith("/")||path.length>180||path.split("/").some(p=>!p||p==="."||p==="..")||path.split("/").some(p=>p.toLowerCase()===".env"||p.toLowerCase().startsWith(".env.")))continue;projectFiles[path]=item.content;changed++;if(folder)try{await writeFolder(path,item.content);}catch(e){folder=null;}}if(changed){try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}renderFiles();add("assistant","Auto-fix pass "+round+" updated "+changed+" project file(s).","AUTO-FIX");}else add("assistant","Auto-fix pass "+round+" did not return any valid replacement files.","AUTO-FIX");return changed;}
-async function runBuildTestFix(){if(pipelineBusy)return;pipelineBusy=true;pipelineBtn.disabled=true;deployBtn.disabled=true;buildReady=false;buildSnapshot=null;try{currentFiles();try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}let result=validateProject(),rounds=0;showValidation(result,rounds);for(let attempt=1;result.issues.length&&attempt<=2;attempt++){const fixable=result.issues.filter(x=>!x.message.includes("npm build runner")&&!x.message.includes("runtime build"));if(!fixable.length)break;logPipeline("TEST FAILED · Auto-fix pass "+attempt+" running…","AUTO-FIX");const changed=await askAgentToFix(fixable,attempt);if(!changed)break;rounds=attempt;result=validateProject();showValidation(result,rounds);}if(result.issues.length){logPipeline(pipelineLog.textContent+"\n\nBUILD BLOCKED · Resolve the remaining errors before deployment.","BUILD BLOCKED");pipelineState.textContent="BUILD BLOCKED";add("assistant","The project did not pass all build checks. Review the test report in Project files and fix the remaining errors before deploying.","BUILD REPORT");return;}buildSnapshot=Object.fromEntries(Object.entries(projectFiles));buildReady=true;pipelineState.textContent="BUILD READY";deployBtn.disabled=false;logPipeline(pipelineLog.textContent+"\n\nBUILD SUCCESS · Static bundle prepared. All blocking tests passed. You can preview or deploy this separate project.","BUILD READY");add("assistant","Build and static checks passed. "+result.fileCount+" files are ready. "+result.warnings.length+" non-blocking warning(s) remain.","BUILD REPORT");}catch(error){pipelineState.textContent="PIPELINE ERROR";logPipeline("Pipeline stopped: "+String(error.message||error),"ERROR");add("assistant","Build pipeline error: "+String(error.message||error),"BUILD REPORT");}finally{pipelineBusy=false;pipelineBtn.disabled=false;}}
-async function deployProject(){if(!buildReady||!buildSnapshot){add("assistant","Run Build + Tests + Auto-fix first. Deployment is disabled until the latest project snapshot passes.","DEPLOY");return;}if(pipelineBusy)return;pipelineBusy=true;deployBtn.disabled=true;pipelineBtn.disabled=true;pipelineState.textContent="DEPLOYING";logPipeline("Checking SIDECRAFT administrator session…","DEPLOYING");try{let auth=window.SIDECRAFT_AUTH||{};for(let wait=0;wait<25&&!auth.ready;wait++){await new Promise(resolve=>setTimeout(resolve,200));auth=window.SIDECRAFT_AUTH||{};}let session=auth.session||null;if(typeof auth.getSession==="function"){const result=await auth.getSession();session=result?.data?.session||session;}if(!session?.access_token){throw new Error("Sign in to SIDECRAFT first. Open /login, sign in with the administrator account, then return to Agent.");}if(auth.profile&&auth.profile.is_admin!==true)throw new Error("This account is not a SIDECRAFT administrator. Deployment is restricted to the administrator account.");const files=Object.entries(buildSnapshot).map(([path,content])=>({path,content}));const response=await fetch("https://sidecraft-agent-deployer.dristiopticsr.workers.dev/deploy",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({projectName:projectNameInput.value.trim()||"my-website",files})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok){let message=data.error||"Cloudflare deployment failed.";if(response.status===503)message+=" Open Cloudflare Dashboard → Workers & Pages → sidecraft-agent-deployer → Settings → Variables and Secrets. Add a secret named CF_API_TOKEN with a Cloudflare API token limited to Pages Write for this account. Do not paste the token into ChatGPT or the Agent chat.";if(response.status===403)message+=" Make sure you are signed in with the administrator account.";throw new Error(message);}pipelineState.textContent=String(data.status||"DEPLOYED").toUpperCase();pipelineLog.replaceChildren();const label=document.createElement("div");label.textContent="DEPLOYMENT "+String(data.status||"created").toUpperCase()+" · "+data.files+" files · "+data.bytes.toLocaleString()+" bytes";pipelineLog.append(label);const link=document.createElement("a");link.href=data.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=data.url;pipelineLog.append(document.createElement("br"),link);const note=document.createElement("div");note.textContent="Separate Pages project: "+data.projectName+". SIDECRAFT production was not changed.";pipelineLog.append(document.createElement("br"),note);add("assistant","Your project deployment has been submitted. "+data.url,"DEPLOY SUCCESS");}catch(error){pipelineState.textContent="DEPLOY BLOCKED";logPipeline(String(error.message||error),"DEPLOY BLOCKED");add("assistant",String(error.message||error),"DEPLOY");}finally{pipelineBusy=false;pipelineBtn.disabled=false;deployBtn.disabled=!buildReady;}}
-pipelineBtn.addEventListener("click",runBuildTestFix);deployBtn.addEventListener("click",deployProject);editor.addEventListener("input",()=>{buildReady=false;buildSnapshot=null;deployBtn.disabled=true;pipelineState.textContent="UNSAVED CHANGES";});
-
-folderBtn.onclick=async()=>{if(!window.showDirectoryPicker){add("assistant","Direct folder saving is not supported in this browser. Use Download files or desktop Chrome/Edge.","WORKSPACE");return;}try{folder=await window.showDirectoryPicker({mode:"readwrite"});add("assistant","Project folder connected. New files will be saved there.","WORKSPACE");}catch(e){}};
-downloadBtn.onclick=downloadProjectZip;previewBtn.addEventListener("click",runPreview);
-renderFiles();
-const feed=document.getElementById("agent-feed"),form=document.getElementById("agent-form"),input=document.getElementById("agent-input"),send=document.getElementById("agent-send"),status=document.getElementById("agent-status");let history=[];
-const CHAT_STORAGE_KEY="sc_agent_chats_v1";
-const CHAT_ACTIVE_KEY="sc_agent_active_chat_v1";
-let chatSessions=[];
-let activeChatId="";
-const historyPanel=document.getElementById("agent-history-panel");
-const historyList=document.getElementById("agent-history-list");
-const historyToggle=document.getElementById("agent-history-toggle");
-const historyCount=document.getElementById("agent-history-count");
-const newChatButton=document.getElementById("agent-new-chat");
-const activeChatTitle=document.getElementById("agent-chat-title");
-function makeChatId(){return "chat-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
-function activeChat(){return chatSessions.find(item=>item.id===activeChatId)||null;}
-function shortChatTitle(value){const clean=String(value||"").replace(/\\s+/g," ").trim();return clean?clean.slice(0,42)+(clean.length>42?"…":""):"New chat";}
-function displayChatText(value){return String(value||"").replace(/<<<FILE\\s+([^>]+)>>>[\\r\\n]+[\\s\\S]*?<<<END FILE>>>/gi,"[Generated file saved in Project files.]");}
-function persistChatHistory(){
- const chat=activeChat();
- if(chat){chat.messages=history.slice(-16).map(item=>({role:item.role==="assistant"?"assistant":"user",content:String(item.content||"").slice(0,6000)}));chat.updatedAt=Date.now();}
- chatSessions.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
- chatSessions=chatSessions.slice(0,12);
- try{localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chatSessions));localStorage.setItem(CHAT_ACTIVE_KEY,activeChatId);}catch(error){if(storageStatus)storageStatus.textContent="Chat history could not be saved because browser storage is full. Download your project ZIP to keep a backup.";}
- renderChatHistory();
-}
-function renderChatHistory(){
- if(!historyList)return;
- historyList.replaceChildren();
- const sorted=[...chatSessions].sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
- historyCount.textContent=String(sorted.length);
- if(activeChatTitle){const current=activeChat();activeChatTitle.textContent=current?current.title+" · Saved on this device":"New chat · Ready when you are";}
- if(!sorted.length){const empty=document.createElement("div");empty.className="agent-history-empty";empty.textContent="Your recent conversations will appear here.";historyList.append(empty);return;}
- sorted.forEach(chat=>{
-  const item=document.createElement("div");item.className="agent-history-item"+(chat.id===activeChatId?" active":"");item.setAttribute("role","group");
-  const choose=document.createElement("button");choose.type="button";choose.className="agent-history-copy";choose.style.cssText="border:0;background:transparent;padding:0;text-align:left;color:inherit;cursor:pointer;min-width:0;flex:1";
-  const name=document.createElement("span");name.className="agent-history-name";name.textContent=chat.title||"New chat";
-  const date=document.createElement("span");date.className="agent-history-date";date.textContent=new Date(chat.updatedAt||chat.createdAt||Date.now()).toLocaleDateString(undefined,{day:"numeric",month:"short"});
-  choose.append(name,date);choose.addEventListener("click",()=>loadChat(chat.id));
-  const remove=document.createElement("button");remove.type="button";remove.className="agent-history-delete";remove.setAttribute("aria-label","Delete conversation");remove.title="Delete conversation";remove.textContent="×";
-  remove.addEventListener("click",event=>{event.stopPropagation();chatSessions=chatSessions.filter(entry=>entry.id!==chat.id);if(chat.id===activeChatId){const next=chatSessions[0];if(next)loadChat(next.id);else startNewChat();}else persistChatHistory();});
-  item.append(choose,remove);historyList.append(item);
- });
-}
-function loadChat(id){
- const chat=chatSessions.find(item=>item.id===id);if(!chat)return;
- activeChatId=id;history=Array.isArray(chat.messages)?chat.messages.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").map(item=>({role:item.role,content:item.content})):[];
- feed.replaceChildren();
- if(history.length){history.forEach(item=>add(item.role,displayChatText(item.content),item.role==="user"?"YOU":"SIDECRAFT AGENT"));}else add("assistant","Hi. Tell me what you want to achieve. I’ll help you plan it and work through the steps.","SIDECRAFT AGENT");
- input.value="";historyPanel.hidden=true;historyToggle.setAttribute("aria-expanded","false");persistChatHistory();
-}
-function startNewChat(){
- const chat={id:makeChatId(),title:"New chat",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};
- chatSessions.unshift(chat);activeChatId=chat.id;history=[];feed.replaceChildren();add("assistant","Hi. Tell me what you want to achieve. I’ll help you plan it and work through the steps.","SIDECRAFT AGENT");input.value="";historyPanel.hidden=true;historyToggle.setAttribute("aria-expanded","false");persistChatHistory();input.focus();
-}
-function initChatHistory(){
- try{const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)||"[]");if(Array.isArray(saved))chatSessions=saved.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages)).slice(0,12);}catch(error){chatSessions=[];}
- const wanted=localStorage.getItem(CHAT_ACTIVE_KEY);
- const current=chatSessions.find(item=>item.id===wanted)||chatSessions.sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];
- if(current)loadChat(current.id);else startNewChat();
-}
-historyToggle.addEventListener("click",()=>{historyPanel.hidden=!historyPanel.hidden;historyToggle.setAttribute("aria-expanded",String(!historyPanel.hidden));if(!historyPanel.hidden)renderChatHistory();});
-newChatButton.addEventListener("click",startNewChat);
-function add(role,text,meta){const el=document.createElement("div");el.className="agent-message "+role;const tag=document.createElement("span");tag.className="meta";tag.textContent=meta|| (role==="user"?"YOU":"SIDECRAFT AGENT");const body=document.createElement("div");body.textContent=text;el.append(tag,body);feed.append(el);feed.scrollTop=feed.scrollHeight;}
-function addFilesMessage(files){const el=document.createElement("div");el.className="agent-message assistant";const tag=document.createElement("span");tag.className="meta";tag.textContent="FILES CREATED";const body=document.createElement("div");body.textContent=files.length+" project files are now visible in the Project files section above. Use Open / Edit or Download on each file, or download one ZIP.";const list=document.createElement("div");list.className="agent-created-files";for(const file of files){const row=document.createElement("div");row.className="agent-created-file";const code=document.createElement("code");code.textContent=file.path;const button=document.createElement("button");button.textContent="Open";button.onclick=()=>{openFile(file.path);filesCard.scrollIntoView({behavior:"smooth",block:"start"});};row.append(code,button);list.append(row);}el.append(tag,body,list);feed.append(el);feed.scrollTop=feed.scrollHeight;}
-initChatHistory();
-async function runTask(text){if(selectedPath){projectFiles[selectedPath]=editor.value;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){}}const firstMessage=history.length===0;history.push({role:"user",content:text});if(firstMessage){const chat=activeChat();if(chat)chat.title=shortChatTitle(text);}add("user",text,"YOU");persistChatHistory();send.disabled=true;newChatButton.disabled=true;historyToggle.disabled=true;send.textContent="Working…";status.textContent="● WORKING";const waiting=document.createElement("div");waiting.className="agent-message assistant";waiting.textContent="Thinking through the task…";feed.append(waiting);try{const response=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-16),workspaceFiles:projectFiles,selectedFile:selectedPath})});const data=await response.json();waiting.remove();if(!response.ok)throw new Error(data.error||"Agent request failed");history.push({role:"assistant",content:data.text});persistChatHistory();const markerFiles=[...String(data.text||"").matchAll(/<<<FILE\s+([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi)].map(match=>({path:match[1].trim(),content:match[2].replace(/^\r?\n|\r?\n$/g,"")}));const rawArtifacts=Array.isArray(data.artifacts)&&data.artifacts.length?data.artifacts:markerFiles;const savedNow=[];for(const item of rawArtifacts){if(!item||typeof item.path!=="string"||typeof item.content!=="string")continue;const path=item.path.replace(/\\/g,"/").trim();if(!path||path.startsWith("/")||path.length>180||path.split("/").some(part=>!part||part==="."||part==="..")||path.split("/").some(part=>part.toLowerCase()===".env"||part.toLowerCase().startsWith(".env.")))continue;projectFiles[path]=item.content;savedNow.push({path,content:item.content});if(folder){try{await writeFolder(path,item.content);}catch(e){folder=null;storageStatus.textContent="Browser folder permission ended. Files remain in this workspace; download the project ZIP.";}}}let persisted=true;try{localStorage.setItem("sc_agent_project_files",JSON.stringify(projectFiles));}catch(e){persisted=false;}renderFiles();if(savedNow.length){storageStatus.textContent=persisted?"Saved in this browser workspace. Download the ZIP for a portable backup.":"Files are available for this session but browser storage is full. Download the ZIP now.";addFilesMessage(savedNow);}else if(/build|create|generate|website|project|file/i.test(text)){add("assistant","I received the AI response, but it did not contain machine-readable file blocks. No files were saved. Ask: “Regenerate every file using <<<FILE path>>> and <<<END FILE>>> markers.”","FILE OUTPUT NOT DETECTED");}const answer=data.text.replace(/<<<FILE [^>]+>>>[\s\S]*?<<<END FILE>>>/gi,"[File content saved in Project files.]");add("assistant",answer,(data.provider||"AI")+" · RESPONSE");if(data.inspectedPage)status.textContent="● PAGE INSPECTED · READ ONLY";else status.textContent="● READY";}catch(error){waiting.remove();add("assistant",error.message+"\nCheck provider configuration or try again.","AGENT NOTICE");history.push({role:"assistant",content:error.message+"\nCheck provider configuration or try again."});persistChatHistory();status.textContent="● NEEDS ATTENTION";}finally{send.disabled=false;newChatButton.disabled=false;historyToggle.disabled=false;send.textContent="Run task ↗";input.focus();}}
-form.addEventListener("submit",e=>{e.preventDefault();const value=input.value.trim();if(!value)return;input.value="";runTask(value);});document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.prompt;input.focus();}));fetch("/api/agent").then(r=>r.json()).then(d=>{status.textContent=d.aiAvailable?"● READY · AI ROUTER AVAILABLE":"● AI PROVIDER NOT CONFIGURED";}).catch(()=>{status.textContent="● OFFLINE";});fetch("https://sidecraft-agent-deployer.dristiopticsr.workers.dev/health").then(r=>r.json()).then(d=>{const tag=document.createElement("span");tag.textContent=d.configured?"CLOUDFLARE DEPLOY READY":"ADD CF_API_TOKEN SECRET";pipelineSummary.append(tag);}).catch(()=>{const tag=document.createElement("span");tag.textContent="DEPLOY SERVICE CHECK UNAVAILABLE";pipelineSummary.append(tag);});
-})();
-</script>
-</body></html>
+<script src="/js/config.js"></script>
+<script src="/js/site.js"></script>
+<script src="/js/agent.js?v=20261229-2"></script>
+</body>
+</html>
