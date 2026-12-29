@@ -1,50 +1,88 @@
-const CACHE_NAME = "sidecraft-shell-v24";
+const CACHE_NAME = "sidecraft-shell-v25";
+
+// Only preload assets needed to render the homepage. Other pages and their assets
+// are cached automatically after a visitor opens them.
 const CORE_ASSETS = [
-  "/", "/index.html", "/ai.html", "/tools.html", "/projects.html",
-  "/css/style.css", "/css/product-system.css", "/css/filex-refine.css",
-  "/css/motion-system.css", "/css/responsive-fixes.css", "/css/theme.css", "/css/command-bar.css", "/css/global-header.css?v=20261221-2", "/js/site.js", "/js/global-runtime.js",
-  "/js/motion-engine.js", "/js/config.js", "/manifest.json", "/favicon.svg", "/icons/icon-192.svg", "/icons/icon-512.svg",
-  "/paper-ai.html", "/paper-ai", "/js/paper-ai.js?v=20261226-1",
-  "/xray.html", "/tools/photo-to-excel.html", "/tools/smart-compare.html", "/tools/passport-photo.html", "/tools/pdf-toolkit.html", "/tools/upi-qr-poster.html", "/ai", "/creative-tools", "/creator", "/flow", "/image-studio",
-  "/unmess-ai", "/xray", "/creator-growth-lab", "/creator-growth-lab.html", "/creative-tools.html", "/creator.html", "/flow.html",
-  "/css/creator-growth-lab.css?v=20261225-4", "/js/creator-growth-lab.js?v=20261225-4",
-  "/css/creator-growth-lab.css?v=20261225-3", "/js/creator-growth-lab.js?v=20261225-3",
-  "/css/creator-growth-lab.css?v=20261225-2", "/js/creator-growth-lab.js?v=20261225-2",
-  "/css/creator-growth-lab.css", "/js/creator-growth-lab.js",
-  "/image-studio.html", "/unmess-ai.html", "/js/autopilot.js",
-  "/js/autopilot-runner.js", "/js/xray.js", "/js/xray-share-card.js",
-  "/css/autopilot.css", "/css/xray.css", "/css/global-header.css?v=20261221-1", "/js/global-header.js?v=20261221-1", "/js/autopilot.js?v=20261221-1", "/js/autopilot-runner.js?v=20261221-1"
+  "/index.html",
+  "/css/style.css?v=20261220-2",
+  "/css/product-system.css?v=20261221-1",
+  "/css/command-bar.css",
+  "/js/config.js",
+  "/js/site.js?v=20261220-5",
+  "/js/feedback.js",
+  "/js/command-bar.js?v=20261218-2",
+  "/manifest.json",
+  "/favicon.svg?v=2",
+  "/icons/icon-192.svg"
 ];
+
+const MAX_CACHE_ENTRIES = 80;
+const MAX_CACHED_RESPONSE_BYTES = 1500000;
+const CORE_ASSET_URLS = new Set(CORE_ASSETS.map((path) => new URL(path, self.location.origin).href));
+
+async function cacheResponse(request, response) {
+  const size = Number(response.headers.get("content-length") || 0);
+  if (size > MAX_CACHED_RESPONSE_BYTES) return;
+
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response);
+
+  const keys = await cache.keys();
+  if (keys.length <= MAX_CACHE_ENTRIES) return;
+
+  const removable = keys.filter((key) => !CORE_ASSET_URLS.has(key.url));
+  const excess = keys.length - MAX_CACHE_ENTRIES;
+  await Promise.all(removable.slice(0, excess).map((key) => cache.delete(key)));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) =>
-    Promise.all(CORE_ASSETS.map((url) => cache.add(url).catch(() => undefined)))
-  ).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(CORE_ASSETS.map((url) => cache.add(url).catch(() => undefined))))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-  ).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith("sidecraft-shell-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener("fetch", (event) => {
-  const request = event.request, url = new URL(request.url);
+  const request = event.request;
+  const url = new URL(request.url);
+
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then((response) => {
-      if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-      return response;
-    }).catch(async () =>
-      (await caches.match(request, { ignoreSearch: true })) ||
-      (await caches.match("/index.html")) || Response.error()
-    ));
+    event.respondWith(
+      fetch(request).then((response) => {
+        if (response.ok) event.waitUntil(cacheResponse(request, response.clone()));
+        return response;
+      }).catch(async () =>
+        (await caches.match(request, { ignoreSearch: true })) ||
+        (await caches.match("/index.html")) ||
+        Response.error()
+      )
+    );
     return;
   }
-  if (/\.(?:css|js|svg|png|webp|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(fetch(request).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
-      }
-      return response;
-    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || Response.error()));
+
+  if (/\.(?:css|js|svg|png|jpe?g|webp|avif|woff2?|ico)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(request).then((response) => {
+        if (response.ok) event.waitUntil(cacheResponse(request, response.clone()));
+        return response;
+      }).catch(async () =>
+        (await caches.match(request, { ignoreSearch: true })) || Response.error()
+      )
+    );
   }
 });
