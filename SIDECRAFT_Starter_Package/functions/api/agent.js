@@ -12,17 +12,17 @@ Never request passwords, API keys, OTPs, or private tokens. Ask for explicit app
 function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: HEADERS }); }
 
 function isFileRequest(prompt) {
-  const action = /\\b(build|create|generate|make|develop|implement|scaffold|write|code|fix|modify|update|edit)\\b/i.test(prompt);
-  const target = /\\b(website|web site|web app|application|app|project|landing page|webpage|page|files?|code|component)\\b/i.test(prompt);
+  const action = /\b(build|create|generate|make|develop|implement|scaffold|write|code|fix|modify|update|edit)\b/i.test(prompt);
+  const target = /\b(website|web site|web app|application|app|project|landing page|webpage|page|files?|code|component|site)\b/i.test(prompt);
   return action && target;
 }
 
 function safeArtifactPath(raw) {
-  const path = String(raw || "").trim().replace(/\\\\/g, "/");
+  const path = String(raw || "").trim().replace(/\\/g, "/");
   const parts = path.split("/");
   if (!path || path.startsWith("/") || path.length > 180 || parts.some(part => !part || part === "." || part === "..")) return "";
   if (parts.some(part => part.toLowerCase() === ".env" || part.toLowerCase().startsWith(".env."))) return "";
-  if (/\\.(?:exe|dll|so|bin|wasm|zip|7z|rar|pdf|png|jpe?g|gif|webp|mp4|mp3)$/i.test(path)) return "";
+  if (/\.(?:exe|dll|so|bin|wasm|zip|7z|rar|pdf|png|jpe?g|gif|webp|mp4|mp3)$/i.test(path)) return "";
   return path;
 }
 
@@ -32,24 +32,26 @@ function extractArtifacts(text, allowFences=false) {
   const add = (rawPath, rawContent) => {
     const path = safeArtifactPath(rawPath);
     if (!path || typeof rawContent !== "string" || seen.has(path)) return;
-    const content = rawContent.replace(/^\\r?\\n|\\r?\\n$/g, "");
-    totalBytes += new TextEncoder().encode(content).length;
-    if (totalBytes > 500000 || files.length >= 40) return;
+    const content = rawContent.replace(/^\r?\n|\r?\n$/g, "");
+    const size = new TextEncoder().encode(content).length;
+    if (totalBytes + size > 500000 || files.length >= 40) return;
+    totalBytes += size;
     seen.add(path);
     files.push({ path, content });
   };
+
   const source = String(text || "");
-  const markers = /<<<FILE\\s+([^>]+)>>>[\\r\\n]+([\\s\\S]*?)<<<END FILE>>>/gi;
+  const markers = /<<<FILE\s+([^>]+)>>>[\r\n]+([\s\S]*?)<<<END FILE>>>/gi;
   let match;
   while ((match = markers.exec(source)) !== null) add(match[1], match[2]);
 
   if (!files.length && allowFences) {
-    const named = /(?:^|\\n)\\s*(?:#{1,6}\\s*)?`?((?:[\\w.-]+\\/)*[\\w.-]+\\.(?:html|css|js|mjs|json|md|svg|txt|xml|webmanifest))`?\\s*:?\\s*\\n```[^\\n]*\\n([\\s\\S]*?)```/gi;
+    const named = /(?:^|\n)\s*(?:#{1,6}\s*)?([A-Za-z0-9_./-]+\.(?:html|css|js|mjs|json|md|svg|txt|xml|webmanifest))\s*:?\s*\n\x60{3}[^\n]*\n([\s\S]*?)\x60{3}/gi;
     while ((match = named.exec(source)) !== null) add(match[1], match[2]);
 
     if (!files.length) {
       const byLanguage = { html: "index.html", css: "styles.css", javascript: "script.js", js: "script.js", svg: "assets/generated.svg", markdown: "README.md", md: "README.md" };
-      const fences = /```(html|css|javascript|js|svg|markdown|md)\\s*\\n([\\s\\S]*?)```/gi;
+      const fences = /\x60{3}(html|css|javascript|js|svg|markdown|md)\s*\n([\s\S]*?)\x60{3}/gi;
       while ((match = fences.exec(source)) !== null) {
         const path = byLanguage[match[1].toLowerCase()];
         if (path && !seen.has(path)) add(path, match[2]);
