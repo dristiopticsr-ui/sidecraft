@@ -25,7 +25,7 @@ These are installed as pinned npm dependencies, not copied wholesale into this r
 - Multi-step tool execution, capped at eight model/tool steps per turn.
 - BREVIMO feature finder, safe calculator, private notes list, save and delete tools.
 - Save and delete tools pause for explicit AI SDK approval before execution.
-- Optional MCP tools are read from the Agents SDK MCP manager; no remote MCP server is connected by default.
+- MCP server management methods are exposed over the authenticated Agent RPC: add, reconnect and remove. Only public HTTPS hostnames on the standard port are accepted; no remote MCP server is connected by default.
 - The AI model uses the Cloudflare Workers AI binding. No separate Gemini/Groq/OpenAI key is required for this runtime.
 
 ## Security design
@@ -75,4 +75,4 @@ The deployment creates a new Worker named `brevimo-agent-runtime` and a SQLite-b
 - Workers AI is a metered Cloudflare service with plan-specific included usage and limits; open-source packages being free does not mean model inference or hosting is unlimited or always free.
 - This first runtime only exposes the tools listed above. It cannot change GitHub code, deploy Cloudflare projects, write to Supabase tables, send emails or make payments.
 - MCP support is present in the SDK, but no arbitrary public MCP endpoint is automatically trusted or connected.
-- The runtime has not yet been deployed or tested against the live BREVIMO Supabase session. Deployment requires the two secrets above and a separate smoke test.
+- The runtime has not yet been deployed or tested against the live BREVIMO Supabase session. Deployment requires the two secrets above and a separate smoke test. The future site UI must obtain explicit user consent before calling `addServer`, show the server's requested tools, and make it possible to disconnect it with `removeServer`.

@@ -1,4 +1,5 @@
 import { AIChatAgent, type OnChatMessageOptions } from "@cloudflare/ai-chat";
+import { callable } from "agents";
 import { convertToModelMessages, isStepCount, pruneMessages, streamText, tool } from "ai";
 import { createAI } from "agents/models/ai-sdk";
 import { z } from "zod";
@@ -11,17 +12,86 @@ type BrevimoNote = {
   created_at: string;
 };
 
+function validateMcpServerUrl(rawUrl: string): string {
+  if (rawUrl.length > 2048) throw new Error("MCP server URL is too long.");
+
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error("Enter a valid MCP server URL.");
+  }
+
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const isIpLiteral = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(hostname) || hostname.includes(":");
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    (url.port && url.port !== "443") ||
+    hostname === "localhost" ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal") ||
+    isIpLiteral
+  ) {
+    throw new Error("MCP servers must use a public HTTPS hostname on the standard HTTPS port.");
+  }
+
+  url.hash = "";
+  return url.toString();
+}
+
 export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   maxPersistedMessages = 80;
   waitForMcpConnections = true;
 
   onStart() {
+    this.mcp.configureOAuthCallback({
+      customHandler: (result) => {
+        if (result.authSuccess) {
+          return new Response("<script>window.close();</script>", {
+            headers: { "content-type": "text/html" },
+            status: 200
+          });
+        }
+        return new Response(
+          "MCP authentication failed: " + (result.authError || "Unknown error"),
+          { headers: { "content-type": "text/plain" }, status: 400 }
+        );
+      }
+    });
+
     this.sql`CREATE TABLE IF NOT EXISTS brevimo_notes (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       content TEXT NOT NULL,
       created_at TEXT NOT NULL
     )`;
+  }
+
+  @callable()
+  async addServer(name: string, rawUrl: string) {
+    const safeName = name.trim().slice(0, 64);
+    if (safeName.length < 2) throw new Error("Choose a name with at least two characters.");
+    const safeUrl = validateMcpServerUrl(rawUrl);
+    return await this.addMcpServer(safeName, safeUrl);
+  }
+
+  @callable()
+  async reconnectServer(serverId: string) {
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(serverId)) {
+      throw new Error("Invalid MCP server ID.");
+    }
+    return await this.reconnectMcpServer(serverId);
+  }
+
+  @callable()
+  async removeServer(serverId: string) {
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(serverId)) {
+      throw new Error("Invalid MCP server ID.");
+    }
+    await this.removeMcpServer(serverId);
+    return { ok: true };
   }
 
   async onChatMessage(_onFinish: unknown, options?: OnChatMessageOptions) {
