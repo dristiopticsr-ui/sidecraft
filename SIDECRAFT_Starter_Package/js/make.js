@@ -16,7 +16,7 @@ function renderHistory(){
 }
 function save(){
  if(!current)return;
- try{localStorage.setItem(STORE,JSON.stringify([{...current,savedAt:new Date().toISOString()},...history().filter(x=>x.id!==current.id)].slice(0,MAX_SAVED));$("make-save").textContent="Saved on this device ✓";renderHistory()}
+ try{localStorage.setItem(STORE,JSON.stringify([{...current,savedAt:new Date().toISOString()},...history().filter(x=>x.id!==current.id)].slice(0,MAX_SAVED)));$("make-save").textContent="Saved on this device ✓";renderHistory()}
  catch(_){setStatus("Browser storage is full. Download your tool to keep it.",true)}
 }
 function extract(raw){
