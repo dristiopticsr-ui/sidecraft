@@ -8,11 +8,11 @@
   
   
   <meta name="theme-color" content="#040712" />
-  <meta name="description" content="Play APEX EXTREME, a six-mode 3D browser game inside SIDECRAFT Blox. Solo bots and live Realtime rooms." />
+  <meta name="description" content="Play APEX EXTREME, a six-mode 3D browser game inside BREVIMO Blox. Solo bots and live Realtime rooms." />
   <link rel="canonical" href="https://sidecraft.devs.li/blox-apex" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>APEX EXTREME 3D — SIDECRAFT Blox</title>
+  <title>APEX EXTREME 3D — BREVIMO Blox</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="/js/config.js"></script>
@@ -130,7 +130,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white leading-none">SIDECRAFT BLOX</h1>
+            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white leading-none">BREVIMO BLOX</h1>
             <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-gradient-to-r from-cyan-300 via-sky-400 to-fuchsia-400 text-slate-950">APEX AAA</span>
           </div>
           <div class="flex items-center gap-2 mt-1">
@@ -147,7 +147,7 @@
         <a href="/games/" class="apex-glass rounded-xl px-3 py-1.5 text-[10px] font-black text-cyan-200 border border-cyan-400/40 hover:text-white">↩ ARCADE HUB</a>
         <button id="btn-top-account" class="apex-glass apex-btn rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs font-extrabold text-white">
           <span id="acct-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="acct-top-name">SideCrafter</span>
+          <span id="acct-top-name">Brevimo</span>
           <span id="acct-provider-badge" class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-[9px] text-cyan-300">SIGN IN</span>
         </button>
         <div class="apex-glass rounded-xl px-3 py-1.5 flex items-center gap-3 text-xs font-black">
@@ -286,8 +286,8 @@
     <div class="w-full max-w-lg apex-glass apex-neon rounded-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-3.5 bg-slate-900/95 border-b border-white/10 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-black text-white">👤 SideCraft Account &amp; Google Sign-In</h2>
-          <p class="text-[11px] text-slate-400">Auto-syncs with SideCraft website login • Zero extra DB load</p>
+          <h2 class="text-base font-black text-white">👤 Brevimo Account &amp; Google Sign-In</h2>
+          <p class="text-[11px] text-slate-400">Auto-syncs with Brevimo website login • Zero extra DB load</p>
         </div>
         <button id="btn-close-account" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
       </div>
@@ -301,7 +301,7 @@
         </div>
         <button id="btn-google-signin" class="apex-btn w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2.5">
           <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-blue-500 via-red-500 to-yellow-400 inline-block"></span>
-          <span>Continue with Google (SideCraft Account)</span>
+          <span>Continue with Google (Brevimo Account)</span>
         </button>
         <div class="flex items-center gap-2 text-[10px] text-slate-400 uppercase font-bold">
           <div class="flex-1 h-px bg-white/10"></div><span>or Set Username &amp; Email</span><div class="flex-1 h-px bg-white/10"></div>
@@ -309,7 +309,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="player-name-input" class="block text-[11px] font-bold text-slate-300 mb-1">Username</label>
-            <input id="player-name-input" type="text" maxlength="16" value="SideCrafter"
+            <input id="player-name-input" type="text" maxlength="16" value="Brevimo"
               class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white font-bold text-xs focus:outline-none focus:border-cyan-400" />
           </div>
           <div>
@@ -320,7 +320,7 @@
         </div>
         <div class="flex gap-2">
           <button id="btn-save-account" class="apex-btn flex-1 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs">Save Profile / Sign In</button>
-          <button id="btn-sync-sidecraft" class="apex-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-emerald-300 font-bold text-xs">Auto-Detect SideCraft Login</button>
+          <button id="btn-sync-sidecraft" class="apex-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-emerald-300 font-bold text-xs">Auto-Detect Brevimo Login</button>
         </div>
       </div>
     </div>
@@ -357,7 +357,7 @@
             </div>
             <input id="sb-url-input" type="url" placeholder="https://YOUR-PROJECT.supabase.co" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white placeholder-slate-500" />
             <input id="sb-key-input" type="password" autocomplete="off" placeholder="Supabase Publishable / anon public key only" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white placeholder-slate-500" />
-            <p class="text-[10px] text-slate-400 leading-relaxed">Uses the shared SIDECRAFT public Supabase config with <strong>Realtime Broadcast + Presence</strong>. No gameplay coordinates are stored in Postgres. Never enter a service-role or secret key here.</p>
+            <p class="text-[10px] text-slate-400 leading-relaxed">Uses the shared BREVIMO public Supabase config with <strong>Realtime Broadcast + Presence</strong>. No gameplay coordinates are stored in Postgres. Never enter a service-role or secret key here.</p>
           </div>
         </div>
         <div class="flex items-center justify-between pt-1">
@@ -511,7 +511,7 @@
     <div class="w-full max-w-md apex-glass apex-neon rounded-2xl p-5 text-center space-y-3.5 shadow-2xl">
       <div class="text-5xl">🏆</div>
       <h2 id="roundover-title" class="text-2xl font-black text-white">VICTORY!</h2>
-      <p id="roundover-desc" class="text-sm text-slate-300">Winner: SideCrafter</p>
+      <p id="roundover-desc" class="text-sm text-slate-300">Winner: Brevimo</p>
       <div id="roundover-scores" class="bg-slate-950/75 rounded-xl p-3 space-y-1.5 text-xs text-left"></div>
       <div class="flex gap-3 pt-1">
         <button id="btn-play-again" class="apex-btn flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">Play Again</button>
@@ -524,11 +524,11 @@
   (function () {
     'use strict';
 
-    // ==================== SAVE / ACCOUNT / SIDECRAFT AUTO-SYNC ====================
+    // ==================== SAVE / ACCOUNT / BREVIMO AUTO-SYNC ====================
     function loadSave() {
       try { const raw = localStorage.getItem('sidecraft_blox_apex_v1'); if (raw) return JSON.parse(raw); } catch (e) {}
       return {
-        name: 'SideCrafter', email: '', authProvider: 'guest', sbUrl: '', sbKey: '',
+        name: 'Brevimo', email: '', authProvider: 'guest', sbUrl: '', sbKey: '',
         avatarIdx: 0, wins: 0, bestCash: 0, coins: 350, xp: 45, level: 1,
         wingsEquipped: true, droneEquipped: true, auraUnlocked: false, auraEquipped: false,
         gfxPreset: 'extreme', camSens: 1.0, showFps: true, dynFov: true, bgmOn: true
@@ -537,7 +537,7 @@
     function writeSave(d) { try { localStorage.setItem('sidecraft_blox_apex_v1', JSON.stringify(d)); } catch (e) {} }
     const saved = loadSave();
 
-    function detectSideCraftSession() {
+    function detectBrevimoSession() {
       let found = null;
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1080,7 +1080,7 @@
       sbUrl: saved.sbUrl || window.SIDECRAFT_CONFIG?.SUPABASE_URL || '', sbKey: saved.sbKey || window.SIDECRAFT_CONFIG?.SUPABASE_PUBLISHABLE_KEY || '', sbClient: null, sbChannel: null, roomIdleTimer: null,
       gfxPreset: saved.gfxPreset || 'extreme', camSens: saved.camSens || 1.0, showFps: saved.showFps !== false, dynFov: saved.dynFov !== false,
       myId: 'p_' + Math.random().toString(36).slice(2, 8),
-      playerName: saved.name || 'SideCrafter', playerEmail: saved.email || '', authProvider: saved.authProvider || 'guest',
+      playerName: saved.name || 'Brevimo', playerEmail: saved.email || '', authProvider: saved.authProvider || 'guest',
       avatarIdx: saved.avatarIdx || 0, wins: saved.wins || 0, bestCash: saved.bestCash || 0, coins: saved.coins || 350, xp: saved.xp || 45, level: saved.level || 1,
       wingsEquipped: saved.wingsEquipped !== false, droneEquipped: saved.droneEquipped !== false, auraUnlocked: !!saved.auraUnlocked, auraEquipped: !!saved.auraEquipped,
       roundActive: false, roundTimer: 120, camShake: 0,
@@ -1093,7 +1093,7 @@
       bc: null, lastNetSend: 0
     };
 
-    const detected = detectSideCraftSession();
+    const detected = detectBrevimoSession();
     if (detected) { state.playerName = detected.name; state.playerEmail = detected.email; state.authProvider = detected.provider; }
 
     function persistSave() {
@@ -1772,8 +1772,8 @@
       document.getElementById('player-email-input').value = state.playerEmail;
       const badge = document.getElementById('acct-provider-badge'), dot = document.getElementById('acct-dot'), st = document.getElementById('acct-modal-status'), em = document.getElementById('acct-modal-email'), so = document.getElementById('btn-sign-out');
       if (state.authProvider === 'google' || state.authProvider === 'sidecraft') {
-        badge.textContent = state.authProvider === 'google' ? 'GOOGLE' : 'SIDECRAFT'; dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-        st.textContent = `Signed in as ${state.playerName} (${badge.textContent})`; em.textContent = state.playerEmail || 'Synced with SideCraft Account'; so.classList.remove('hidden');
+        badge.textContent = state.authProvider === 'google' ? 'GOOGLE' : 'BREVIMO'; dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        st.textContent = `Signed in as ${state.playerName} (${badge.textContent})`; em.textContent = state.playerEmail || 'Synced with Brevimo Account'; so.classList.remove('hidden');
       } else if (state.playerEmail) {
         badge.textContent = 'EMAIL'; dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
         st.textContent = `Profile: ${state.playerName}`; em.textContent = state.playerEmail; so.classList.remove('hidden');
@@ -1951,17 +1951,17 @@
     document.getElementById('btn-google-signin').addEventListener('click', async () => {
       const sb = initSupabaseClient();
       if (!sb) { showToast('Enter Supabase URL & Key in SERVERS first to enable live Google Sign-In!', 'bg-amber-900/95 border-amber-400 text-white'); return; }
-      try { await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); } catch (e) { showToast('Google Sign-In works live on SideCraft/APK!', 'bg-sky-900/95 border-sky-400 text-white'); }
+      try { await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); } catch (e) { showToast('Google Sign-In works live on Brevimo/APK!', 'bg-sky-900/95 border-sky-400 text-white'); }
     });
     document.getElementById('btn-save-account').addEventListener('click', () => {
-      const nm = (document.getElementById('player-name-input').value || 'SideCrafter').trim().slice(0, 16) || 'SideCrafter', em = (document.getElementById('player-email-input').value || '').trim();
+      const nm = (document.getElementById('player-name-input').value || 'Brevimo').trim().slice(0, 16) || 'Brevimo', em = (document.getElementById('player-email-input').value || '').trim();
       state.playerName = nm; state.playerEmail = em; if (em) state.authProvider = 'email'; persistSave(); refreshProfileStats();
       showToast(`Account saved: ${nm}!`, 'bg-emerald-900/95 border-emerald-400 text-white'); accountModal.classList.add('hidden'); accountModal.classList.remove('flex');
     });
     document.getElementById('btn-sync-sidecraft').addEventListener('click', () => {
-      const f = detectSideCraftSession();
-      if (f) { state.playerName = f.name; state.playerEmail = f.email; state.authProvider = f.provider; persistSave(); refreshProfileStats(); showToast(`Synced SideCraft account: ${f.name}!`, 'bg-emerald-900/95 border-emerald-400 text-white'); }
-      else showToast('No active SideCraft website session found in this browser.', 'bg-slate-900/95 border-slate-500 text-slate-200');
+      const f = detectBrevimoSession();
+      if (f) { state.playerName = f.name; state.playerEmail = f.email; state.authProvider = f.provider; persistSave(); refreshProfileStats(); showToast(`Synced Brevimo account: ${f.name}!`, 'bg-emerald-900/95 border-emerald-400 text-white'); }
+      else showToast('No active Brevimo website session found in this browser.', 'bg-slate-900/95 border-slate-500 text-slate-200');
     });
     document.getElementById('btn-sign-out').addEventListener('click', async () => { if (state.sbClient) { try { await state.sbClient.auth.signOut(); } catch (e) {} } state.playerEmail = ''; state.authProvider = 'guest'; persistSave(); refreshProfileStats(); showToast('Signed out', 'bg-slate-900/95 border-slate-500 text-slate-200'); });
 
@@ -1992,7 +1992,7 @@
     document.getElementById('btn-apply-mp').addEventListener('click', () => { state.mpMode = pendingMpMode; state.roomCode = (document.getElementById('room-code-input').value || 'CRAFT-101').trim().toUpperCase(); const nu = (document.getElementById('sb-url-input').value || '').trim(), nk = (document.getElementById('sb-key-input').value || '').trim(); if (nu !== state.sbUrl || nk !== state.sbKey) { state.sbUrl = nu; state.sbKey = nk; state.sbClient = null; } persistSave(); document.getElementById('hub-mode-pill').textContent = state.mpMode === 'room' ? `ROOM: ${state.roomCode}` : 'OFFLINE + BOTS'; if (state.sbUrl && state.sbKey) initSupabaseClient(); showToast(state.mpMode === 'room' ? `Room ${state.roomCode} Ready! (5m Auto-Cleanup)` : 'Offline Mode Active', 'bg-emerald-900/95 border-emerald-400 text-white'); mpModal.classList.add('hidden'); mpModal.classList.remove('flex'); });
     document.querySelectorAll('[data-emote]').forEach((b) => b.addEventListener('click', () => { const lp = state.players.find((p) => p.isLocal); if (lp) { lp.emote = b.getAttribute('data-emote'); lp.emoteTimer = 2.6; SFX.coin(); } }));
 
-    window.addEventListener('message', (ev) => { if (ev.origin !== window.location.origin) return; if (ev.data && ev.data.type === 'SIDECRAFT_AUTH' && ev.data.user) { state.playerName = String(ev.data.user.name || 'SideCrafter').replace(/[\\u0000-\\u001f\\u007f]/g, '').slice(0, 16); state.playerEmail = String(ev.data.user.email || '').slice(0, 254); state.authProvider = 'sidecraft'; persistSave(); refreshProfileStats(); } });
+    window.addEventListener('message', (ev) => { if (ev.origin !== window.location.origin) return; if (ev.data && ev.data.type === 'SIDECRAFT_AUTH' && ev.data.user) { state.playerName = String(ev.data.user.name || 'Brevimo').replace(/[\\u0000-\\u001f\\u007f]/g, '').slice(0, 16); state.playerEmail = String(ev.data.user.email || '').slice(0, 254); state.authProvider = 'sidecraft'; persistSave(); refreshProfileStats(); } });
 
     // ==================== MAIN LOOP ====================
     let lastTime = performance.now(), animId = null, fpsFrames = 0, fpsTimer = 0;

@@ -1,6 +1,6 @@
-# SIDECRAFT — Cloudflare Pages migration
+# BREVIMO — Cloudflare Pages migration
 
-This branch prepares SIDECRAFT for Cloudflare Pages while keeping the existing `main` branch and Netlify deployment unchanged.
+This branch prepares BREVIMO for Cloudflare Pages while keeping the existing `main` branch and Netlify deployment unchanged.
 
 ## Cloudflare Pages setup
 1. Create a Pages project connected to this GitHub repository.

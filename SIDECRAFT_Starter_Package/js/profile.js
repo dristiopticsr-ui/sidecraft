@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("profile-avatar-url").value = profile.avatar_url || metadata.avatar_url || metadata.picture || metadata.photo_url || "";
     $("profile-bio").value = profile.bio || "";
     $("profile-bio-count").textContent = ($("profile-bio").value || "").length;
-    $("profile-summary-name").textContent = name || "Your SIDECRAFT profile";
+    $("profile-summary-name").textContent = name || "Your BREVIMO profile";
     $("profile-summary-email").textContent = profile.email || user.email || "Email unavailable";
     $("profile-created").textContent = "Joined " + (user.created_at ? new Date(user.created_at).toLocaleDateString() : "date unavailable");
     $("profile-verification").textContent = user.email_confirmed_at ? "Email verified" : "Email not yet verified";
@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .select("id,email,display_name,username,avatar_url,bio,website,location,job_title,created_at,updated_at,last_sign_in_at")
       .eq("id", signedInUser.id).maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error("Your profile record is not ready yet. Please sign out and sign in again, or contact SIDECRAFT support.");
+    if (!data) throw new Error("Your profile record is not ready yet. Please sign out and sign in again, or contact BREVIMO support.");
     profileData = data;
     fillProfile(data, signedInUser);
     const params = new URLSearchParams(location.search);
@@ -495,7 +495,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("profile-signout-all").addEventListener("click", async () => {
     const button = $("profile-signout-all"), target = $("profile-session-status");
-    if (!confirm("Sign out this SIDECRAFT account on all devices? You will need to sign in again everywhere.")) return;
+    if (!confirm("Sign out this BREVIMO account on all devices? You will need to sign in again everywhere.")) return;
     button.disabled = true; button.textContent = "Signing out everywhere…";
     const { error } = await sb.auth.signOut({ scope: "global" });
     if (error) {

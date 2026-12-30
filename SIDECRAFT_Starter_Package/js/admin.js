@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const scope = adminAiPage.options[adminAiPage.selectedIndex]?.text || adminAiPage.value;
       const report = [
-        "SIDECRAFT ADMIN AI — READ-ONLY INSPECTION NOTES",
+        "BREVIMO ADMIN AI — READ-ONLY INSPECTION NOTES",
         "Scope: " + scope,
         "Exported: " + new Date().toLocaleString(),
         "This report contains chat text and recommendations only. No website changes were made.",
@@ -553,7 +553,7 @@ document.addEventListener("DOMContentLoaded", () => {
       image.onerror = () => image.remove(); avatar.replaceChildren(image);
     }
     const identity = node("div");
-    identity.append(node("h3", "", profile.display_name || "SIDECRAFT member"));
+    identity.append(node("h3", "", profile.display_name || "BREVIMO member"));
     identity.append(node("p", "", profile.email || "No email on file"));
     identity.append(node("span", "admin-pill" + (profile.is_admin ? "" : " subtle"), profile.is_admin ? "Administrator" : "Member"));
     head.append(avatar, identity); panel.append(head);
@@ -592,7 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
         image.onerror = () => image.remove(); avatar.replaceChildren(image);
       }
       const main = node("div", "admin-profile-main");
-      main.append(node("b", "", profile.display_name || "SIDECRAFT member"));
+      main.append(node("b", "", profile.display_name || "BREVIMO member"));
       main.append(node("small", "", (profile.username ? "@" + profile.username + " · " : "") + (profile.email || "No email")));
       main.append(node("small", "", "Last sign-in · " + (profile.last_sign_in_at ? new Date(profile.last_sign_in_at).toLocaleString() : "Not recorded yet")));
       main.append(node("span", "admin-pill" + (profile.is_admin ? "" : " subtle"), profile.is_admin ? "Admin" : "Member"));

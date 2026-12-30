@@ -435,7 +435,7 @@
     if (!hasFiles) {
       const hint = document.createElement("p");
       hint.className = "agent-empty";
-      hint.textContent = "No generated files yet. Ask SIDECRAFT Agent to build a website or app — files will appear here with Editor, Preview, ZIP download and Cloudflare deploy.";
+      hint.textContent = "No generated files yet. Ask BREVIMO Agent to build a website or app — files will appear here with Editor, Preview, ZIP download and Cloudflare deploy.";
       filesBox.append(hint);
       openFile("");
       previewStatusEl.textContent = "Waiting for HTML";
@@ -966,7 +966,7 @@
     pipelineBusy = true;
     deployBtn.disabled = true;
     pipelineBtn.disabled = true;
-    logPipeline("Checking SIDECRAFT administrator session…", "DEPLOYING");
+    logPipeline("Checking BREVIMO administrator session…", "DEPLOYING");
 
     try {
       let auth = window.SIDECRAFT_AUTH || {};
@@ -980,10 +980,10 @@
         session = result?.data?.session || session;
       }
       if (!session?.access_token) {
-        throw new Error("Sign in to SIDECRAFT first. Open /login, sign in with the administrator account, then return to Agent.");
+        throw new Error("Sign in to BREVIMO first. Open /login, sign in with the administrator account, then return to Agent.");
       }
       if (auth.profile && auth.profile.is_admin !== true) {
-        throw new Error("This account is not a SIDECRAFT administrator. Deployment is restricted to the administrator account.");
+        throw new Error("This account is not a BREVIMO administrator. Deployment is restricted to the administrator account.");
       }
 
       const files = Object.entries(buildSnapshot).map(([path, content]) => ({ path, content }));
@@ -1022,7 +1022,7 @@
       link.textContent = data.url;
       pipelineLogEl.append(document.createElement("br"), link);
       const note = document.createElement("div");
-      note.textContent = "Separate Pages project: " + data.projectName + ". SIDECRAFT production was not changed.";
+      note.textContent = "Separate Pages project: " + data.projectName + ". BREVIMO production was not changed.";
       pipelineLogEl.append(document.createElement("br"), note);
 
       addMessage("assistant", "Your project deployment has been submitted. " + data.url, "DEPLOY SUCCESS");
@@ -1152,7 +1152,7 @@
     el.className = "agent-message " + role + (extraClass ? " " + extraClass : "");
     const tag = document.createElement("span");
     tag.className = "meta";
-    tag.textContent = meta || (role === "user" ? "YOU" : "SIDECRAFT AGENT");
+    tag.textContent = meta || (role === "user" ? "YOU" : "BREVIMO AGENT");
     const body = document.createElement("div");
     body.textContent = text;
     el.append(tag, body);
@@ -1205,10 +1205,10 @@
     feedEl.replaceChildren();
     if (history.length) {
       history.forEach((item) =>
-        addMessage(item.role, displayChatText(item.content), item.role === "user" ? "YOU" : "SIDECRAFT AGENT")
+        addMessage(item.role, displayChatText(item.content), item.role === "user" ? "YOU" : "BREVIMO AGENT")
       );
     } else {
-      addMessage("assistant", "Hi. Tell me what you want to achieve. I’ll help you plan it, inspect SIDECRAFT pages, or build complete project files.", "SIDECRAFT AGENT");
+      addMessage("assistant", "Hi. Tell me what you want to achieve. I’ll help you plan it, inspect BREVIMO pages, or build complete project files.", "BREVIMO AGENT");
     }
     inputEl.value = "";
     updateStartersVisibility();
@@ -1222,7 +1222,7 @@
     activeChatId = chat.id;
     history = [];
     feedEl.replaceChildren();
-    addMessage("assistant", "Hi. Tell me what you want to achieve. I’ll help you plan it, inspect SIDECRAFT pages, or build complete project files.", "SIDECRAFT AGENT");
+    addMessage("assistant", "Hi. Tell me what you want to achieve. I’ll help you plan it, inspect BREVIMO pages, or build complete project files.", "BREVIMO AGENT");
     inputEl.value = "";
     updateStartersVisibility();
     persistChatHistory();
@@ -1289,7 +1289,7 @@
     activeController = new AbortController();
     setRunningUI(true);
     setStatus("WORKING", "working");
-    const waiting = addMessage("assistant", "Thinking through the task…", "SIDECRAFT AGENT", "is-thinking");
+    const waiting = addMessage("assistant", "Thinking through the task…", "BREVIMO AGENT", "is-thinking");
 
     try {
       const response = await fetch("/api/agent", {

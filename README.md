@@ -1,2 +1,2 @@
-# sidecraft
-A modern digital tools platform
+# BREVIMO
+An AI-powered digital workspace

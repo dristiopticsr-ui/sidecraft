@@ -2,7 +2,7 @@ window.SidecraftShareCard={create(result){
  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=630;const c=canvas.getContext("2d");
  c.fillStyle="#f7f7f4";c.fillRect(0,0,1200,630);
  c.fillStyle="#252b22";c.fillRect(0,0,1200,14);
- c.fillStyle="#71805f";c.font="600 24px Arial";c.fillText("SIDECRAFT.",78,92);
+ c.fillStyle="#71805f";c.font="600 24px Arial";c.fillText("BREVIMO.",78,92);
  c.fillStyle="#8a9184";c.font="16px Arial";c.fillText("X-RAY / ANALYSIS SNAPSHOT",78,132);
  c.fillStyle="#252820";c.font="52px Georgia";const title=String(result.verdict||"A closer look").slice(0,52);c.fillText(title,78,225);
  c.fillStyle="#71805f";c.font="bold 112px Georgia";c.fillText(String(result.score??"—"),78,385);

@@ -1,4 +1,4 @@
-# SIDECRAFT Motion Rules
+# BREVIMO Motion Rules
 
 The shared motion system lives in /css/motion-system.css and /js/motion-engine.js. Pages middleware injects both assets on every HTML response, including nested routes and future pages. Do not duplicate the system in individual pages.
 

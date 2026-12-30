@@ -561,7 +561,7 @@
     if (connectedPeers.length > 1) {
       remotePeerId = "";
       peerTitle.textContent = "This invite room is full";
-      peerSubtitle.textContent = "A SIDECRAFT voice room supports two people at a time.";
+      peerSubtitle.textContent = "A BREVIMO voice room supports two people at a time.";
       peerAvatar.textContent = "2/2";
       userCall.disabled = true;
       setUserStatus("Room full", "error");
@@ -569,7 +569,7 @@
     }
     if (first) {
       remotePeerId = first.id;
-      peerTitle.textContent = first.name || "Another SIDECRAFT user";
+      peerTitle.textContent = first.name || "Another BREVIMO user";
       peerSubtitle.textContent = "Connected to the invite room. You can start a call.";
       peerAvatar.textContent = (first.name || "SC").trim().slice(0,2).toUpperCase();
       userCall.disabled = false;
@@ -591,12 +591,12 @@
 
   async function connectRoom(code) {
     const clean = String(code || "").replace(/[^a-f0-9]/gi, "").toLowerCase();
-    if (clean.length < 16 || clean.length > 24) throw new Error("Enter a valid SIDECRAFT invite code or link.");
+    if (clean.length < 16 || clean.length > 24) throw new Error("Enter a valid BREVIMO invite code or link.");
     if (channel) await leaveRoom();
     roomCode = clean;
     roomInput.value = clean;
     const auth = await waitForAuth();
-    if (!auth.client) throw new Error("SIDECRAFT connection is not ready. Refresh and try again.");
+    if (!auth.client) throw new Error("BREVIMO connection is not ready. Refresh and try again.");
     channel = auth.client.channel("sidecraft-voice-" + clean, {
       config: { broadcast: { self: false }, presence: { key: instanceId } }
     });
@@ -645,7 +645,7 @@
           try {
             await channel.track({
               id: instanceId,
-              name: String(currentUser?.user_metadata?.display_name || "SIDECRAFT user").slice(0, 32),
+              name: String(currentUser?.user_metadata?.display_name || "BREVIMO user").slice(0, 32),
               joinedAt: new Date().toISOString()
             });
             resolve();
@@ -716,10 +716,10 @@
     if (!channel || !remotePeerId) return;
     try {
       await makePeer();
-      await sendSignal("ring", { name: currentUser?.user_metadata?.display_name || "SIDECRAFT user" });
+      await sendSignal("ring", { name: currentUser?.user_metadata?.display_name || "BREVIMO user" });
       const offer = await peer.createOffer();
       await peer.setLocalDescription(offer);
-      await sendSignal("offer", { description: peer.localDescription.toJSON(), name: currentUser?.user_metadata?.display_name || "SIDECRAFT user" });
+      await sendSignal("offer", { description: peer.localDescription.toJSON(), name: currentUser?.user_metadata?.display_name || "BREVIMO user" });
       setUserStatus("Calling…", "ringing");
       peerSubtitle.textContent = "Calling the other person. Waiting for them to accept.";
     } catch (error) {

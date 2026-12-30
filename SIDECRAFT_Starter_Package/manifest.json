@@ -1,6 +1,6 @@
 {
-  "name": "SIDECRAFT — Digital Workspace",
-  "short_name": "SIDECRAFT",
+  "name": "BREVIMO — AI & Digital Workspace",
+  "short_name": "BREVIMO",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -12,7 +12,7 @@
   "orientation": "any",
   "background_color": "#f7f7f4",
   "theme_color": "#f7f7f4",
-  "description": "A practical digital workspace for tools, projects and Filex AI.",
+  "description": "A modern AI and digital workspace for creative tools, projects, learning and everyday work.",
   "icons": [
     {
       "src": "/icons/icon-192.svg",
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "name": "SIDECRAFT Tools",
+      "name": "BREVIMO Tools",
       "short_name": "Tools",
       "url": "/creative-tools",
       "icons": [
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "name": "SIDECRAFT Games",
+      "name": "BREVIMO Games",
       "short_name": "Games",
       "url": "/games/",
       "icons": [

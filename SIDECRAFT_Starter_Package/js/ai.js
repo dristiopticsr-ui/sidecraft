@@ -375,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
     messages.replaceChildren();
     chat.messages.forEach(m => { const node = bubble(m.role === "user" ? "user" : "assistant", m.text); if (m.role !== "user") addResponseActions(node, m.text); }); setStarterVisible(chat.messages.length === 0); closeTools();
     renderHistory(); closeMenu();
-    if (status) status.textContent = cloudUserId ? "Conversation restored from your SIDECRAFT account." : "Conversation restored from this browser. Sign in to enable cloud sync.";
+    if (status) status.textContent = cloudUserId ? "Conversation restored from your BREVIMO account." : "Conversation restored from this browser. Sign in to enable cloud sync.";
   }
   function saveMessage(role, text, displayText) {
     let chat = chats.find(item => item.id === activeId);
@@ -630,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
       history.push({ role: "model", parts: [{ text: answerText }] });
       saveMessage("model", answerText);
       if (status) status.textContent = cloudUserId
-        ? "Reply received. Saving to your SIDECRAFT account…"
+        ? "Reply received. Saving to your BREVIMO account…"
         : "Reply received. Sign in to sync this conversation across devices.";    } catch (error) {
       answerNode?.remove();
       waiting.remove();

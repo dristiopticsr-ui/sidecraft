@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         exported.push({...project,attachments});
       }
-      const backup = {app:"SIDECRAFT Project Vault",version:1,exportedAt:new Date().toISOString(),projects:exported};
+      const backup = {app:"BREVIMO Project Vault",version:1,exportedAt:new Date().toISOString(),projects:exported};
       const blob = new Blob([JSON.stringify(backup)],{type:"application/json"}), url = URL.createObjectURL(blob);
       const link = el("a"); link.href = url; link.download = "sidecraft-project-vault-backup-" + new Date().toISOString().slice(0,10) + ".json";
       document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const file = event.target.files && event.target.files[0]; if (!file) return;
     try {
       const backup = JSON.parse(await file.text());
-      if (backup.app !== "SIDECRAFT Project Vault" || backup.version !== 1 || !Array.isArray(backup.projects)) throw new Error("This is not a supported SIDECRAFT Project Vault backup.");
+      if (!["BREVIMO Project Vault", "SIDECRAFT Project Vault"].includes(backup.app) || backup.version !== 1 || !Array.isArray(backup.projects)) throw new Error("This is not a supported BREVIMO Project Vault backup.");
       if (!window.confirm("Import " + backup.projects.length + " project(s)? Matching project IDs will be replaced.")) return;
       let count = 0;
       for (const source of backup.projects) {

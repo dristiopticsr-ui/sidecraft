@@ -9,7 +9,7 @@
   }
 })();
 
-/* SIDECRAFT global navigation: compact top bar + complete liquid-glass drawer. */
+/* BREVIMO global navigation: compact top bar + complete liquid-glass drawer. */
 (() => {
   "use strict";
   if (window.__SC_GLOBAL_HEADER__) return;
@@ -83,13 +83,13 @@
         ["Creator Studio", "/creator", "creator"],
         ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
-        ["SIDECRAFT Agent", "/agent", "agent"],
+        ["BREVIMO Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
         ["Flow Studio", "/flow", "flow"],
         ["Unmess AI", "/unmess-ai", "unmess-ai"],
-        ["SIDECRAFT X-Ray", "/xray", "xray"],
-        ["SIDECRAFT Labs", "/labs", "labs"],
+        ["BREVIMO X-Ray", "/xray", "xray"],
+        ["BREVIMO Labs", "/labs", "labs"],
         ["SideDrop", "/labs#sidedrop", "sidedrop"],
         ["Roast / Hype", "/labs#roast-hype", "roast-hype"],
         ["What If", "/labs#what-if", "what-if"]
@@ -103,7 +103,7 @@
         ["All Tools", "/tools", "all-tools"]
       ]],
       ["ABOUT", [
-        ["About SIDECRAFT", "/about", "about"],
+        ["About BREVIMO", "/about", "about"],
         ["Privacy", "/privacy", "privacy"]
       ]]
     ];
@@ -139,9 +139,9 @@
     };
     addGroupLink(nav,"Flow Studio","/flow","flow");
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
-    addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
+    addGroupLink(nav,"BREVIMO X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
-    addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
+    addGroupLink(nav,"BREVIMO Labs","/labs","labs");
     addGroupLink(nav,"SideDrop","/labs#sidedrop","sidedrop");
     addGroupLink(nav,"Roast / Hype","/labs#roast-hype","roast-hype");
     addGroupLink(nav,"What If","/labs#what-if","what-if");
@@ -154,13 +154,13 @@
 
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
-    backdrop.setAttribute("aria-label","Close SIDECRAFT menu");
+    backdrop.setAttribute("aria-label","Close BREVIMO menu");
     const drawer=document.createElement("aside");
     drawer.className="sc-liquid-drawer";drawer.id="sc-global-drawer";
-    drawer.setAttribute("aria-label","SIDECRAFT menu");drawer.setAttribute("aria-hidden","true");
+    drawer.setAttribute("aria-label","BREVIMO menu");drawer.setAttribute("aria-hidden","true");
     const drawerHead=document.createElement("div");drawerHead.className="sc-drawer-head";
     const heading=document.createElement("div");
-    heading.innerHTML='<span class="sc-drawer-kicker">SIDECRAFT / NAVIGATION</span><strong>Explore the studio.</strong>';
+    heading.innerHTML='<span class="sc-drawer-kicker">BREVIMO / NAVIGATION</span><strong>Explore the studio.</strong>';
     const close=document.createElement("button");close.type="button";close.className="sc-drawer-close";close.setAttribute("aria-label","Close menu");close.textContent="×";
     drawerHead.append(heading,close);drawer.append(drawerHead,nav);
     document.body.append(backdrop,drawer);

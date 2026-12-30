@@ -255,11 +255,11 @@ function importPlan(){
  p.updatedAt=new Date().toISOString();pendingPlan=null;$("wo-ai-plan-preview").hidden=true;render();save(count+" task(s) added to "+p.title+".");switchView("board");
 }
 function exportBackup(){
- try{const payload={app:"SIDECRAFT Work OS",version:1,exportedAt:new Date().toISOString(),projects:data.projects},blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="sidecraft-work-os-backup-"+nowISO()+".json";a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);status("Backup prepared. Check your Downloads folder.");}
+ try{const payload={app:"BREVIMO Work OS",version:1,exportedAt:new Date().toISOString(),projects:data.projects},blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="brevimo-work-os-backup-"+nowISO()+".json";a.style.display="none";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);status("Backup prepared. Check your Downloads folder.");}
  catch(e){status("Export failed: "+(e.message||"Browser could not create the file."),true);}
 }
 async function importBackup(file){
- try{if(!file)throw new Error("Choose a JSON backup file first.");if(file.size>5*1024*1024)throw new Error("Backup is larger than 5 MB.");const v=JSON.parse(await file.text());if(v.app!=="SIDECRAFT Work OS"||v.version!==1||!Array.isArray(v.projects))throw new Error("Not a valid SIDECRAFT Work OS backup. Use a JSON file exported from Work OS.");if(v.projects.length>100)throw new Error("Backup contains more than 100 projects.");if(!confirm("Import "+v.projects.length+" project(s)? Matching project IDs will be replaced."))return;const map=new Map(data.projects.map(p=>[p.id,p])),ids=[];v.projects.forEach(src=>{const p=normProject(src);map.set(p.id,p);ids.push(p.id);});data.projects=[...map.values()];selectedId=ids[0]||data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save(ids.length+" project(s) imported or updated.");}
+ try{if(!file)throw new Error("Choose a JSON backup file first.");if(file.size>5*1024*1024)throw new Error("Backup is larger than 5 MB.");const v=JSON.parse(await file.text());if(!["BREVIMO Work OS","SIDECRAFT Work OS"].includes(v.app)||v.version!==1||!Array.isArray(v.projects))throw new Error("Not a valid BREVIMO Work OS backup. Use a JSON file exported from Work OS.");if(v.projects.length>100)throw new Error("Backup contains more than 100 projects.");if(!confirm("Import "+v.projects.length+" project(s)? Matching project IDs will be replaced."))return;const map=new Map(data.projects.map(p=>[p.id,p])),ids=[];v.projects.forEach(src=>{const p=normProject(src);map.set(p.id,p);ids.push(p.id);});data.projects=[...map.values()];selectedId=ids[0]||data.projects[0]?.id||null;scope=selectedId?"project":"all";render();save(ids.length+" project(s) imported or updated.");}
  catch(e){status("Import failed: "+(e.message||"Invalid backup file."),true);}
 }
 function renderAll(){
@@ -299,5 +299,5 @@ function init(){
  bind();if(data.projects.length&&!project(selectedId))selectedId=data.projects[0].id;data.selectedId=selectedId;renderAll();recoverOldInbox();if(timer.running)timerInterval=setInterval(renderTimer,1000);
  window.addEventListener("storage",e=>{if(e.key===KEY){data=readData();if(!project(selectedId))selectedId=data.selectedId;renderAll();status("Workspace refreshed from another browser tab.");}if(e.key===TIMER_KEY){timer=readTimer();renderTimer();}});
 }
-try{init();}catch(e){console.error("SIDECRAFT Work OS initialization error:",e);status("Work OS could not start. Reload the page. Your saved data was not intentionally changed.",true);}
+try{init();}catch(e){console.error("BREVIMO Work OS initialization error:",e);status("Work OS could not start. Reload the page. Your saved data was not intentionally changed.",true);}
 })();

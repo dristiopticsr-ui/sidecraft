@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (/email not confirmed/i.test(message)) return "Your email is not confirmed yet. Use the button below to request a new confirmation email.";
     if (/password should be at least|weak password/i.test(message)) return "Choose a stronger password with at least 8 characters.";
     if (/provider is not enabled|unsupported provider|google.*not enabled/i.test(message)) return "Google sign-in is not enabled yet. Complete the Google provider setup in Supabase Authentication settings.";
-    if (/redirect.*allow|invalid redirect url/i.test(message)) return "The Google sign-in redirect URL is not allowed yet. Add the SIDECRAFT login and register URLs to Supabase Auth URL Configuration.";
+    if (/redirect.*allow|invalid redirect url/i.test(message)) return "The Google sign-in redirect URL is not allowed yet. Add the BREVIMO login and register URLs to Supabase Auth URL Configuration.";
     return message;
   }
   function attachPasswordToggle(input) {
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelector(".account-links");
     if (links) links.hidden = true;
     hideResend();
-    status.textContent = "Choose a new password for your SIDECRAFT account.";
+    status.textContent = "Choose a new password for your BREVIMO account.";
     setBusy(false);
   }
   function showSignedIn(user) {
@@ -334,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!email) { status.textContent = "Enter your email address."; return; }
     hideResend();
     setBusy(true, mode === "signup" ? "Creating account…" : "Signing in…");
-    status.textContent = mode === "signup" ? "Creating your SIDECRAFT account…" : "Connecting securely to SIDECRAFT…";
+    status.textContent = mode === "signup" ? "Creating your BREVIMO account…" : "Connecting securely to BREVIMO…";
     try {
       if (mode === "signup") {
         const name = (field("account-name")?.value || "").trim();
@@ -395,11 +395,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(location.search);
   const oauthReturn = params.get("oauth") === "google";
   if (params.has("password-updated")) status.textContent = "Your password has been updated. Sign in with your new password.";
-  else if (params.get("signedout") === "all") status.textContent = "You have requested sign out across all SIDECRAFT devices.";
+  else if (params.get("signedout") === "all") status.textContent = "You have requested sign out across all BREVIMO devices.";
   else if (params.has("signedout")) status.textContent = "You have signed out of this device.";
   else if (oauthReturn && (params.has("error") || params.has("error_description"))) {
     status.textContent = "Google sign-in was not completed: " + (params.get("error_description") || params.get("error") || "Please try again.");
-  } else if (oauthReturn) status.textContent = "Google sign-in complete. Opening your SIDECRAFT workspace…";
+  } else if (oauthReturn) status.textContent = "Google sign-in complete. Opening your BREVIMO workspace…";
   client.auth.getSession().then(({ data, error }) => {
     if (error || recoveryMode) return;
     if (!data?.session) {

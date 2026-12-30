@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 
-<meta name="description" content="Private SIDECRAFT administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
+<meta name="description" content="Private BREVIMO administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://sidecraft.devs.li/admin">
-<meta property="og:title" content="SIDECRAFT Admin Desk | Private Site Management Area">
-<meta property="og:description" content="Private SIDECRAFT administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
+<meta property="og:title" content="BREVIMO Admin Desk | Private Site Management Area">
+<meta property="og:description" content="Private BREVIMO administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
 <meta property="og:url" content="https://sidecraft.devs.li/admin">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="SIDECRAFT">
+<meta property="og:site_name" content="BREVIMO">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SIDECRAFT Admin Desk | Private Site Management Area">
-<meta name="twitter:description" content="Private SIDECRAFT administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
-<title>SIDECRAFT Admin Desk | Private Site Management Area</title>
+<meta name="twitter:title" content="BREVIMO Admin Desk | Private Site Management Area">
+<meta name="twitter:description" content="Private BREVIMO administration area for authorised site management, content controls and workspace settings. Sign in with an approved account.">
+<title>BREVIMO Admin Desk | Private Site Management Area</title>
 
 <meta name="theme-color" content="#f7f7f4">
 
@@ -29,11 +29,11 @@
 <link rel="stylesheet" href="/css/command-bar.css"><link rel="stylesheet" href="/css/image-cropper.css?v=20261225-1"></head>
 <body class="admin-body">
 <div class="admin-login-shell" id="login-view">
-  <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
   <div class="admin-login-card">
     <p class="eyebrow"><i></i> RESTRICTED AREA / ADMIN ACCESS</p>
     <h1>Welcome<br><em>back.</em></h1>
-    <p class="admin-login-copy">Sign in with your authorised SIDECRAFT administrator account.</p>
+    <p class="admin-login-copy">Sign in with your authorised BREVIMO administrator account.</p>
     <form id="login-form" class="admin-auth-form">
       <label>Email address<input id="admin-email" type="email" autocomplete="username" required maxlength="254" placeholder="admin@example.com"></label>
       <label>Password<input id="admin-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"></label>
@@ -43,11 +43,11 @@
     <p class="admin-auth-message" id="login-message" role="status" aria-live="polite"></p>
     <p class="admin-login-foot">Authorised administrators only. Public sign-up is disabled.</p>
   </div>
-  <a class="admin-back-link" href="/">← Return to SIDECRAFT</a>
+  <a class="admin-back-link" href="/">← Return to BREVIMO</a>
 </div>
 
 <div class="admin-login-shell" id="recovery-view" hidden>
-  <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+  <a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
   <div class="admin-login-card">
     <p class="eyebrow">ACCOUNT SECURITY</p><h2>Set a new<br><em>password.</em></h2>
     <form id="recovery-form" class="admin-auth-form">
@@ -61,7 +61,7 @@
 
 <div class="admin-app" id="dashboard-view" hidden>
   <aside class="admin-sidebar" id="admin-sidebar">
-    <a class="brand admin-brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+    <a class="brand admin-brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
     <div class="admin-sidebar-caption">CONTROL CENTRE</div>
     <nav class="admin-nav" aria-label="Admin navigation">
       <button type="button" class="admin-nav-item active" data-view="overview"><span>◫</span> Overview</button>
@@ -83,7 +83,7 @@
   </aside>
   <div class="admin-workspace">
     <header class="admin-topbar">
-      <div class="admin-topbar-title"><span class="mini-label">SIDECRAFT / ADMIN</span><h2 id="admin-page-title">Overview</h2></div>
+      <div class="admin-topbar-title"><span class="mini-label">BREVIMO / ADMIN</span><h2 id="admin-page-title">Overview</h2></div>
       <div class="admin-account">
         <span class="admin-account-dot"></span>
         <span id="admin-user-email">Authorised admin</span>
@@ -95,7 +95,7 @@
       <p class="admin-global-message" id="admin-global-message" role="status" aria-live="polite"></p>
 
       <section class="admin-view active" data-view-panel="overview">
-        <div class="admin-welcome"><div><p class="eyebrow">YOUR WEBSITE AT A GLANCE</p><h2>Good to have you<br><em>back.</em></h2><p>Manage the details, keep projects moving and see how SIDECRAFT is being used.</p></div><div class="admin-welcome-mark">S<span>✳</span></div></div>
+        <div class="admin-welcome"><div><p class="eyebrow">YOUR WEBSITE AT A GLANCE</p><h2>Good to have you<br><em>back.</em></h2><p>Manage the details, keep projects moving and see how BREVIMO is being used.</p></div><div class="admin-welcome-mark">S<span>✳</span></div></div>
         <div class="admin-stat-grid">
           <article class="admin-stat"><span>PROJECTS</span><b id="stat-projects">—</b><small>Showcase records</small></article>
           <article class="admin-stat"><span>PRIVATE NOTES</span><b id="stat-notes">—</b><small>Saved admin notes</small></article>
@@ -144,7 +144,7 @@
         <div class="admin-notes-layout">
           <form id="note-form" class="admin-card admin-editor-form">
             <div class="admin-card-heading"><div><span class="mini-label">NOTE EDITOR</span><h3 id="note-form-title">Create a note</h3></div></div>
-            <label>Title<input id="note-title" maxlength="160" required placeholder="e.g. Next SIDECRAFT release"></label>
+            <label>Title<input id="note-title" maxlength="160" required placeholder="e.g. Next BREVIMO release"></label>
             <label>Note<textarea id="note-content" rows="8" maxlength="10000" required placeholder="Write your note…"></textarea></label>
             <div class="admin-form-actions"><button class="btn dark" id="note-save" type="submit">Save note ↗</button><button class="btn" id="note-cancel" type="button" hidden>Cancel edit</button></div>
             <p class="admin-form-status" id="notes-status" aria-live="polite"></p>
@@ -194,7 +194,7 @@
       </section>
 
       <section class="admin-view" data-view-panel="profiles" hidden>
-        <div class="admin-section-intro"><p class="eyebrow">ACCOUNT DIRECTORY / ADMIN ONLY</p><h2>Member <em>profiles.</em></h2><p>View the profile details that members have chosen to share with SIDECRAFT. This directory is available only to verified administrators.</p></div>
+        <div class="admin-section-intro"><p class="eyebrow">ACCOUNT DIRECTORY / ADMIN ONLY</p><h2>Member <em>profiles.</em></h2><p>View the profile details that members have chosen to share with BREVIMO. This directory is available only to verified administrators.</p></div>
         <div class="admin-profile-toolbar"><input id="profiles-search" class="admin-profile-search" type="search" placeholder="Search name, username, email or location…" aria-label="Search member profiles"><button class="btn small" id="profiles-export" type="button">Export CSV ↓</button></div>
         <p class="admin-form-status" id="profiles-status" role="status" aria-live="polite"></p>
         <div class="admin-profile-layout">
@@ -270,10 +270,10 @@
       </section>
 
       <section class="admin-view" data-view-panel="inbox" hidden>
-        <div class="admin-section-intro"><p class="eyebrow">COMMUNITY / MESSAGES</p><h2>Feedback <em>inbox.</em></h2><p>Messages sent through the SIDECRAFT contact form.</p></div>
+        <div class="admin-section-intro"><p class="eyebrow">COMMUNITY / MESSAGES</p><h2>Feedback <em>inbox.</em></h2><p>Messages sent through the BREVIMO contact form.</p></div>
         <div class="admin-card"><div class="admin-card-heading"><div><span class="mini-label">VISITOR MESSAGES</span><h3>All feedback</h3></div><span class="admin-count" id="feedback-count">0</span></div><div id="feedback-list" class="admin-record-list"></div></div>
       </section>
-      <footer class="admin-footer"><span>SIDECRAFT ADMIN / PRIVATE SESSION</span><span>Changes are saved to your connected Supabase project.</span></footer>
+      <footer class="admin-footer"><span>BREVIMO ADMIN / PRIVATE SESSION</span><span>Changes are saved to your connected Supabase project.</span></footer>
     </main>
   </div>
 </div>

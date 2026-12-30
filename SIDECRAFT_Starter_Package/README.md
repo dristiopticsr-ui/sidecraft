@@ -1,4 +1,4 @@
-# SIDECRAFT
+# BREVIMO
 
 A static, responsive digital studio with browser utilities, Filex AI, Creator Studio, Project Vault, a personal portfolio and a Supabase-backed Admin Desk.
 
@@ -8,7 +8,7 @@ A static, responsive digital studio with browser utilities, Filex AI, Creator St
 - `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator, length converter and Project Vault entry point.
 - `creative-tools.html` — 47 browser-based utilities, including a multi-note Scratchpad with automatic local saving and Markdown/text export.
 - `vault.html` — local-first personal project organiser with notes, tags, links, dates, attachments and JSON backup/restore.
-- `projects.html` — featured SIDECRAFT projects plus projects published from Admin Desk.
+- `projects.html` — featured BREVIMO projects plus projects published from Admin Desk.
 - `portfolio.html` — personal portfolio.
 - `ai.html` — Filex AI Lab.
 - `creator.html` — Prompt Builder, Caption Generator, Script Generator and Name Generator.
@@ -35,7 +35,7 @@ Keep the existing deployment available until the Cloudflare version is verified.
 
 Use the exact Supabase project URL configured in `js/config.js`. Do not run these SQL files on a different project.
 
-1. Run `supabase/schema.sql` if this project does not already have the SIDECRAFT base schema.
+1. Run `supabase/schema.sql` if this project does not already have the legacy SIDECRAFT base schema.
 2. Run `PRIVATE_NOTES_SETUP.sql` only if the existing `private_notes` table and its Admin-only RLS policies have not already been created.
 3. Run `SUPABASE_ADMIN_DESK_SETUP.sql` once to create the website settings, project showcase and page analytics tables.
 4. In Supabase Authentication, create the administrator account. Public sign-up is not exposed by the website.

@@ -9,7 +9,7 @@
   }
 })();
 
-/* SIDECRAFT global navigation: compact top bar + complete liquid-glass drawer. */
+/* BREVIMO global navigation: compact top bar + complete liquid-glass drawer. */
 (() => {
   "use strict";
   if (window.__SC_GLOBAL_HEADER__) return;
@@ -83,13 +83,13 @@
         ["Creator Studio", "/creator", "creator"],
         ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
-        ["SIDECRAFT Agent", "/agent", "agent"],
+        ["BREVIMO Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
         ["Flow Studio", "/flow", "flow"],
         ["Unmess AI", "/unmess-ai", "unmess-ai"],
-        ["SIDECRAFT X-Ray", "/xray", "xray"],
-        ["SIDECRAFT Labs", "/labs", "labs"],
+        ["BREVIMO X-Ray", "/xray", "xray"],
+        ["BREVIMO Labs", "/labs", "labs"],
         ["SideDrop", "/labs#sidedrop", "sidedrop"],
         ["Roast / Hype", "/labs#roast-hype", "roast-hype"],
         ["What If", "/labs#what-if", "what-if"]
@@ -103,7 +103,7 @@
         ["All Tools", "/tools", "all-tools"]
       ]],
       ["ABOUT", [
-        ["About SIDECRAFT", "/about", "about"],
+        ["About BREVIMO", "/about", "about"],
         ["Privacy", "/privacy", "privacy"]
       ]]
     ];
@@ -139,9 +139,9 @@
     };
     addGroupLink(nav,"Flow Studio","/flow","flow");
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
-    addGroupLink(nav,"SIDECRAFT X-Ray","/xray","xray");
+    addGroupLink(nav,"BREVIMO X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
-    addGroupLink(nav,"SIDECRAFT Labs","/labs","labs");
+    addGroupLink(nav,"BREVIMO Labs","/labs","labs");
     addGroupLink(nav,"SideDrop","/labs#sidedrop","sidedrop");
     addGroupLink(nav,"Roast / Hype","/labs#roast-hype","roast-hype");
     addGroupLink(nav,"What If","/labs#what-if","what-if");
@@ -154,13 +154,13 @@
 
     const backdrop=document.createElement("button");
     backdrop.type="button";backdrop.className="sc-liquid-backdrop";
-    backdrop.setAttribute("aria-label","Close SIDECRAFT menu");
+    backdrop.setAttribute("aria-label","Close BREVIMO menu");
     const drawer=document.createElement("aside");
     drawer.className="sc-liquid-drawer";drawer.id="sc-global-drawer";
-    drawer.setAttribute("aria-label","SIDECRAFT menu");drawer.setAttribute("aria-hidden","true");
+    drawer.setAttribute("aria-label","BREVIMO menu");drawer.setAttribute("aria-hidden","true");
     const drawerHead=document.createElement("div");drawerHead.className="sc-drawer-head";
     const heading=document.createElement("div");
-    heading.innerHTML='<span class="sc-drawer-kicker">SIDECRAFT / NAVIGATION</span><strong>Explore the studio.</strong>';
+    heading.innerHTML='<span class="sc-drawer-kicker">BREVIMO / NAVIGATION</span><strong>Explore the studio.</strong>';
     const close=document.createElement("button");close.type="button";close.className="sc-drawer-close";close.setAttribute("aria-label","Close menu");close.textContent="×";
     drawerHead.append(heading,close);drawer.append(drawerHead,nav);
     document.body.append(backdrop,drawer);
@@ -226,7 +226,7 @@
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
 })();
-/* SIDECRAFT shared UI assets: load after page-specific CSS so one header/theme system wins. */
+/* BREVIMO shared UI assets: load after page-specific CSS so one header/theme system wins. */
 (() => {
   const assets = [
     "/css/responsive-fixes.css?v=20261223-1",
@@ -279,7 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exploreGroup.append(link);
     };
     addExploreLink("Blox Arcade", "/games/", "blox", "");
-    addExploreLink("SIDECRAFT Labs", "/labs", "labs", "");
+    addExploreLink("BREVIMO Labs", "/labs", "labs", "");
   }
   document.querySelectorAll(".nav a[data-nav]").forEach((link) => {
     const targetPath = new URL(link.href, location.origin).pathname.replace(/\/$/, "") || "/";
@@ -346,7 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const label = document.createElement("span");
     label.className = "sc-account-label";
     if (user) {
-      const displayName = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.name || user.email?.split("@")[0] || "SIDECRAFT";
+      const displayName = profile?.display_name || user.user_metadata?.display_name || user.user_metadata?.name || user.email?.split("@")[0] || "BREVIMO";
       const avatar = document.createElement("span");
       avatar.className = "sc-account-avatar";
       avatar.setAttribute("aria-hidden", "true");
@@ -380,8 +380,8 @@ document.addEventListener("DOMContentLoaded", () => {
       guestIcon.setAttribute("aria-hidden", "true");
       guestIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>';
       cta.href = "/login";
-      cta.setAttribute("aria-label", "Sign in to SIDECRAFT");
-      cta.setAttribute("title", "Sign in to SIDECRAFT");
+      cta.setAttribute("aria-label", "Sign in to BREVIMO");
+      cta.setAttribute("title", "Sign in to BREVIMO");
       cta.append(guestIcon, label);
     }
   }
@@ -485,11 +485,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (error) throw error;
     await renderSession(data?.session || null);
     accountClient.auth.onAuthStateChange((event, session) => {
-      Promise.resolve().then(() => renderSession(session)).catch(error => console.warn("SIDECRAFT auth state refresh failed", error));
+      Promise.resolve().then(() => renderSession(session)).catch(error => console.warn("BREVIMO auth state refresh failed", error));
     });
   }
-  initializeAccountNavigation().catch(error => console.warn("SIDECRAFT account navigation could not initialize", error));
-  // One shared command palette is loaded across SIDECRAFT pages.
+  initializeAccountNavigation().catch(error => console.warn("BREVIMO account navigation could not initialize", error));
+  // One shared command palette is loaded across BREVIMO pages.
   const commandPaletteLoaded = [...document.scripts].some(script => {
     try { return new URL(script.src, location.href).pathname === "/js/command-bar.js"; }
     catch (_) { return false; }
@@ -539,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectUrl = String(config.SUPABASE_URL || "").replace(/\/$/, "");
   const publishableKey = config.SUPABASE_PUBLISHABLE_KEY || "";
   // Load Autopilot before its task runner; preserve execution order for dynamic scripts.
-  const loadSidecraftScript = (src) => new Promise((resolve, reject) => {
+  const loadBrevimoScript = (src) => new Promise((resolve, reject) => {
     const existing = [...document.scripts].find(script => new URL(script.src || location.href, location.href).pathname === src.split("?")[0]);
     if (existing) { if (existing.dataset.loaded === "true") resolve(); else { existing.addEventListener("load", resolve, { once: true }); existing.addEventListener("error", reject, { once: true }); } return; }
     const script = document.createElement("script");
@@ -549,8 +549,8 @@ document.addEventListener("DOMContentLoaded", () => {
     script.onerror = reject;
     document.body.appendChild(script);
   });
-  loadSidecraftScript("/js/autopilot.js?v=20261223-1")
-    .then(() => loadSidecraftScript("/js/autopilot-runner.js?v=20261223-1"))
+  loadBrevimoScript("/js/autopilot.js?v=20261223-1")
+    .then(() => loadBrevimoScript("/js/autopilot-runner.js?v=20261223-1"))
     .catch(() => {});
   if (nav && !nav.querySelector('[data-nav="xray"]')) {
     const exploreGroup = [...nav.querySelectorAll(".nav-group")].find(group => group.querySelector('[data-nav="library"]'));
@@ -672,7 +672,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyWebsiteSettings();loadUsefulLinks();recordPageView();
 });
 
-  // Installable SIDECRAFT PWA and safe offline app-shell caching.
+  // Installable BREVIMO PWA and safe offline app-shell caching.
   if (!document.querySelector('link[rel="manifest"]')) {
     const manifestLink = document.createElement("link");
     manifestLink.rel = "manifest"; manifestLink.href = "/manifest.json";

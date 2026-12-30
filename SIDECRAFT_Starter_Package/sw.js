@@ -1,4 +1,4 @@
-const CACHE_NAME = "sidecraft-shell-v25";
+const CACHE_NAME = "brevimo-shell-v1";
 
 // Only preload assets needed to render the homepage. Other pages and their assets
 // are cached automatically after a visitor opens them.
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   "/css/product-system.css?v=20261221-1",
   "/css/command-bar.css",
   "/js/config.js",
-  "/js/site.js?v=20261220-5",
+  "/js/site.js?v=20261230-brevimo-1",
   "/js/feedback.js",
   "/js/command-bar.js?v=20261218-2",
   "/manifest.json",
@@ -48,7 +48,7 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith("sidecraft-shell-") && key !== CACHE_NAME)
+          .filter((key) => (key.startsWith("sidecraft-shell-") || key.startsWith("brevimo-shell-")) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())

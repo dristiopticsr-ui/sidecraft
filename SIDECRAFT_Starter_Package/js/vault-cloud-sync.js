@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const rows = projects.map(cloudRecord);
       const { error } = await client.from("project_vault_items").upsert(rows, { onConflict: "user_id,project_id" });
       if (error) throw error;
-      say(projects.length + " project(s) synced to your SIDECRAFT account. Attachments remain on this device.");
+      say(projects.length + " project(s) synced to your BREVIMO account. Attachments remain on this device.");
     } catch (error) { say("Upload failed: " + error.message, true); }
     finally { setBusy(false); }
   }

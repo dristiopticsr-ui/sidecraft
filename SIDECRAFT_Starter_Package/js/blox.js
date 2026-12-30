@@ -22,7 +22,7 @@ for(const o of obstacles){const x=lanes[o.lane]-o.w/2,y=o.y;ctx.shadowBlur=22;ct
 drawCar(playerX,H-112,'#d7ff8b',true);
 for(const peer of peers.values()){if(peer.lane!==undefined)drawCar(lanes[Math.max(0,Math.min(2,peer.lane))],H-112-(peer.rank||1)*39,'#7ecbff',false)}
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#d7ff8b';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
-ctx.fillStyle='rgba(235,245,226,.45)';ctx.font='10px monospace';ctx.fillText('SIDECRAFT / NEON CIRCUIT',22,28);ctx.fillText('SECTOR 01',W-104,28)}
+ctx.fillStyle='rgba(235,245,226,.45)';ctx.font='10px monospace';ctx.fillText('BREVIMO / NEON CIRCUIT',22,28);ctx.fillText('SECTOR 01',W-104,28)}
 function drawCar(x,y,color,glow){ctx.save();ctx.translate(x,y);ctx.shadowBlur=glow?28:12;ctx.shadowColor=color;ctx.fillStyle=color;roundRect(-24,-39,48,76,12);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#142018';roundRect(-16,-25,32,22,6);ctx.fill();ctx.fillStyle='#eaffc8';ctx.fillRect(-17,29,9,4);ctx.fillRect(8,29,9,4);ctx.restore()}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function key(e){if(['ArrowLeft','ArrowRight','a','A','d','D'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'?-1:1)}if(e.key===' '&&!running){e.preventDefault();start()}}

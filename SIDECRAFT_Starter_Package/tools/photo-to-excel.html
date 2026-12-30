@@ -5,12 +5,12 @@
 <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 
 
-<title>Photo to Excel — OCR Spreadsheet Converter | SIDECRAFT</title>
-<meta name="description" content="Convert table photos and screenshots into editable Excel spreadsheets with browser-based OCR. Files stay on your device with SIDECRAFT Photo to Excel.">
+<title>Photo to Excel — OCR Spreadsheet Converter | BREVIMO</title>
+<meta name="description" content="Convert table photos and screenshots into editable Excel spreadsheets with browser-based OCR. Files stay on your device with BREVIMO Photo to Excel.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://sidecraft.devs.li/tools/photo-to-excel">
-<meta property="og:title" content="Photo to Excel | SIDECRAFT"><meta property="og:description" content="Turn table photos into editable Excel spreadsheets using local OCR."><meta property="og:url" content="https://sidecraft.devs.li/tools/photo-to-excel"><meta property="og:type" content="website"><meta property="og:site_name" content="SIDECRAFT">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Photo to Excel | SIDECRAFT"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
+<meta property="og:title" content="Photo to Excel | BREVIMO"><meta property="og:description" content="Turn table photos into editable Excel spreadsheets using local OCR."><meta property="og:url" content="https://sidecraft.devs.li/tools/photo-to-excel"><meta property="og:type" content="website"><meta property="og:site_name" content="BREVIMO">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Photo to Excel | BREVIMO"><meta name="twitter:description" content="Convert table photos into spreadsheets in your browser.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/command-bar.css">
 <style>
 .p2e{max-width:1040px;margin:auto;padding:54px 24px 90px}.p2e-hero{max-width:760px;margin-bottom:30px}.p2e-hero h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.065em;line-height:1.02;margin:14px 0}.p2e-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#78856d}.p2e-hero p{color:var(--sc-muted,#74796f);font-size:13px;line-height:1.8}.p2e-panel{padding:clamp(18px,4vw,30px);background:var(--sc-paper,#fff);border:1px solid var(--sc-line,#e5e7df);border-radius:14px}.p2e-drop{display:grid;place-items:center;min-height:180px;padding:24px;border:1px dashed #aeb9a5;border-radius:11px;background:var(--sc-soft,#f6f7f3);text-align:center}.p2e-drop strong{font-size:14px}.p2e-drop p{font-size:11px;color:var(--sc-muted,#777);margin:7px 0 13px}.p2e-drop input{max-width:100%;font-size:12px}.p2e-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;margin:16px auto 0;border-radius:8px}.p2e-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.p2e-btn{min-height:43px;padding:11px 16px;border:1px solid #dce1d6;border-radius:8px;background:transparent;color:var(--sc-ink,#252820);font:700 11px Manrope,sans-serif;cursor:pointer}.p2e-btn.primary{background:#252820;color:white;border-color:#252820}.p2e-btn:disabled{opacity:.5;cursor:not-allowed}.p2e-status{min-height:22px;font-size:12px;color:var(--sc-muted,#777)}.p2e-progress{width:100%;height:5px;border-radius:8px;background:#e9ece5;overflow:hidden}.p2e-progress span{display:block;width:0;height:100%;background:#78856d;transition:width .2s}.p2e-editor{width:100%;min-height:210px;padding:13px;border:1px solid var(--sc-line,#ddd);border-radius:8px;background:var(--sc-soft,#fafbf8);font:12px/1.7 ui-monospace,monospace;resize:vertical;color:var(--sc-ink,#252820)}.p2e-hint{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}.p2e-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.p2e-step{padding:16px;border:1px solid var(--sc-line,#e5e7df);border-radius:10px}.p2e-step b{font:10px 'DM Mono',monospace;color:#78856d}.p2e-step p{font-size:11px;line-height:1.65;color:var(--sc-muted,#777)}@media(max-width:650px){.p2e{padding:30px 16px 60px}.p2e-steps{grid-template-columns:1fr}.p2e-panel{padding:16px}}
@@ -18,7 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head><body><div class="shell"><header class="header">
-<a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+<a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
 <button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
   <div class="nav-group">
@@ -48,7 +48,7 @@
 <a class="nav-cta" href="/#contact">Start a project</a>
 </header>
 <main class="p2e">
-<section class="p2e-hero"><p class="eyebrow"><i></i> SIDECRAFT / PRIVATE FILE TOOLS</p><h1>Photo to <em>Excel.</em></h1><p>Extract text from a table photo or screenshot, review and correct the rows, then export an editable Excel workbook. OCR runs in your browser; your image is not uploaded to SIDECRAFT.</p></section>
+<section class="p2e-hero"><p class="eyebrow"><i></i> BREVIMO / PRIVATE FILE TOOLS</p><h1>Photo to <em>Excel.</em></h1><p>Extract text from a table photo or screenshot, review and correct the rows, then export an editable Excel workbook. OCR runs in your browser; your image is not uploaded to BREVIMO.</p></section>
 <section class="p2e-panel">
 <div class="panel-top"><span>01 / SOURCE IMAGE</span><span>LOCAL OCR</span></div>
 <div class="p2e-drop" id="dropArea"><div><strong>Choose a table photo or screenshot</strong><p>JPG, PNG or WebP · Maximum 12 MB · Clear, straight images work best.</p><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
@@ -60,10 +60,10 @@
 <textarea id="tableText" class="p2e-editor" placeholder="Your extracted rows will appear here. You can also paste or edit tab-separated data manually…"></textarea>
 <label style="display:flex;align-items:center;gap:8px;margin:13px 0;font-size:12px"><input type="checkbox" id="headerRow" checked> First row contains column headings</label>
 <div class="p2e-actions"><button class="p2e-btn primary" id="downloadXlsx" disabled>Download Excel (.xlsx)</button><button class="p2e-btn" id="downloadCsv" disabled>Download CSV</button></div>
-<p class="p2e-hint">Privacy: image processing and spreadsheet creation happen locally in this browser tab. External OCR/CDN libraries are loaded to run the tool, but your selected image is not sent to a SIDECRAFT server.</p>
+<p class="p2e-hint">Privacy: image processing and spreadsheet creation happen locally in this browser tab. External OCR/CDN libraries are loaded to run the tool, but your selected image is not sent to a BREVIMO server.</p>
 </section>
 <section class="p2e-steps"><article class="p2e-step"><b>01 / UPLOAD</b><p>Choose a clear image of a printed or digital table.</p></article><article class="p2e-step"><b>02 / CHECK</b><p>Run OCR and correct any misread values before exporting.</p></article><article class="p2e-step"><b>03 / EXPORT</b><p>Download an Excel workbook or CSV file to your device.</p></article></section>
-</main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/login">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> SIDECRAFT</span></footer></div>
+</main><footer class="footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/about">ABOUT</a><a href="/login">LOGIN</a><a href="https://help.devs.li/">HELP CENTRE</a><a href="/privacy">PRIVACY</a><a href="#">BACK TO TOP ↑</a><span>© <span id="year"></span> BREVIMO</span></footer></div>
 <script src="/js/config.js"></script><script src="/js/site.js?v=20261220-1" defer></script>
 <script>
 (()=>{const file=document.getElementById("photoFile"),preview=document.getElementById("photoPreview"),run=document.getElementById("runOcr"),clear=document.getElementById("clearAll"),text=document.getElementById("tableText"),status=document.getElementById("status"),bar=document.getElementById("progressBar"),xlsx=document.getElementById("downloadXlsx"),csv=document.getElementById("downloadCsv"),drop=document.getElementById("dropArea");let selected=null,objectUrl="";

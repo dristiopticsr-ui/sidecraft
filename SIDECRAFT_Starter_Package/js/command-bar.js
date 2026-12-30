@@ -7,7 +7,7 @@ const staticItems=[
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools","Utilities"],
 ["Creator Studio","/creator","AI studio"],
 ["Creator Growth Lab","/creator-growth-lab","Clips · Trends · Thumbnails · Carousels"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],["Paper AI","/paper-ai","AI workspace"],
-["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About SIDECRAFT","/about","Information"],
+["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About BREVIMO","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
 ["Student Exam Cram Kit","/flow?id=student-exam-cram-kit","Student workflow"],
 ["Small Business Promo Pack","/flow?id=small-business-promo-pack","Business workflow"],
@@ -33,7 +33,7 @@ fetch("/creative-tools").then(r=>r.ok?r.text():"").then(html=>{
  });
  if(overlay.classList.contains("open"))render();
 }).catch(()=>{});
-const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">SIDECRAFT / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div><button class="command-close" type="button" aria-label="Close search">×</button></div><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
+const overlay=document.createElement("div");overlay.id="sc-command-overlay";overlay.className="command-overlay";overlay.setAttribute("aria-hidden","true");overlay.innerHTML='<div class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><div class="command-head"><div><span class="command-eyebrow">BREVIMO / QUICK SEARCH</span><h2 id="command-title">Find a tool or workspace</h2></div><button class="command-close" type="button" aria-label="Close search">×</button></div><form class="command-search-form" role="search"><input class="command-search" type="search" aria-label="Search tools and workspaces" placeholder="Search tools, AI studios and workflows…" autocomplete="off"><button class="command-search-submit" type="submit">Search</button></form><div class="command-results" aria-live="polite"></div><div class="command-hint"><span>↑ ↓ Navigate</span><span>Enter Open</span><span>Esc Close</span></div></div>';document.body.append(overlay);
 const search=overlay.querySelector(".command-search"),searchForm=overlay.querySelector(".command-search-form"),results=overlay.querySelector(".command-results");let active=0,items=[],lastFocusedElement=null;
 searchForm.addEventListener("submit",e=>{e.preventDefault();render();if(search.value.trim()&&items[active])choose(items[active]);});
 search.addEventListener("input",render);
@@ -79,7 +79,7 @@ function render(){
  items=[...merged.values()].filter(x=>matchesQuery(x[0]+" "+x[2],q));
  if(q){
  const normalized=q.replace(/[^a-z0-9]+/g," ").trim();
- if(["game","games","blox","sidecraft blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="SideCraft Blox")) items.unshift(["SIDECRAFT Games","/games/","Game · Open games"]);
+ if(["game","games","blox","sidecraft blox","brevimo blox","roblox","obby"].some(term=>normalized.includes(term)) && !items.some(x=>x[0]==="Brevimo Blox")) items.unshift(["BREVIMO Games","/games/","Game · Open games"]);
  items.push(["Ask Filex AI","/ai?prompt="+encodeURIComponent(search.value),"AI assistant · Open Filex AI"]);
  items.push(["Run in Flow Studio","/flow","AI workflow · Open Flow Studio"]);
  if(!items.some(x=>x[0].toLowerCase()==="unmess ai"))items.push(["Unmess AI","/unmess-ai?prompt="+encodeURIComponent(search.value),"AI workspace · Open Unmess AI"]);
@@ -127,7 +127,7 @@ if(!trigger&&header){
  trigger.id="sc-global-search-trigger";
  trigger.type="button";
  trigger.className="sc-search-trigger";
- trigger.setAttribute("aria-label","Search SIDECRAFT");
+ trigger.setAttribute("aria-label","Search BREVIMO");
  trigger.setAttribute("title","Search tools and workspaces");
  trigger.setAttribute("aria-haspopup","dialog");
  trigger.setAttribute("aria-controls","sc-command-overlay");
