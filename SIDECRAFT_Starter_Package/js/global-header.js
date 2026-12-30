@@ -121,7 +121,7 @@
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
     [
-      ["Home","/","home"],["Filex AI","/ai","filex-ai"],
+      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["Voice & Calls","/voice","voice"],
       ["Image Studio","/image-studio","image-studio"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
