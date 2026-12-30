@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Talk with SIDECRAFT AI in Marathi, Hindi or English, or start a private peer-to-peer audio call with another user.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://sidecraft.devs.li/voice">
+  <meta property="og:title" content="SIDECRAFT Voice | AI & User Audio Calls">
+  <meta property="og:description" content="Voice conversations with SIDECRAFT AI and peer-to-peer audio calls.">
+  <meta property="og:url" content="https://sidecraft.devs.li/voice">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f7f7f4">
+  <title>SIDECRAFT Voice — AI & Audio Calls</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/product-system.css?v=20261214-1">
+  <link rel="stylesheet" href="/css/voice.css?v=20261230-1">
+  <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+</head>
+<body>
+<div class="shell voice-shell">
+  <header class="header">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>SIDECRAFT<span class="olive">.</span></span></a>
+    <button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav>
+  </header>
+
+  <main class="voice-main">
+    <section class="voice-intro">
+      <p class="voice-eyebrow"><span></span> SIDECRAFT / VOICE</p>
+      <div class="voice-intro-row">
+        <div>
+          <h1>Talk it out.<br><em>Get things done.</em></h1>
+          <p class="voice-lede">Speak with SIDECRAFT AI or connect directly with another person. Choose Marathi, Hindi or English.</p>
+        </div>
+        <div class="voice-language">
+          <label for="voice-language">Conversation language</label>
+          <select id="voice-language">
+            <option value="auto">Auto detect / मिश्र भाषा</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिंदी</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="voice-tabs" role="tablist" aria-label="Voice call type">
+      <button type="button" class="voice-tab is-active" id="tab-ai" role="tab" aria-selected="true" aria-controls="panel-ai" data-panel="ai"><span class="voice-tab-icon">✳</span> AI Voice Call</button>
+      <button type="button" class="voice-tab" id="tab-user" role="tab" aria-selected="false" aria-controls="panel-user" data-panel="user"><span class="voice-tab-icon">⌁</span> User Audio Call</button>
+    </section>
+
+    <section class="voice-panel is-active" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
+      <div class="voice-ai-card">
+        <div class="voice-card-top">
+          <div><p class="voice-card-kicker">YOUR AI COMPANION</p><h2>Filex Voice</h2></div>
+          <span class="voice-status" id="ai-status" data-state="idle"><i></i><span>Ready</span></span>
+        </div>
+        <div class="voice-orb-wrap">
+          <div class="voice-orb" id="ai-orb"><span class="voice-orb-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12M8 12a4 4 0 0 1 8 0"/></svg></span></div>
+          <p id="ai-state-text">Start a voice session when you're ready.</p>
+        </div>
+        <div class="voice-transcript" id="ai-transcript" aria-live="polite">
+          <div class="voice-empty"><span>✳</span><p>Your conversation will appear here.</p></div>
+        </div>
+        <div class="voice-ai-controls">
+          <button type="button" class="voice-button voice-secondary" id="ai-start"><span>Start voice session</span></button>
+          <button type="button" class="voice-button voice-primary" id="ai-talk" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Tap to speak</span></button>
+          <button type="button" class="voice-button voice-danger" id="ai-end" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg><span>End session</span></button>
+        </div>
+        <p class="voice-note" id="ai-note">ElevenLabs voice requires sign-in and an active production API secret. Browser speech is used as a fallback when supported.</p>
+      </div>
+      <div class="voice-side-info">
+        <div class="voice-info-card"><span class="voice-info-icon">01</span><h3>Speak naturally</h3><p>Press the microphone, say your message, then press again to send your voice turn.</p></div>
+        <div class="voice-info-card"><span class="voice-info-icon">02</span><h3>Hear the answer</h3><p>Filex responds using your current SIDECRAFT AI provider and reads the answer aloud.</p></div>
+        <div class="voice-info-card"><span class="voice-info-icon">03</span><h3>Three languages</h3><p>Use Marathi, Hindi or English. Auto detect is available for mixed-language speech.</p></div>
+      </div>
+    </section>
+
+    <section class="voice-panel" id="panel-user" role="tabpanel" aria-labelledby="tab-user" hidden>
+      <div class="user-call-layout">
+        <div class="user-call-card">
+          <div class="voice-card-top">
+            <div><p class="voice-card-kicker">PEER-TO-PEER AUDIO</p><h2>Talk to another user</h2></div>
+            <span class="voice-status" id="user-status" data-state="idle"><i></i><span>Not connected</span></span>
+          </div>
+          <p class="user-call-copy">Create a private invite link and share it with the person you want to call. The call uses a direct WebRTC connection where the network allows it.</p>
+          <div class="room-actions">
+            <button type="button" class="voice-button voice-primary" id="room-create">Create invite</button>
+            <div class="room-join">
+              <input id="room-code" type="text" maxlength="24" placeholder="Paste invite code or link" aria-label="Invite code or link">
+              <button type="button" class="voice-button voice-secondary" id="room-join">Join</button>
+            </div>
+          </div>
+          <div class="room-share" id="room-share" hidden>
+            <label for="room-link">Your invite link</label>
+            <div><input id="room-link" type="text" readonly><button type="button" class="voice-button voice-secondary" id="room-copy">Copy</button></div>
+          </div>
+          <div class="peer-status-card">
+            <div class="peer-avatar" id="peer-avatar">SC</div>
+            <div><strong id="peer-title">Waiting for the other person</strong><p id="peer-subtitle">Create an invite, then share the link.</p></div>
+          </div>
+          <div class="user-call-controls">
+            <button type="button" class="voice-button voice-primary" id="user-call" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a14 14 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg> Call</button>
+            <button type="button" class="voice-button voice-secondary" id="user-accept" hidden>Accept call</button>
+            <button type="button" class="voice-button voice-danger" id="user-end" disabled>End call</button>
+          </div>
+          <div class="voice-call-meta"><span id="call-duration">00:00</span><span id="call-quality">Audio is peer-to-peer; a TURN relay may be needed on restrictive networks.</span></div>
+        </div>
+        <div class="voice-call-aside">
+          <div class="voice-info-card"><span class="voice-info-icon">A</span><h3>Invite only</h3><p>Only people with your link can discover the room. Do not share it publicly.</p></div>
+          <div class="voice-info-card"><span class="voice-info-icon">B</span><h3>No call database</h3><p>Presence and signaling use Supabase Realtime. No call recordings or database rows are saved.</p></div>
+          <div class="voice-info-card"><span class="voice-info-icon">C</span><h3>Network limits</h3><p>Direct connections may fail on strict NAT or mobile networks. A TURN relay is not included in this free-first version.</p></div>
+          <div class="voice-audio-box"><label>Remote audio</label><audio id="remote-audio" autoplay playsinline></audio><label>Local microphone</label><audio id="local-audio" autoplay muted playsinline></audio></div>
+        </div>
+      </div>
+    </section>
+    <div class="voice-privacy">Voice recordings are sent to ElevenLabs only for transcription when that service is enabled. AI text is sent to the existing SIDECRAFT AI endpoint. User-to-user audio is not recorded by SIDECRAFT.</div>
+  </main>
+</div>
+<script src="/js/config.js"></script>
+<script src="/js/site.js?v=20261230-1" defer></script>
+<script src="/js/voice.js?v=20261230-1" defer></script>
+</body>
+</html>
