@@ -1,0 +1,742 @@
+(() => {
+  "use strict";
+  if (window.__SIDECRAFT_VOICE_PAGE__) return;
+  window.__SIDECRAFT_VOICE_PAGE__ = true;
+
+  const $ = (id) => document.getElementById(id);
+  const languageEl = $("voice-language");
+  const aiStatus = $("ai-status");
+  const aiStateText = $("ai-state-text");
+  const aiOrb = $("ai-orb");
+  const aiTranscript = $("ai-transcript");
+  const aiStart = $("ai-start");
+  const aiTalk = $("ai-talk");
+  const aiEnd = $("ai-end");
+  const aiNote = $("ai-note");
+  const userStatus = $("user-status");
+  const roomInput = $("room-code");
+  const roomCreate = $("room-create");
+  const roomJoin = $("room-join");
+  const roomShare = $("room-share");
+  const roomLink = $("room-link");
+  const roomCopy = $("room-copy");
+  const userCall = $("user-call");
+  const userAccept = $("user-accept");
+  const userEnd = $("user-end");
+  const peerTitle = $("peer-title");
+  const peerSubtitle = $("peer-subtitle");
+  const peerAvatar = $("peer-avatar");
+  const remoteAudio = $("remote-audio");
+  const localAudio = $("local-audio");
+  const callDuration = $("call-duration");
+  const callQuality = $("call-quality");
+
+  const aiMessages = [];
+  let voiceConfigured = false;
+  let voiceAuthenticated = false;
+  let currentUser = null;
+  let currentSession = null;
+  let voiceChoices = [];
+  let selectedVoiceId = "";
+  let aiSessionActive = false;
+  let recorder = null;
+  let recordingStream = null;
+  let recognition = null;
+  let isRecording = false;
+  let currentAudio = null;
+  let currentAudioUrl = "";
+  let channel = null;
+  let roomCode = "";
+  let instanceId = crypto.randomUUID();
+  let peer = null;
+  let localStream = null;
+  let remotePeerId = "";
+  let pendingOffer = null;
+  let queuedIce = [];
+  let callStartedAt = 0;
+  let callTimer = null;
+  let connectedPeers = [];
+
+  function setStatus(element, label, state = "idle") {
+    if (!element) return;
+    element.dataset.state = state;
+    const text = element.querySelector("span");
+    if (text) text.textContent = label;
+  }
+
+  function showMessage(role, text) {
+    const empty = aiTranscript.querySelector(".voice-empty");
+    if (empty) empty.remove();
+    const article = document.createElement("div");
+    article.className = "voice-message " + role;
+    const label = document.createElement("small");
+    label.textContent = role === "user" ? "You" : "Filex";
+    const body = document.createElement("div");
+    body.textContent = text;
+    article.append(label, body);
+    aiTranscript.append(article);
+    aiTranscript.scrollTop = aiTranscript.scrollHeight;
+  }
+
+  function setAIState(state, message) {
+    aiStateText.textContent = message;
+    aiOrb.classList.toggle("is-listening", state === "listening");
+    aiOrb.classList.toggle("is-speaking", state === "speaking");
+    setStatus(aiStatus, ({
+      idle: "Ready", ready: "Voice session active", listening: "Listening",
+      working: "Thinking", speaking: "Speaking", error: "Needs attention"
+    })[state] || "Ready", state);
+  }
+
+  function languageName(code) {
+    return ({ mr: "Marathi", hi: "Hindi", en: "English" })[code] || "Auto";
+  }
+
+  function getAuth() {
+    const auth = window.SIDECRAFT_AUTH || {};
+    return {
+      client: auth.client || null,
+      session: auth.session || null,
+      user: auth.user || null,
+      ready: Boolean(auth.ready)
+    };
+  }
+
+  async function waitForAuth() {
+    for (let i = 0; i < 80; i++) {
+      const auth = getAuth();
+      if (auth.ready && auth.client) return auth;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return getAuth();
+  }
+
+  async function apiHeaders() {
+    if (!currentSession?.access_token) throw new Error("Sign in to use the ElevenLabs voice service.");
+    return { Authorization: "Bearer " + currentSession.access_token };
+  }
+
+  async function refreshAuthState() {
+    const auth = getAuth();
+    currentUser = auth.user;
+    currentSession = auth.session;
+    voiceAuthenticated = Boolean(currentUser && currentSession?.access_token && !currentUser.is_anonymous);
+    if (!voiceAuthenticated) {
+      aiNote.textContent = "Sign in to use AI voice. User-to-user audio rooms can still be joined with an invite link.";
+      aiStart.disabled = true;
+      aiTalk.disabled = true;
+      return;
+    }
+    aiStart.disabled = false;
+    aiNote.textContent = "Checking the secure voice service…";
+    try {
+      const response = await fetch("/api/voice", { cache: "no-store" });
+      const data = await response.json();
+      voiceConfigured = Boolean(data.configured);
+      if (voiceConfigured) {
+        await loadVoices();
+        aiNote.textContent = "ElevenLabs Scribe transcription + multilingual speech are connected. Your voice is sent for transcription only after you tap Speak.";
+      } else {
+        aiNote.textContent = "ElevenLabs key is not available in the production Pages runtime. Browser speech is used as a fallback.";
+      }
+      aiNote.textContent += " Voice processing requires sign-in.";
+    } catch {
+      voiceConfigured = false;
+      aiNote.textContent = "Voice service health could not be checked. Browser speech fallback may still work.";
+    }
+  }
+
+  async function loadVoices() {
+    try {
+      const response = await fetch("/api/voice?action=voices", { headers: await apiHeaders(), cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load voices.");
+      voiceChoices = Array.isArray(data.voices) ? data.voices : [];
+      const labels = ["Marathi / Indian multilingual", "Hindi / Indian multilingual", "English / multilingual"];
+      const score = (voice) => {
+        const text = (voice.name + " " + Object.values(voice.labels || {}).join(" ")).toLowerCase();
+        return (/(indian|india|hindi|marathi)/.test(text) ? 5 : 0) +
+          (/(multilingual)/.test(text) ? 3 : 0) +
+          (voice.category === "premade" ? 1 : 0);
+      };
+      voiceChoices.sort((a,b) => score(b)-score(a));
+      if (voiceChoices.length) selectedVoiceId = voiceChoices[0].voice_id;
+      renderVoiceChoices();
+    } catch (error) {
+      voiceChoices = [];
+      selectedVoiceId = "";
+      aiNote.textContent = error.message + " Browser speech is available as fallback.";
+    }
+  }
+
+  function renderVoiceChoices() {
+    let select = $("voice-voice-choice");
+    if (!select) {
+      select = document.createElement("select");
+      select.id = "voice-voice-choice";
+      select.className = "voice-voice-choice";
+      select.setAttribute("aria-label", "Choose AI voice");
+      const label = document.createElement("label");
+      label.className = "voice-voice-label";
+      label.htmlFor = select.id;
+      label.textContent = "AI voice";
+      const target = document.querySelector(".voice-ai-controls");
+      target.parentElement.insertBefore(label, target);
+      label.append(select);
+    }
+    select.replaceChildren();
+    voiceChoices.forEach(voice => {
+      const option = document.createElement("option");
+      option.value = voice.voice_id;
+      option.textContent = voice.name + (voice.category ? " · " + voice.category : "");
+      select.append(option);
+    });
+    select.value = selectedVoiceId;
+    select.disabled = !voiceChoices.length;
+    select.addEventListener("change", () => { selectedVoiceId = select.value; });
+  }
+
+  function speechLang() {
+    return ({ mr: "mr-IN", hi: "hi-IN", en: "en-IN" })[languageEl.value] || "en-IN";
+  }
+
+  function speakBrowser(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = speechLang();
+    utterance.rate = 1;
+    utterance.onstart = () => setAIState("speaking", "Filex is speaking…");
+    utterance.onend = () => setAIState("ready", "Your turn. Tap Speak when you are ready.");
+    utterance.onerror = () => setAIState("ready", "Your turn. Tap Speak when you are ready.");
+    window.speechSynthesis.speak(utterance);
+  }
+
+  async function speakElevenLabs(text) {
+    if (!voiceConfigured || !selectedVoiceId) return speakBrowser(text);
+    const response = await fetch("/api/voice?action=speak", {
+      method: "POST",
+      headers: { ...(await apiHeaders()), "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 2500), voiceId: selectedVoiceId, language: languageEl.value })
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || "Could not generate the AI voice.");
+    }
+    const blob = await response.blob();
+    stopAudio();
+    currentAudioUrl = URL.createObjectURL(blob);
+    currentAudio = new Audio(currentAudioUrl);
+    currentAudio.onplay = () => setAIState("speaking", "Filex is speaking…");
+    currentAudio.onended = () => {
+      setAIState("ready", "Your turn. Tap Speak when you are ready.");
+      URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = "";
+      currentAudio = null;
+    };
+    await currentAudio.play();
+  }
+
+  function stopAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.src = "";
+      currentAudio = null;
+    }
+    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+    currentAudioUrl = "";
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  async function askFilex(transcript) {
+    const content = languageEl.value === "auto"
+      ? "Reply in the same language as my message. I may mix Marathi, Hindi and English. " + transcript
+      : "Please reply in " + languageName(languageEl.value) + ". " + transcript;
+    aiMessages.push({ role: "user", parts: [{ text: content }] });
+    showMessage("user", transcript);
+    setAIState("working", "Filex is thinking…");
+    aiTalk.disabled = true;
+    try {
+      const response = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ contents: aiMessages.slice(-12), mode: "smart", outputMode: "short", provider: "auto" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Filex could not answer right now.");
+      const answer = String(data.text || "").trim();
+      if (!answer) throw new Error("Filex returned an empty answer. Please try again.");
+      aiMessages.push({ role: "model", parts: [{ text: answer }] });
+      showMessage("assistant", answer);
+      await speakElevenLabs(answer);
+    } catch (error) {
+      setAIState("error", error.message || "Voice response failed.");
+      showMessage("assistant", error.message || "Voice response failed.");
+    } finally {
+      aiTalk.disabled = !aiSessionActive;
+    }
+  }
+
+  async function transcribeBlob(blob) {
+    if (!voiceConfigured) return transcribeBrowser();
+    const form = new FormData();
+    const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    form.append("file", blob, "sidecraft-voice." + extension);
+    form.append("language", languageEl.value);
+    const response = await fetch("/api/voice?action=transcribe", {
+      method: "POST",
+      headers: await apiHeaders(),
+      body: form
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Speech recognition failed.");
+    return data.text;
+  }
+
+  function transcribeBrowser() {
+    return new Promise((resolve, reject) => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        reject(new Error("Voice recognition is unavailable in this browser. Enable ElevenLabs API or use a supported browser."));
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = speechLang();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = event => resolve(String(event.results?.[0]?.[0]?.transcript || "").trim());
+      recognition.onerror = event => reject(new Error(event.error === "not-allowed" ? "Microphone permission was denied." : "Browser speech recognition failed."));
+      recognition.onend = () => { recognition = null; };
+      try { recognition.start(); } catch (error) { reject(error); }
+    });
+  }
+
+  async function startRecording() {
+    stopAudio();
+    setAIState("listening", "Listening… tap the microphone again when you finish.");
+    aiTalk.classList.add("is-recording");
+    aiTalk.querySelector("span").textContent = "Stop and send";
+    if (!voiceConfigured) {
+      try {
+        const transcript = await transcribeBrowser();
+        aiTalk.classList.remove("is-recording");
+        aiTalk.querySelector("span").textContent = "Tap to speak";
+        if (transcript) await askFilex(transcript);
+      } catch (error) {
+        aiTalk.classList.remove("is-recording");
+        aiTalk.querySelector("span").textContent = "Tap to speak";
+        setAIState("error", error.message);
+      }
+      return;
+    }
+    try {
+      recordingStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" :
+        MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "";
+      recorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
+      const chunks = [];
+      recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+      recorder.onerror = () => finishRecording();
+      recorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: recorder?.mimeType || "audio/webm" });
+        releaseRecording();
+        aiTalk.classList.remove("is-recording");
+        aiTalk.querySelector("span").textContent = "Tap to speak";
+        setAIState("working", "Transcribing your message…");
+        try {
+          const transcript = await transcribeBlob(blob);
+          if (transcript) await askFilex(transcript);
+          else setAIState("ready", "I didn't hear anything. Tap Speak and try again.");
+        } catch (error) {
+          setAIState("error", error.message);
+          showMessage("assistant", error.message);
+        }
+      };
+      recorder.start(250);
+      isRecording = true;
+    } catch (error) {
+      aiTalk.classList.remove("is-recording");
+      aiTalk.querySelector("span").textContent = "Tap to speak";
+      setAIState("error", error.name === "NotAllowedError" ? "Allow microphone access to speak with Filex." : "Could not open the microphone.");
+    }
+  }
+
+  function releaseRecording() {
+    if (recordingStream) recordingStream.getTracks().forEach(track => track.stop());
+    recordingStream = null;
+    recorder = null;
+    isRecording = false;
+  }
+
+  function finishRecording() {
+    if (recorder && recorder.state !== "inactive") {
+      isRecording = false;
+      recorder.stop();
+    }
+  }
+
+  function toggleRecording() {
+    if (!aiSessionActive) return;
+    if (voiceConfigured) {
+      if (isRecording) finishRecording();
+      else startRecording();
+    } else if (recognition) {
+      recognition.stop();
+    } else {
+      startRecording();
+    }
+  }
+
+  function startAISession() {
+    aiSessionActive = true;
+    aiMessages.length = 0;
+    aiStart.disabled = true;
+    aiTalk.disabled = false;
+    aiEnd.disabled = false;
+    setAIState("ready", "Voice session is active. Tap Speak to talk to Filex.");
+    showMessage("assistant", "Hi! I'm Filex. बोलूया — what would you like help with?");
+  }
+
+  function endAISession() {
+    aiSessionActive = false;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    if (recognition) recognition.stop();
+    releaseRecording();
+    stopAudio();
+    aiStart.disabled = !voiceAuthenticated;
+    aiTalk.disabled = true;
+    aiEnd.disabled = true;
+    aiTalk.classList.remove("is-recording");
+    aiTalk.querySelector("span").textContent = "Tap to speak";
+    setAIState("idle", "Voice session ended.");
+  }
+
+  function randomRoomCode() {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function parseRoomInput(value) {
+    const text = String(value || "").trim();
+    if (!text) return "";
+    try {
+      const url = new URL(text, location.origin);
+      return (url.searchParams.get("room") || url.searchParams.get("call") || "").replace(/[^a-f0-9]/gi, "").slice(0, 24);
+    } catch {
+      return text.replace(/[^a-f0-9]/gi, "").slice(0, 24);
+    }
+  }
+
+  function setUserStatus(label, state = "idle") {
+    setStatus(userStatus, label, state);
+  }
+
+  function getPresentPeers() {
+    if (!channel) return [];
+    const state = channel.presenceState();
+    return Object.values(state).flat().filter(item => item && item.id && item.id !== instanceId);
+  }
+
+  function updatePeerPresence() {
+    connectedPeers = getPresentPeers();
+    const first = connectedPeers[0];
+    if (first) {
+      remotePeerId = first.id;
+      peerTitle.textContent = first.name || "Another SIDECRAFT user";
+      peerSubtitle.textContent = "Connected to the invite room. You can start a call.";
+      peerAvatar.textContent = (first.name || "SC").trim().slice(0,2).toUpperCase();
+      userCall.disabled = false;
+      setUserStatus("Room ready", "connected");
+    } else {
+      remotePeerId = "";
+      peerTitle.textContent = "Waiting for the other person";
+      peerSubtitle.textContent = "Share the invite link so they can join.";
+      peerAvatar.textContent = "SC";
+      userCall.disabled = true;
+      setUserStatus(roomCode ? "Waiting" : "Not connected", roomCode ? "ringing" : "idle");
+    }
+  }
+
+  async function sendSignal(type, data = {}) {
+    if (!channel) return;
+    await channel.send({ type: "broadcast", event: "signal", payload: { type, from: instanceId, ...data } });
+  }
+
+  async function connectRoom(code) {
+    const clean = String(code || "").replace(/[^a-f0-9]/gi, "").toLowerCase();
+    if (clean.length < 16 || clean.length > 24) throw new Error("Enter a valid SIDECRAFT invite code or link.");
+    if (channel) await leaveRoom();
+    roomCode = clean;
+    roomInput.value = clean;
+    const auth = await waitForAuth();
+    if (!auth.client) throw new Error("SIDECRAFT connection is not ready. Refresh and try again.");
+    channel = auth.client.channel("sidecraft-voice-" + clean, {
+      config: { broadcast: { self: false }, presence: { key: instanceId } }
+    });
+    channel
+      .on("presence", { event: "sync" }, updatePeerPresence)
+      .on("presence", { event: "join" }, updatePeerPresence)
+      .on("presence", { event: "leave" }, updatePeerPresence)
+      .on("broadcast", { event: "signal" }, async ({ payload }) => {
+        if (!payload || payload.from === instanceId) return;
+        if (payload.type === "ring") {
+          remotePeerId = payload.from;
+          userAccept.hidden = false;
+          peerTitle.textContent = payload.name || "Incoming call";
+          peerSubtitle.textContent = "Someone is calling. Accept to open your microphone.";
+          setUserStatus("Incoming call", "ringing");
+        }
+        if (payload.type === "offer") {
+          remotePeerId = payload.from;
+          pendingOffer = payload.description;
+          userAccept.hidden = false;
+          peerTitle.textContent = payload.name || "Incoming call";
+          peerSubtitle.textContent = "Incoming audio call. Accept to connect.";
+          setUserStatus("Incoming call", "ringing");
+        }
+        if (payload.type === "answer" && peer) {
+          await peer.setRemoteDescription(payload.description);
+          for (const candidate of queuedIce) await peer.addIceCandidate(candidate).catch(() => {});
+          queuedIce = [];
+          setUserStatus("In call", "connected");
+        }
+        if (payload.type === "ice" && payload.candidate && peer) {
+          if (peer.remoteDescription) await peer.addIceCandidate(payload.candidate).catch(() => {});
+          else queuedIce.push(payload.candidate);
+        }
+        if (payload.type === "hangup") {
+          closePeer(false);
+          setUserStatus("Call ended", "idle");
+          peerSubtitle.textContent = "The other person ended the call.";
+        }
+      });
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Could not connect to the call room. Check your connection and try again.")), 12000);
+      channel.subscribe(async status => {
+        if (status === "SUBSCRIBED") {
+          clearTimeout(timeout);
+          try {
+            await channel.track({
+              id: instanceId,
+              name: currentUser?.user_metadata?.display_name || currentUser?.email?.split("@")[0] || "SIDECRAFT user",
+              joinedAt: new Date().toISOString()
+            });
+            resolve();
+          } catch (error) { reject(error); }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          clearTimeout(timeout);
+          reject(new Error("The call room could not connect. Check Supabase Realtime status."));
+        }
+      });
+    });
+    roomShare.hidden = false;
+    roomLink.value = location.origin + "/voice.html?room=" + encodeURIComponent(clean);
+    setUserStatus("Room connected", "connected");
+    updatePeerPresence();
+  }
+
+  async function leaveRoom() {
+    closePeer(true);
+    if (channel) {
+      try { await channel.untrack(); } catch (_) {}
+      try { await channel.unsubscribe(); } catch (_) {}
+      const auth = getAuth();
+      try { await auth.client?.removeChannel(channel); } catch (_) {}
+    }
+    channel = null;
+    roomCode = "";
+    connectedPeers = [];
+    roomShare.hidden = true;
+    userCall.disabled = true;
+    userAccept.hidden = true;
+    setUserStatus("Not connected", "idle");
+  }
+
+  async function makePeer() {
+    if (peer) return peer;
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    localAudio.srcObject = localStream;
+    peer = new RTCPeerConnection({
+      iceServers: [{ urls: ["stun:stun.l.google.com:19302"] }]
+    });
+    localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+    peer.ontrack = event => {
+      remoteAudio.srcObject = event.streams[0];
+      remoteAudio.play().catch(() => {});
+    };
+    peer.onicecandidate = event => {
+      if (event.candidate) sendSignal("ice", { candidate: event.candidate.toJSON() }).catch(() => {});
+    };
+    peer.onconnectionstatechange = () => {
+      if (!peer) return;
+      if (peer.connectionState === "connected") {
+        setUserStatus("In call", "connected");
+        userCall.disabled = true;
+        userEnd.disabled = false;
+        userAccept.hidden = true;
+        callQuality.textContent = "Peer-to-peer audio connected.";
+        startCallTimer();
+      } else if (["failed","disconnected","closed"].includes(peer.connectionState)) {
+        setUserStatus(peer.connectionState === "failed" ? "Connection failed" : "Call ended", peer.connectionState === "failed" ? "error" : "idle");
+        if (peer.connectionState !== "disconnected") stopCallTimer();
+      }
+    };
+    userEnd.disabled = false;
+    return peer;
+  }
+
+  async function startOutgoingCall() {
+    if (!channel || !remotePeerId) return;
+    try {
+      await makePeer();
+      await sendSignal("ring", { name: currentUser?.user_metadata?.display_name || "SIDECRAFT user" });
+      const offer = await peer.createOffer();
+      await peer.setLocalDescription(offer);
+      await sendSignal("offer", { description: peer.localDescription.toJSON(), name: currentUser?.user_metadata?.display_name || "SIDECRAFT user" });
+      setUserStatus("Calling…", "ringing");
+      peerSubtitle.textContent = "Calling the other person. Waiting for them to accept.";
+    } catch (error) {
+      setUserStatus("Microphone or call error", "error");
+      peerSubtitle.textContent = error.message || "Could not start the audio call.";
+    }
+  }
+
+  async function acceptIncomingCall() {
+    if (!channel || !pendingOffer) {
+      userAccept.hidden = true;
+      return;
+    }
+    try {
+      await makePeer();
+      await peer.setRemoteDescription(pendingOffer);
+      for (const candidate of queuedIce) await peer.addIceCandidate(candidate).catch(() => {});
+      queuedIce = [];
+      const answer = await peer.createAnswer();
+      await peer.setLocalDescription(answer);
+      await sendSignal("answer", { description: peer.localDescription.toJSON() });
+      pendingOffer = null;
+      userAccept.hidden = true;
+      setUserStatus("Connecting…", "ringing");
+      peerSubtitle.textContent = "Connecting your audio…";
+    } catch (error) {
+      setUserStatus("Could not accept", "error");
+      peerSubtitle.textContent = error.message || "Could not accept the call.";
+    }
+  }
+
+  async function closePeer(sendHangup) {
+    if (sendHangup && channel) await sendSignal("hangup").catch(() => {});
+    stopCallTimer();
+    if (peer) {
+      peer.ontrack = null;
+      peer.onicecandidate = null;
+      peer.onconnectionstatechange = null;
+      peer.close();
+      peer = null;
+    }
+    if (localStream) localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+    localAudio.srcObject = null;
+    remoteAudio.srcObject = null;
+    queuedIce = [];
+    pendingOffer = null;
+    userEnd.disabled = true;
+    userCall.disabled = !connectedPeers.length;
+    userAccept.hidden = true;
+  }
+
+  function startCallTimer() {
+    stopCallTimer();
+    callStartedAt = Date.now();
+    callTimer = setInterval(() => {
+      const seconds = Math.floor((Date.now() - callStartedAt) / 1000);
+      callDuration.textContent = String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
+    }, 1000);
+  }
+
+  function stopCallTimer() {
+    if (callTimer) clearInterval(callTimer);
+    callTimer = null;
+    callDuration.textContent = "00:00";
+  }
+
+  document.querySelectorAll(".voice-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".voice-tab").forEach(tab => {
+        const active = tab === button;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".voice-panel").forEach(panel => {
+        const active = panel.id === "panel-" + button.dataset.panel;
+        panel.hidden = !active;
+        panel.classList.toggle("is-active", active);
+      });
+    });
+  });
+
+  aiStart.addEventListener("click", startAISession);
+  aiTalk.addEventListener("click", toggleRecording);
+  aiEnd.addEventListener("click", endAISession);
+  roomCreate.addEventListener("click", async () => {
+    try {
+      await connectRoom(randomRoomCode());
+      roomLink.value = location.origin + "/voice.html?room=" + encodeURIComponent(roomCode);
+      peerSubtitle.textContent = "Invite created. Share the link with one person.";
+    } catch (error) {
+      setUserStatus("Could not create room", "error");
+      peerSubtitle.textContent = error.message;
+    }
+  });
+  roomJoin.addEventListener("click", async () => {
+    try {
+      const code = parseRoomInput(roomInput.value);
+      if (!code) throw new Error("Paste the invite link or room code first.");
+      await connectRoom(code);
+    } catch (error) {
+      setUserStatus("Could not join", "error");
+      peerSubtitle.textContent = error.message;
+    }
+  });
+  roomCopy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(roomLink.value);
+      roomCopy.textContent = "Copied";
+      setTimeout(() => roomCopy.textContent = "Copy", 1600);
+    } catch {
+      roomLink.select();
+      document.execCommand("copy");
+      roomCopy.textContent = "Copied";
+    }
+  });
+  userCall.addEventListener("click", startOutgoingCall);
+  userAccept.addEventListener("click", acceptIncomingCall);
+  userEnd.addEventListener("click", async () => {
+    await closePeer(true);
+    setUserStatus("Call ended", "idle");
+    peerSubtitle.textContent = "You ended the call.";
+  });
+  window.addEventListener("beforeunload", () => {
+    if (localStream) localStream.getTracks().forEach(track => track.stop());
+    if (recordingStream) recordingStream.getTracks().forEach(track => track.stop());
+    if (channel) channel.unsubscribe();
+  });
+
+  async function initialize() {
+    const auth = await waitForAuth();
+    await refreshAuthState();
+    window.addEventListener("sidecraft:auth-state", refreshAuthState);
+    const roomFromInvite = new URL(location.href).searchParams.get("room");
+    if (roomFromInvite) {
+      roomInput.value = roomFromInvite;
+      document.querySelector('[data-panel="user"]').click();
+      peerSubtitle.textContent = "Invite link detected. Press Join to connect to the room.";
+    }
+  }
+
+  initialize().catch(error => {
+    setAIState("error", error.message || "Voice page initialization failed.");
+    aiStart.disabled = true;
+  });
+})();
