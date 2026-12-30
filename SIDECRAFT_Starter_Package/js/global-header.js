@@ -21,6 +21,14 @@
     const nav = header.querySelector(".nav");
     const brand = header.querySelector(".brand");
     if (!nav || !brand) return;
+    // BREVIMO brand mark: normalize every shared header/footer mark to B.
+    document.querySelectorAll(".brand-mark").forEach((mark) => {
+      mark.textContent = "B";
+      mark.setAttribute("aria-hidden", "true");
+    });
+    document.querySelectorAll(".agent-logo-mark").forEach((mark) => {
+      mark.textContent = "B";
+    });
 
     const makeLink = (label, href, key) => {
       const a = document.createElement("a");
