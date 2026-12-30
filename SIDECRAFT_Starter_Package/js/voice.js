@@ -422,7 +422,8 @@
     if (!text) return "";
     try {
       const url = new URL(text, location.origin);
-      return (url.searchParams.get("room") || url.searchParams.get("call") || "").replace(/[^a-f0-9]/gi, "").slice(0, 24);
+      const fromLink = url.searchParams.get("room") || url.searchParams.get("call");
+      return (fromLink || text).replace(/[^a-f0-9]/gi, "").slice(0, 24);
     } catch {
       return text.replace(/[^a-f0-9]/gi, "").slice(0, 24);
     }
@@ -441,6 +442,15 @@
   function updatePeerPresence() {
     connectedPeers = getPresentPeers();
     const first = connectedPeers[0];
+    if (connectedPeers.length > 1) {
+      remotePeerId = "";
+      peerTitle.textContent = "This invite room is full";
+      peerSubtitle.textContent = "A SIDECRAFT voice room supports two people at a time.";
+      peerAvatar.textContent = "2/2";
+      userCall.disabled = true;
+      setUserStatus("Room full", "error");
+      return;
+    }
     if (first) {
       remotePeerId = first.id;
       peerTitle.textContent = first.name || "Another SIDECRAFT user";
@@ -460,7 +470,7 @@
 
   async function sendSignal(type, data = {}) {
     if (!channel) return;
-    await channel.send({ type: "broadcast", event: "signal", payload: { type, from: instanceId, ...data } });
+    await channel.send({ type: "broadcast", event: "signal", payload: { type, from: instanceId, to: remotePeerId || null, ...data } });
   }
 
   async function connectRoom(code) {
@@ -479,7 +489,7 @@
       .on("presence", { event: "join" }, updatePeerPresence)
       .on("presence", { event: "leave" }, updatePeerPresence)
       .on("broadcast", { event: "signal" }, async ({ payload }) => {
-        if (!payload || payload.from === instanceId) return;
+        if (!payload || payload.from === instanceId || (payload.to && payload.to !== instanceId)) return;
         if (payload.type === "ring") {
           remotePeerId = payload.from;
           userAccept.hidden = false;
@@ -501,8 +511,8 @@
           queuedIce = [];
           setUserStatus("In call", "connected");
         }
-        if (payload.type === "ice" && payload.candidate && peer) {
-          if (peer.remoteDescription) await peer.addIceCandidate(payload.candidate).catch(() => {});
+        if (payload.type === "ice" && payload.candidate) {
+          if (peer?.remoteDescription) await peer.addIceCandidate(payload.candidate).catch(() => {});
           else queuedIce.push(payload.candidate);
         }
         if (payload.type === "hangup") {
@@ -519,7 +529,7 @@
           try {
             await channel.track({
               id: instanceId,
-              name: currentUser?.user_metadata?.display_name || currentUser?.email?.split("@")[0] || "SIDECRAFT user",
+              name: String(currentUser?.user_metadata?.display_name || "SIDECRAFT user").slice(0, 32),
               joinedAt: new Date().toISOString()
             });
             resolve();
