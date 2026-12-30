@@ -173,30 +173,88 @@
   }
 
   function renderVoiceChoices() {
-    let select = $("voice-voice-choice");
-    if (!select) {
-      select = document.createElement("select");
-      select.id = "voice-voice-choice";
-      select.className = "voice-voice-choice";
-      select.setAttribute("aria-label", "Choose AI voice");
+    const target = document.querySelector(".voice-ai-controls");
+    let wrap = $("voice-voice-picker");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "voice-voice-picker";
+      wrap.className = "voice-voice-picker";
       const label = document.createElement("label");
       label.className = "voice-voice-label";
-      label.htmlFor = select.id;
-      label.textContent = "AI voice";
-      const target = document.querySelector(".voice-ai-controls");
-      target.parentElement.insertBefore(label, target);
-      label.append(select);
+      label.textContent = "AI VOICE";
+      label.htmlFor = "voice-voice-trigger";
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.id = "voice-voice-trigger";
+      trigger.className = "voice-voice-trigger";
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      const current = document.createElement("span");
+      current.className = "voice-voice-current";
+      const chevron = document.createElement("span");
+      chevron.className = "voice-voice-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = "⌄";
+      trigger.append(current, chevron);
+      const list = document.createElement("div");
+      list.id = "voice-voice-list";
+      list.className = "voice-voice-list";
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Available AI voices");
+      list.hidden = true;
+      wrap.append(label, trigger, list);
+      target.parentElement.insertBefore(wrap, target);
+      trigger.addEventListener("click", () => {
+        const open = trigger.getAttribute("aria-expanded") !== "true";
+        trigger.setAttribute("aria-expanded", String(open));
+        list.hidden = !open;
+      });
+      list.addEventListener("click", event => {
+        const option = event.target.closest("[role=option]");
+        if (!option) return;
+        selectedVoiceId = option.dataset.voiceId;
+        updateVoicePicker();
+        trigger.setAttribute("aria-expanded", "false");
+        list.hidden = true;
+      });
+      document.addEventListener("click", event => {
+        if (!wrap.contains(event.target)) {
+          trigger.setAttribute("aria-expanded", "false");
+          list.hidden = true;
+        }
+      });
+      trigger.addEventListener("keydown", event => {
+        if (event.key === "Escape") { trigger.setAttribute("aria-expanded", "false"); list.hidden = true; }
+        if (event.key === "ArrowDown") { event.preventDefault(); trigger.click(); list.querySelector("[role=option]")?.focus(); }
+      });
     }
-    select.replaceChildren();
+    updateVoicePicker();
+  }
+
+  function updateVoicePicker() {
+    const wrap = $("voice-voice-picker");
+    if (!wrap) return;
+    const trigger = $("voice-voice-trigger");
+    const current = wrap.querySelector(".voice-voice-current");
+    const list = $("voice-voice-list");
+    const selected = voiceChoices.find(v => v.voice_id === selectedVoiceId) || voiceChoices[0];
+    current.textContent = selected ? selected.name + (selected.category ? " · " + selected.category : "") : "No voices available";
+    trigger.disabled = !voiceChoices.length;
+    list.replaceChildren();
     voiceChoices.forEach(voice => {
-      const option = document.createElement("option");
-      option.value = voice.voice_id;
-      option.textContent = voice.name + (voice.category ? " · " + voice.category : "");
-      select.append(option);
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "voice-voice-option";
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", String(voice.voice_id === selectedVoiceId));
+      option.dataset.voiceId = voice.voice_id;
+      const name = document.createElement("span");
+      name.textContent = voice.name;
+      const category = document.createElement("small");
+      category.textContent = voice.category || "Voice";
+      option.append(name, category);
+      list.append(option);
     });
-    select.value = selectedVoiceId;
-    select.disabled = !voiceChoices.length;
-    select.addEventListener("change", () => { selectedVoiceId = select.value; });
   }
 
   function speechLang() {
@@ -336,6 +394,46 @@
     });
   }
 
+  function showTranscriptReview(transcript) {
+    setAIState("ready", "Check the words below, then send them to Filex.");
+    const panel = document.createElement("div");
+    panel.className = "voice-transcript-review";
+    const title = document.createElement("strong");
+    title.textContent = "Check your transcript";
+    const hint = document.createElement("p");
+    hint.textContent = "Names and Marathi-English mixed words can be misheard. Correct anything before sending; this does not use extra AI credits.";
+    const editor = document.createElement("textarea");
+    editor.className = "voice-transcript-editor";
+    editor.rows = 3;
+    editor.setAttribute("aria-label", "Edit your speech transcript");
+    editor.value = transcript;
+    const actions = document.createElement("div");
+    actions.className = "voice-review-actions";
+    const send = document.createElement("button");
+    send.type = "button";
+    send.className = "voice-button voice-primary";
+    send.textContent = "Send to Filex";
+    const discard = document.createElement("button");
+    discard.type = "button";
+    discard.className = "voice-button voice-secondary";
+    discard.textContent = "Record again";
+    send.addEventListener("click", async () => {
+      const corrected = editor.value.trim();
+      if (!corrected) { editor.focus(); return; }
+      panel.remove();
+      await askFilex(corrected);
+    });
+    discard.addEventListener("click", () => {
+      panel.remove();
+      setAIState("ready", "Tap Speak to record again.");
+    });
+    actions.append(send, discard);
+    panel.append(title, hint, editor, actions);
+    aiTranscript.append(panel);
+    aiTranscript.scrollTop = aiTranscript.scrollHeight;
+    editor.focus();
+  }
+
   async function startRecording() {
     stopAudio();
     setAIState("listening", "Listening… tap the microphone again when you finish.");
@@ -363,7 +461,7 @@
         setAIState("working", "Transcribing your message…");
         try {
           const transcript = await transcribeBlob(blob);
-          if (transcript) await askFilex(transcript);
+          if (transcript) showTranscriptReview(transcript);
           else setAIState("ready", "I didn't hear anything. Tap Speak and try again.");
         } catch (error) {
           setAIState("error", error.message);
