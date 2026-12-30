@@ -10,6 +10,7 @@ import * as siteBuilder from "./site-builder.js";
 import * as unmess from "./unmess.js";
 import * as workflows from "./workflows.js";
 import * as xray from "./xray.js";
+import * as voice from "./voice.js";
 
 const routes = {
   "/api/admin-ai": adminAi,
@@ -23,7 +24,8 @@ const routes = {
   "/api/site-builder": siteBuilder,
   "/api/unmess": unmess,
   "/api/workflows": workflows,
-  "/api/xray": xray
+  "/api/xray": xray,
+  "/api/voice": voice
 };
 
 export async function onRequest(context) {
