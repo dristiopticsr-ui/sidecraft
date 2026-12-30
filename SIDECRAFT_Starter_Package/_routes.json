@@ -4,8 +4,10 @@
     "/",
     "/about",
     "/admin",
+    "/agent",
     "/ai",
     "/api/admin-ai",
+    "/api/agent",
     "/api/ai-chat",
     "/api/autopilot",
     "/api/generate-image",
@@ -16,6 +18,7 @@
     "/api/run-workflow",
     "/api/site-builder",
     "/api/unmess",
+    "/api/voice",
     "/api/workflows",
     "/api/xray",
     "/blox",
@@ -52,9 +55,7 @@
     "/unmess-ai",
     "/useful-links",
     "/vault",
-    "/xray",
-    "/agent",
-    "/api/agent"
+    "/xray"
   ],
   "exclude": []
 }
