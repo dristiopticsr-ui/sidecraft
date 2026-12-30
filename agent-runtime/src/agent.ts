@@ -16,12 +16,12 @@ export class BrevimoAgent extends AIChatAgent<Env> {
   waitForMcpConnections = true;
 
   onStart() {
-    this.sql\`CREATE TABLE IF NOT EXISTS brevimo_notes (
+    this.sql`CREATE TABLE IF NOT EXISTS brevimo_notes (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       content TEXT NOT NULL,
       created_at TEXT NOT NULL
-    )\`;
+    )`;
   }
 
   async onChatMessage(_onFinish: unknown, options?: OnChatMessageOptions) {
@@ -73,8 +73,8 @@ export class BrevimoAgent extends AIChatAgent<Env> {
           const id = crypto.randomUUID();
           const createdAt = new Date().toISOString();
 
-          this.sql\`INSERT INTO brevimo_notes (id, title, content, created_at)
-            VALUES (\${id}, \${title}, \${content}, \${createdAt})\`;
+          this.sql`INSERT INTO brevimo_notes (id, title, content, created_at)
+            VALUES (${id}, ${title}, ${content}, ${createdAt})`;
 
           return { ok: true, id, title, createdAt };
         }
@@ -87,11 +87,11 @@ export class BrevimoAgent extends AIChatAgent<Env> {
         }),
         execute: async ({ search }) => {
           const pattern = "%" + (search?.trim() || "") + "%";
-          const rows = this.sql<BrevimoNote>\`SELECT id, title, content, created_at
+          const rows = this.sql<BrevimoNote>`SELECT id, title, content, created_at
             FROM brevimo_notes
-            WHERE title LIKE \${pattern} OR content LIKE \${pattern}
+            WHERE title LIKE ${pattern} OR content LIKE ${pattern}
             ORDER BY created_at DESC
-            LIMIT 20\`;
+            LIMIT 20`;
 
           return { count: rows.length, notes: rows };
         }
@@ -104,8 +104,8 @@ export class BrevimoAgent extends AIChatAgent<Env> {
         }),
         needsApproval: async () => true,
         execute: async ({ id }) => {
-          this.sql\`DELETE FROM brevimo_notes WHERE id = \${id}\`;
-          const changes = this.sql<{ count: number }>\`SELECT changes() AS count\`;
+          this.sql`DELETE FROM brevimo_notes WHERE id = ${id}`;
+          const changes = this.sql<{ count: number }>`SELECT changes() AS count`;
           return { ok: true, deleted: Number(changes[0]?.count || 0) > 0 };
         }
       })

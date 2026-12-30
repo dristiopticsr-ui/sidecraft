@@ -11,9 +11,9 @@ The existing Pages Functions can answer requests and route among configured mode
 | Project | Use here | License |
 | --- | --- | --- |
 | [cloudflare/agents](https://github.com/cloudflare/agents) | Durable Objects agent runtime, user-scoped sessions, MCP client foundation | MIT |
-| [cloudflare/agents](https://github.com/cloudflare/agents/tree/main/packages/ai-chat) — \`@cloudflare/ai-chat\` | Persistent conversations and resumable chat streaming | MIT |
-| [vercel/ai](https://github.com/vercel/ai) — \`ai\` | Tool schemas, multi-step tool loop, streamed model responses | Apache-2.0 |
-| [colinhacks/zod](https://github.com/colinhacks/zod) — \`zod\` | Validate tool inputs before execution | MIT |
+| [cloudflare/agents](https://github.com/cloudflare/agents/tree/main/packages/ai-chat) — `@cloudflare/ai-chat` | Persistent conversations and resumable chat streaming | MIT |
+| [vercel/ai](https://github.com/vercel/ai) — `ai` | Tool schemas, multi-step tool loop, streamed model responses | Apache-2.0 |
+| [colinhacks/zod](https://github.com/colinhacks/zod) — `zod` | Validate tool inputs before execution | MIT |
 
 These are installed as pinned npm dependencies, not copied wholesale into this repository. Their notices remain with the installed packages.
 
@@ -30,45 +30,45 @@ These are installed as pinned npm dependencies, not copied wholesale into this r
 
 ## Security design
 
-1. The browser sends its existing Supabase access token to \`POST /session\`.
-2. The Worker validates that token with the Supabase Auth \`/auth/v1/user\` endpoint.
+1. The browser sends its existing Supabase access token to `POST /session`.
+2. The Worker validates that token with the Supabase Auth `/auth/v1/user` endpoint.
 3. The Worker signs a short-lived (five-minute) HMAC session token. The raw Supabase access token is not put in the WebSocket URL.
 4. Agent requests must include the signed token and the URL's agent instance name must match the authenticated Supabase user ID.
 5. Saving or deleting a note requires approval. Note data is stored in the user's own Durable Object SQLite storage.
 6. No GitHub, Cloudflare account, Supabase database write, email or payment tool is enabled.
 
-The session token is carried as a query parameter because browser WebSocket handshakes cannot set custom Authorization headers. It expires after five minutes, is never logged by this code, and must be refreshed through \`POST /session\` before reconnecting. Do not log full request URLs.
+The session token is carried as a query parameter because browser WebSocket handshakes cannot set custom Authorization headers. It expires after five minutes, is never logged by this code, and must be refreshed through `POST /session` before reconnecting. Do not log full request URLs.
 
 ## Runtime setup
 
-This package uses Cloudflare's current \`cf\` CLI and a separate \`cloudflare.config.ts\`; it deliberately does not add a Wrangler configuration to the existing Pages project.
+This package uses Cloudflare's current `cf` CLI and a separate `cloudflare.config.ts`; it deliberately does not add a Wrangler configuration to the existing Pages project.
 
 From this directory:
 
-\`\`\`bash
+```bash
 npm install
 npm run check
 npm run dev
-\`\`\`
+```
 
 Before deploying, configure these Worker secrets in Cloudflare:
 
-- \`SUPABASE_ANON_KEY\`: the project's **anon/public** Supabase key. Do not use the \`service_role\` key.
-- \`BREVIMO_AGENT_SESSION_SECRET\`: a newly generated random secret with at least 32 characters. Keep it private and never commit it.
+- `SUPABASE_ANON_KEY`: the project's **anon/public** Supabase key. Do not use the `service_role` key.
+- `BREVIMO_AGENT_SESSION_SECRET`: a newly generated random secret with at least 32 characters. Keep it private and never commit it.
 
-The Supabase URL is configured in \`cloudflare.config.ts\` for the existing project reference. If the Supabase project changes, update it there.
+The Supabase URL is configured in `cloudflare.config.ts` for the existing project reference. If the Supabase project changes, update it there.
 
 Then deploy this Worker separately:
 
-\`\`\`bash
+```bash
 npm run deploy
-\`\`\`
+```
 
-The deployment creates a new Worker named \`brevimo-agent-runtime\` and a SQLite-backed Durable Object. It does not automatically connect a domain or change BREVIMO's current Pages routes. First verify \`GET /health\`, then configure a custom Worker route or use its \`workers.dev\` URL. Only after that should the client example be integrated into the BREVIMO Agent page.
+The deployment creates a new Worker named `brevimo-agent-runtime` and a SQLite-backed Durable Object. It does not automatically connect a domain or change BREVIMO's current Pages routes. First verify `GET /health`, then configure a custom Worker route or use its `workers.dev` URL. Only after that should the client example be integrated into the BREVIMO Agent page.
 
 ## Client integration example
 
-\`src/client-example.ts\` shows the intended browser connection. It accepts a Supabase access token, requests a short-lived runtime session, then connects with \`AgentClient\`. The production site UI is intentionally not switched to this runtime in this change; it should be connected after the Worker has been deployed and smoke-tested.
+`src/client-example.ts` shows the intended browser connection. It accepts a Supabase access token, requests a short-lived runtime session, then connects with `AgentClient`. The production site UI is intentionally not switched to this runtime in this change; it should be connected after the Worker has been deployed and smoke-tested.
 
 ## Important limits
 
