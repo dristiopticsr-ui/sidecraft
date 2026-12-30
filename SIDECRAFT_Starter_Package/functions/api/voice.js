@@ -63,7 +63,7 @@ export async function onRequestGet({ request, env }) {
     if (!env.ELEVENLABS_API_KEY) return json({ error: apiError(503) }, 503);
     if (!(await verifyUser(request))) return json({ error: apiError(401) }, 401);
     try {
-      const response = await elevenFetch(ELEVEN_API + "/voices?limit=30", {
+      const response = await elevenFetch("https://api.elevenlabs.io/v2/voices?page_size=30", {
         headers: { "xi-api-key": env.ELEVENLABS_API_KEY, Accept: "application/json" }
       }, 15000);
       if (!response.ok) return json({ error: apiError(response.status) }, response.status);
@@ -88,7 +88,7 @@ export async function onRequestGet({ request, env }) {
     provider: "ElevenLabs",
     configured: Boolean(env.ELEVENLABS_API_KEY),
     transcriptionModel: "scribe_v2",
-    speechModel: "eleven_multilingual_v2",
+    speechModel: "eleven_v4",
     languages: ["mr", "hi", "en"],
     maxAudioBytes: MAX_AUDIO_BYTES,
     requiresSignIn: true
@@ -161,7 +161,7 @@ export async function onRequestPost({ request, env }) {
         },
         body: JSON.stringify({
           text,
-          model_id: "eleven_multilingual_v2",
+          model_id: "eleven_v4",
           voice_settings: {
             stability: 0.55,
             similarity_boost: 0.75,
