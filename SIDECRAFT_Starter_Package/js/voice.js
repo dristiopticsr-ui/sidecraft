@@ -454,7 +454,8 @@
       recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
       recorder.onerror = () => finishRecording();
       recorder.onstop = async () => {
-        const blob = new Blob(chunks, { type: recorder?.mimeType || "audio/webm" });
+        const recordedMimeType = recorder?.mimeType || chunks[0]?.type || "audio/webm";
+        const blob = new Blob(chunks, { type: recordedMimeType });
         releaseRecording();
         aiTalk.classList.remove("is-recording");
         aiTalk.querySelector("span").textContent = "Tap to speak";
