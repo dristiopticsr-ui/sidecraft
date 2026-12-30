@@ -138,12 +138,12 @@
         await loadVoices();
         aiNote.textContent = "ElevenLabs Scribe transcription + multilingual speech are connected. Your voice is sent for transcription only after you tap Speak.";
       } else {
-        aiNote.textContent = "ElevenLabs key is not available in the production Pages runtime. Browser speech is used as a fallback.";
+        aiNote.textContent = "ElevenLabs is not configured. AI voice is paused so it will not switch to clipped browser speech.";
       }
-      aiNote.textContent += " Voice processing requires sign-in.";
+      aiNote.textContent += " Voice processing requires sign-in. Speak naturally; the complete audio is processed after you stop recording.";
     } catch {
       voiceConfigured = false;
-      aiNote.textContent = "Voice service health could not be checked. Browser speech fallback may still work.";
+      aiNote.textContent = "Voice service health could not be checked. Please retry after the ElevenLabs service is available.";
     }
   }
 
@@ -161,12 +161,14 @@
           (voice.category === "premade" ? 1 : 0);
       };
       voiceChoices.sort((a,b) => score(b)-score(a));
-      if (voiceChoices.length) selectedVoiceId = voiceChoices[0].voice_id;
+      const preferred = voiceChoices.find(v => /(warm|soft|gentle|calm|friendly|natural|conversational)/i.test(v.name + " " + Object.values(v.labels || {}).join(" ")))
+        || voiceChoices.find(v => v.category === "premade") || voiceChoices[0];
+      if (preferred) selectedVoiceId = preferred.voice_id;
       renderVoiceChoices();
     } catch (error) {
       voiceChoices = [];
       selectedVoiceId = "";
-      aiNote.textContent = error.message + " Browser speech is available as fallback.";
+      aiNote.textContent = error.message + " ElevenLabs voice is unavailable; browser voice will not be substituted.";
     }
   }
 
@@ -214,7 +216,7 @@
   }
 
   async function speakElevenLabs(text) {
-    if (!voiceConfigured || !selectedVoiceId) return speakBrowser(text);
+    if (!voiceConfigured || !selectedVoiceId) throw new Error("Choose an ElevenLabs voice and verify the API connection first.");
     try {
       const response = await fetch("/api/voice?action=speak", {
         method: "POST",
@@ -238,8 +240,9 @@
       };
       await currentAudio.play();
     } catch (error) {
-      aiNote.textContent = (error.message || "ElevenLabs speech failed.") + " Using your browser's built-in voice instead.";
-      speakBrowser(text);
+      setAIState("error", error.message || "ElevenLabs speech failed.");
+      aiNote.textContent = (error.message || "ElevenLabs speech failed.") + " No browser voice fallback was used.";
+      throw error;
     }
   }
 
@@ -284,7 +287,7 @@
   }
 
   async function transcribeBlob(blob) {
-    if (!voiceConfigured) return transcribeBrowser();
+    if (!voiceConfigured) throw new Error("ElevenLabs transcription is not configured. Browser speech fallback is disabled.");
     const form = new FormData();
     const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
     form.append("file", blob, "sidecraft-voice." + extension);
@@ -339,16 +342,9 @@
     aiTalk.classList.add("is-recording");
     aiTalk.querySelector("span").textContent = "Stop and send";
     if (!voiceConfigured) {
-      try {
-        const transcript = await transcribeBrowser();
-        aiTalk.classList.remove("is-recording");
-        aiTalk.querySelector("span").textContent = "Tap to speak";
-        if (transcript) await askFilex(transcript);
-      } catch (error) {
-        aiTalk.classList.remove("is-recording");
-        aiTalk.querySelector("span").textContent = "Tap to speak";
-        setAIState("error", error.message);
-      }
+      aiTalk.classList.remove("is-recording");
+      aiTalk.querySelector("span").textContent = "Tap to speak";
+      setAIState("error", "ElevenLabs is not connected. Browser voice recognition is intentionally disabled.");
       return;
     }
     try {
@@ -374,12 +370,12 @@
           showMessage("assistant", error.message);
         }
       };
-      recorder.start(250);
+      recorder.start(1000);
       isRecording = true;
       clearTimeout(recordingTimer);
       recordingTimer = setTimeout(() => {
         if (isRecording) finishRecording();
-      }, 30000);
+      }, 120000);
     } catch (error) {
       aiTalk.classList.remove("is-recording");
       aiTalk.querySelector("span").textContent = "Tap to speak";
@@ -405,14 +401,8 @@
 
   function toggleRecording() {
     if (!aiSessionActive) return;
-    if (voiceConfigured) {
-      if (isRecording) finishRecording();
-      else startRecording();
-    } else if (recognition) {
-      recognition.stop();
-    } else {
-      startRecording();
-    }
+    if (isRecording) finishRecording();
+    else startRecording();
   }
 
   function startAISession() {
