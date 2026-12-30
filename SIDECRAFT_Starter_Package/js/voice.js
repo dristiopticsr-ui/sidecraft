@@ -41,6 +41,7 @@
   let aiSessionActive = false;
   let recorder = null;
   let recordingStream = null;
+  let recordingTimer = null;
   let recognition = null;
   let isRecording = false;
   let currentAudio = null;
@@ -214,27 +215,32 @@
 
   async function speakElevenLabs(text) {
     if (!voiceConfigured || !selectedVoiceId) return speakBrowser(text);
-    const response = await fetch("/api/voice?action=speak", {
-      method: "POST",
-      headers: { ...(await apiHeaders()), "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text.slice(0, 2500), voiceId: selectedVoiceId, language: languageEl.value })
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      throw new Error(data.error || "Could not generate the AI voice.");
+    try {
+      const response = await fetch("/api/voice?action=speak", {
+        method: "POST",
+        headers: { ...(await apiHeaders()), "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, 2500), voiceId: selectedVoiceId, language: languageEl.value })
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Could not generate the AI voice.");
+      }
+      const blob = await response.blob();
+      stopAudio();
+      currentAudioUrl = URL.createObjectURL(blob);
+      currentAudio = new Audio(currentAudioUrl);
+      currentAudio.onplay = () => setAIState("speaking", "Filex is speaking…");
+      currentAudio.onended = () => {
+        setAIState("ready", "Your turn. Tap Speak when you are ready.");
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = "";
+        currentAudio = null;
+      };
+      await currentAudio.play();
+    } catch (error) {
+      aiNote.textContent = (error.message || "ElevenLabs speech failed.") + " Using your browser's built-in voice instead.";
+      speakBrowser(text);
     }
-    const blob = await response.blob();
-    stopAudio();
-    currentAudioUrl = URL.createObjectURL(blob);
-    currentAudio = new Audio(currentAudioUrl);
-    currentAudio.onplay = () => setAIState("speaking", "Filex is speaking…");
-    currentAudio.onended = () => {
-      setAIState("ready", "Your turn. Tap Speak when you are ready.");
-      URL.revokeObjectURL(currentAudioUrl);
-      currentAudioUrl = "";
-      currentAudio = null;
-    };
-    await currentAudio.play();
   }
 
   function stopAudio() {
@@ -305,9 +311,24 @@
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
-      recognition.onresult = event => resolve(String(event.results?.[0]?.[0]?.transcript || "").trim());
-      recognition.onerror = event => reject(new Error(event.error === "not-allowed" ? "Microphone permission was denied." : "Browser speech recognition failed."));
-      recognition.onend = () => { recognition = null; };
+      let settled = false;
+      recognition.onresult = event => {
+        if (settled) return;
+        settled = true;
+        resolve(String(event.results?.[0]?.[0]?.transcript || "").trim());
+      };
+      recognition.onerror = event => {
+        if (settled) return;
+        settled = true;
+        reject(new Error(event.error === "not-allowed" ? "Microphone permission was denied." : "Browser speech recognition failed."));
+      };
+      recognition.onend = () => {
+        recognition = null;
+        if (!settled) {
+          settled = true;
+          reject(new Error("No speech was detected. Tap Speak and try again."));
+        }
+      };
       try { recognition.start(); } catch (error) { reject(error); }
     });
   }
@@ -355,6 +376,10 @@
       };
       recorder.start(250);
       isRecording = true;
+      clearTimeout(recordingTimer);
+      recordingTimer = setTimeout(() => {
+        if (isRecording) finishRecording();
+      }, 30000);
     } catch (error) {
       aiTalk.classList.remove("is-recording");
       aiTalk.querySelector("span").textContent = "Tap to speak";
@@ -363,6 +388,8 @@
   }
 
   function releaseRecording() {
+    clearTimeout(recordingTimer);
+    recordingTimer = null;
     if (recordingStream) recordingStream.getTracks().forEach(track => track.stop());
     recordingStream = null;
     recorder = null;
