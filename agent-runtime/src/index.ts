@@ -37,7 +37,7 @@ function rejectAgentRequest(status: 401 | 403): Response {
   );
 }
 
-async function authorizeAgentRequest(request: Request, env: Env): Promise<Request | Response> {
+async function authorizeAgentRequest(request: Request, env: Cloudflare.Env): Promise<Request | Response> {
   const userId = await getVerifiedAgentUserId(request, env);
   if (!userId) return rejectAgentRequest(401);
 
@@ -48,7 +48,7 @@ async function authorizeAgentRequest(request: Request, env: Env): Promise<Reques
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || undefined;
 
@@ -97,8 +97,8 @@ export default {
     if (url.pathname.startsWith("/agents/")) {
       const response = await routeAgentRequest(request, env, {
         cors: true,
-        onBeforeConnect: authorizeAgentRequest,
-        onBeforeRequest: authorizeAgentRequest
+        onBeforeConnect: (candidate) => authorizeAgentRequest(candidate, env),
+        onBeforeRequest: (candidate) => authorizeAgentRequest(candidate, env)
       });
 
       return response || new Response("Not found", {

@@ -68,7 +68,7 @@ async function signClaims(claims: SessionClaims, secret: string): Promise<string
 
 export async function createAgentSession(
   supabaseAccessToken: string,
-  env: Env
+  env: Cloudflare.Env
 ): Promise<IssuedAgentSession | null> {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.BREVIMO_AGENT_SESSION_SECRET) {
     throw new Error("Agent session settings are not configured.");
@@ -112,7 +112,7 @@ export async function createAgentSession(
 
 export async function getVerifiedAgentUserId(
   request: Request,
-  env: Env
+  env: Cloudflare.Env
 ): Promise<string | null> {
   const token = new URL(request.url).searchParams.get("session");
   const secret = env.BREVIMO_AGENT_SESSION_SECRET;
@@ -130,10 +130,13 @@ export async function getVerifiedAgentUserId(
 
     const signingInput = parts[0] + "." + parts[1];
     const key = await getSigningKey(secret, ["verify"]);
+    const signatureBytes = decodeBase64Url(parts[2]);
+    const signatureBuffer = new ArrayBuffer(signatureBytes.byteLength);
+    new Uint8Array(signatureBuffer).set(signatureBytes);
     const signatureValid = await crypto.subtle.verify(
       "HMAC",
       key,
-      decodeBase64Url(parts[2]),
+      signatureBuffer,
       new TextEncoder().encode(signingInput)
     );
 

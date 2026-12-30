@@ -11,7 +11,7 @@ type BrevimoNote = {
   created_at: string;
 };
 
-export class BrevimoAgent extends AIChatAgent<Env> {
+export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   maxPersistedMessages = 80;
   waitForMcpConnections = true;
 
