@@ -48,10 +48,15 @@ function messagesForGemini(messages){
  const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"||m.role==="model"?"model":"user",parts:[{text:String(m.content||"").slice(0,18000)}]}));
  return {systemInstruction:{parts:[{text:system||"You are a helpful assistant."}]},contents};
 }
-function providerOrder(task,preferred){
- const defaults=task==="prompt"||task==="flow"?["gemini","groq","workers","openrouter"]:["groq","gemini","workers","openrouter"];
- const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"],quality:["openrouter","groq","gemini","workers"]};
- return preferred&&preferred!=="auto"&&options[preferred]?options[preferred]:defaults;
+function providerOrder(task,preferred,strategy){
+ const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"]};
+ if(preferred&&preferred!=="auto"&&options[preferred])return options[preferred];
+ const profiles={
+  fast:["groq","workers","gemini","openrouter"],
+  balanced:task==="flow"||task==="prompt"?["gemini","groq","workers","openrouter"]:["groq","gemini","workers","openrouter"],
+  quality:["gemini","openrouter","groq","workers"]
+ };
+ return profiles[strategy]||profiles.balanced;
 }
 function providerName(p){return p==="workers"?"Cloudflare Workers AI":p==="openrouter"?"OpenRouter":p==="groq"?"Groq":"Gemini";}
 
@@ -120,7 +125,7 @@ async function workersAI(messages,env,maxTokens,temperature,deadline){
  }finally{clearTimeout(timer);}
 }
 export async function routeChat(messages,env,options={}){
- const order=providerOrder(options.task||"creative",options.preferred||"auto"),failures=[];
+ const order=providerOrder(options.task||"creative",options.preferred||"auto",options.strategy||"balanced"),failures=[];
  const deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
  for(const provider of order){
   if(Date.now()>=deadline)break;
@@ -157,25 +162,37 @@ async function openProviderStream(provider,messages,env,maxTokens,temperature,si
  }
  let url,headers,payload;
  if(provider==="gemini"){
-  if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
-  const model=GEMINI_MODELS[0];
+  const keys=rotatedKeys(providerKeys(env,"GEMINI_API_KEY"),"GEMINI_API_KEY");
+  if(!keys.length)throw new Error("Gemini key missing");
+  const model=GEMINI_MODELS[0],last=[];
   url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse";
-  headers={"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY};
   payload={...messagesForGemini(messages),generationConfig:{temperature,maxOutputTokens:maxTokens}};
-  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload),signal});
-  if(!response.ok||!response.body){const data=await response.json().catch(()=>({}));throw new Error("Gemini stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120));}
-  return {body:response.body,provider,model};
+  for(const key of keys){
+   headers={"Content-Type":"application/json","x-goog-api-key":key};
+   const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload),signal});
+   if(response.ok&&response.body)return {body:response.body,provider,model};
+   const data=await response.json().catch(()=>({}));
+   const message="Gemini stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120);
+   if(response.status===401||response.status===403){last.push(message);continue;}
+   throw new Error(message);
+  }
+  throw new Error(last.join("; ")||"Gemini stream unavailable");
  }
- const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
- headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
- if(provider==="openrouter"){headers["HTTP-Referer"]="https://brevimo.devs.li";headers["X-Title"]="BREVIMO";}
+ const spec=ENDPOINTS[provider],keys=rotatedKeys(providerKeys(env,spec.key),spec.key);
+ if(!keys.length)throw new Error(provider+" key missing");
  let lastError;
- for(const model of [spec.model,...(spec.fallbackModels||[])]){
-  const response=await fetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature,stream:true}),signal});
-  if(response.ok&&response.body)return {body:response.body,provider,model};
-  const data=await response.json().catch(()=>({}));
-  lastError=new Error(provider+" stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120));
-  if(![400,404,429,503].includes(response.status))throw lastError;
+ for(const key of keys){
+  headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
+  if(provider==="openrouter"){headers["HTTP-Referer"]="https://brevimo.devs.li";headers["X-Title"]="BREVIMO";}
+  for(const model of [spec.model,...(spec.fallbackModels||[])]){
+   const response=await fetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature,stream:true}),signal});
+   if(response.ok&&response.body)return {body:response.body,provider,model};
+   const data=await response.json().catch(()=>({}));
+   lastError=new Error(provider+" stream HTTP "+response.status+": "+String(data.error?.message||"unavailable").slice(0,120));
+   if(response.status===401||response.status===403)break;
+   if(response.status===429)throw lastError;
+   if(![400,404,503].includes(response.status))throw lastError;
+  }
  }
  throw lastError||new Error(provider+" stream unavailable");
 }
@@ -212,7 +229,7 @@ async function consumeProviderStream(body,provider,onText,signal){
 }
 
 export function createRoutedChatStream(messages,env,options={}){
- const encoder=new TextEncoder(),order=providerOrder(options.task||"chat",options.preferred||"auto");
+ const encoder=new TextEncoder(),order=providerOrder(options.task||"chat",options.preferred||"auto",options.strategy||"balanced");
  const deadline=Date.now()+(Number.isFinite(options.timeoutMs)?Math.max(1000,options.timeoutMs):ROUTE_TIMEOUT_MS);
  let canceled=false,activeController=null;
  const send=(controller,event,payload)=>{if(canceled)return;try{controller.enqueue(encoder.encode("event: "+event+"\ndata: "+JSON.stringify(payload)+"\n\n"));}catch(_){}};
