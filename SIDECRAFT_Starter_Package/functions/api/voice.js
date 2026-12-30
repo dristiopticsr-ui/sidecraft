@@ -164,12 +164,7 @@ export async function onRequestPost({ request, env }) {
         body: JSON.stringify({
           text,
           model_id: "eleven_v4",
-          voice_settings: {
-            stability: 0.55,
-            similarity_boost: 0.75,
-            style: 0.15,
-            use_speaker_boost: true
-          }
+          voice_settings: { stability: 0.45 }
         })
       });
       if (!response.ok) return json({ error: apiError(response.status) }, response.status);
