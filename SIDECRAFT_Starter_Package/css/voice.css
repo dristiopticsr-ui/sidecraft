@@ -99,3 +99,43 @@
   .voice-call-meta { flex-direction:column; }
 }
 @media(prefers-reduced-motion:reduce) { .voice-orb,.voice-orb:before,.voice-orb:after { animation:none!important; transition:none!important; } }
+
+
+.voice-voice-label {
+  display: block;
+  width: min(300px, 100%);
+  margin: 13px auto 7px;
+  color: var(--voice-muted);
+  text-align: center;
+  font: 600 10px/1.5 "DM Mono", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.voice-voice-choice {
+  display: block;
+  width: min(300px, 100%);
+  min-height: 42px;
+  margin: 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--voice-line);
+  border-radius: 11px;
+  background: var(--voice-card);
+  color: var(--voice-ink);
+  font: 500 12px inherit;
+}
+.voice-ai-controls #ai-talk.is-recording {
+  background: #9a4e48;
+  border-color: #9a4e48;
+  color: #fff;
+  animation: voice-pulse 1.1s ease-in-out infinite;
+}
+.voice-tab:focus-visible,.voice-button:focus-visible,.voice-voice-choice:focus-visible {
+  outline: 2px solid var(--voice-accent);
+  outline-offset: 3px;
+}
+.voice-language select,.room-join input,.room-share input,.voice-voice-choice {
+  font-family: inherit;
+}
+@media(prefers-reduced-motion:reduce) {
+  .voice-ai-controls #ai-talk.is-recording { animation:none; }
+}
