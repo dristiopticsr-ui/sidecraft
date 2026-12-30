@@ -1,10 +1,42 @@
 const ENDPOINTS = {
   groq: { url:"https://api.groq.com/openai/v1/chat/completions", key:"GROQ_API_KEY", model:"openai/gpt-oss-120b", fallbackModels:[] },
-  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"z-ai/glm-latest:free", fallbackModels:[] }
+  openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"openrouter/free", fallbackModels:[] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const ROUTE_TIMEOUT_MS=85000, PROVIDER_TIMEOUT_MS=24000;
+
+// Multiple keys are supported only as a reliability pool. Provider quotas are
+// still enforced by project/organization/account; rotating keys does not multiply them.
+const KEY_CURSOR = Object.create(null);
+function providerKeys(env, base) {
+ const suffixes = base === "OPENROUTER_API_KEY" ? [] : ["_1","_2","_3","_4","_5"];
+ const values = [env[base], ...suffixes.map(suffix => env[base + suffix])];
+ return [...new Set(values.filter(value => typeof value === "string" && value.trim()).map(value => value.trim()))];
+}
+function rotatedKeys(keys, base) {
+ if (keys.length < 2) return keys;
+ const start = (KEY_CURSOR[base] || 0) % keys.length;
+ KEY_CURSOR[base] = (start + 1) % keys.length;
+ return [...keys.slice(start), ...keys.slice(0, start)];
+}
+export function getProviderKeyCounts(env) {
+ return {
+  gemini: providerKeys(env, "GEMINI_API_KEY").length,
+  groq: providerKeys(env, "GROQ_API_KEY").length,
+  openrouter: providerKeys(env, "OPENROUTER_API_KEY").length,
+  workers: Boolean(env.AI && typeof env.AI.run === "function"),
+  xaiGrok: providerKeys(env, "XAI_API_KEY").length
+ };
+}
+function retryAfter(response) {
+ const value = response?.headers?.get("retry-after");
+ if (!value) return null;
+ const seconds = Number(value);
+ if (Number.isFinite(seconds)) return Math.max(0, Math.min(120, seconds));
+ const date = Date.parse(value);
+ return Number.isFinite(date) ? Math.max(0, Math.min(120, (date - Date.now()) / 1000)) : null;
+}
 
 function remainingMs(deadline,cap=PROVIDER_TIMEOUT_MS){const left=deadline-Date.now();if(left<=0)throw new Error("AI routing time budget exhausted");return Math.min(cap,left);}
 function timeoutFetch(url,options,ms=PROVIDER_TIMEOUT_MS){
@@ -24,35 +56,55 @@ function providerOrder(task,preferred){
 function providerName(p){return p==="workers"?"Cloudflare Workers AI":p==="openrouter"?"OpenRouter":p==="groq"?"Groq":"Gemini";}
 
 async function openAI(provider,messages,env,maxTokens,temperature,deadline){
- const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
- const headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
- if(provider==="openrouter"){headers["HTTP-Referer"]="https://brevimo.devs.li";headers["X-Title"]="BREVIMO";}
+ const spec=ENDPOINTS[provider],keys=rotatedKeys(providerKeys(env,spec.key),spec.key);
+ if(!keys.length)throw new Error(provider+" key missing");
+ const headersBase={"Content-Type":"application/json"};
+ if(provider==="openrouter"){headersBase["HTTP-Referer"]="https://brevimo.devs.li";headersBase["X-Title"]="BREVIMO";}
  let lastError;
- for(const model of [spec.model,...(spec.fallbackModels||[])]){
-  try{
-   const response=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline,provider==="openrouter"?60000:PROVIDER_TIMEOUT_MS));
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok){lastError=new Error(provider+" HTTP "+response.status);if([400,404,429,503].includes(response.status))continue;throw lastError;}
-   const text=data.choices?.[0]?.message?.content;
-   if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
-   return {text:text.trim(),provider:providerName(provider),model:data.model||model};
-  }catch(error){lastError=error;if(error?.name==="AbortError")throw error;}
+ for(const key of keys){
+  const headers={...headersBase,Authorization:"Bearer "+key};
+  for(const model of [spec.model,...(spec.fallbackModels||[])]){
+   try{
+    const response=await timeoutFetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature})},remainingMs(deadline,provider==="openrouter"?60000:PROVIDER_TIMEOUT_MS));
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok){
+     lastError=new Error(provider+" HTTP "+response.status+(retryAfter(response)!==null?" (retry after "+retryAfter(response)+"s)":""));
+     if(response.status===401||response.status===403)break; // key-specific auth failure: try the next configured key
+     if(response.status===429)throw lastError; // capacity is normally shared; let the global router fail over
+     if([400,404,503].includes(response.status))continue;
+     throw lastError;
+    }
+    const text=data.choices?.[0]?.message?.content;
+    if(typeof text!=="string"||!text.trim())throw new Error(provider+" empty response");
+    return {text:text.trim(),provider:providerName(provider),model:data.model||model};
+   }catch(error){lastError=error;if(error?.name==="AbortError"||/HTTP 429/.test(error.message))throw error;}
+  }
  }
  throw lastError||new Error(provider+" unavailable");
 }
 async function gemini(messages,env,maxTokens,temperature,deadline){
- if(!env.GEMINI_API_KEY)throw new Error("Gemini key missing");
+ const keys=rotatedKeys(providerKeys(env,"GEMINI_API_KEY"),"GEMINI_API_KEY");
+ if(!keys.length)throw new Error("Gemini key missing");
  const payload=messagesForGemini(messages);let lastError;
- for(const model of GEMINI_MODELS){
-  const response=await timeoutFetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
-   method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},
-   body:JSON.stringify({...payload,generationConfig:{temperature,maxOutputTokens:maxTokens}})
-  },remainingMs(deadline));
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok){lastError=new Error("Gemini HTTP "+response.status);continue;}
-  const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
-  if(text)return {text,provider:"Gemini",model};
-  lastError=new Error("Gemini empty response");
+ for(const key of keys){
+  let authFailed=false;
+  for(const model of GEMINI_MODELS){
+   const response=await timeoutFetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body:JSON.stringify({...payload,generationConfig:{temperature,maxOutputTokens:maxTokens}})
+   },remainingMs(deadline));
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok){
+    lastError=new Error("Gemini HTTP "+response.status+(retryAfter(response)!==null?" (retry after "+retryAfter(response)+"s)":""));
+    if(response.status===401||response.status===403){authFailed=true;break;}
+    if(response.status===429)throw lastError; // Gemini quotas are project-level, not per key
+    continue;
+   }
+   const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
+   if(text)return {text,provider:"Gemini",model};
+   lastError=new Error("Gemini empty response");
+  }
+  if(!authFailed&&lastError)break;
  }
  throw lastError||new Error("Gemini unavailable");
 }
