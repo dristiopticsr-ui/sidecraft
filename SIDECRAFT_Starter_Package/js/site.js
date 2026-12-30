@@ -38,6 +38,7 @@
         creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
         "creator-growth-lab":"M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h8",
         "filex-ai":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
+        make:"M12 2v5 M12 17v5 M2 12h5 M17 12h5 M5 5l3.5 3.5 M15.5 15.5 19 19 M19 5l-3.5 3.5 M8.5 15.5 5 19",
         agent:"M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
         voice:"M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3 M19 11a7 7 0 0 1-14 0 M12 18v4 M8 22h8",
         "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
@@ -83,6 +84,7 @@
         ["Creator Studio", "/creator", "creator"],
         ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
+        ["MAKE — Build a tool", "/make", "make"],
         ["BREVIMO Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
@@ -123,7 +125,7 @@
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
     [
-      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["Voice & Calls","/voice","voice"],
+      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["MAKE","/make","make"],["Voice & Calls","/voice","voice"],
       ["Image Studio","/image-studio","image-studio"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));

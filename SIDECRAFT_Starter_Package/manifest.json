@@ -39,6 +39,18 @@
   ],
   "shortcuts": [
     {
+      "name": "BREVIMO MAKE",
+      "short_name": "MAKE",
+      "url": "/make",
+      "icons": [
+        {
+          "src": "/icons/icon-192.svg",
+          "sizes": "192x192",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
       "name": "Filex AI",
       "short_name": "Filex",
       "url": "/ai",
