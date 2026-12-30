@@ -44,6 +44,7 @@
         "image-studio":"M4 4h16v16H4z M7 15l3-3 3 3 2-2 3 3 M8 8h.01",
         "tools-library":"M3 6h18v14H3z M3 6l3-3h5l2 3 M8 11h8 M8 15h5",
         search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
+        explore:"M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19 M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z",
         about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
         privacy:"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z M9 12l2 2 4-4",
         flow:"M4 4h6v6H4z M14 14h6v6h-6z M10 7h2a3 3 0 0 1 3 3v4",
@@ -94,6 +95,7 @@
         ["What If", "/labs#what-if", "what-if"]
       ]],
       ["EXPLORE", [
+        ["Explore Hub", "/explore", "explore"],
         ["Tools Library", "/creative-tools", "tools-library"],
         ["Search Tools", "/creative-tools", "search"],
         ["Useful Links", "/useful-links", "useful-links"],
