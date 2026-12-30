@@ -43,7 +43,7 @@ async function create(){
 "Create a genuinely working interactive mini web app for the user's task. It is NOT a landing page, explanation, chatbot or mockup.",
 "Return ONLY one complete HTML5 document, from <!doctype html> through </html>. No markdown fences and no explanation.",
 "Use only native HTML, CSS and vanilla JavaScript. All CSS and JavaScript must be inline. No external libraries, fonts, images, scripts, stylesheets, APIs, network requests, tracking, analytics, login, backend or ads.",
-"The app must work offline when downloaded. Use in-memory state only; do not rely on cookies, localStorage, IndexedDB or a server because the preview is sandboxed. Add client-side CSV, JSON, print or text export when useful.",
+"The app must work offline when downloaded. Use in-memory state only; do not rely on cookies, localStorage, IndexedDB or a server because the preview is sandboxed. For any tracker, planner or tool that stores user-entered records, include both Export JSON and Import JSON using a local file download and file picker so users can preserve and restore their own data. Add CSV, print or text export when useful.",
 "Every visible button must work. Include validation, sensible defaults, empty states, edit/delete/reset actions where relevant, and a clear result summary. Do not show fake data as real. Label demo data and add reset.",
 "Build a polished mobile-first app that works at 360px width and desktop. Use accessible labels, keyboard controls, readable contrast and large touch targets.",
 "For money tasks default to Indian rupees (₹) unless user specifies otherwise. Keep calculations transparent and editable. Do not give professional legal, medical, investment or tax advice; neutral record-keeping/calculators only.",
