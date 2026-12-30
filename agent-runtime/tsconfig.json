@@ -4,9 +4,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": [
-      "@cloudflare/workers-types"
-    ],
+    "types": ["@cloudflare/workers-types"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "target": "ES2022"
@@ -14,10 +12,7 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
-    ".cloudflare/types/index.d.ts",
-    "cloudflare.config.ts"
+    "worker-configuration.d.ts"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

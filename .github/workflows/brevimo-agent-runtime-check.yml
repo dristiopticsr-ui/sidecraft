@@ -34,14 +34,14 @@ jobs:
           cache-dependency-path: agent-runtime/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Generate Cloudflare binding types, typecheck and validate Agent UI scripts
+      - name: Generate Wrangler binding types, typecheck and validate Agent UI scripts
         run: npm run check
-      - name: Build Cloudflare Worker output without deploying
-        run: npx cf build
-      - name: Upload Cloudflare prebuilt output for review
+      - name: Bundle Worker without deploying
+        run: npx wrangler deploy --dry-run --outdir dist
+      - name: Upload reviewed Worker bundle
         uses: actions/upload-artifact@v4
         with:
-          name: brevimo-agent-runtime-build
-          path: agent-runtime/.cloudflare/output/v1
+          name: brevimo-agent-runtime-dist
+          path: agent-runtime/dist
           if-no-files-found: error
           retention-days: 7

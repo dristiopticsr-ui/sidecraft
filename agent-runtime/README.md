@@ -1,89 +1,97 @@
 # BREVIMO Agent Runtime
 
-An isolated, stateful AI-agent Worker for BREVIMO. This is a separate runtime package; it does not replace the existing Cloudflare Pages site or change its current AI provider router.
+An isolated, stateful AI Agent Worker for BREVIMO. This package stays at the repository root and is deployed as a separate Worker; it does not replace the Cloudflare Pages site or modify the existing AI provider router.
 
-## Why this exists
-
-The existing Pages Functions can answer requests and route among configured model providers. This Worker adds a different capability: a durable agent session that can call validated server-side tools, continue through multiple tool steps, persist conversation history, and resume streaming after a connection interruption.
-
-## Open-source components selected
+## Open-source components
 
 | Project | Use here | License |
 | --- | --- | --- |
-| [cloudflare/agents](https://github.com/cloudflare/agents) | Durable Objects agent runtime, user-scoped sessions, MCP client foundation | MIT |
-| [cloudflare/agents](https://github.com/cloudflare/agents/tree/main/packages/ai-chat) — `@cloudflare/ai-chat` | Persistent conversations and resumable chat streaming | MIT |
-| [vercel/ai](https://github.com/vercel/ai) — `ai` | Tool schemas, multi-step tool loop, streamed model responses | Apache-2.0 |
-| [colinhacks/zod](https://github.com/colinhacks/zod) — `zod` | Validate tool inputs before execution | MIT |
+| [cloudflare/agents](https://github.com/cloudflare/agents) | Durable Objects agent runtime, per-user sessions and MCP client | MIT |
+| [cloudflare/agents/packages/ai-chat](https://github.com/cloudflare/agents/tree/main/packages/ai-chat) — \`@cloudflare/ai-chat\` | Persistent Agent conversations and resumable chat stream | MIT |
+| [vercel/ai](https://github.com/vercel/ai) — \`ai\` | Model calls, tool schemas, tool execution and structured inputs | Apache-2.0 |
+| [colinhacks/zod](https://github.com/colinhacks/zod) — \`zod\` | Tool input validation | MIT |
 
-These are installed as pinned npm dependencies, not copied wholesale into this repository. Their notices remain with the installed packages.
+Packages are installed as pinned npm dependencies. They are not copied wholesale into the repository. See \`OPEN_SOURCE_NOTICES.md\` for direct dependency attribution.
 
-## Included capabilities
+## What this runtime provides
 
-- Per-Supabase-user Durable Object instance: one user's conversation and notes are not shared with another user.
-- Persistent chat history with a bounded history window.
-- Streaming responses with request cancellation and resumable chat support from the Agents Chat layer.
-- Multi-step tool execution, capped at eight model/tool steps per turn.
-- BREVIMO feature finder, safe calculator, private notes list, save and delete tools.
-- Save and delete tools pause for explicit AI SDK approval before execution.
-- MCP server management is exposed through authenticated endpoints: add, reconnect, list and disconnect. Only standard-port HTTPS hosts without embedded credentials or query-string tokens are accepted; the official Agents SDK validates URLs and redirects against its network policy. OAuth callbacks are fixed to this Agent Worker origin rather than a caller-supplied redirect host. No remote MCP server is connected by default.
-- A separate account-scoped chat API stores the latest 80 messages in the user's Agent SQLite instance. The local Agent chat/editor remains available as a separate mode.
-- MCP calls proposed by the persistent Cloud Agent are recorded as pending actions. A user must approve or deny each exact request; the backend claims the approval before calling the external tool to prevent replay.
-- The AI model uses the Cloudflare Workers AI binding. No separate Gemini/Groq/OpenAI key is required for this runtime.
+- A separate SQLite-backed Durable Object for each authenticated Supabase user.
+- A persistent Cloud Agent chat history, bounded to the latest 80 messages.
+- Streaming Agent responses through the Agents SDK chat endpoint.
+- BREVIMO feature lookup and safe calculator tools.
+- Private notes scoped to the signed-in user's Agent instance.
+- MCP server management: connect, list, reconnect and disconnect.
+- Plugin tools are proposal-only in the persistent Cloud Agent. The Agent stores each exact requested tool and input, then requires an explicit Approve or Deny action before executing it.
+- The default Agent chat path also wraps connected MCP tools with AI SDK approval gates.
+- No GitHub account-write, Cloudflare account-write, database admin, email or payment tool is enabled.
 
-## Security design
+## Authentication and security
 
-1. The browser sends its existing Supabase access token to `POST /session`.
-2. The Worker validates that token with the Supabase Auth `/auth/v1/user` endpoint.
-3. The Worker signs a short-lived (five-minute) HMAC session token. The raw Supabase access token is not put in the WebSocket URL.
-4. Agent requests must include the signed token and the URL's agent instance name must match the authenticated Supabase user ID.
-5. Saving or deleting a note requires approval. Note data is stored in the user's own Durable Object SQLite storage.
-6. No GitHub, Cloudflare account, Supabase database write, email or payment tool is enabled.
+1. The BREVIMO browser sends its current Supabase access token to \`POST /session\`.
+2. The Worker validates that token against the Supabase Auth \`/auth/v1/user\` endpoint using the Supabase anon/public key.
+3. The Worker signs a five-minute HMAC session token. The raw Supabase access token is not written to localStorage or placed in a WebSocket URL.
+4. Agent and API requests verify the signed token and resolve the Durable Object using the signed user ID. Each user's chat and notes remain in that user's own Agent SQLite storage.
+5. The browser uses the existing BREVIMO origin only. Runtime API endpoints reject other origins.
+6. Plugin connections require an explicit trust checkbox. Only HTTPS URLs on the standard port without embedded credentials or query-string tokens are accepted. The Agents SDK also applies its MCP URL and redirect network policy.
+7. MCP OAuth callbacks are pinned to this Agent Worker's own origin. They do not use a caller-supplied callback host.
+8. Each plugin tool action stores a one-time pending approval record. The server claims an approval before making the external call, preventing a repeated approval request from executing the same action twice.
 
-The session token is carried as a query parameter because browser WebSocket handshakes cannot set custom Authorization headers. It expires after five minutes, is never logged by this code, and must be refreshed through `POST /session` before reconnecting. Do not log full request URLs.
+MCP tools can read or change data in the external service they connect to. Only connect to a server you trust, inspect every requested action, and approve only actions you intend to run.
 
 ## Runtime setup
 
-This package uses Cloudflare's current `cf` CLI and a separate `cloudflare.config.ts`; it deliberately does not add a Wrangler configuration to the existing Pages project.
+This is a standard Wrangler project using \`wrangler.jsonc\`. It is intentionally separate from the existing Pages project.
 
 From this directory:
 
-```bash
+\`\`\`bash
 npm install
 npm run check
 npm run dev
-```
+\`\`\`
 
-Before deploying, configure these Worker secrets in Cloudflare:
+Before deploying, configure the two Worker secrets:
 
-- `SUPABASE_ANON_KEY`: the project's **anon/public** Supabase key. Do not use the `service_role` key.
-- `BREVIMO_AGENT_SESSION_SECRET`: a newly generated random secret with at least 32 characters. Keep it private and never commit it.
+\`\`\`bash
+npx wrangler secret put SUPABASE_ANON_KEY
+npx wrangler secret put BREVIMO_AGENT_SESSION_SECRET
+\`\`\`
 
-The Supabase URL is configured in `cloudflare.config.ts` for the existing project reference. If the Supabase project changes, update it there.
+- \`SUPABASE_ANON_KEY\` must be the project's anon/publishable key. Never use the Supabase \`service_role\` key.
+- \`BREVIMO_AGENT_SESSION_SECRET\` must be a newly generated random secret of at least 32 characters. Do not commit it or place it in browser code.
 
-Then deploy this Worker separately. The runtime Worker is expected at `https://brevimo-agent-runtime.dristiopticsr.workers.dev` when the account's existing workers.dev subdomain is `dristiopticsr`:
+The Supabase URL is configured as a non-secret Worker variable in \`wrangler.jsonc\`. The Workers AI binding is declared there as \`AI\`; no separate Gemini, Groq or OpenAI key is required for this runtime.
 
-```bash
-npm run deploy
-```
+Build without deploying:
 
-The deployment creates a new Worker named `brevimo-agent-runtime` and a SQLite-backed Durable Object. It does not automatically connect a domain or change BREVIMO's current Pages routes. First verify `GET /health`, then configure a custom Worker route or use its `workers.dev` URL. Only after that should the client example be integrated into the BREVIMO Agent page.
+\`\`\`bash
+npx wrangler deploy --dry-run --outdir dist
+\`\`\`
 
-## Client integration example
+Deploy the separate Worker only after the build passes and the two secrets are set:
 
-`src/client-example.ts` shows the intended browser connection. It accepts a Supabase access token, requests a short-lived runtime session, then connects with `AgentClient`. The existing BREVIMO Agent workspace includes an opt-in Persistent Cloud Agent mode and a Plugins panel. It calls this runtime only when the user selects Cloud mode. The legacy local Agent / project editor remains the default mode.
+\`\`\`bash
+npx wrangler deploy
+\`\`\`
 
-## Important limits
+The expected runtime endpoint for the connected Cloudflare account is:
 
-- Workers AI is a metered Cloudflare service with plan-specific included usage and limits; open-source packages being free does not mean model inference or hosting is unlimited or always free.
-- This first runtime only exposes the tools listed above. It cannot change GitHub code, deploy Cloudflare projects, write to Supabase tables, send emails or make payments.
-- MCP support is present in the SDK, but no arbitrary public MCP endpoint is automatically trusted or connected.
-- The source and UI changes must pass CI before merge. Deployment requires the two Worker secrets above and a separate smoke test. Plugin connection requires a visible consent checkbox; each individual plugin tool execution requires a separate approval. Do not approve tools from servers you do not trust.
+\`https://brevimo-agent-runtime.dristiopticsr.workers.dev\`
 
+The existing BREVIMO page uses that endpoint in \`SIDECRAFT_Starter_Package/js/agent-cloud.js\`. Deployment does not alter the primary Pages domain, Pages routes, or existing provider router. The runtime's \`GET /health\` endpoint is the readiness check.
 
 ## Browser UI
 
-The existing `/agent` page adds an opt-in **Persistent Cloud Agent** mode and **Plugins** tab. Cloud mode uses the site's current Supabase session and obtains a short-lived Worker session. It does not write the raw Supabase access token to localStorage or to a WebSocket URL. Cloud chat history is stored in the user's isolated Agent SQLite database; the legacy local Agent mode and project editor stay separate.
+The existing \`/agent\` workspace adds an opt-in **Persistent Cloud Agent** mode and a **Plugins** panel. The legacy local Agent/project editor stays separate and remains the default mode.
 
-The Plugins panel supports connect/list/reconnect/disconnect for remote MCP servers. Connecting requires the user's explicit trust checkbox. The Cloud Agent only proposes an external tool call; the tool's exact name and arguments are shown and require an explicit Approve or Deny action. Each approval request is one-time.
+When Cloud mode is enabled, the browser uses the site's current Supabase login and requests a short-lived Agent session. Chat history can be loaded and cleared from the account-scoped runtime. The Plugins panel lists connected servers and discovered tools, and supports reconnect/disconnect.
 
-`GET /health` is a public readiness check. If the Worker is not deployed, the UI reports that state rather than showing fake online status.
+If the Worker is not deployed or authenticated, the UI reports that state instead of showing a fake online status. The code and CI do not claim the live site integration is working until the Worker is deployed and the sign-in, chat, OAuth callback and tool approval flows are smoke-tested.
+
+## Cost and limitations
+
+- The open-source packages are free under their listed licenses. Model inference, Workers AI, Cloudflare Worker requests and storage still follow the Cloudflare account's plan limits and applicable usage charges. This is not an unlimited free service.
+- The first version does not use GitHub API tools, Supabase table writes, email sending or payments.
+- It does not automatically trust or connect any public MCP server.
+- The Agent can propose and execute only tools that are exposed by a connected MCP server and explicitly approved by the user.
+- The Worker has not been verified against a live Supabase login or a real third-party MCP OAuth provider until the deployment and smoke-test steps have been completed.
