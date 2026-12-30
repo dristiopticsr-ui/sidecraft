@@ -41,14 +41,29 @@ function requiresNativeRuntime(idea){
  return terms.some(term=>value.includes(term));
 }
 function validateGeneratedApp(html){
- if(/<script\\b[^>]*\\bsrc\\s*=|<link\\b(?=[^>]*\\brel\\s*=\\s*[\"']stylesheet[\"'])/i.test(html)) throw new Error('External scripts or styles are not allowed in an offline mini-app.');
- if(/\\b(?:TODO|COMING SOON|NOT IMPLEMENTED|PLACEHOLDER BUTTON)\\b/i.test(html) || /onclick\\s*=\\s*[\"'](?:#|javascript:void)/i.test(html)) throw new Error('The generated app contains placeholder behaviour. It was rejected instead of showing a fake app.');
- if(/\\b(?:fetch\\s*\\(|XMLHttpRequest|WebSocket\\s*\\(|EventSource\\s*\\()/i.test(html)) throw new Error('The generated code needs a network service. This offline mini-app builder will not simulate it.');
- const scripts=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
- for(const item of scripts){if(/application\\/json|application\\/ld\\+json/i.test(item[1]||''))continue;const source=(item[2]||'').trim();if(source){try{new Function(source)}catch(error){throw new Error('JavaScript syntax check failed: '+error.message)}}}
- const buttons=(html.match(/<button\\b/gi)||[]).length;
- const hasHandlers=/addEventListener\\s*\\(|\\.onclick\\s*=|\\bonclick\\s*=|\\bonsubmit\\s*=|\\bonchange\\s*=/i.test(html);
- if(buttons>0&&!hasHandlers)throw new Error('The app has buttons but no interaction handlers. It was rejected.');
+ if (/<script\b[^>]*\bsrc\s*=|<link\b(?=[^>]*\brel\s*=\s*["']stylesheet["'])/i.test(html)) {
+  throw new Error("External scripts or styles are not allowed in an offline mini-app.");
+ }
+ if (/\b(?:TODO|COMING SOON|NOT IMPLEMENTED|PLACEHOLDER BUTTON)\b/i.test(html) || /onclick\s*=\s*["'](?:#|javascript:void)/i.test(html)) {
+  throw new Error("The generated app contains placeholder behaviour. It was rejected instead of showing a fake app.");
+ }
+ if (/\b(?:fetch\s*\(|XMLHttpRequest|WebSocket\s*\(|EventSource\s*\()/i.test(html)) {
+  throw new Error("The generated code needs a network service. This offline mini-app builder will not simulate it.");
+ }
+ const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+ for (const item of scripts) {
+  if (/application\/json|application\/ld\+json/i.test(item[1] || "")) continue;
+  const source = (item[2] || "").trim();
+  if (source) {
+   try { new Function(source); }
+   catch (error) { throw new Error("JavaScript syntax check failed: " + error.message); }
+  }
+ }
+ const buttons = (html.match(/<button\b/gi) || []).length;
+ const hasHandlers = /addEventListener\s*\(|\.onclick\s*=|\bonclick\s*=|\bonsubmit\s*=|\bonchange\s*=/i.test(html);
+ if (buttons > 0 && !hasHandlers) {
+  throw new Error("The app has buttons but no interaction handlers. It was rejected.");
+ }
 }
 async function create(){
  const idea=prompt.value.trim();if(idea.length<12){setStatus("Describe the tool in a little more detail (at least 12 characters).",true);prompt.focus();return}
