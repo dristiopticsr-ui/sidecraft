@@ -7,8 +7,8 @@ const HEADERS = {
 const SUPABASE_URL = "https://vwjykcjzfnbpksgcvojr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AsxkagJXt3RV_Kv7f3kXhw_u361TaZp";
 const ELEVEN_API = "https://api.elevenlabs.io/v1";
-const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
-const MAX_AUDIO_SECONDS = 30;
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const MAX_AUDIO_SECONDS = 120;
 const ALLOWED_LANGUAGES = new Set(["auto", "mr", "hi", "en"]);
 const LANGUAGE_CODES = { mr: "mar", hi: "hin", en: "eng" };
 
@@ -112,7 +112,7 @@ export async function onRequestPost({ request, env }) {
     const language = String(input.get("language") || "auto");
     if (!(file instanceof File)) return json({ error: "No audio recording was provided." }, 400);
     if (file.size < 1200) return json({ error: "The recording is too short. Speak for at least one second." }, 400);
-    if (file.size > MAX_AUDIO_BYTES) return json({ error: apiError(413) }, 413);
+    if (file.size > MAX_AUDIO_BYTES) return json({ error: "The recording is too large. Keep each voice turn under 25 MB." }, 413);
     if (!ALLOWED_LANGUAGES.has(language)) return json({ error: "Choose Marathi, Hindi, English or automatic language detection." }, 400);
 
     const payload = new FormData();
@@ -150,7 +150,7 @@ export async function onRequestPost({ request, env }) {
     const text = String(body.text || "").trim();
     const voiceId = String(body.voiceId || "");
     if (!text) return json({ error: "There is no text to speak." }, 400);
-    if (text.length > 2500) return json({ error: "Keep each spoken answer under 2,500 characters." }, 413);
+    if (text.length > 5000) return json({ error: "Keep each spoken answer under 5,000 characters." }, 413);
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(voiceId)) return json({ error: "Choose an available ElevenLabs voice first." }, 400);
 
     try {
@@ -164,7 +164,12 @@ export async function onRequestPost({ request, env }) {
         body: JSON.stringify({
           text,
           model_id: "eleven_v4",
-          voice_settings: { stability: 0.45 }
+          voice_settings: {
+            stability: 0.58,
+            similarity_boost: 0.82,
+            style: 0.28,
+            use_speaker_boost: true
+          }
         })
       });
       if (!response.ok) return json({ error: apiError(response.status) }, response.status);
