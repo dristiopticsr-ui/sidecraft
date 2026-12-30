@@ -8,6 +8,7 @@ const SUPABASE_URL = "https://vwjykcjzfnbpksgcvojr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AsxkagJXt3RV_Kv7f3kXhw_u361TaZp";
 const ELEVEN_API = "https://api.elevenlabs.io/v1";
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const MAX_AUDIO_SECONDS = 30;
 const ALLOWED_LANGUAGES = new Set(["auto", "mr", "hi", "en"]);
 const LANGUAGE_CODES = { mr: "mar", hi: "hin", en: "eng" };
 
@@ -88,6 +89,7 @@ export async function onRequestGet({ request, env }) {
     provider: "ElevenLabs",
     configured: Boolean(env.ELEVENLABS_API_KEY),
     transcriptionModel: "scribe_v2",
+    maxRecordingSeconds: MAX_AUDIO_SECONDS,
     speechModel: "eleven_v4",
     languages: ["mr", "hi", "en"],
     maxAudioBytes: MAX_AUDIO_BYTES,
