@@ -10,8 +10,10 @@ const ROUTE_TIMEOUT_MS=85000, PROVIDER_TIMEOUT_MS=24000;
 // still enforced by project/organization/account; rotating keys does not multiply them.
 const KEY_CURSOR = Object.create(null);
 function providerKeys(env, base) {
- const suffixes = base === "OPENROUTER_API_KEY" ? [] : ["_1","_2","_3","_4","_5"];
- const values = [env[base], ...suffixes.map(suffix => env[base + suffix])];
+ // Use the legacy/base secret as key #1, then optional numbered backups #2–#5.
+ // OpenRouter intentionally uses one key: extra keys do not raise its global limits.
+ const suffixes = base === "OPENROUTER_API_KEY" ? [] : ["_2","_3","_4","_5"];
+ const values = [env[base] || env[base + "_1"], ...suffixes.map(suffix => env[base + suffix])];
  return [...new Set(values.filter(value => typeof value === "string" && value.trim()).map(value => value.trim()))];
 }
 function rotatedKeys(keys, base) {
