@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const site = path.resolve(here, "../../");
+const site = path.resolve(here, "../../SIDECRAFT_Starter_Package");
 const htmlPath = path.join(site, "agent.html");
 const cloudScript = path.join(site, "js/agent-cloud.js");
 const legacyScript = path.join(site, "js/agent.js");
@@ -18,7 +18,6 @@ function fail(message) {
 for (const file of [htmlPath, cloudScript, legacyScript, stylePath]) {
   if (!fs.existsSync(file)) fail("Missing required file: " + path.relative(site, file));
 }
-
 if (process.exitCode) process.exit(1);
 
 const html = fs.readFileSync(htmlPath, "utf8");

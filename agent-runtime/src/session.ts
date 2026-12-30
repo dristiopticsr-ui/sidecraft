@@ -114,7 +114,8 @@ export async function getVerifiedAgentUserId(
   request: Request,
   env: Cloudflare.Env
 ): Promise<string | null> {
-  const token = new URL(request.url).searchParams.get("session");
+  const bearer = request.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const token = bearer || new URL(request.url).searchParams.get("session");
   const secret = env.BREVIMO_AGENT_SESSION_SECRET;
 
   if (!token || !secret || token.length > 2048) return null;
@@ -159,12 +160,11 @@ export async function getVerifiedAgentUserId(
     }
 
     const path = new URL(request.url).pathname.split("/").filter(Boolean);
-    if (
+    if (path[0] === "agents" && (
       path.length < 3 ||
-      path[0] !== "agents" ||
       path[1] !== "brevimo-agent" ||
       path[2] !== claims.sub
-    ) {
+    )) {
       return null;
     }
 

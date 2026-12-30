@@ -9,7 +9,9 @@
     "deploy": "cf deploy",
     "types": "cf workers types --no-include-runtime",
     "typecheck": "tsc --noEmit",
-    "check": "npm run types && npm run typecheck"
+    "check:site": "node scripts/check-site-ui.mjs",
+    "check": "npm run types && npm run typecheck && npm run check:site",
+    "build": "npm run check && cf build"
   },
   "dependencies": {
     "@ai-sdk/provider": "^4.0.22",

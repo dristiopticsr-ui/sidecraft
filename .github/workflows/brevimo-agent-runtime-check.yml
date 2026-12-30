@@ -3,14 +3,14 @@ name: BREVIMO Agent Runtime Check
 on:
   push:
     paths:
-      - "SIDECRAFT_Starter_Package/agent-runtime/**"
+      - "agent-runtime/**"
       - "SIDECRAFT_Starter_Package/agent.html"
       - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
       - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
       - ".github/workflows/brevimo-agent-runtime-check.yml"
   pull_request:
     paths:
-      - "SIDECRAFT_Starter_Package/agent-runtime/**"
+      - "agent-runtime/**"
       - "SIDECRAFT_Starter_Package/agent.html"
       - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
       - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
@@ -24,14 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: SIDECRAFT_Starter_Package/agent-runtime
+        working-directory: agent-runtime
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: SIDECRAFT_Starter_Package/agent-runtime/package.json
+          cache-dependency-path: agent-runtime/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Generate Cloudflare binding types, typecheck and validate Agent UI scripts
@@ -42,6 +42,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: brevimo-agent-runtime-build
-          path: SIDECRAFT_Starter_Package/agent-runtime/.cloudflare/output/v1
+          path: agent-runtime/.cloudflare/output/v1
           if-no-files-found: error
           retention-days: 7
