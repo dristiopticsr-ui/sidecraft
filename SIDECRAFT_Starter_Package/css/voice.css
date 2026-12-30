@@ -18,9 +18,9 @@
 .voice-lede { max-width:550px; margin:18px 0 0; color:var(--voice-muted); font-size:14px; line-height:1.8; }
 .voice-language { display:grid; gap:8px; min-width:190px; }
 .voice-language label,.room-share label,.voice-audio-box label { color:var(--voice-muted); font:600 10px "DM Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
-.voice-language select,.room-join input,.room-share input { width:100%; min-height:46px; padding:0 13px; border:1px solid var(--voice-line); border-radius:12px; background:var(--voice-card); color:var(--voice-ink); font:600 13px inherit; }
+.voice-language select,.room-join input,.room-share input { width:100%; min-height:46px; padding:0 13px; border:1px solid var(--voice-line); border-radius:12px; background:var(--voice-card); color:var(--voice-ink); font-family:inherit; font-size:13px; font-weight:600; }
 .voice-tabs { display:flex; gap:8px; padding:6px; border:1px solid var(--voice-line); border-radius:16px; background:var(--voice-card); margin:14px 0 22px; }
-.voice-tab { display:flex; align-items:center; justify-content:center; gap:9px; flex:1; min-height:48px; border:0; border-radius:11px; background:transparent; color:var(--voice-muted); font:700 12px inherit; cursor:pointer; }
+.voice-tab { display:flex; align-items:center; justify-content:center; gap:9px; flex:1; min-height:48px; border:0; border-radius:11px; background:transparent; color:var(--voice-muted); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
 .voice-tab.is-active { background:var(--voice-ink); color:var(--voice-card); }
 .voice-tab-icon { font-size:17px; }
 .voice-panel[hidden] { display:none!important; }
