@@ -19,6 +19,8 @@ type AgentChatRow = {
   created_at: string;
 };
 
+const AGENT_PUBLIC_ORIGIN = "https://brevimo-agent-runtime.dristiopticsr.workers.dev";
+
 type PendingPluginAction = {
   id: string;
   prompt: string;
@@ -44,6 +46,7 @@ function validateMcpServerUrl(rawUrl: string): string {
     url.protocol !== "https:" ||
     url.username ||
     url.password ||
+    url.search ||
     (url.port && url.port !== "443") ||
     hostname === "localhost" ||
     hostname.endsWith(".local") ||
@@ -101,19 +104,15 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   }
 
   @callable()
-  async addServer(name: string, rawUrl: string, callbackHost: string) {
+  async addServer(name: string, rawUrl: string) {
     const safeName = name.trim().slice(0, 64);
     if (safeName.length < 2) throw new Error("Choose a name with at least two characters.");
     const safeUrl = validateMcpServerUrl(rawUrl);
-    const callback = new URL(callbackHost);
-    if (callback.protocol !== "https:" || callback.username || callback.password) {
-      throw new Error("The OAuth callback host must use HTTPS.");
-    }
     const state = this.getMcpServers();
     if (Object.keys(state.servers).length >= 12) {
       throw new Error("This workspace has reached the 12-plugin limit.");
     }
-    return await this.addMcpServer(safeName, safeUrl, callback.origin);
+    return await this.addMcpServer(safeName, safeUrl, AGENT_PUBLIC_ORIGIN);
   }
 
   @callable()
@@ -319,7 +318,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
         this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'failed' WHERE id = ${requestId}`;
         throw new Error("The connected plugin or tool is no longer available.");
       }
-      const input = target.inputSchema.parse(JSON.parse(pending.input_json));
+      const input = target.inputSchema.parse(JSON.parse(pending.input_json)) as Record<string, unknown>;
       try {
         toolOutput = await target.execute(input);
       } catch {
@@ -446,7 +445,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
           description: mcpTool.description || "Connected MCP plugin tool",
           inputSchema: mcpTool.inputSchema,
           needsApproval: async () => true,
-          execute: async (input) => mcpTool.execute(input)
+          execute: async (input) => mcpTool.execute(input as Record<string, unknown>)
         })
       ])
     );
