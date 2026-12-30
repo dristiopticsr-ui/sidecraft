@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="BREVIMO HOST is a real Android local web server. Serve your HTML, CSS, JavaScript and image files from your phone over the same Wi-Fi network.">
+<link rel="canonical" href="https://brevimo.devs.li/host">
+<meta property="og:title" content="BREVIMO HOST — Your phone. Your server.">
+<meta property="og:description" content="Run a real local HTTP server on your Android phone and share your static website over Wi-Fi.">
+<meta property="og:url" content="https://brevimo.devs.li/host"><meta property="og:site_name" content="BREVIMO">
+<meta name="theme-color" content="#faf9f6"><title>BREVIMO HOST — Local Android Web Server</title>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/product-system.css?v=20261214-1"><link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
+<link rel="stylesheet" href="/css/host.css?v=20261230-1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+<script src="/js/global-runtime.js?v=20261223-1" defer></script><script src="/js/motion-engine.js?v=20261223-1" defer></script><script src="/js/global-header.js?v=20261230-3" defer></script>
+</head>
+<body class="host-body">
+<div class="shell host-shell">
+<header class="header"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><button class="mobile-menu" type="button" aria-label="Toggle menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav></header>
+<main class="host-main">
+<section class="host-hero">
+<p class="host-eyebrow"><span></span> BREVIMO / ANDROID APP</p>
+<div class="host-hero-grid"><div><h1>Your phone.<br><em>Your server.</em></h1><p>Turn an Android phone into a real local web server. Choose a website folder, start the server and open your files from another device on the same Wi-Fi network.</p><div class="host-tags"><span>Native Android</span><span>Local HTTP</span><span>Static websites</span></div></div>
+<div class="host-device-art" aria-hidden="true"><div class="host-phone"><div class="host-phone-top"></div><div class="host-phone-brand">B</div><div class="host-phone-title">HOST</div><div class="host-phone-line"></div><div class="host-phone-status"><i></i> SERVER RUNNING</div><div class="host-phone-url">192.168.x.x:8080</div></div><div class="host-pulse"></div><div class="host-node host-node-one">HTML</div><div class="host-node host-node-two">CSS</div><div class="host-node host-node-three">JS</div></div></div>
+</section>
+<section class="host-download-section" id="download">
+<div class="host-download-card"><div class="host-download-copy"><p class="host-kicker">ANDROID · VERSION 0.1.0</p><h2>Take your website<br><em>where you go.</em></h2><p>Install BREVIMO HOST on Android. No login, paid API or cloud account required for local Wi-Fi hosting.</p><div class="host-download-meta"><span>Android 8.0+</span><span>Debug-signed APK</span><span>Free</span></div></div>
+<div class="host-download-action"><div class="host-app-icon"><span>B</span></div><strong>BREVIMO HOST</strong><small>Local Web Server</small>
+<a id="host-apk-download" class="host-download-button" href="/downloads/BREVIMO-HOST-0.1.0-debug.apk" aria-disabled="true" tabindex="-1">Checking APK… <span>↓</span></a>
+<p id="host-apk-status" role="status" aria-live="polite">Checking the latest Android build.</p>
+</div></div>
+</section>
+<section class="host-how"><div class="host-section-heading"><p class="host-kicker">HOW IT WORKS</p><h2>Three steps.<br><em>Actual hosting.</em></h2></div>
+<div class="host-step-grid">
+<article><span>01</span><h3>Choose a folder</h3><p>Select the project folder that contains your <code>index.html</code>, CSS, JavaScript and image files.</p></article>
+<article><span>02</span><h3>Start the server</h3><p>BREVIMO HOST opens a real HTTP listener on your phone and keeps it active with a foreground service.</p></article>
+<article><span>03</span><h3>Open the LAN link</h3><p>Share the private URL with another device connected to the same Wi-Fi or phone hotspot.</p></article>
+</div></section>
+<section class="host-capabilities"><div><p class="host-kicker">WHAT IS REAL IN V1</p><h2>Built to serve<br><em>actual files.</em></h2></div>
+<div class="host-cap-list"><p><b>✓</b> HTML, CSS, JavaScript, JSON, SVG, images and common static assets</p><p><b>✓</b> Custom port from 1024 to 65535</p><p><b>✓</b> Foreground service with a Stop action in the notification</p><p><b>✓</b> Temporary CPU/Wi-Fi keep-alive locks while the server is running</p><p><b>✓</b> Private share token, local URL and request counter</p><p><b>✓</b> Single-page app history fallback for extensionless routes</p></div></section>
+<section class="host-limits"><p class="host-kicker">HONEST LIMITS — PLEASE READ</p><h2>Local hosting is not cloud hosting.</h2>
+<div class="host-limits-grid"><div><strong>Works in this release</strong><p>Phone serves your selected static site. Your devices must be on the same Wi-Fi or hotspot network. The phone must remain powered on and the service must stay alive.</p></div><div><strong>Not included in V1</strong><p>No PHP, Node.js, Python, database engine, public Internet tunnel, domain, HTTPS certificate or 24/7 cloud uptime. Those require separate runtimes or infrastructure.</p></div></div>
+<p class="host-warning">Anyone who gets the private share link on the same network can view the selected folder. The token is a basic access gate, not HTTPS encryption. Do not select folders containing passwords, private documents or secrets. Keep the app unrestricted from battery optimisation where your phone requires it; manufacturer power policies can still stop services.</p>
+</section>
+<section class="host-end"><div><p class="host-kicker">FROM BREVIMO</p><h2>Real files.<br><em>Real server.</em></h2></div><a href="/make">Need a mini-app instead? Try MAKE ↗</a></section>
+</main>
+<footer class="host-footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>THOUGHT INTO FORM</span><a href="/privacy">PRIVACY</a></footer>
+</div>
+<script src="/js/site.js?v=20261230-3" defer></script><script src="/js/host.js?v=20261230-1" defer></script>
+</body></html>

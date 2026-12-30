@@ -51,6 +51,18 @@
       ]
     },
     {
+      "name": "BREVIMO HOST",
+      "short_name": "HOST",
+      "url": "/host",
+      "icons": [
+        {
+          "src": "/icons/icon-192.svg",
+          "sizes": "192x192",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
       "name": "Filex AI",
       "short_name": "Filex",
       "url": "/ai",

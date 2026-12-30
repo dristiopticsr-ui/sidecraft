@@ -35,8 +35,25 @@ function show(app){
  result.scrollIntoView({behavior:"smooth",block:"start"})
 }
 function download(app){if(!app?.html)return;const u=URL.createObjectURL(new Blob([app.html],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download=fileSafe(app.title)+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function requiresNativeRuntime(idea){
+ const value=String(idea||'').toLowerCase();
+ const terms=['pockethost','pocket host','android app','android apk','native android','apk','foreground service','background service','start server','start a server','web server','http server','host a website','website hosting','server hosting','port forwarding','cloudflare tunnel','playit.gg','minecraft server','node server','php server','python server'];
+ return terms.some(term=>value.includes(term));
+}
+function validateGeneratedApp(html){
+ if(/<script\\b[^>]*\\bsrc\\s*=|<link\\b(?=[^>]*\\brel\\s*=\\s*[\"']stylesheet[\"'])/i.test(html)) throw new Error('External scripts or styles are not allowed in an offline mini-app.');
+ if(/\\b(?:TODO|COMING SOON|NOT IMPLEMENTED|PLACEHOLDER BUTTON)\\b/i.test(html) || /onclick\\s*=\\s*[\"'](?:#|javascript:void)/i.test(html)) throw new Error('The generated app contains placeholder behaviour. It was rejected instead of showing a fake app.');
+ if(/\\b(?:fetch\\s*\\(|XMLHttpRequest|WebSocket\\s*\\(|EventSource\\s*\\()/i.test(html)) throw new Error('The generated code needs a network service. This offline mini-app builder will not simulate it.');
+ const scripts=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+ for(const item of scripts){if(/application\\/json|application\\/ld\\+json/i.test(item[1]||''))continue;const source=(item[2]||'').trim();if(source){try{new Function(source)}catch(error){throw new Error('JavaScript syntax check failed: '+error.message)}}}
+ const buttons=(html.match(/<button\\b/gi)||[]).length;
+ const hasHandlers=/addEventListener\\s*\\(|\\.onclick\\s*=|\\bonclick\\s*=|\\bonsubmit\\s*=|\\bonchange\\s*=/i.test(html);
+ if(buttons>0&&!hasHandlers)throw new Error('The app has buttons but no interaction handlers. It was rejected.');
+}
 async function create(){
  const idea=prompt.value.trim();if(idea.length<12){setStatus("Describe the tool in a little more detail (at least 12 characters).",true);prompt.focus();return}
+ if(requiresNativeRuntime(idea)){setStatus("This needs a real Android/server build, not a browser-only HTML file. BREVIMO will not fake a Start Server screen.",true);$("make-native-help").hidden=false;return}
+ $("make-native-help").hidden=true;
  if(controller)controller.abort();controller=new AbortController();busy(true,"Designing the interface and writing its working logic…");setStatus("Building from your idea. Keep this page open.");result.hidden=true;
  const instructions=[
 "You are BREVIMO MAKE, a careful single-page mini-app builder.",
@@ -54,10 +71,10 @@ async function create(){
  try{
   const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:instructions}]}],mode:"make",outputMode:"long",provider:"auto",strategy:$("make-strategy").value}),signal:controller.signal});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"The builder is busy. Please try again.");
-  const code=extract(data.text);if(!code)throw new Error("The AI response was incomplete. Try a simpler description.");
+  const code=extract(data.text);if(!code)throw new Error("BREVIMO could not produce a complete standalone HTML app. An Android service, live server or backend must be built as a native/server project instead.");validateGeneratedApp(code);
   const match=code.match(/<title[^>]*>([\s\S]*?)<\/title>/i),title=titleSafe(match?match[1].replace(/<[^>]+>/g,"").replace(/&amp;/g,"&"):"Your mini-app");
   const app={id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2),title,prompt:idea,html:code,provider:data.provider||"BREVIMO AI",createdAt:new Date().toISOString()};
-  show(app);save();busy(false);setStatus("Your mini-app is ready. Try it, then download or save it.");$("make-result").scrollIntoView({behavior:"smooth",block:"start"})
+  show(app);save();busy(false);setStatus("Your mini-app is ready. Basic source checks passed. Try every action before downloading or sharing it.");$("make-result").scrollIntoView({behavior:"smooth",block:"start"})
  }catch(e){busy(false);progress.hidden=true;setStatus(e.name==="AbortError"?"Build cancelled.":e.message||"Something went wrong. Please try again.",true)}
  finally{controller=null}
 }

@@ -60,6 +60,7 @@
         blox:"M6 6h12l3 4v7a2 2 0 0 1-2 2h-2l-2-3H9l-2 3H5a2 2 0 0 1-2-2v-7z M8 11h4 M10 9v4 M16 11h.01 M18 13h.01",
         projects:"M3 7h18v13H3z M3 7l2-4h14l2 4 M9 7v13 M15 7v13",
         "work-os":"M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z",
+        host:"M4 5h16v14H4z M4 10h16 M7 7h.01 M11 7h.01 M8 15h8",
         vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
         "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
         "all-tools":"M4 7h16v13H4z M8 7V4h8v3 M8 12h8 M8 16h5"
@@ -76,6 +77,7 @@
         ["Home", "/", "home"],
         ["Projects", "/projects", "projects"],
         ["Work OS", "/work-os", "work-os"],
+        ["BREVIMO HOST", "/host", "host"],
         ["Voice & Calls", "/voice", "voice"],
         ["Games", "/games/", "blox"],
         ["Project Vault", "/vault", "vault"]
@@ -125,7 +127,7 @@
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
     [
-      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["MAKE","/make","make"],["Voice & Calls","/voice","voice"],
+      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["MAKE","/make","make"],["HOST","/host","host"],["Voice & Calls","/voice","voice"],
       ["Image Studio","/image-studio","image-studio"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));
