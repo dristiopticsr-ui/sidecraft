@@ -22,7 +22,7 @@ const CATALOG = {
   "flow-studio": { path: "/flow#flow-input", fields: ["flow-input"], run: "flow-run-button", title: "Flow Studio" },
   "unmess-ai": { path: "/unmess-ai#unmess-input", fields: ["unmess-input"], run: "unmess-run", title: "Unmess AI" },
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" },
-  "xray": { path: "/xray", fields: ["text"], run: null, title: "SideCraft X-Ray" },
+  "xray": { path: "/xray", fields: ["text"], run: null, title: "Brevimo X-Ray" },
   "smart-compare": { path: "/compare", fields: ["options","budget","priority"], run: null, title: "Smart Compare AI" },
   "photo-to-excel": { path: "/tools/photo-to-excel", fields: ["image"], run: null, title: "Photo-to-Excel" },
   "passport-photo": { path: "/tools/passport-photo", fields: [], run: null, title: "Passport Photo Maker" },
@@ -56,7 +56,7 @@ async function rateLimit(request,env){
 }
 async function askGroq(prompt,env,signal){
   if(!env.GROQ_API_KEY)throw new Error("Groq key not configured");
-  const response=await withTimeout(fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-20b",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})}),6500,"Groq");
+  const response=await withTimeout(fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-20b",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})}),6500,"Groq");
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("Groq HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
   return data.choices?.[0]?.message?.content||"";
@@ -70,10 +70,10 @@ async function askGemini(prompt,env,signal){
 }
 async function askWorkers(prompt,env,signal){
   if(!env.AI?.run)throw new Error("Workers AI unavailable");
-  const result=await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for SIDECRAFT Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),9000,"Workers AI");const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;
+  const result=await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for BREVIMO Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),9000,"Workers AI");const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;
 }
 export async function onRequestGet({env}){
-  return json({ok:true,service:"SIDECRAFT Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),openRouterConfigured:Boolean(env.OPENROUTER_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
+  return json({ok:true,service:"BREVIMO Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),openRouterConfigured:Boolean(env.OPENROUTER_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
 }
 export async function onRequestPost({request,env}){
   if(request.method!=="POST")return json({error:"Method not allowed"},405);
@@ -88,7 +88,7 @@ export async function onRequestPost({request,env}){
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     let parsed=null,provider="";const providerErrors=[];
     const routed=await routeChat([
-      {role:"system",content:"You are SIDECRAFT Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
+      {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
       {role:"user",content:prompt}
     ],env,{task:"autopilot",maxTokens:1000,temperature:0.1});
     parsed=parseJson(routed.text);provider=routed.provider;
@@ -119,7 +119,7 @@ export async function onRequestPost({request,env}){
     );
     if(asksForAnAnswer){
       const answer=await routeChat([
-        {role:"system",content:"You are SIDECRAFT Autopilot. Answer the user's question directly and accurately in the user's language. Keep the response concise but useful. Do not mention tools, do not redirect the user, do not claim to perform actions, and do not output JSON or markdown fences."},
+        {role:"system",content:"You are BREVIMO Autopilot. Answer the user's question directly and accurately in the user's language. Keep the response concise but useful. Do not mention tools, do not redirect the user, do not claim to perform actions, and do not output JSON or markdown fences."},
         {role:"user",content:task}
       ],env,{task:"autopilot-answer",maxTokens:650,temperature:0.35,timeoutMs:22000});
       return json({tool_id:"direct-answer",direct_answer:String(answer.text||"").slice(0,5000),assistant_message:"Here’s the answer.",provider:answer.provider});
@@ -142,7 +142,7 @@ export async function onRequestPost({request,env}){
     const required=requiredFields[toolId]||[];
     const isPlaceholder=value=>!String(value??"").trim()||/^(?:enter|type|write|paste|add|your|example|select|choose|insert|provide)\b/i.test(String(value).trim());
     const autoRun=required.length>0&&required.every(key=>!isPlaceholder(fields[key]));
-    return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:autoRun,assistant_message:String(parsed.assistant_message||"I’ve prepared the right SIDECRAFT tool for this task.").slice(0,500),provider});
+    return json({tool_path:tool.path,tool_id:toolId,fields,auto_run:autoRun,assistant_message:String(parsed.assistant_message||"I’ve prepared the right BREVIMO tool for this task.").slice(0,500),provider});
   }catch(error){
     const timedOutNow=timedOut||error?.name==="AbortError";
     return json({error:timedOutNow?"Autopilot took too long. Please try again.":"Autopilot is temporarily unavailable. Please try again.",diagnostic:String(error?.message||"request failed").slice(0,180)},timedOutNow?504:502);

@@ -129,8 +129,8 @@ export async function onRequestPost({ request, env }) {
         headers: {
           "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
           "Content-Type": "application/json",
-          "HTTP-Referer": "https://sidecraft.devs.li",
-          "X-Title": "SIDECRAFT Filex"
+          "HTTP-Referer": "https://brevimo.devs.li",
+          "X-Title": "BREVIMO Filex"
         },
         body: JSON.stringify({
           model: "nvidia/nemotron-3.5-lightning:free",

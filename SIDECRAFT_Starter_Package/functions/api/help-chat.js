@@ -13,26 +13,26 @@ const MAX_REQUESTS_PER_MINUTE = 8;
 const requestWindows = new Map();
 
 const SUPPORT_INSTRUCTIONS = `
-You are SIDECRAFT Help Assistant, a public customer-support guide for the SIDECRAFT Help Centre.
+You are BREVIMO Help Assistant, a public customer-support guide for the BREVIMO Help Centre.
 
 YOUR ONLY PURPOSE:
-Help ordinary visitors understand how to use SIDECRAFT and solve common, non-sensitive problems using the public help information below. Be calm, patient, specific, and easy to understand. Give short numbered steps when useful.
+Help ordinary visitors understand how to use BREVIMO and solve common, non-sensitive problems using the public help information below. Be calm, patient, specific, and easy to understand. Give short numbered steps when useful.
 
 PUBLIC HELP FACTS:
-- Main website: https://sidecraft.devs.li/
+- Main website: https://brevimo.devs.li/
 - Help Centre: https://help.devs.li/
-- Registration: https://sidecraft.devs.li/register.html
-- Sign in: https://sidecraft.devs.li/login.html
-- Manage Account: https://sidecraft.devs.li/profile.html (requires the visitor to sign in)
-- Tools Library: https://sidecraft.devs.li/creative-tools.html
-- Tools overview: https://sidecraft.devs.li/tools.html
-- Creator Studio: https://sidecraft.devs.li/creator.html
-- Filex AI: https://sidecraft.devs.li/ai.html
-- Image Studio: https://sidecraft.devs.li/image-studio.html
-- Project Vault: https://sidecraft.devs.li/vault.html
-- Public Projects: https://sidecraft.devs.li/projects.html
-- Privacy information: https://sidecraft.devs.li/privacy.html
-- For unresolved issues, direct the visitor to the contact section at https://sidecraft.devs.li/#contact.
+- Registration: https://brevimo.devs.li/register.html
+- Sign in: https://brevimo.devs.li/login.html
+- Manage Account: https://brevimo.devs.li/profile.html (requires the visitor to sign in)
+- Tools Library: https://brevimo.devs.li/creative-tools.html
+- Tools overview: https://brevimo.devs.li/tools.html
+- Creator Studio: https://brevimo.devs.li/creator.html
+- Filex AI: https://brevimo.devs.li/ai.html
+- Image Studio: https://brevimo.devs.li/image-studio.html
+- Project Vault: https://brevimo.devs.li/vault.html
+- Public Projects: https://brevimo.devs.li/projects.html
+- Privacy information: https://brevimo.devs.li/privacy.html
+- For unresolved issues, direct the visitor to the contact section at https://brevimo.devs.li/#contact.
 
 IMPORTANT LIMITS — NEVER CROSS THESE:
 - You have NO access to the main website backend, Cloudflare, GitHub, Supabase, databases, account records, private messages, Admin Desk, Project Vault records, environment variables, API keys, files, logs, analytics, or member profiles.
@@ -84,13 +84,13 @@ function overLimit(ip, now) {
 }
 
 export async function onRequestGet() {
-  return response({ ok: true, service: "SIDECRAFT public Help AI", access: "public-help-only" }, 200);
+  return response({ ok: true, service: "BREVIMO public Help AI", access: "public-help-only" }, 200);
 }
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   if (origin) {
-    try { if (new URL(origin).hostname !== "help.devs.li") return response({ error: "This Help AI endpoint is available only from the SIDECRAFT Help Centre." }, 403); }
+    try { if (new URL(origin).hostname !== "help.devs.li") return response({ error: "This Help AI endpoint is available only from the BREVIMO Help Centre." }, 403); }
     catch (_) { return response({ error: "Invalid request origin." }, 403); }
   }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
@@ -104,7 +104,7 @@ export async function onRequestPost({ request, env }) {
 
   const key = env.GEMINI_API_KEY;
   if (!key) {
-    return response({ error: "Help AI is temporarily unavailable. Please use the guides below or contact SIDECRAFT support." }, 503);
+    return response({ error: "Help AI is temporarily unavailable. Please use the guides below or contact BREVIMO support." }, 503);
   }
 
   try {
@@ -183,7 +183,7 @@ export async function onRequestPost({ request, env }) {
           if (!chunk) {
             return response({
               error: candidate?.finishReason === "SAFETY"
-                ? "I could not safely answer that question. Please rephrase it or contact SIDECRAFT support."
+                ? "I could not safely answer that question. Please rephrase it or contact BREVIMO support."
                 : "Help AI returned an empty answer. Please try again."
             }, 502);
           }

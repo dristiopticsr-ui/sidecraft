@@ -37,13 +37,13 @@ async function verifyUser(request) {
 
 function apiError(status) {
   const messages = {
-    401: "Sign in to use SIDECRAFT Voice.",
+    401: "Sign in to use BREVIMO Voice.",
     402: "ElevenLabs usage is unavailable for this account right now.",
     403: "The ElevenLabs API key does not have permission for this voice feature.",
     413: "The audio recording is too large. Keep each voice turn under 8 MB.",
     422: "ElevenLabs could not process this audio or text. Try speaking again.",
     429: "The ElevenLabs free allowance or request rate limit has been reached. Try again later.",
-    503: "ElevenLabs is not configured on the SIDECRAFT Pages production environment."
+    503: "ElevenLabs is not configured on the BREVIMO Pages production environment."
   };
   return messages[status] || "The voice service could not complete this request. Please try again.";
 }
@@ -116,7 +116,7 @@ export async function onRequestPost({ request, env }) {
     if (!ALLOWED_LANGUAGES.has(language)) return json({ error: "Choose Marathi, Hindi, English or automatic language detection." }, 400);
 
     const payload = new FormData();
-    payload.append("file", file, file.name || "sidecraft-voice-recording.webm");
+    payload.append("file", file, file.name || "brevimo-voice-recording.webm");
     payload.append("model_id", "scribe_v2");
     payload.append("tag_audio_events", "false");
     if (language !== "auto") payload.append("language_code", LANGUAGE_CODES[language]);

@@ -21,7 +21,7 @@ export async function onRequestGet({ env }) {
   const ready = Boolean(env.AI && typeof env.AI.run === "function");
   return json({
     ok: true,
-    service: "SIDECRAFT AI Image Studio",
+    service: "BREVIMO AI Image Studio",
     provider: "Cloudflare Workers AI",
     model: FAST_MODEL,
     configured: ready,

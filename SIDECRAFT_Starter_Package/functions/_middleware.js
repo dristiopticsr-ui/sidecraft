@@ -59,7 +59,7 @@ export async function onRequest(context) {
   // Keep the branded custom domain canonical; the Pages hostname is an alias only.
   if (incoming.hostname.toLowerCase() === "sidecraft.pages.dev") {
     const canonical = new URL(incoming);
-    canonical.hostname = "sidecraft.devs.li";
+    canonical.hostname = "brevimo.devs.li";
     return Response.redirect(canonical.toString(), 308);
   }
 

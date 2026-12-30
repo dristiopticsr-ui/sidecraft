@@ -26,7 +26,7 @@ function providerName(p){return p==="workers"?"Cloudflare Workers AI":p==="openr
 async function openAI(provider,messages,env,maxTokens,temperature,deadline){
  const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
  const headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
- if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
+ if(provider==="openrouter"){headers["HTTP-Referer"]="https://brevimo.devs.li";headers["X-Title"]="BREVIMO";}
  let lastError;
  for(const model of [spec.model,...(spec.fallbackModels||[])]){
   try{
@@ -116,7 +116,7 @@ async function openProviderStream(provider,messages,env,maxTokens,temperature,si
  }
  const spec=ENDPOINTS[provider],key=env[spec.key];if(!key)throw new Error(provider+" key missing");
  headers={Authorization:"Bearer "+key,"Content-Type":"application/json"};
- if(provider==="openrouter"){headers["HTTP-Referer"]="https://sidecraft.devs.li";headers["X-Title"]="SIDECRAFT";}
+ if(provider==="openrouter"){headers["HTTP-Referer"]="https://brevimo.devs.li";headers["X-Title"]="BREVIMO";}
  let lastError;
  for(const model of [spec.model,...(spec.fallbackModels||[])]){
   const response=await fetch(spec.url,{method:"POST",headers,body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature,stream:true}),signal});

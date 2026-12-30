@@ -100,14 +100,14 @@ function plainTextFromHtml(html, limit = 12000) {
 
 async function readAllowedPage(pageKey, textLimit = SINGLE_PAGE_TEXT_LIMIT) {
   const path = PAGE_ALLOWLIST[pageKey];
-  if (!path) return { path: null, text: "No page selected. Answer using general SIDECRAFT admin guidance." };
+  if (!path) return { path: null, text: "No page selected. Answer using general BREVIMO admin guidance." };
   try {
     const pageUrl = new URL(path, SITE_ORIGIN);
     if (pageUrl.origin !== SITE_ORIGIN || !Object.values(PAGE_ALLOWLIST).includes(pageUrl.pathname)) {
       return { path, text: "The selected page is not in the allowed read-only list." };
     }
     let upstream = await fetch(pageUrl.toString(), {
-      headers: { Accept: "text/html", "User-Agent": "SIDECRAFT-Admin-ReadOnly-Inspector/1.0" },
+      headers: { Accept: "text/html", "User-Agent": "BREVIMO-Admin-ReadOnly-Inspector/1.0" },
       redirect: "manual"
     });
     if ([301, 302, 303, 307, 308].includes(upstream.status)) {
@@ -123,7 +123,7 @@ async function readAllowedPage(pageKey, textLimit = SINGLE_PAGE_TEXT_LIMIT) {
         return { path, text: "The selected page redirected outside the approved public-page list." };
       }
       upstream = await fetch(target.toString(), {
-        headers: { Accept: "text/html", "User-Agent": "SIDECRAFT-Admin-ReadOnly-Inspector/1.0" },
+        headers: { Accept: "text/html", "User-Agent": "BREVIMO-Admin-ReadOnly-Inspector/1.0" },
         redirect: "error"
       });
     }
@@ -138,12 +138,12 @@ async function readAllowedPage(pageKey, textLimit = SINGLE_PAGE_TEXT_LIMIT) {
 }
 
 const ADMIN_INSTRUCTIONS = `
-You are SIDECRAFT Admin AI, a private, read-only website inspection assistant for an authenticated SIDECRAFT administrator.
+You are BREVIMO Admin AI, a private, read-only website inspection assistant for an authenticated BREVIMO administrator.
 
 AUTHORIZATION HAS ALREADY BEEN VERIFIED BY THE SERVER. Never ask the administrator to send a password, OTP, API key, session token or secret.
 
 WHAT YOU CAN DO:
-- Help the administrator understand SIDECRAFT's public website structure and troubleshoot visible page issues.
+- Help the administrator understand BREVIMO's public website structure and troubleshoot visible page issues.
 - Inspect either one allowlisted public page or a bundled read-only text snapshot of the allowlisted public website pages that the server provides.
 - Identify confusing wording, missing links, duplicate content, broken-looking destinations, inconsistent page titles, missing support paths and content gaps.
 - When a full-site bundle is supplied, compare navigation labels and destinations across pages, identify repeated cards or inconsistent naming, and group findings by page.
@@ -168,7 +168,7 @@ STRICT PERMISSIONS:
 `;
 
 export async function onRequestGet() {
-  return respond({ ok: true, service: "SIDECRAFT Admin AI", access: "verified-admin-only", mode: "read-only" }, 200);
+  return respond({ ok: true, service: "BREVIMO Admin AI", access: "verified-admin-only", mode: "read-only" }, 200);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -176,9 +176,9 @@ export async function onRequestPost({ request, env }) {
   if (origin) {
     try {
       const host = new URL(origin).hostname.toLowerCase();
-      const allowed = host === "sidecraft.devs.li" || host === "sidecraft.pntr.dev" ||
+      const allowed = host === "brevimo.devs.li" || host === "sidecraft.devs.li" || host === "sidecraft.pntr.dev" ||
         host === "sidecraft.pages.dev" || host.endsWith(".sidecraft.pages.dev");
-      if (!allowed) return respond({ error: "Admin AI is available only from the SIDECRAFT website." }, 403);
+      if (!allowed) return respond({ error: "Admin AI is available only from the BREVIMO website." }, 403);
     } catch (_) { return respond({ error: "Invalid request origin." }, 403); }
   }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
@@ -191,7 +191,7 @@ export async function onRequestPost({ request, env }) {
   } catch (_) {
     return respond({ error: "Admin verification is temporarily unavailable. Please sign in again and retry." }, 503);
   }
-  if (!admin) return respond({ error: "Admin access required. Sign in with an authorised SIDECRAFT administrator account." }, 403);
+  if (!admin) return respond({ error: "Admin access required. Sign in with an authorised BREVIMO administrator account." }, 403);
   if (rateLimited(admin.id, Date.now())) {
     return respond({ error: "Too many Admin AI requests. Please wait one minute and try again." }, 429);
   }

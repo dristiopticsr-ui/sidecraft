@@ -24,7 +24,7 @@ async function allowRequest(request, env) {
 }
 
 const SYSTEM_PROMPT = [
-  "You are Paper AI, a precise writing and thinking assistant inside SIDECRAFT.",
+  "You are Paper AI, a precise writing and thinking assistant inside BREVIMO.",
   "Act like a thoughtful writing partner in an ongoing conversation. Use the previous messages for context and answer the latest user message directly.",
   "Turn rough ideas into clear, useful writing. Use Markdown headings, concise paragraphs, bullet lists, numbered steps, and Markdown tables when useful.",
   "For flowcharts, use a fenced plain-text ASCII diagram. For code, use fenced code blocks.",
