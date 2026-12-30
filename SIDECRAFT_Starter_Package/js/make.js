@@ -52,7 +52,7 @@ async function create(){
 "USER'S TOOL IDEA:\n"+idea
 ].join("\n");
  try{
-  const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:instructions}]}],mode:"make",outputMode:"long",provider:"auto"}),signal:controller.signal});
+  const res=await fetch("/api/ai-chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:instructions}]}],mode:"make",outputMode:"long",provider:"auto",strategy:$("make-strategy").value}),signal:controller.signal});
   const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"The builder is busy. Please try again.");
   const code=extract(data.text);if(!code)throw new Error("The AI response was incomplete. Try a simpler description.");
   const match=code.match(/<title[^>]*>([\s\S]*?)<\/title>/i),title=titleSafe(match?match[1].replace(/<[^>]+>/g,"").replace(/&amp;/g,"&"):"Your mini-app");

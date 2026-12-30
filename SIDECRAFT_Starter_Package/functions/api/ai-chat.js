@@ -1,4 +1,4 @@
-import { routeChat, createRoutedChatStream } from "../_shared/router.js";
+import { routeChat, createRoutedChatStream, getProviderKeyCounts } from "../_shared/router.js";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const LONG_OUTPUT_TOKENS = 8192;
 const STANDARD_OUTPUT_TOKENS = 2048;
@@ -12,7 +12,8 @@ export async function onRequestGet({ env }) {
     geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
     groqKeyConfigured: Boolean(env.GROQ_API_KEY),
     openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
-    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function")
+    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
+    providerKeyCounts: getProviderKeyCounts(env)
   }), { status: 200, headers });
 }
 
@@ -64,6 +65,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
     const routeOptions = {
       preferred: ["auto", "groq", "gemini", "openrouter"].includes(body.provider) ? body.provider : "auto",
       task: selectedMode === "make" ? "flow" : "chat",
+      strategy: ["fast", "balanced", "quality"].includes(body.strategy) ? body.strategy : (selectedMode === "make" ? "quality" : "balanced"),
       maxTokens: maxOutputTokens,
       temperature: selectedMode === "make" ? 0.35 : 0.7,
       timeoutMs: 82000
