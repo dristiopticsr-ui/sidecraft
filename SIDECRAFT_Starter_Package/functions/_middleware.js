@@ -56,8 +56,8 @@ export async function onRequest(context) {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
     });
   }
-  // Keep the branded custom domain canonical; the Pages hostname is an alias only.
-  if (incoming.hostname.toLowerCase() === "sidecraft.pages.dev") {
+  // Consolidate retired SIDECRAFT hostnames onto the single BREVIMO canonical hostname.
+  if (["sidecraft.pages.dev", "sidecraft.devs.li", "sidecraft.pntr.dev"].includes(incoming.hostname.toLowerCase())) {
     const canonical = new URL(incoming);
     canonical.hostname = "brevimo.devs.li";
     return Response.redirect(canonical.toString(), 308);
