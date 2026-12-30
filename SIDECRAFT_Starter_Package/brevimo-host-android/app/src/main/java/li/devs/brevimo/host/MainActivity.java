@@ -189,6 +189,20 @@ public class MainActivity extends Activity {
         refreshStatus();
     }
 
+    private void restoreSelection() {
+        String value = prefs.getString(KEY_FOLDER, null);
+        if (value == null || value.isEmpty()) {
+            folderValue.setText("No folder selected");
+            return;
+        }
+        DocumentFile folder = DocumentFile.fromTreeUri(this, Uri.parse(value));
+        if (folder == null || !folder.exists() || !folder.isDirectory()) {
+            folderValue.setText("Folder access expired — choose it again");
+            return;
+        }
+        folderValue.setText(folder.getName() == null ? "Selected website folder" : folder.getName());
+    }
+
     private void chooseFolder() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
