@@ -1,0 +1,32 @@
+name: BREVIMO Agent Runtime Check
+
+on:
+  push:
+    paths:
+      - "agent-runtime/**"
+      - ".github/workflows/brevimo-agent-runtime-check.yml"
+  pull_request:
+    paths:
+      - "agent-runtime/**"
+      - ".github/workflows/brevimo-agent-runtime-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: agent-runtime/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Cloudflare binding types and typecheck
+        run: npm run check

@@ -1,0 +1,16 @@
+{
+  "extends": "agents/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    ".cloudflare/types/index.d.ts",
+    "cloudflare.config.ts"
+  ],
+  "exclude": ["node_modules"]
+}
