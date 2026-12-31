@@ -335,12 +335,12 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
 
     const lastAssistant = [...history].reverse().find((message) => message.role === "assistant");
     const lastAssistantText = String(lastAssistant?.content || "");
-    const hasOpenPlan = /:::BREVIMO_UI[\\s\\S]*?"type"\\s*:\\s*"plan"[\\s\\S]*?:::END_BREVIMO_UI/.test(lastAssistantText);
-    const confirmsPlan = /^(?:start|begin|proceed|continue|go ahead|yes|do it|run it|start task|start the plan|start planned task)\\b/i.test(prompt.trim());
-    const actionVerbCount = (prompt.match(/\\b(?:audit|inspect|research|compare|build|create|fix|edit|update|modify|connect|test|deploy|publish|configure|automate|review)\\b/gi) || []).length;
+    const hasOpenPlan = /:::BREVIMO_UI[\s\S]*?"type"\s*:\s*"plan"[\s\S]*?:::END_BREVIMO_UI/.test(lastAssistantText);
+    const confirmsPlan = /^(?:start|begin|proceed|continue|go ahead|yes|do it|run it|start task|start the plan|start planned task)\b/i.test(prompt.trim());
+    const actionVerbCount = (prompt.match(/\b(?:audit|inspect|research|compare|build|create|fix|edit|update|modify|connect|test|deploy|publish|configure|automate|review)\b/gi) || []).length;
     const hasMultiStepIntent = actionVerbCount >= 2 ||
-      (/https?:\\/\\//i.test(prompt) && actionVerbCount >= 1) ||
-      /\\b(?:end.to.end|complete|entire|full workflow|step by step|all of|then|after that)\\b/i.test(prompt) ||
+      (/https?:\/\//i.test(prompt) && actionVerbCount >= 1) ||
+      /\b(?:end.to.end|complete|entire|full workflow|step by step|all of|then|after that)\b/i.test(prompt) ||
       prompt.length > 360;
 
     if ((hasMultiStepIntent && !hasOpenPlan) || (hasOpenPlan && !confirmsPlan)) {
@@ -368,7 +368,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
         maxOutputTokens: 1300
       });
       let answer = String(planner.text || "I have prepared a plan. Review the steps and choose how to continue.");
-      if (!/:::BREVIMO_UI[\\s\\S]*?:::END_BREVIMO_UI/.test(answer)) {
+      if (!/:::BREVIMO_UI[\s\S]*?:::END_BREVIMO_UI/.test(answer)) {
         const fallback = {
           type: "plan",
           title: "Task plan",
@@ -386,7 +386,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
             { id: "adjust", label: "Change the plan", description: "Revise the steps before work begins.", message: "Please revise the plan before starting." }
           ]
         };
-        answer += "\\n\\n:::BREVIMO_UI\\n" + JSON.stringify(fallback) + "\\n:::END_BREVIMO_UI";
+        answer += "\n\n:::BREVIMO_UI\n" + JSON.stringify(fallback) + "\n:::END_BREVIMO_UI";
       }
       this.saveChatMessage("assistant", answer);
       return { status: "answered", text: answer, history: this.getAgentChatHistory() };
