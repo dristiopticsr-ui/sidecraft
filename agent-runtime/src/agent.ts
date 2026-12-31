@@ -42,11 +42,12 @@ function validateMcpServerUrl(rawUrl: string): string {
 
   const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   const isIpLiteral = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(hostname) || hostname.includes(":");
+  const isBrevimoSupabasePreset = hostname === "mcp.supabase.com" && url.pathname === "/mcp";
+
   if (
     url.protocol !== "https:" ||
     url.username ||
     url.password ||
-    url.search ||
     (url.port && url.port !== "443") ||
     hostname === "localhost" ||
     hostname.endsWith(".local") ||
@@ -54,6 +55,36 @@ function validateMcpServerUrl(rawUrl: string): string {
     isIpLiteral
   ) {
     throw new Error("MCP servers must use a public HTTPS hostname on the standard HTTPS port.");
+  }
+
+  if (url.search && !isBrevimoSupabasePreset) {
+    throw new Error("Query parameters are only accepted on the fixed, project-scoped BREVIMO Supabase connector.");
+  }
+
+  if (isBrevimoSupabasePreset) {
+    const allowedKeys = new Set(["project_ref", "read_only", "features"]);
+    for (const key of url.searchParams.keys()) {
+      if (!allowedKeys.has(key) || url.searchParams.getAll(key).length !== 1) {
+        throw new Error("The Supabase connector contains an unsupported URL option.");
+      }
+    }
+
+    const projectRef = url.searchParams.get("project_ref");
+    const readOnly = url.searchParams.get("read_only");
+    const features = (url.searchParams.get("features") || "").split(",").filter(Boolean);
+    const allowedFeatures = new Set([
+      "docs", "database", "debugging", "development",
+      "functions", "branching", "feedback", "notebooks", "storage"
+    ]);
+    if (
+      projectRef !== "vwjykcjzfnbpksgcvojr" ||
+      readOnly !== "false" ||
+      features.length !== allowedFeatures.size ||
+      features.some((feature) => !allowedFeatures.has(feature)) ||
+      new Set(features).size !== allowedFeatures.size
+    ) {
+      throw new Error("Use the approved BREVIMO Supabase connector configuration.");
+    }
   }
 
   url.hash = "";
@@ -109,6 +140,10 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     if (safeName.length < 2) throw new Error("Choose a name with at least two characters.");
     const safeUrl = validateMcpServerUrl(rawUrl);
     const state = this.getMcpServers();
+    const existing = Object.entries(state.servers).find(([, server]) => server.server_url === safeUrl);
+    if (existing) {
+      return await this.reconnectMcpServer(existing[0]);
+    }
     if (Object.keys(state.servers).length >= 12) {
       throw new Error("This workspace has reached the 12-plugin limit.");
     }
