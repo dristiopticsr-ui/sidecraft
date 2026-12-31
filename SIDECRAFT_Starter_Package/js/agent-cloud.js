@@ -466,6 +466,21 @@
     catch { return "{}"; }
   }
 
+  function redactApprovalInput(value, depth = 0) {
+    const secretKey = /password|passwd|secret|token|authorization|cookie|api[_-]?key|private[_-]?key|refresh[_-]?token/i;
+    if (depth > 6) return "[nested value omitted]";
+    if (Array.isArray(value)) return value.slice(0, 40).map((item) => redactApprovalInput(item, depth + 1));
+    if (value && typeof value === "object") {
+      const result = {};
+      for (const [key, item] of Object.entries(value).slice(0, 60)) {
+        result[key] = secretKey.test(key) ? "[hidden sensitive value]" : redactApprovalInput(item, depth + 1);
+      }
+      return result;
+    }
+    if (typeof value === "string") return value.slice(0, 2000);
+    return value;
+  }
+
   function appendApprovalCard(action, requestId) {
     if (!requestId || pendingActionIds.has(requestId)) return;
     pendingActionIds.add(requestId);
@@ -483,11 +498,7 @@
     notice.append(createElement("strong", "", "Allow this action once?"));
     notice.append(createElement("p", "", "Only this single tool action will run. Any next action requires a new approval. Nothing has run yet."));
     const input = action.input && typeof action.input === "object" ? action.input : {};
-    const secretKey = /password|passwd|secret|token|authorization|cookie|api[_-]?key|private[_-]?key|refresh[_-]?token/i;
-    const safeInput = {};
-    for (const [key, value] of Object.entries(input)) {
-      safeInput[key] = secretKey.test(key) ? "[hidden sensitive value]" : value;
-    }
+    const safeInput = redactApprovalInput(input);
     const details = document.createElement("details");
     details.className = "agent-approval-details";
     const summary = createElement("summary", "", "Review exact action inputs");
