@@ -4,16 +4,23 @@ import { createAgentSession, getVerifiedAgentUserId } from "./session";
 
 export { BrevimoAgent };
 
-const SITE_ORIGIN = "https://brevimo.devs.li";
+const SITE_ORIGINS = new Set([
+  "https://brevimo.devs.li",
+  "https://feat-brevimo-agent-runtime.sidecraft.pages.dev"
+]);
 const NO_STORE = "no-store";
+
+function isAllowedSiteOrigin(origin: string | undefined): origin is string {
+  return typeof origin === "string" && SITE_ORIGINS.has(origin);
+}
 
 function corsHeaders(origin: string | undefined, methods = "GET, POST, DELETE, OPTIONS"): Headers {
   const headers = new Headers({
     "Cache-Control": NO_STORE,
     "X-Content-Type-Options": "nosniff"
   });
-  if (origin === SITE_ORIGIN) {
-    headers.set("Access-Control-Allow-Origin", SITE_ORIGIN);
+  if (isAllowedSiteOrigin(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", methods);
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
     headers.set("Access-Control-Max-Age", "600");
@@ -51,7 +58,7 @@ async function getAuthorizedAgent(
   env: Cloudflare.Env,
   origin: string | undefined
 ): Promise<{ userId: string; agent: BrevimoAgent } | Response> {
-  if (origin !== SITE_ORIGIN) return rejectAgentRequest(403, origin);
+  if (!isAllowedSiteOrigin(origin)) return rejectAgentRequest(403, origin);
 
   const userId = await getVerifiedAgentUserId(request, env);
   if (!userId) return rejectAgentRequest(401, origin);
@@ -93,7 +100,7 @@ async function authorizeAgentRequest(
     return request;
   }
 
-  if (request.headers.get("Origin") !== SITE_ORIGIN) {
+  if (!isAllowedSiteOrigin(request.headers.get("Origin") || undefined)) {
     return rejectAgentRequest(403, request.headers.get("Origin") || undefined);
   }
 
@@ -111,7 +118,7 @@ export default {
     const origin = request.headers.get("Origin") || undefined;
 
     if (request.method === "OPTIONS") {
-      if (origin !== SITE_ORIGIN) return new Response(null, { status: 403 });
+      if (!isAllowedSiteOrigin(origin)) return new Response(null, { status: 403 });
       return new Response(null, {
         status: 204,
         headers: corsHeaders(origin)
@@ -137,7 +144,7 @@ export default {
     }
 
     if (url.pathname === "/session" && request.method === "POST") {
-      if (origin !== SITE_ORIGIN) return jsonResponse({ error: "Origin not allowed." }, 403);
+      if (!isAllowedSiteOrigin(origin)) return jsonResponse({ error: "Origin not allowed." }, 403, origin);
       const authorization = request.headers.get("Authorization") || "";
       const match = authorization.match(/^Bearer\s+(\S+)$/i);
       if (!match) return jsonResponse({ error: "Sign in to BREVIMO first." }, 401, origin);
