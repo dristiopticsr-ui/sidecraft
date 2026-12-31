@@ -192,7 +192,32 @@
   function appendChatMessage(role, content, meta) {
     const message = createElement("div", "agent-message " + role);
     const tag = createElement("span", "meta", meta || (role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"));
-    const body = createElement("div", "", content);
+    const body = createElement("div", "", "");
+    const value = String(content ?? "");
+    const urlPattern = /https:\/\/[^\s<>"'`]+/gi;
+    let cursor = 0;
+    let match;
+    while ((match = urlPattern.exec(value)) !== null) {
+      let rawUrl = match[0];
+      let suffix = "";
+      while (/[),.!?]$/.test(rawUrl)) {
+        suffix = rawUrl.slice(-1) + suffix;
+        rawUrl = rawUrl.slice(0, -1);
+      }
+      const safeUrl = safeHttpsUrl(rawUrl);
+      body.append(document.createTextNode(value.slice(cursor, match.index)));
+      if (safeUrl) {
+        const link = createElement("a", "agent-chat-link", rawUrl);
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        body.append(link, document.createTextNode(suffix));
+      } else {
+        body.append(document.createTextNode(match[0]));
+      }
+      cursor = match.index + match[0].length;
+    }
+    body.append(document.createTextNode(value.slice(cursor)));
     message.append(tag, body);
     feed.append(message);
     feed.scrollTop = feed.scrollHeight;
@@ -455,7 +480,6 @@
     sentry: { name: "Sentry", url: "https://mcp.sentry.dev/mcp" },
     notion: { name: "Notion", url: "https://mcp.notion.com/mcp" },
     linear: { name: "Linear · read-only", url: "https://mcp.linear.app/mcp/readonly" },
-    browser: { name: "Cloudflare Browser Run", url: "https://browser.mcp.cloudflare.com/mcp" },
     "cf-docs": { name: "Cloudflare Docs", url: "https://docs.mcp.cloudflare.com/mcp" },
     "cf-container": { name: "Cloudflare Container", url: "https://containers.mcp.cloudflare.com/mcp" },
     "cf-dex": { name: "Cloudflare DEX", url: "https://dex.mcp.cloudflare.com/mcp" },
