@@ -372,7 +372,10 @@
     const wantedId = localStorage.getItem(ACTIVE_PROJECT_KEY);
     const active = projects.find((p) => p.id === wantedId) || projects[0];
     activeProjectId = active.id;
-    projectFiles = sanitizeFilesMap(active.files);
+    const savedActiveFiles = sanitizeFilesMap(active.files);
+    // One-time recovery for older installations where files were only written
+    // to the legacy key before per-project storage was introduced.
+    projectFiles = Object.keys(savedActiveFiles).length ? savedActiveFiles : legacyFiles;
     active.files = { ...projectFiles };
     projectNameInput.value = active.name || "my-website";
     renderProjectsList();
@@ -1216,17 +1219,18 @@
     const chat = chatSessions.find((item) => item.id === id);
     if (!chat) return;
     activeChatId = id;
+    // Load this conversation's history before switchProject persists the active chat.
+    history = Array.isArray(chat.messages)
+      ? chat.messages
+          .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
+          .map((item) => ({ role: item.role, content: item.content }))
+      : [];
     if (chat.projectId && projects.some((project) => project.id === chat.projectId)) {
       switchProject(chat.projectId);
     } else if (!chat.projectId) {
       // Legacy chat records did not have a project binding; preserve the current workspace once.
       chat.projectId = activeProjectId;
     }
-    history = Array.isArray(chat.messages)
-      ? chat.messages
-          .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
-          .map((item) => ({ role: item.role, content: item.content }))
-      : [];
     feedEl.replaceChildren();
     if (history.length) {
       history.forEach((item) =>
