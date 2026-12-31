@@ -239,7 +239,7 @@
     try {
       // Store each project only once. The legacy key is read during migration, then removed
       // only after the canonical project list and active ID have both been saved.
-      localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects.slice(0, 8)));
+      localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects.slice(0, 12)));
       localStorage.setItem(ACTIVE_PROJECT_KEY, activeProjectId);
       localStorage.removeItem(FILES_STORAGE_KEY);
     } catch (e) {
@@ -314,6 +314,16 @@
     selectedPath = "";
     hasUnsavedEditorChanges = false;
     updateEditorDirty(false);
+    // A preview belongs to its project. Never leave a previous project's iframe visible.
+    previewFrame.srcdoc = "";
+    previewStatusEl.textContent = Object.keys(projectFiles).some((path) => /\.html?$/i.test(path))
+      ? "Preview not run for this project"
+      : "Waiting for this project’s HTML";
+    const chat = activeChat();
+    if (chat) {
+      chat.projectId = target.id;
+      persistChatHistory();
+    }
     saveProjectsState();
     renderFiles();
   }
@@ -344,7 +354,7 @@
       if (Array.isArray(saved) && saved.length) {
         projects = saved
           .filter((p) => p && typeof p.id === "string")
-          .slice(0, 8)
+          .slice(0, 12)
           .map((p) => ({
             id: p.id,
             name: slugifyProjectName(p.name),
@@ -362,7 +372,7 @@
     const wantedId = localStorage.getItem(ACTIVE_PROJECT_KEY);
     const active = projects.find((p) => p.id === wantedId) || projects[0];
     activeProjectId = active.id;
-    projectFiles = Object.keys(legacyFiles).length ? legacyFiles : sanitizeFilesMap(active.files);
+    projectFiles = sanitizeFilesMap(active.files);
     active.files = { ...projectFiles };
     projectNameInput.value = active.name || "my-website";
     renderProjectsList();
@@ -424,7 +434,12 @@
     const hasFiles = entries.length > 0;
     downloadBtn.disabled = !hasFiles;
     if (downloadPanelBtn) downloadPanelBtn.disabled = !hasFiles;
-    previewBtn.disabled = !entries.some(([p]) => /\.html?$/i.test(p));
+    const hasHtml = entries.some(([p]) => /\.html?$/i.test(p));
+    previewBtn.disabled = !hasHtml;
+    if (!hasHtml) {
+      previewFrame.srcdoc = "";
+      previewStatusEl.textContent = "No HTML file in this project";
+    }
 
     fileSelect.replaceChildren();
     const emptyOpt = document.createElement("option");
@@ -438,6 +453,7 @@
       hint.textContent = "No generated files yet. Ask BREVIMO Agent to build a website or app — files will appear here with Editor, Preview, ZIP download and Cloudflare deploy.";
       filesBox.append(hint);
       openFile("");
+      previewFrame.srcdoc = "";
       previewStatusEl.textContent = "Waiting for HTML";
       renderProjectsList();
       return;
@@ -640,12 +656,15 @@
       saveProjectsState();
       updateEditorDirty(false);
     }
-    const htmlPath = /\.html?$/i.test(selectedPath)
+    const htmlEntries = Object.keys(projectFiles).filter((path) => /\.html?$/i.test(path));
+    const htmlPath = /\.html?$/i.test(selectedPath) && typeof projectFiles[selectedPath] === "string"
       ? selectedPath
-      : (Object.keys(projectFiles).find((p) => /^index\.html?$/i.test(p.split("/").pop())) ||
-         Object.keys(projectFiles).find((p) => /\.html?$/i.test(p)));
+      : (htmlEntries.find((path) => path.toLowerCase() === "index.html") ||
+         htmlEntries.find((path) => /^index\.html?$/i.test(path.split("/").pop())) ||
+         htmlEntries[0]);
     if (!htmlPath) {
-      previewStatusEl.textContent = "No HTML file";
+      previewFrame.srcdoc = "";
+      previewStatusEl.textContent = "No HTML file in this project";
       return;
     }
     if (selectedPath === htmlPath) projectFiles[htmlPath] = editorEl.value;
@@ -1197,6 +1216,12 @@
     const chat = chatSessions.find((item) => item.id === id);
     if (!chat) return;
     activeChatId = id;
+    if (chat.projectId && projects.some((project) => project.id === chat.projectId)) {
+      switchProject(chat.projectId);
+    } else if (!chat.projectId) {
+      // Legacy chat records did not have a project binding; preserve the current workspace once.
+      chat.projectId = activeProjectId;
+    }
     history = Array.isArray(chat.messages)
       ? chat.messages
           .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
@@ -1217,10 +1242,13 @@
 
   function startNewChat() {
     if (isTaskRunning) return;
-    const chat = { id: makeId("chat"), title: "New chat", createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+    const chat = { id: makeId("chat"), title: "New chat", createdAt: Date.now(), updatedAt: Date.now(), messages: [], projectId: "" };
     chatSessions.unshift(chat);
     activeChatId = chat.id;
     history = [];
+    // A new conversation gets a fresh file workspace when the current project has content.
+    if (Object.keys(projectFiles).length) createNewProject();
+    else chat.projectId = activeProjectId;
     feedEl.replaceChildren();
     addMessage("assistant", "Hi. Tell me what you want to achieve. I’ll help you plan it, inspect BREVIMO pages, or build complete project files.", "BREVIMO AGENT");
     inputEl.value = "";
@@ -1335,6 +1363,14 @@
         }
       }
 
+      // Choose the entry page generated by this response, never an older chat's portfolio HTML.
+      const primaryHtml = savedNow.find((file) => file.path.toLowerCase() === "index.html") ||
+        savedNow.find((file) => /^index\.html?$/i.test(file.path.split("/").pop())) ||
+        savedNow.find((file) => /\.html?$/i.test(file.path));
+      if (primaryHtml) selectedPath = primaryHtml.path;
+      const currentChat = activeChat();
+      if (currentChat) currentChat.projectId = activeProjectId;
+
       const persisted = saveProjectsState();
       renderFiles();
 
@@ -1343,6 +1379,7 @@
           ? "Saved in this browser workspace. Download the ZIP for a portable backup."
           : "Files are available for this session but browser storage is full. Download the ZIP now.";
         addFilesMessage(savedNow);
+        focusWorkspacePanel("files");
       } else if (data.expectsFiles) {
         addMessage(
           "assistant",
@@ -1411,6 +1448,16 @@
   renderFiles();
   initChatHistory();
   if (window.innerWidth < 1080) setMobileTab(workspaceEl.dataset.activeTab || "chat");
+
+  try {
+    const pendingLocalPrompt = sessionStorage.getItem("sc_agent_pending_local_prompt");
+    if (pendingLocalPrompt) {
+      sessionStorage.removeItem("sc_agent_pending_local_prompt");
+      startNewChat();
+      addMessage("assistant", "Persistent Cloud Agent handles connected services. Your app build is now in Local Project Builder, with a separate Project Files workspace and preview.", "PROJECT BUILDER");
+      window.setTimeout(() => runTask(pendingLocalPrompt), 80);
+    }
+  } catch (_) {}
 
   // Live Health Checks (Preserved)
   fetch("/api/agent")
