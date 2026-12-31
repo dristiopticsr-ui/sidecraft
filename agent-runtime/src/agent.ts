@@ -40,8 +40,8 @@ function validateMcpServerUrl(rawUrl: string): string {
     throw new Error("Enter a valid MCP server URL.");
   }
 
-  const hostname = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
-  const isIpLiteral = /^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(hostname) || hostname.includes(":");
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const isIpLiteral = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(hostname) || hostname.includes(":");
   const isBrevimoSupabasePreset = hostname === "mcp.supabase.com" && url.pathname === "/mcp";
 
   if (
