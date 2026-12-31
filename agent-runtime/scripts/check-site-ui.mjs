@@ -21,6 +21,17 @@ for (const file of [htmlPath, cloudScript, legacyScript, stylePath]) {
 if (process.exitCode) process.exit(1);
 
 const html = fs.readFileSync(htmlPath, "utf8");
+
+const pluginStyles = fs.readFileSync(stylePath, "utf8");
+const mobileTabIds = [...html.matchAll(/data-mobile-tab="([^"]+)"/g)].map((match) => match[1]);
+if (mobileTabIds.length !== 6) fail("Mobile workspace should expose exactly six section tabs.");
+if (!pluginStyles.includes("grid-template-columns: repeat(6, minmax(0, 1fr))")) {
+  fail("Mobile workspace tabs must fit a single six-column row.");
+}
+if (!pluginStyles.includes("BREVIMO Agent — premium workspace polish")) {
+  fail("Premium workspace polish stylesheet is missing.");
+}
+
 const requiredIds = [
   "agent-cloud-mode",
   "agent-cloud-history",
