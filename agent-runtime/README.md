@@ -23,7 +23,7 @@ Packages are installed as pinned npm dependencies. They are not copied wholesale
 - MCP server management: connect, list, reconnect and disconnect.
 - Plugin tools are proposal-only in the persistent Cloud Agent. The Agent stores each exact requested tool and input, then requires an explicit Approve or Deny action before executing it.
 - The default Agent chat path also wraps connected MCP tools with AI SDK approval gates.
-- No GitHub account-write, Cloudflare account-write, database admin, email or payment tool is enabled.
+- The runtime has no hard-coded first-party GitHub, Cloudflare or Supabase admin API tools. Those service capabilities are available only through user-connected MCP servers, the provider's granted scopes, and explicit per-action approval. No built-in email or payment tool is shipped.
 
 ## Authentication and security
 
@@ -111,7 +111,7 @@ The catalog search filters providers locally. Connected servers expose their act
 ## Cost and limitations
 
 - The open-source packages are free under their listed licenses. Model inference, Workers AI, Cloudflare Worker requests and storage still follow the Cloudflare account's plan limits and applicable usage charges. This is not an unlimited free service.
-- The first version does not use GitHub API tools, Supabase table writes, email sending or payments.
+- The built-in runtime does not ship direct GitHub API, Supabase table-write, email-send or payment APIs. Connected MCP servers may expose provider-specific read/write tools; those are governed by provider scopes and explicit approval for every external tool action.
 - It does not automatically trust or connect any public MCP server.
 - The Agent can propose and execute only tools that are exposed by a connected MCP server and explicitly approved by the user.
 - The Worker has not been verified against a live Supabase login or a real third-party MCP OAuth provider until the deployment and smoke-test steps have been completed.
