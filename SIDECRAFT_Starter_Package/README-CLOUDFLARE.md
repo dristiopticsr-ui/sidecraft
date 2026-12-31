@@ -1,29 +1,82 @@
-# BREVIMO — Cloudflare Pages migration
+# BREVIMO — Cloudflare Pages and Worker deployment
 
-This branch prepares BREVIMO for Cloudflare Pages while keeping the existing `main` branch and Netlify deployment unchanged.
+This is the current deployment guide for the BREVIMO production branch. The detailed architecture and complete route list live in the repository-level [README](../README.md).
 
-## Cloudflare Pages setup
-1. Create a Pages project connected to this GitHub repository.
-2. Production branch: `cloudflare-pages-migration` for initial testing.
-3. Root directory: `BREVIMO_Starter_Package`.
-4. Build command: leave blank. Build output directory: `.`.
-5. Add `GEMINI_API_KEY` in Pages → Settings → Variables and Secrets as a secret for Filex AI.\n6. For the AI Image Generator, add `CF_ACCOUNT_ID` as a Pages variable and `CF_AI_TOKEN` as a Pages secret. The token needs Workers AI Read and Workers AI Edit permissions. Never commit the token or expose it in browser JavaScript.\n7. Redeploy after adding or changing secrets.
-6. Deploy and test the home page, portfolio, tools, projects, admin login, private notes and Filex AI.
-7. Add the custom hostname only after Pages deployment passes. Keep Netlify live until DNS cutover is verified.
+## Cloudflare Pages
 
-## Runtime changes
-- Static pages continue to be served as-is.
-- Filex now calls `/api/ai-chat`.
-- `functions/api/ai-chat.js` is the Cloudflare Pages Function replacing the Netlify-only endpoint.\n- `functions/api/generate-image.js` calls Cloudflare Workers AI (`@cf/black-forest-labs/flux-2-klein-4b`) server-side. The browser calls `/api/generate-image`; the Cloudflare token is never sent to the browser.\n- The Image Generator uses the documented multipart REST API for FLUX.2 Klein 4B and offers square, landscape and portrait dimensions. Generation is subject to Cloudflare model availability and account usage limits; do not promise unlimited free generations. Add suitable rate limiting before sharing the endpoint publicly.
-- Supabase URL and publishable key remain in `js/config.js`; no database migration is intended.
-- Existing Netlify configuration is retained for rollback and ignored by Cloudflare Pages.
+| Setting | Value |
+| --- | --- |
+| Cloudflare Pages project | `sidecraft` |
+| Git repository | `dristiopticsr-ui/sidecraft` |
+| Production branch | `cloudflare-pages-migration` |
+| Root directory | `SIDECRAFT_Starter_Package` |
+| Build command | Leave blank |
+| Build output directory | `.` |
+| Canonical website | `https://brevimo.devs.li` |
 
-## Important
-The hostname `brevimo.devs.li` is managed outside this Cloudflare Pages project. DNS access to the `devs.li` zone is needed to point it to Pages. Do not remove the current Netlify DNS record until the Pages deployment and custom hostname are verified.
+**Important:** the correct Pages root directory is `SIDECRAFT_Starter_Package`. The previous `BREVIMO_Starter_Package` value was incorrect.
 
+The site is a static HTML/CSS/JS application with Cloudflare Pages Functions in `SIDECRAFT_Starter_Package/functions/`. Do not set a framework build command unless a future build system is deliberately introduced.
 
-## BREVIMO custom domain and authentication
+## Pages runtime configuration
 
-The canonical public website is now `https://brevimo.devs.li`. The previous custom hostnames `sidecraft.devs.li` and `sidecraft.pntr.dev` remain available as compatibility aliases while authentication settings are migrated. Do not remove those aliases until sign-in, Google OAuth, email confirmation and password reset have been verified on BREVIMO.
+The Pages Functions use the Cloudflare Workers AI binding for supported AI and image-generation paths. The shared text router currently references these provider secrets:
 
-In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to `https://brevimo.devs.li` and add `https://brevimo.devs.li/**` to the Redirect URLs allow list. Keep the legacy `https://sidecraft.devs.li/**` redirect until the transition is complete. The Google provider callback remains the existing Supabase callback URL; do not replace it with the website domain. Keep the Android deep link `sidecraft://auth/callback` until a new app package and callback scheme are deliberately released.
+- `GEMINI_API_KEY`
+- `GROQ_API_KEY`
+- `OPENROUTER_API_KEY`
+
+Optional numbered backup keys are supported for selected providers by `functions/_shared/router.js`. Provider quotas remain account/project-level; multiple keys do not multiply a provider's quota.
+
+Use Cloudflare Pages → Settings → Variables and Secrets to set environment values for the correct production/preview environment. Do not commit real values. The browser-side Supabase publishable key in `js/config.js` is public by design; never place a Supabase service-role key there.
+
+## Separate BREVIMO Agent Worker
+
+The Agent runtime is an independent Cloudflare Worker deployed from `agent-runtime/`.
+
+- Worker: `brevimo-agent-runtime`
+- URL: `https://brevimo-agent-runtime.dristiopticsr.workers.dev`
+- Config: `agent-runtime/wrangler.jsonc`
+- Entry point: `agent-runtime/src/index.ts`
+
+Required Worker secrets:
+
+1. `SUPABASE_ANON_KEY` — anon/publishable key only, never service-role.
+2. `BREVIMO_AGENT_SESSION_SECRET` — random server-side signing secret, minimum 32 characters.
+
+The `SUPABASE_URL` is a non-secret variable in Wrangler config. Workers AI is bound as `AI`.
+
+From `agent-runtime/`:
+
+```bash
+npm install
+npm run check
+npm run build
+```
+
+`npm run build` performs checks and a Wrangler dry-run bundle. It does not deploy. The repository's Worker deployment workflow handles the actual isolated Worker deployment and readiness check.
+
+## DNS, domains and authentication
+
+The canonical production hostname is `brevimo.devs.li`. Legacy SIDECRAFT aliases may remain for compatibility, but page canonicals and the sitemap must point only to the canonical BREVIMO host.
+
+The Help Centre is a separate hostname: `help.devs.li`. Do not merge it into the main Pages site's sitemap or rewrite it as the BREVIMO homepage.
+
+When the future .in domain is ready, migrate deliberately: configure DNS and TLS first, then choose the canonical host, add old-host 301 redirects, update page canonicals and sitemap, verify the new host in Search Console, and update Supabase OAuth redirect allow-lists and email URLs.
+
+## Deployment and rollback rules
+
+- Use a feature branch and pull request for source changes.
+- Check CI and the Pages preview before merge.
+- Verify that the production Pages deployment completed and that `https://brevimo.devs.li` serves the intended version.
+- Deploy the Agent Worker separately; a Pages deploy is not proof that the Worker deployed.
+- Keep the previous working deployment available as a rollback target.
+- Never switch the production hostname to a preview deployment.
+
+## SEO files
+
+- `sitemap.xml` — public canonical URL inventory.
+- `robots.txt` — crawler rules and sitemap location.
+- `_redirects` — legacy/canonical route redirects.
+
+A new public page must update its canonical link, internal links, sitemap and SEO regression check in the same change. A sitemap is not a code-change log; use the repository `CHANGELOG.md` for release history.
