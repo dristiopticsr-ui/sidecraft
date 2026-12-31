@@ -58,6 +58,7 @@ const expectedPresets = {
   netlify: "https://mcp.netlify.com/mcp",
   vercel: "https://mcp.vercel.com",
   posthog: "https://mcp.posthog.com/mcp",
+  sentry: "https://mcp.sentry.dev/mcp",
   notion: "https://mcp.notion.com/mcp",
   linear: "https://mcp.linear.app/mcp/readonly",
   browser: "https://browser.mcp.cloudflare.com/mcp"
