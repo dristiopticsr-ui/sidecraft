@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/css/command-bar.css?v=20261223-1">
 <link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
 <link rel="stylesheet" href="/css/agent.css?v=20261229-4">
-<link rel="stylesheet" href="/css/agent-plugins.css?v=20261230-1">
+<link rel="stylesheet" href="/css/agent-plugins.css?v=20261231-1">
 <script src="/js/global-runtime.js?v=20261223-1" defer></script>
 <script src="/js/motion-engine.js?v=20261223-1" defer></script>
 <script src="/js/global-header.js?v=20261229-1" defer></script>
@@ -333,7 +333,7 @@
             <div>
               <span class="agent-kicker">CONNECTED CAPABILITIES</span>
               <h2>Plugins &amp; tools</h2>
-              <p>Connect Cloudflare, GitHub, Supabase, TinyFish or another trusted MCP server. The Agent can use only the tools and account scope you authorize.</p>
+              <p>Connect official developer, deployment, browser research and productivity services. Each provider decides the tools and permissions available to your BREVIMO Agent.</p>
             </div>
             <button type="button" class="agent-btn agent-btn-subtle" id="agent-plugins-refresh">Refresh</button>
           </div>
@@ -349,6 +349,11 @@
                 <h3 id="agent-plugin-catalog-heading">Give your Agent more capabilities</h3>
                 <p>Choose a trusted service. You will sign in with that provider and choose the permissions it grants to BREVIMO.</p>
               </div>
+            </div>
+            <div class="agent-plugin-catalog-search">
+              <label for="agent-plugin-search">Find an integration</label>
+              <input id="agent-plugin-search" type="search" placeholder="Search GitHub, Vercel, browser, analytics…" autocomplete="off">
+              <span id="agent-plugin-filter-count" aria-live="polite">10 integrations</span>
             </div>
             <div class="agent-plugin-presets" id="agent-plugin-presets">
               <article class="agent-plugin-preset">
@@ -375,8 +380,45 @@
                 <p>Search the web, read dynamic pages, and automate real websites with clicks, forms and saved sign-in profiles. Browser automation may use paid wallet credits.</p>
                 <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="tinyfish">Connect TinyFish</button>
               </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">NF</span><span class="agent-plugin-preset-kind">DEPLOYMENT</span></div>
+                <h4>Netlify</h4>
+                <p>Inspect sites, build and deploy status, deployment logs and Netlify platform resources through Netlify’s official remote MCP server.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="netlify">Connect Netlify</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">V</span><span class="agent-plugin-preset-kind">DEPLOYMENT · BETA</span></div>
+                <h4>Vercel</h4>
+                <p>Inspect Vercel projects, deployments, logs and analytics. Vercel may require its approval of this Agent client before OAuth can complete.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="vercel">Try Vercel</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">PH</span><span class="agent-plugin-preset-kind">ANALYTICS &amp; TESTING</span></div>
+                <h4>PostHog</h4>
+                <p>Explore product analytics, feature flags, experiments, error trends and session insights. Review every query or change before approval.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="posthog">Connect PostHog</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">N</span><span class="agent-plugin-preset-kind">KNOWLEDGE &amp; DOCS</span></div>
+                <h4>Notion</h4>
+                <p>Search connected pages and databases, gather project context, and create or update workspace content when your Notion permissions allow it.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="notion">Connect Notion</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">L</span><span class="agent-plugin-preset-kind">PROJECT MANAGEMENT</span></div>
+                <h4>Linear · read-only</h4>
+                <p>Find issues, projects and team context using Linear’s read-only endpoint. Use the custom connector form for a separately scoped write-enabled connection.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="linear">Connect Linear</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">BR</span><span class="agent-plugin-preset-kind">BROWSER RESEARCH &amp; QA</span></div>
+                <h4>Cloudflare Browser Run</h4>
+                <p>Fetch public pages, inspect page content and capture screenshots for read-only website QA. It does not perform interactive clicks or form submissions.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="browser">Connect Browser Run</button>
+              </article>
             </div>
-            <p class="agent-plugin-catalog-note">After connecting, complete the provider's sign-in window. The Agent can use only the tools actually granted by that provider.</p>
+            <div class="agent-plugin-no-results agent-plugin-empty" id="agent-plugin-no-results" hidden>No integrations match that search.</div>
+            <p class="agent-plugin-catalog-note">After connecting, complete the provider sign-in and review its scopes. OAuth availability depends on each provider accepting this Agent client. Browser Run is read-only; TinyFish supports interactive automation but may consume paid wallet credits.</p>
           </section>
 
           <form class="agent-plugin-connect" id="agent-plugin-connect-form">
@@ -440,6 +482,6 @@
 <script src="/js/config.js"></script>
 <script src="/js/site.js?v=20261229-1"></script>
 <script src="/js/agent.js?v=20261229-5"></script>
-<script src="/js/agent-cloud.js?v=20261230-1"></script>
+<script src="/js/agent-cloud.js?v=20261231-1"></script>
 </body>
 </html>
