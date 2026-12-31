@@ -61,7 +61,11 @@ const expectedPresets = {
   sentry: "https://mcp.sentry.dev/mcp",
   notion: "https://mcp.notion.com/mcp",
   linear: "https://mcp.linear.app/mcp/readonly",
-  browser: "https://browser.mcp.cloudflare.com/mcp"
+  browser: "https://browser.mcp.cloudflare.com/mcp",
+  "cf-docs": "https://docs.mcp.cloudflare.com/mcp",
+  "cf-container": "https://containers.mcp.cloudflare.com/mcp",
+  "cf-dex": "https://dex.mcp.cloudflare.com/mcp",
+  "cf-agents": "https://agents.cloudflare.com/mcp"
 };
 for (const [id, endpoint] of Object.entries(expectedPresets)) {
   if (!html.includes('data-plugin-preset="' + id + '"')) fail("Missing catalog preset: " + id);
