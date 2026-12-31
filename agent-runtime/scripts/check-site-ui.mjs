@@ -35,7 +35,8 @@ const requiredIds = [
   "tab-plugins",
   "agent-plugin-search",
   "agent-plugin-filter-count",
-  "agent-plugin-no-results"
+  "agent-plugin-no-results",
+  "agent-connection-principles"
 ];
 
 for (const id of requiredIds) {
@@ -71,6 +72,20 @@ for (const [id, endpoint] of Object.entries(expectedPresets)) {
   if (!pluginScript.includes('url: "' + endpoint + '"')) fail("Missing official MCP endpoint for: " + id);
 }
 if (!pluginScript.includes("function filterPluginPresets()")) fail("Plugin catalog search handler is missing.");
+if (!pluginScript.includes("function splitStructuredContent(value)")) fail("Structured response parser is missing.");
+if (!pluginScript.includes("function renderStructuredCard(payload, interactive = true)")) fail("Structured UI card renderer is missing.");
+for (const type of ["plan", "choices", "form", "chart", "table"]) {
+  if (!pluginScript.includes('"' + type + '"')) fail("Structured response type is missing: " + type);
+}
+if (!pluginScript.includes("Allow once · Run this step")) fail("Single-action approval wording is missing.");
+if (!pluginScript.includes("authorization needed")) fail("Provider authorization status is not surfaced.");
+if (pluginScript.includes("innerHTML")) fail("Structured cards must not inject untrusted HTML.");
+if (!html.includes("BREVIMO cannot import your ChatGPT app connections")) fail("Separate ChatGPT and BREVIMO authorization notice is missing.");
+const agentRuntime = fs.readFileSync(path.join(path.dirname(here), "src/agent.ts"), "utf8");
+if (!agentRuntime.includes("hasMultiStepIntent")) fail("Plan-first task gate is missing.");
+if (!agentRuntime.includes("Do not execute tools, browse, change data")) fail("Read-only planning phase is missing.");
+if (!agentRuntime.includes("Start this plan")) fail("Plan confirmation choice is missing.");
+
 if (!html.includes('data-prompt="I want to operate a website.')) fail("Website Operator starter prompt is missing.");
 if (!html.includes('data-prompt="I want you to change code on a website')) fail("Website Code Agent starter prompt is missing.");
 if (!pluginScript.includes("function appendChatMessage(role, content, meta)")) fail("Cloud Agent chat message renderer is missing.");
