@@ -162,5 +162,15 @@ for (const script of [cloudScript, legacyScript, voiceScript, creatorScript]) {
   }
 }
 
+for (const script of [agentApiPath, voiceApiPath, aiChatApiPath]) {
+  const checked = spawnSync(process.execPath, ["--input-type=module", "--check"], {
+    input: fs.readFileSync(script, "utf8"),
+    encoding: "utf8"
+  });
+  if (checked.status !== 0) {
+    fail(path.basename(script) + " module syntax error:\n" + (checked.stderr || checked.stdout || ""));
+  }
+}
+
 if (process.exitCode) process.exit(1);
 console.log("BREVIMO Agent, Voice and Creator checks passed: project isolation, file handoff, streaming voice, mobile tabs, unique IDs and JavaScript syntax.");
