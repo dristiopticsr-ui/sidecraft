@@ -370,19 +370,22 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   @callable()
   async retryAgentTask(taskId: string) {
     if (!/^[0-9a-f-]{36}$/i.test(taskId)) throw new Error("Invalid task ID.");
-    const rows = this.sql<{ prompt: string; context_json: string; status: string }>`SELECT prompt, context_json, status
+    const rows = this.sql<{ prompt: string; status: string }>`SELECT prompt, status
       FROM brevimo_agent_tasks WHERE id = ${taskId} LIMIT 1`;
     const task = rows[0];
     if (!task || !["failed", "stopped"].includes(task.status)) {
       throw new Error("Only failed or stopped tasks can be retried.");
     }
-    let context: unknown[] = [];
-    try {
-      const parsed = JSON.parse(task.context_json || "[]");
-      if (Array.isArray(parsed)) context = parsed.slice(-8);
-    } catch { context = []; }
-    const retryPrompt = "Retry the following previously interrupted BREVIMO task. Reuse the completed step results as context, verify anything that may have changed, and continue with the next required action. All external actions still require fresh approval.\n\nOriginal task: " +
-      task.prompt.slice(0, 5000) + "\n\nPrevious action audit/results: " + JSON.stringify(context).slice(0, 12000);
+    const audit = this.sql<{ step_number: number; tool_name: string; status: string }>`SELECT step_number, tool_name, status
+      FROM brevimo_pending_plugin_actions WHERE task_id = ${taskId}
+      ORDER BY step_number ASC LIMIT 8`;
+    const safeAudit = audit.map((item) => ({
+      step: Number(item.step_number) || 1,
+      tool: item.tool_name.slice(0, 120),
+      outcome: item.status
+    }));
+    const retryPrompt = "Retry the following previously interrupted BREVIMO task as a fresh attempt. Inspect the current state first because earlier external actions may already have succeeded. Use the execution audit below only as metadata; do not assume any previous action failed or succeeded beyond its recorded status. All external actions still require fresh approval.\n\nOriginal task: " +
+      task.prompt.slice(0, 5000) + "\n\nPrevious execution audit: " + JSON.stringify(safeAudit);
     return await this.sendAgentMessage(retryPrompt);
   }
 
