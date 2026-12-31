@@ -43,6 +43,12 @@
   let pendingActionIds = new Set();
   let cloudOwnerUserId = "";
 
+  function emitTaskEvent(detail) {
+    try {
+      window.dispatchEvent(new CustomEvent("brevimo:task", { detail }));
+    } catch (_) {}
+  }
+
   function setStatus(message, state = "ready") {
     if (statusLabel) statusLabel.textContent = message;
     if (statusPill) statusPill.dataset.state = state;
@@ -531,7 +537,14 @@
         result.textContent = decision
           ? "Approval recorded. The plugin result is being added to this chat."
           : "Action declined. No plugin call was made.";
+        emitTaskEvent({
+          type: decision ? "step" : "stopped",
+          step: "execute",
+          status: decision ? "active" : "stopped",
+          note: decision ? "Approval recorded; waiting for the connected tool result" : "You declined the requested plugin action"
+        });
         await loadCloudHistory();
+        if (decision) emitTaskEvent({ type: "complete", note: "Approved plugin action completed and cloud history refreshed" });
       } catch (error) {
         result.textContent = error.message || "Could not resolve this approval.";
         approve.disabled = false;
@@ -590,6 +603,9 @@
     }
 
     cloudBusy = true;
+    emitTaskEvent({ type: "start", prompt });
+    emitTaskEvent({ type: "step", step: "understand", status: "done", note: "Cloud Agent accepted the task and is checking its connected tools" });
+    emitTaskEvent({ type: "step", step: "execute", status: "active", note: "Planning the request and checking available connected tools" });
     if (composerSend) composerSend.disabled = true;
     setStatus("CLOUD AGENT WORKING", "working");
     appendChatMessage("user", prompt, "YOU");
@@ -604,6 +620,7 @@
       thinking.remove();
 
       if (data.status === "approval_required") {
+        emitTaskEvent({ type: "step", step: "execute", status: "active", note: "A connected tool action is paused until you review and approve it" });
         appendChatMessage(
           "assistant",
           "A connected plugin wants to run a tool. Review the exact request below before approving it.",
@@ -612,6 +629,8 @@
         appendApprovalCard(data.action || {}, data.requestId);
       } else if (data.status === "answered") {
         appendChatMessage("assistant", String(data.text || "No answer was returned."), "BREVIMO CLOUD AGENT");
+        emitTaskEvent({ type: "step", step: "save", status: "done", note: "Cloud response and conversation history received" });
+        emitTaskEvent({ type: "complete", note: "Cloud Agent returned a response" });
       } else {
         throw new Error("The Agent returned an unrecognised response.");
       }
@@ -621,6 +640,7 @@
       setStatus("PERSISTENT CLOUD AGENT READY", "ready");
     } catch (error) {
       thinking.remove();
+      emitTaskEvent({ type: "failed", note: error.message || "The Cloud Agent request failed" });
       appendChatMessage("assistant", error.message || "The Cloud Agent request failed.", "AGENT NOTICE");
       setStatus("CLOUD AGENT NEEDS ATTENTION", "error");
     } finally {
