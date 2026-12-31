@@ -238,7 +238,10 @@
     const card = createElement("section", "agent-approval-card");
     card.dataset.requestId = requestId;
 
-    const title = createElement("strong", "", "Approval required · " + String(action.title || action.toolName || "Plugin action"));
+    const stepNumber = Number(action.stepNumber) || 0;
+    const maxSteps = Math.max(1, Number(action.maxSteps) || 8);
+    const stepLabel = stepNumber ? "Step " + stepNumber + " of " + maxSteps + " · " : "";
+    const title = createElement("strong", "", stepLabel + "Approval required · " + String(action.title || action.toolName || "Plugin action"));
     const description = createElement("p", "", String(action.description || "A connected plugin requested permission to run this action."));
     const toolName = createElement("p", "", "Tool: " + String(action.toolName || "Unknown tool"));
     const details = document.createElement("pre");
