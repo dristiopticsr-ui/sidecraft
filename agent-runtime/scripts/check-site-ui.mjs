@@ -71,8 +71,8 @@ for (const [id, endpoint] of Object.entries(expectedPresets)) {
   if (!pluginScript.includes('url: "' + endpoint + '"')) fail("Missing official MCP endpoint for: " + id);
 }
 if (!pluginScript.includes("function filterPluginPresets()")) fail("Plugin catalog search handler is missing.");
-if (!html.includes("data-prompt=\\"I want to operate a website.")) fail("Website Operator starter prompt is missing.");
-if (!html.includes("data-prompt=\\"I want you to change code on a website")) fail("Website Code Agent starter prompt is missing.");
+if (!html.includes('data-prompt="I want to operate a website.')) fail("Website Operator starter prompt is missing.");
+if (!html.includes('data-prompt="I want you to change code on a website')) fail("Website Code Agent starter prompt is missing.");
 if (!pluginScript.includes("function appendChatMessage(role, content, meta)")) fail("Cloud Agent chat message renderer is missing.");
 if (!pluginScript.includes("agent-chat-link")) fail("Secure setup link renderer is missing.");
 if (!pluginScript.includes('tinyfish: { name: "TinyFish", url: "https://agent.tinyfish.ai/mcp" }')) fail("TinyFish Website Operator preset is missing.");
