@@ -1,73 +1,107 @@
-# BREVIMO
+# BREVIMO — Website package
 
-A static, responsive digital studio with browser utilities, Filex AI, Creator Studio, Project Vault, a personal portfolio and a Supabase-backed Admin Desk.
+This folder is the **Cloudflare Pages document root** for the BREVIMO website.
 
-## Included pages and features
+For the complete repository architecture, deployment process, security guidance, SEO rules, route inventory and change history, read the repository [README](../README.md) and [CHANGELOG](../CHANGELOG.md).
 
-- `index.html` — homepage; selected headline, subtitle, CTA and announcement can be controlled from Admin Desk.
-- `tools.html` — word counter, case converter, percentage calculator, JSON formatter, QR generator, length converter and Project Vault entry point.
-- `creative-tools.html` — 47 browser-based utilities, including a multi-note Scratchpad with automatic local saving and Markdown/text export.
-- `vault.html` — local-first personal project organiser with notes, tags, links, dates, attachments and JSON backup/restore.
-- `projects.html` — featured BREVIMO projects plus projects published from Admin Desk.
-- `portfolio.html` — personal portfolio.
-- `ai.html` — Filex AI Lab.
-- `creator.html` — Prompt Builder, Caption Generator, Script Generator and Name Generator.
-- `profile.html` — private account dashboard: edit profile, request a verified email change, update password, export profile data and manage device sessions.
-- `admin.html` — authenticated Admin Desk: Overview, Website Control, Private Notes, Project Manager, Member Profiles, Analytics and Feedback Inbox.
-- `SUPABASE_ADMIN_DESK_SETUP.sql` — additional tables and RLS policies for website settings, public projects and anonymous page-view analytics.
-- `supabase/schema.sql` — base Supabase schema for profiles, feedback and private notes.
-- `functions/api/ai-chat.js` — Cloudflare Pages Function for Filex AI.
+## Cloudflare Pages settings
 
-## Cloudflare Pages deployment
+- Project: `sidecraft`
+- Production branch: `cloudflare-pages-migration`
+- Root directory: `SIDECRAFT_Starter_Package`
+- Build command: blank
+- Build output directory: `.`
+- Canonical production URL: `https://brevimo.devs.li`
 
-Use the Cloudflare migration branch and the settings documented in `README-CLOUDFLARE.md`:
+Cloudflare Pages Functions are deployed from `functions/` as part of the site. The stateful BREVIMO Agent is a separate Worker under the repository root at `agent-runtime/`.
 
-1. Connect this repository to Cloudflare Pages.
-2. Production branch: `cloudflare-pages-migration`.
-3. Root directory: `SIDECRAFT_Starter_Package`.
-4. Build command: leave blank. Build output directory: `.`.
-5. Add `GEMINI_API_KEY` as a Cloudflare Pages secret. Never commit this key.
-6. Test the homepage, Tools, Project Vault, Projects, Filex AI and Admin Desk before changing a custom hostname.
+## Page and feature inventory
 
-Keep the existing deployment available until the Cloudflare version is verified.
+### Main public pages
 
-## Supabase setup
+- `index.html` — BREVIMO homepage and studio introduction.
+- `about.html` — about the studio and its approach.
+- `explore.html` — main directory of apps and capabilities.
+- `tools.html`, `creative-tools.html` — utility landing pages and collection.
+- `projects.html` — public project showcase.
+- `useful-links.html` — curated resources.
+- `paras-sanjay-dhamanse.html` — public creator/project identity page.
 
-Use the exact Supabase project URL configured in `js/config.js`. Do not run these SQL files on a different project.
+### AI and creation workspaces
 
-1. Run `supabase/schema.sql` if this project does not already have the legacy SIDECRAFT base schema.
-2. Run `PRIVATE_NOTES_SETUP.sql` only if the existing `private_notes` table and its Admin-only RLS policies have not already been created.
-3. Run `SUPABASE_ADMIN_DESK_SETUP.sql` once to create the website settings, project showcase and page analytics tables.
-4. In Supabase Authentication, create the administrator account. Public sign-up is not exposed by the website.
-5. Promote the exact admin account in SQL Editor:
-   `update public.profiles set is_admin = true where email = 'YOUR_ADMIN_EMAIL';`
-   Replace the placeholder with the exact email used for Admin Desk login.
-6. Confirm `js/config.js` contains the correct Supabase project URL and its publishable key. Never use a service-role or secret key in browser code.
-7. Open `/admin.html` and sign in with that administrator account.
+- `ai.html` — Filex AI.
+- `image-studio.html` — AI Image Studio.
+- `creator.html` — captions, scripts, titles and ideas.
+- `creator-growth-lab.html` — creator intelligence and campaign workflows.
+- `flow.html` — AI workflows and mini tools.
+- `unmess-ai.html` — organise rough inputs into clear outputs.
+- `paper-ai.html` — focused writing environment.
+- `xray.html` — analyse claims, messages, ideas and code.
+- `voice.html` — AI voice and peer-to-peer audio.
+- `labs.html` — experimental projects and tool requests.
+- `make.html` — task-specific mini-app builder.
+- `host.html` — Android local web-server project.
+- `agent.html` — Agent chat, workspace and connected MCP panel.
 
-Admin Desk access is checked against `public.profiles.is_admin` after Supabase Auth sign-in. RLS policies enforce permissions in the database as well; hiding the dashboard alone is not treated as security. Member profile rows are visible to their owner and verified admins only. Profile email is synchronised from Auth after a confirmed email change.
+### Browser tools
 
-## Admin Desk details
+- `tools/gst-calculator.html`
+- `tools/image-compressor.html`
+- `tools/passport-photo.html`
+- `tools/pdf-toolkit.html`
+- `tools/photo-to-excel.html`
+- `tools/photo-to-pdf.html`
+- `tools/qr-code-generator.html`
+- `tools/smart-compare.html`
+- `tools/upi-qr-poster.html`
+- `tools/youtube-metadata-helper.html`
 
-- **Website Control:** change the announcement bar, homepage headline, subtitle and primary button.
-- **Private Notes:** create, edit and delete notes.
-- **Project Manager:** create, edit, publish, unpublish and delete public showcase projects.
-- **Member Profiles:** search and inspect member profile details. CSV export is restricted to authorised administrators.
-- **Analytics:** review anonymous page views, browser sessions and popular page paths.
-- **Feedback Inbox:** review messages submitted through the contact form.
+### Games and separate surfaces
 
-The Project Manager stores published showcase records in Supabase. Project Vault is separate: it stores personal project notes and attachments in IndexedDB in the current browser profile and current website origin. The Creative Workbench Scratchpad stores quick notes in local browser storage on the current device and website origin only; it does not sync automatically.
+- `games/index.html` — games directory.
+- `games/blox/index.html` — BREVIMO Blox game.
+- `help/index.html` — Help Centre source; served separately on `help.devs.li`.
 
-## Analytics and privacy
+Private, account and management surfaces include `login.html`, `register.html`, `admin.html`, `profile.html` and `vault.html`. They are not public sitemap destinations. `work-os.html` is intentionally noindex. The hidden portfolio is not to be exposed in the public sitemap or primary navigation.
 
-The page-view tracker records the page path, timestamp and a random browser-session identifier. The tracker does not intentionally collect an IP address, email address, full referrer URL or advertising identifier. A browser session is not the same as a unique person. See `privacy.html` for the plain-language summary.
+## Frontend layout
 
-## Security and backups
+- `css/` — global design system, themes, page layouts, responsive fixes and component styles.
+- `js/` — page controllers, shared navigation/runtime, tools, authentication, AI interfaces and app interactions.
+- `icons/`, `favicon.svg` — brand and PWA icon assets.
+- `manifest.json` — PWA metadata and shortcuts.
+- `sw.js` — service worker and cache strategy.
 
-- Never commit `.env`, Gemini API keys, Supabase secret keys, database passwords or service-role keys.
-- The Supabase publishable key in `js/config.js` is public by design and must be protected by RLS and least-privilege grants.
-- Admin access must be restricted with `profiles.is_admin` and database RLS policies.
-- Project Vault is not password-protected or encrypted. Do not store passwords, API keys, identity documents or other highly sensitive information in it.
-- Export Project Vault backups regularly. IndexedDB data does not synchronise automatically across browsers, devices or hostnames.
-- QR generation uses a third-party QR image service; do not encode private information.
-- The site is a personal project, not a production-audited SaaS. Add rate limiting, abuse protection and monitoring before offering public AI or data-submission features at scale.
+## Pages Functions
+
+Shared dispatch and HTML transformation live in `functions/_middleware.js`. Common AI helpers and provider routing live in `functions/_shared/`.
+
+Current feature API handlers include:
+
+- `/api/ai-chat`, `/api/agent`, `/api/admin-ai`, `/api/autopilot`
+- `/api/generate-image`, `/api/image-generate`, `/api/image-prompt-enhance`
+- `/api/help-chat`, `/api/paper-ai`, `/api/unmess`, `/api/xray`, `/api/voice`
+- `/api/run-workflow`, `/api/workflows`, `/api/site-builder`
+
+Do not put these API paths in the XML sitemap.
+
+## Data and authentication
+
+- `js/config.js` contains the Supabase URL and browser publishable key. A publishable key is not a secret; protect all data with RLS and grants.
+- `supabase/schema.sql` and `supabase/migrations/` contain schema and migration history.
+- Server-side secrets belong in Cloudflare Pages/Worker secrets, never in committed browser JavaScript.
+- Browser-local file processing should remain local where the feature promises local processing.
+- Private/admin data requires authenticated server-side checks and database policies.
+
+## SEO maintenance
+
+- `sitemap.xml` lists only canonical, public, indexable routes on `brevimo.devs.li`.
+- `robots.txt` declares the sitemap and crawler exclusions.
+- `_redirects` normalises legacy routes.
+- For each new public HTML page: add a unique title/description, canonical URL, appropriate internal links, and an entry in sitemap.xml.
+- Never add auth pages, private vault/admin pages, API endpoints, hidden pages or noindex pages to the sitemap.
+- Validate changes with `node scripts/check-seo-assets.mjs` from the repository root.
+
+## Ads
+
+No live ad network is added by this package update. Read [the monetization plan](../docs/ADS_MONETIZATION_PLAN.md) before implementing any ad unit, consent script, publisher ID or `ads.txt` entry. Ad units must not be placed close to upload, download, generate, play, navigation or other interactive controls.
