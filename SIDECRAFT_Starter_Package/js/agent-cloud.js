@@ -559,10 +559,35 @@
     setStatus("PERSISTENT CLOUD AGENT READY", "ready");
   }
 
+  function isLocalProjectBuildRequest(prompt) {
+    const sourceCodeWorkflow = /\b(github|repository|repo|pull request|production|live website|live site|deploy|publish)\b/i.test(prompt);
+    if (sourceCodeWorkflow) return false;
+    const createIntent = /\b(build|create|make|generate|develop|scaffold|implement|give me|i need|i want|banav|banva|bana|dya|tayaar kar)\b|बनव|बनाओ|बनाना|तयार कर|द्या/i.test(prompt);
+    const appTarget = /\b(app|application|website|web app|site|portfolio|landing page|project|game|server|tool|dashboard|panel|calculator|tracker|mini[- ]app)\b|ॲप|अॅप|वेबसाइट|गेम|सर्व्हर|टूल/i.test(prompt);
+    return createIntent && appTarget;
+  }
+
   async function sendCloudMessage(message) {
     if (cloudBusy) return;
     const prompt = String(message || "").trim();
     if (prompt.length < 2) return;
+
+    // The persistent Worker Agent handles connected MCP tools and saved conversations;
+    // it does not write into the browser Project Files/Preview store.
+    if (isLocalProjectBuildRequest(prompt)) {
+      try {
+        sessionStorage.setItem("sc_agent_pending_local_prompt", prompt);
+        localStorage.removeItem(CLOUD_MODE_KEY);
+        cloudToggle.checked = false;
+        runtimeToken = "";
+        runtimeTokenExpiresAt = 0;
+        window.location.reload();
+        return;
+      } catch (_) {
+        appendChatMessage("assistant", "To create Project Files and Live Preview, turn off Persistent Cloud Agent and resend this request in Local Project Builder. Cloud Agent remains for connected services.", "PROJECT BUILDER");
+        return;
+      }
+    }
 
     cloudBusy = true;
     if (composerSend) composerSend.disabled = true;

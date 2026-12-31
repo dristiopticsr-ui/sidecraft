@@ -40,7 +40,7 @@ function apiError(status) {
     401: "Sign in to use BREVIMO Voice.",
     402: "ElevenLabs usage is unavailable for this account right now.",
     403: "The ElevenLabs API key does not have permission for this voice feature.",
-    413: "The audio recording is too large. Keep each voice turn under 8 MB.",
+    413: "The audio recording is too large. Keep each voice turn under 25 MB.",
     422: "ElevenLabs could not process this audio or text. Try speaking again.",
     429: "The ElevenLabs free allowance or request rate limit has been reached. Try again later.",
     503: "ElevenLabs is not configured on the BREVIMO Pages production environment."
@@ -91,6 +91,7 @@ export async function onRequestGet({ request, env }) {
     transcriptionModel: "scribe_v2",
     maxRecordingSeconds: MAX_AUDIO_SECONDS,
     speechModel: "eleven_v4",
+    speechTransport: "http-streaming",
     languages: ["mr", "hi", "en"],
     maxAudioBytes: MAX_AUDIO_BYTES,
     requiresSignIn: true
@@ -111,7 +112,7 @@ export async function onRequestPost({ request, env }) {
     const file = input.get("file");
     const language = String(input.get("language") || "auto");
     if (!(file instanceof File)) return json({ error: "No audio recording was provided." }, 400);
-    if (file.size < 1200) return json({ error: "The recording is too short. Speak for at least one second." }, 400);
+    if (file.size < 500) return json({ error: "The recording is too short or contains no clear audio. Hold Speak and talk for a little longer." }, 400);
     if (file.size > MAX_AUDIO_BYTES) return json({ error: "The recording is too large. Keep each voice turn under 25 MB." }, 413);
     if (!ALLOWED_LANGUAGES.has(language)) return json({ error: "Choose Marathi, Hindi, English or automatic language detection." }, 400);
 
@@ -154,7 +155,13 @@ export async function onRequestPost({ request, env }) {
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(voiceId)) return json({ error: "Choose an available ElevenLabs voice first." }, 400);
 
     try {
-      const response = await elevenFetch(ELEVEN_API + "/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
+      const language = String(body.language || "auto");
+      if (!ALLOWED_LANGUAGES.has(language)) return json({ error: "Choose Marathi, Hindi, English or automatic language detection." }, 400);
+
+      // Stream the first audio chunks while synthesis continues. Keep v4 for
+      // Marathi and the wider Indian language set instead of switching to an
+      // English/Hindi-only fast model.
+      const response = await elevenFetch(ELEVEN_API + "/text-to-speech/" + encodeURIComponent(voiceId) + "/stream?output_format=mp3_44100_128", {
         method: "POST",
         headers: {
           "xi-api-key": env.ELEVENLABS_API_KEY,
@@ -164,6 +171,7 @@ export async function onRequestPost({ request, env }) {
         body: JSON.stringify({
           text,
           model_id: "eleven_v4",
+          language_code: language === "auto" ? undefined : language,
           voice_settings: {
             stability: 0.58,
             similarity_boost: 0.82,
@@ -171,14 +179,16 @@ export async function onRequestPost({ request, env }) {
             use_speaker_boost: true
           }
         })
-      });
+      }, 25000);
       if (!response.ok) return json({ error: apiError(response.status) }, response.status);
       return new Response(response.body, {
         status: 200,
         headers: {
           "Content-Type": response.headers.get("content-type") || "audio/mpeg",
           "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff"
+          "X-Content-Type-Options": "nosniff",
+          "X-Accel-Buffering": "no",
+          "X-Voice-Transport": "http-streaming"
         }
       });
     } catch (error) {

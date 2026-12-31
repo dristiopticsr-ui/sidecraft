@@ -523,3 +523,35 @@ html,body{max-width:100%;overflow-x:clip}
 .sc-launch-grid .sc-launch-wide b{grid-column:3;grid-row:1/3;white-space:nowrap}
 .sc-launch-icon svg{width:24px;height:24px;display:block;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){.sc-launch-grid .sc-launch-wide{display:flex;align-items:flex-start;flex-direction:column}.sc-launch-grid .sc-launch-wide .sc-launch-icon{margin:15px 0 10px}}
+
+
+/* BREVIMO Creator Studio — mobile-first vertical tool selector.
+   Keep all eight generators visible without horizontal scrolling. */
+@media (max-width: 700px) {
+  .creator-tabs {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    scrollbar-width: none !important;
+    gap: 7px !important;
+    margin: 18px 0 14px !important;
+    padding: 0 !important;
+  }
+
+  .creator-tab {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    flex: none !important;
+    justify-content: flex-start !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+}
