@@ -1,0 +1,47 @@
+name: BREVIMO Agent Runtime Check
+
+on:
+  push:
+    paths:
+      - "agent-runtime/**"
+      - "SIDECRAFT_Starter_Package/agent.html"
+      - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
+      - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
+      - ".github/workflows/brevimo-agent-runtime-check.yml"
+  pull_request:
+    paths:
+      - "agent-runtime/**"
+      - "SIDECRAFT_Starter_Package/agent.html"
+      - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
+      - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
+      - ".github/workflows/brevimo-agent-runtime-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: agent-runtime/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Wrangler binding types, typecheck and validate Agent UI scripts
+        run: npm run check
+      - name: Bundle Worker without deploying
+        run: npx wrangler deploy --dry-run --outdir dist
+      - name: Upload reviewed Worker bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: brevimo-agent-runtime-dist
+          path: agent-runtime/dist
+          if-no-files-found: error
+          retention-days: 7

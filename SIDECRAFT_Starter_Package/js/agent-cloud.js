@@ -1,0 +1,658 @@
+(() => {
+  "use strict";
+
+  const RUNTIME_ORIGIN = "https://brevimo-agent-runtime.dristiopticsr.workers.dev";
+  const CLOUD_MODE_KEY = "sc_agent_cloud_mode_v1";
+  const $ = (id) => document.getElementById(id);
+
+  const cloudToggle = $("agent-cloud-mode");
+  const cloudHistoryButton = $("agent-cloud-history");
+  const composer = $("agent-form");
+  const composerInput = $("agent-input");
+  const composerSend = $("agent-send");
+  const statusPill = $("agent-status");
+  const statusLabel = statusPill?.querySelector(".agent-status-label");
+  const feed = $("agent-feed");
+  const starters = $("agent-starters");
+  const chatTitle = $("agent-chat-title");
+
+  const pluginSummary = $("agent-plugin-summary");
+  const pluginForm = $("agent-plugin-connect-form");
+  const pluginNameInput = $("agent-plugin-name");
+  const pluginUrlInput = $("agent-plugin-url");
+  const pluginConsent = $("agent-plugin-consent");
+  const pluginFormStatus = $("agent-plugin-form-status");
+  const pluginList = $("agent-plugin-list");
+  const pluginTools = $("agent-plugin-tools");
+  const pluginCount = $("agent-plugin-count");
+  const pluginServerCount = $("agent-plugin-server-count");
+  const pluginToolCount = $("agent-plugin-tool-count");
+  const pluginRefresh = $("agent-plugins-refresh");
+
+  if (!composer || !feed || !cloudToggle) return;
+
+  let runtimeHealth = false;
+  let pluginState = { servers: [], tools: [], totalTools: 0 };
+  let runtimeToken = "";
+  let runtimeTokenExpiresAt = 0;
+  let cloudBusy = false;
+  let cloudMessages = [];
+  let pendingActionIds = new Set();
+  let cloudOwnerUserId = "";
+
+  function setStatus(message, state = "ready") {
+    if (statusLabel) statusLabel.textContent = message;
+    if (statusPill) statusPill.dataset.state = state;
+  }
+
+  function setPluginSummary(message, state = "info") {
+    if (!pluginSummary) return;
+    pluginSummary.textContent = message;
+    pluginSummary.dataset.state = state;
+  }
+
+  function setPluginFormStatus(message, error = false) {
+    if (!pluginFormStatus) return;
+    pluginFormStatus.textContent = message;
+    pluginFormStatus.dataset.state = error ? "error" : "ready";
+  }
+
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    return element;
+  }
+
+  function safeHttpsUrl(value) {
+    try {
+      const url = new URL(String(value));
+      if (url.protocol !== "https:" || url.username || url.password) return "";
+      return url.href;
+    } catch {
+      return "";
+    }
+  }
+
+  function waitForAuth() {
+    const current = window.SIDECRAFT_AUTH;
+    if (current?.ready) return Promise.resolve(current);
+
+    return new Promise((resolve, reject) => {
+      let finished = false;
+      const timeout = setTimeout(() => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener("sidecraft:auth-state", onReady);
+        reject(new Error("BREVIMO sign-in is still loading. Refresh the page and try again."));
+      }, 12000);
+
+      function onReady() {
+        if (finished) return;
+        const state = window.SIDECRAFT_AUTH;
+        if (!state?.ready) return;
+        finished = true;
+        clearTimeout(timeout);
+        window.removeEventListener("sidecraft:auth-state", onReady);
+        resolve(state);
+      }
+
+      window.addEventListener("sidecraft:auth-state", onReady);
+      onReady();
+    });
+  }
+
+  async function getSupabaseSession() {
+    const auth = await waitForAuth();
+    if (!auth.user || !auth.client || typeof auth.getSession !== "function") {
+      throw new Error("Sign in to your BREVIMO account to use Persistent Cloud Agent.");
+    }
+
+    const result = await auth.getSession();
+    const session = result?.data?.session || auth.session || null;
+    if (!session?.access_token) {
+      throw new Error("Your BREVIMO login session has expired. Sign in again.");
+    }
+    const userId = String(session.user?.id || auth.user?.id || "");
+    if (!userId) throw new Error("Your signed-in account could not be identified.");
+    if (cloudOwnerUserId && cloudOwnerUserId !== userId) {
+      cloudMessages = [];
+      pendingActionIds.clear();
+      feed.replaceChildren();
+      if (cloudToggle.checked) {
+        cloudToggle.checked = false;
+        try { localStorage.removeItem(CLOUD_MODE_KEY); } catch {}
+      }
+      appendChatMessage("assistant", "The signed-in account changed. Enable Persistent Cloud Agent again to load the new account's private history.", "ACCOUNT CHANGED");
+    }
+    cloudOwnerUserId = userId;
+    return session;
+  }
+
+  async function issueRuntimeToken() {
+    const session = await getSupabaseSession();
+    const response = await fetch(RUNTIME_ORIGIN + "/session", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + session.access_token,
+        "Content-Type": "application/json"
+      },
+      cache: "no-store"
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.token) {
+      throw new Error(data.error || "Could not authenticate with the BREVIMO Agent runtime.");
+    }
+
+    runtimeToken = String(data.token);
+    runtimeTokenExpiresAt = Date.now() + Math.max(60, Number(data.expiresIn) || 300) * 1000;
+    return runtimeToken;
+  }
+
+  async function getRuntimeToken(forceRefresh = false) {
+    if (!forceRefresh && runtimeToken && Date.now() < runtimeTokenExpiresAt - 30000) {
+      return runtimeToken;
+    }
+    return issueRuntimeToken();
+  }
+
+  async function runtimeFetch(path, options = {}, retried = false) {
+    const token = await getRuntimeToken(retried);
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", "Bearer " + token);
+    headers.set("Accept", "application/json");
+    if (options.body !== undefined) headers.set("Content-Type", "application/json");
+
+    let response;
+    try {
+      response = await fetch(RUNTIME_ORIGIN + path, {
+        ...options,
+        headers,
+        cache: "no-store"
+      });
+    } catch {
+      throw new Error("Cannot reach the Cloud Agent runtime. It may not be deployed yet.");
+    }
+
+    if (response.status === 401 && !retried) {
+      runtimeToken = "";
+      runtimeTokenExpiresAt = 0;
+      return runtimeFetch(path, options, true);
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Agent runtime request failed (" + response.status + ").");
+    return data;
+  }
+
+  function appendChatMessage(role, content, meta) {
+    const message = createElement("div", "agent-message " + role);
+    const tag = createElement("span", "meta", meta || (role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"));
+    const body = createElement("div", "", content);
+    message.append(tag, body);
+    feed.append(message);
+    feed.scrollTop = feed.scrollHeight;
+    return message;
+  }
+
+  function renderCloudHistory(messages) {
+    cloudMessages = Array.isArray(messages) ? messages : [];
+    feed.replaceChildren();
+
+    if (!cloudMessages.length) {
+      const welcome = appendChatMessage(
+        "assistant",
+        "Persistent Cloud Agent is ready. Conversations are stored in your BREVIMO account, not only in this browser.",
+        "BREVIMO CLOUD AGENT"
+      );
+      welcome.dataset.cloudWelcome = "true";
+    } else {
+      for (const message of cloudMessages) {
+        if (!message || !["user", "assistant"].includes(message.role)) continue;
+        appendChatMessage(
+          message.role,
+          String(message.content || ""),
+          message.role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"
+        );
+      }
+    }
+
+    if (starters) starters.hidden = cloudMessages.length > 0;
+    if (chatTitle) {
+      chatTitle.textContent = cloudMessages.length
+        ? "Persistent cloud history · " + cloudMessages.length + " messages"
+        : "Persistent cloud chat · Ready";
+    }
+  }
+
+  function formatJson(value) {
+    try { return JSON.stringify(value ?? {}, null, 2).slice(0, 10000); }
+    catch { return "{}"; }
+  }
+
+  function appendApprovalCard(action, requestId) {
+    if (!requestId || pendingActionIds.has(requestId)) return;
+    pendingActionIds.add(requestId);
+
+    const card = createElement("section", "agent-approval-card");
+    card.dataset.requestId = requestId;
+
+    const title = createElement("strong", "", "Approval required · " + String(action.title || action.toolName || "Plugin action"));
+    const description = createElement("p", "", String(action.description || "A connected plugin requested permission to run this action."));
+    const toolName = createElement("p", "", "Tool: " + String(action.toolName || "Unknown tool"));
+    const details = document.createElement("pre");
+    details.textContent = formatJson(action.input);
+
+    const actions = createElement("div", "agent-approval-actions");
+    const approve = createElement("button", "", "Approve and run");
+    approve.type = "button";
+    approve.dataset.approve = "true";
+    const deny = createElement("button", "", "Deny");
+    deny.type = "button";
+    deny.dataset.approve = "false";
+    const result = createElement("div", "agent-approval-result", "The plugin has not run yet.");
+    actions.append(approve, deny);
+    card.append(title, description, toolName, details, actions, result);
+    feed.append(card);
+    feed.scrollTop = feed.scrollHeight;
+
+    const resolve = async (decision) => {
+      approve.disabled = true;
+      deny.disabled = true;
+      result.textContent = decision ? "Executing approved plugin action…" : "Declining the action…";
+      try {
+        await runtimeFetch("/chat/approval", {
+          method: "POST",
+          body: JSON.stringify({ requestId, approved: decision })
+        });
+        result.textContent = decision
+          ? "Approval recorded. The plugin result is being added to this chat."
+          : "Action declined. No plugin call was made.";
+        await loadCloudHistory();
+      } catch (error) {
+        result.textContent = error.message || "Could not resolve this approval.";
+        approve.disabled = false;
+        deny.disabled = false;
+      }
+    };
+
+    approve.addEventListener("click", () => resolve(true));
+    deny.addEventListener("click", () => resolve(false));
+  }
+
+  async function loadPendingActions() {
+    const data = await runtimeFetch("/chat/pending");
+    const actions = Array.isArray(data.actions) ? data.actions : [];
+    for (const action of actions) appendApprovalCard(action, action.requestId);
+  }
+
+  async function loadCloudHistory() {
+    const [historyData] = await Promise.all([
+      runtimeFetch("/chat/history")
+    ]);
+    pendingActionIds.clear();
+    renderCloudHistory(historyData.messages);
+    await loadPendingActions();
+    setStatus("PERSISTENT CLOUD AGENT READY", "ready");
+  }
+
+  async function sendCloudMessage(message) {
+    if (cloudBusy) return;
+    const prompt = String(message || "").trim();
+    if (prompt.length < 2) return;
+
+    cloudBusy = true;
+    if (composerSend) composerSend.disabled = true;
+    setStatus("CLOUD AGENT WORKING", "working");
+    appendChatMessage("user", prompt, "YOU");
+    if (starters) starters.hidden = true;
+    const thinking = appendChatMessage("assistant", "Thinking and checking available tools…", "BREVIMO CLOUD AGENT");
+
+    try {
+      const data = await runtimeFetch("/chat/message", {
+        method: "POST",
+        body: JSON.stringify({ message: prompt })
+      });
+      thinking.remove();
+
+      if (data.status === "approval_required") {
+        appendChatMessage(
+          "assistant",
+          "A connected plugin wants to run a tool. Review the exact request below before approving it.",
+          "APPROVAL NEEDED"
+        );
+        appendApprovalCard(data.action || {}, data.requestId);
+      } else if (data.status === "answered") {
+        appendChatMessage("assistant", String(data.text || "No answer was returned."), "BREVIMO CLOUD AGENT");
+      } else {
+        throw new Error("The Agent returned an unrecognised response.");
+      }
+
+      cloudMessages = Array.isArray(data.history) ? data.history : cloudMessages;
+      if (chatTitle) chatTitle.textContent = "Persistent cloud chat · " + cloudMessages.length + " messages";
+      setStatus("PERSISTENT CLOUD AGENT READY", "ready");
+    } catch (error) {
+      thinking.remove();
+      appendChatMessage("assistant", error.message || "The Cloud Agent request failed.", "AGENT NOTICE");
+      setStatus("CLOUD AGENT NEEDS ATTENTION", "error");
+    } finally {
+      cloudBusy = false;
+      if (composerSend) composerSend.disabled = false;
+    }
+  }
+
+  function renderPluginList() {
+    if (!pluginList || !pluginTools) return;
+
+    pluginList.replaceChildren();
+    pluginTools.replaceChildren();
+
+    const servers = Array.isArray(pluginState.servers) ? pluginState.servers : [];
+    const tools = Array.isArray(pluginState.tools) ? pluginState.tools : [];
+    if (pluginCount) pluginCount.textContent = servers.length + " connected";
+    if (pluginServerCount) pluginServerCount.textContent = String(servers.length);
+    if (pluginToolCount) pluginToolCount.textContent = String(tools.length);
+
+    if (!servers.length) {
+      pluginList.append(createElement("div", "agent-plugin-empty", "No plugins connected yet. Add a trusted MCP server above."));
+    }
+
+    for (const server of servers) {
+      const card = createElement("article", "agent-plugin-card");
+      const top = createElement("div", "agent-plugin-card-top");
+      const title = createElement("strong", "", server.name || "Unnamed plugin");
+      const state = createElement("span", "agent-plugin-state", String(server.state || "unknown").replace(/-/g, " "));
+      state.dataset.state = String(server.state || "unknown");
+      top.append(title, state);
+      const url = createElement("p", "agent-plugin-url", server.url || "");
+      const toolCountText = createElement("p", "agent-plugin-url", (Number(server.toolCount) || 0) + " discovered tools");
+      card.append(top, url, toolCountText);
+
+      if (server.error) card.append(createElement("p", "agent-plugin-error", String(server.error)));
+
+      const actions = createElement("div", "agent-plugin-card-actions");
+      if (server.authUrl) {
+        const authUrl = safeHttpsUrl(server.authUrl);
+        if (authUrl) {
+          const authorize = createElement("a", "", "Authorize");
+          authorize.href = authUrl;
+          authorize.target = "_blank";
+          authorize.rel = "noopener noreferrer";
+          authorize.className = "agent-plugin-state";
+          authorize.style.textDecoration = "none";
+          actions.append(authorize);
+        }
+      }
+      const reconnect = createElement("button", "", "Reconnect");
+      reconnect.type = "button";
+      reconnect.dataset.action = "reconnect";
+      reconnect.dataset.serverId = server.id;
+      const remove = createElement("button", "", "Disconnect");
+      remove.type = "button";
+      remove.dataset.action = "remove";
+      remove.dataset.serverId = server.id;
+      actions.append(reconnect, remove);
+      card.append(actions);
+      pluginList.append(card);
+    }
+
+    if (!tools.length) {
+      pluginTools.append(createElement("div", "agent-plugin-empty", "No tools discovered. Connect a server and complete its authorization if needed."));
+    }
+    for (const item of tools) {
+      const card = createElement("article", "agent-plugin-tool");
+      card.append(createElement("strong", "", item.title || item.name));
+      card.append(createElement("p", "", item.description || "No description provided."));
+      card.append(createElement("code", "", item.name || ""));
+      pluginTools.append(card);
+    }
+  }
+
+  async function refreshPlugins() {
+    if (!pluginSummary) return;
+    setPluginSummary("Checking Cloudflare Agent runtime…", "info");
+    try {
+      const data = await runtimeFetch("/mcp/servers");
+      pluginState = {
+        servers: Array.isArray(data.servers) ? data.servers : [],
+        tools: Array.isArray(data.tools) ? data.tools : [],
+        totalTools: Number(data.totalTools) || 0
+      };
+      renderPluginList();
+      setPluginSummary(
+        "Connected · " + pluginState.servers.length + " server(s) · " + pluginState.totalTools + " tool(s) discovered.",
+        "ready"
+      );
+    } catch (error) {
+      setPluginSummary(error.message || "Plugin runtime unavailable.", "error");
+      if (pluginList) {
+        pluginList.replaceChildren(createElement("div", "agent-plugin-empty", "Sign in and make sure the Cloud Agent runtime is deployed before connecting plugins."));
+      }
+      if (pluginTools) {
+        pluginTools.replaceChildren(createElement("div", "agent-plugin-empty", "Plugin tools are not available until the runtime is online."));
+      }
+    }
+  }
+
+  async function connectPlugin(event) {
+    event.preventDefault();
+    if (!pluginNameInput || !pluginUrlInput || !pluginConsent?.checked) {
+      setPluginFormStatus("Confirm that you trust this MCP server before connecting.", true);
+      return;
+    }
+
+    const name = pluginNameInput.value.trim();
+    const serverUrl = pluginUrlInput.value.trim();
+    if (name.length < 2 || name.length > 64) {
+      setPluginFormStatus("Enter a plugin name between 2 and 64 characters.", true);
+      return;
+    }
+
+    const safeUrl = safeHttpsUrl(serverUrl);
+    if (!safeUrl) {
+      setPluginFormStatus("The MCP server URL must be a valid HTTPS URL.", true);
+      return;
+    }
+
+    const connectButton = $("agent-plugin-connect");
+    if (connectButton) connectButton.disabled = true;
+    setPluginFormStatus("Connecting and discovering available tools…");
+    try {
+      const data = await runtimeFetch("/mcp/servers", {
+        method: "POST",
+        body: JSON.stringify({ name, url: safeUrl, userConsent: true })
+      });
+      pluginState = data.plugins || pluginState;
+      renderPluginList();
+      const state = data.connection?.state || "connected";
+      setPluginFormStatus(
+        state === "authenticating"
+          ? "Plugin connected. Complete its OAuth authorization to discover tools."
+          : "Plugin connected and its tools were discovered."
+      );
+      pluginForm.reset();
+      await refreshPlugins();
+    } catch (error) {
+      setPluginFormStatus(error.message || "Plugin connection failed.", true);
+      await refreshPlugins();
+    } finally {
+      if (connectButton) connectButton.disabled = false;
+    }
+  }
+
+  async function handlePluginAction(event) {
+    const button = event.target.closest("button[data-action][data-server-id]");
+    if (!button) return;
+    const serverId = button.dataset.serverId;
+    if (!serverId) return;
+    const action = button.dataset.action;
+    if (action === "remove" && !window.confirm("Disconnect this plugin and remove its tools from your Agent?")) return;
+
+    button.disabled = true;
+    try {
+      const response = action === "remove"
+        ? await runtimeFetch("/mcp/servers/" + encodeURIComponent(serverId), { method: "DELETE" })
+        : await runtimeFetch("/mcp/servers/" + encodeURIComponent(serverId) + "/reconnect", { method: "POST", body: "{}" });
+
+      pluginState = response.plugins || pluginState;
+      renderPluginList();
+      setPluginFormStatus(action === "remove" ? "Plugin disconnected." : "Plugin reconnection requested.");
+      await refreshPlugins();
+    } catch (error) {
+      setPluginFormStatus(error.message || "The plugin operation failed.", true);
+      button.disabled = false;
+    }
+  }
+
+  async function checkRuntimeHealth() {
+    try {
+      const response = await fetch(RUNTIME_ORIGIN + "/health", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      runtimeHealth = Boolean(response.ok && data.ok);
+      if (runtimeHealth) {
+        setPluginSummary("Runtime online · sign in to view your connected plugins.", "ready");
+      } else {
+        setPluginSummary("The Agent runtime is not responding.", "error");
+      }
+    } catch {
+      runtimeHealth = false;
+      setPluginSummary("Cloud Agent runtime is not deployed or cannot be reached yet.", "error");
+    }
+  }
+
+  async function enableCloudMode() {
+    try {
+      await getRuntimeToken();
+      await loadCloudHistory();
+      localStorage.setItem(CLOUD_MODE_KEY, "true");
+      setStatus("PERSISTENT CLOUD AGENT READY", "ready");
+    } catch (error) {
+      cloudToggle.checked = false;
+      localStorage.removeItem(CLOUD_MODE_KEY);
+      appendChatMessage("assistant", error.message || "Cloud Agent sign-in failed.", "AGENT NOTICE");
+      setStatus("LOCAL AGENT MODE", "ready");
+    }
+  }
+
+  cloudToggle.addEventListener("change", async () => {
+    if (cloudToggle.checked) {
+      await enableCloudMode();
+    } else {
+      const accepted = window.confirm("Switch to the local Agent? The current cloud conversation will remain saved in your account.");
+      if (!accepted) {
+        cloudToggle.checked = true;
+        return;
+      }
+      localStorage.removeItem(CLOUD_MODE_KEY);
+      runtimeToken = "";
+      runtimeTokenExpiresAt = 0;
+      window.location.reload();
+    }
+  });
+
+  // Capture the submit event before the legacy local Agent handler. When
+  // Cloud mode is off, the existing local workspace flow remains unchanged.
+  composer.addEventListener("submit", (event) => {
+    if (!cloudToggle.checked) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const message = composerInput?.value || "";
+    if (composerInput) composerInput.value = "";
+    if (composerInput) composerInput.style.height = "";
+    sendCloudMessage(message);
+  }, true);
+
+  if (cloudHistoryButton) {
+    cloudHistoryButton.addEventListener("click", async () => {
+      try {
+        await loadCloudHistory();
+      } catch (error) {
+        appendChatMessage("assistant", error.message || "Cloud history could not be loaded.", "AGENT NOTICE");
+      }
+    });
+  }
+
+  const cloudClearButton = $("agent-cloud-clear");
+  if (cloudClearButton) {
+    cloudClearButton.addEventListener("click", async () => {
+      if (!cloudToggle.checked) {
+        appendChatMessage("assistant", "Enable Persistent Cloud Agent before clearing its account history.", "AGENT NOTICE");
+        return;
+      }
+      if (!window.confirm("Delete this BREVIMO account's persistent Cloud Agent chat history and pending approvals?")) return;
+      cloudClearButton.disabled = true;
+      try {
+        await runtimeFetch("/chat/history", { method: "DELETE" });
+        pendingActionIds.clear();
+        renderCloudHistory([]);
+        setStatus("CLOUD HISTORY CLEARED", "ready");
+      } catch (error) {
+        appendChatMessage("assistant", error.message || "Cloud history could not be cleared.", "AGENT NOTICE");
+      } finally {
+        cloudClearButton.disabled = false;
+      }
+    });
+  }
+
+  if (pluginForm) pluginForm.addEventListener("submit", connectPlugin);
+  if (pluginRefresh) pluginRefresh.addEventListener("click", refreshPlugins);
+  if (pluginList) pluginList.addEventListener("click", handlePluginAction);
+
+  document.querySelectorAll('[data-work-tab="plugins"], [data-mobile-tab="plugins"]').forEach((button) => {
+    button.addEventListener("click", () => {
+      void refreshPlugins();
+    });
+  });
+
+  window.addEventListener("sidecraft:auth-state", (event) => {
+    runtimeToken = "";
+    runtimeTokenExpiresAt = 0;
+    const incomingUserId = String(event.detail?.user?.id || "");
+    if (cloudOwnerUserId && incomingUserId !== cloudOwnerUserId) {
+      cloudOwnerUserId = incomingUserId;
+      pendingActionIds.clear();
+      cloudMessages = [];
+      feed.replaceChildren();
+      if (cloudToggle.checked) {
+        cloudToggle.checked = false;
+        try { localStorage.removeItem(CLOUD_MODE_KEY); } catch {}
+      }
+      appendChatMessage("assistant", incomingUserId
+        ? "Your BREVIMO account changed. Enable Persistent Cloud Agent to load the new account's history."
+        : "You have signed out. Your private cloud chat is no longer shown in this browser.",
+        "ACCOUNT SESSION CHANGED");
+    }
+    if (cloudToggle.checked && incomingUserId) {
+      void loadCloudHistory().catch((error) => setStatus(error.message, "error"));
+    }
+    void refreshPlugins();
+  });
+
+  // Expose a minimal, promise-based bridge for other BREVIMO Agent UI modules.
+  window.BREVIMO_AGENT_CLOUD = Object.freeze({
+    runtimeOrigin: RUNTIME_ORIGIN,
+    get health() { return runtimeHealth; },
+    loadHistory: loadCloudHistory,
+    refreshPlugins,
+    sendMessage: sendCloudMessage
+  });
+
+  try {
+    if (localStorage.getItem(CLOUD_MODE_KEY) === "true") {
+      cloudToggle.checked = true;
+    }
+  } catch {}
+
+  void checkRuntimeHealth();
+  if (window.SIDECRAFT_AUTH?.ready) {
+    if (cloudToggle.checked) void enableCloudMode();
+  } else {
+    void waitForAuth().then(() => {
+      if (cloudToggle.checked) return enableCloudMode();
+      return refreshPlugins().catch(() => {});
+    }).catch(() => {
+      if (pluginSummary) setPluginSummary("Sign in to BREVIMO to use plugin management.", "info");
+    });
+  }
+})();

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/css/command-bar.css?v=20261223-1">
 <link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
 <link rel="stylesheet" href="/css/agent.css?v=20261229-4">
+<link rel="stylesheet" href="/css/agent-plugins.css?v=20261230-1">
 <script src="/js/global-runtime.js?v=20261223-1" defer></script>
 <script src="/js/motion-engine.js?v=20261223-1" defer></script>
 <script src="/js/global-header.js?v=20261229-1" defer></script>
@@ -77,6 +78,7 @@
       <button type="button" class="agent-mobile-tab" data-mobile-tab="editor" aria-pressed="false">Editor</button>
       <button type="button" class="agent-mobile-tab" data-mobile-tab="preview" aria-pressed="false">Preview</button>
       <button type="button" class="agent-mobile-tab" data-mobile-tab="deploy" aria-pressed="false">Deploy</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="plugins" aria-pressed="false">Plugins</button>
     </nav>
 
     <!-- Mobile Sidebar Drawer Backdrop -->
@@ -170,6 +172,17 @@
               </select>
               <span class="agent-model-hint" id="agent-model-hint">Large coding model · automatic fallback</span>
             </div>
+            <div class="agent-cloud-controls">
+              <label class="agent-cloud-mode" for="agent-cloud-mode">
+                <input type="checkbox" id="agent-cloud-mode">
+                <span>Persistent Cloud Agent</span>
+              </label>
+              <div class="agent-cloud-history-actions">
+                <button type="button" class="agent-cloud-history-btn" id="agent-cloud-history">Load cloud history</button>
+                <button type="button" class="agent-cloud-history-btn" id="agent-cloud-clear">Clear cloud history</button>
+              </div>
+            </div>
+            <p class="agent-cloud-hint">Cloud mode stores your conversation to your signed-in BREVIMO account and can request approval before running connected plugin tools.</p>
             <textarea id="agent-input" rows="2" placeholder="Describe what you want to plan, inspect, or build…" aria-label="Describe your task" required></textarea>
             <div class="agent-composer-bar">
               <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
@@ -208,6 +221,10 @@
           <button type="button" class="agent-work-tab" role="tab" id="tab-deploy" data-work-tab="deploy" aria-selected="false" aria-controls="panel-deploy">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 7l8 5 8-5-8-5z"/><path d="m4 12 8 5 8-5"/><path d="m4 17 8 5 8-5"/></svg>
             <span>Build &amp; Deploy</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-plugins" data-work-tab="plugins" aria-selected="false" aria-controls="panel-plugins">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Plugins</span>
           </button>
         </div>
 
@@ -309,6 +326,75 @@
             <p class="agent-deploy-note">Deployment creates a separate <code>*.pages.dev</code> project. The main BREVIMO site and production database are never deployment targets. Framework builds requiring npm, server functions and backend services are not yet supported by this static build runner.</p>
           </div>
         </div>
+
+        <!-- Panel 5: Connected MCP Plugins -->
+        <div class="agent-work-panel agent-plugins-panel" id="panel-plugins" role="tabpanel" aria-labelledby="tab-plugins" data-work-panel="plugins" hidden>
+          <div class="agent-panel-header">
+            <div>
+              <span class="agent-kicker">CONNECTED CAPABILITIES</span>
+              <h2>Plugins &amp; tools</h2>
+              <p>Connect a trusted MCP server to extend the Cloud Agent. Every tool action asks for your approval before it runs.</p>
+            </div>
+            <button type="button" class="agent-btn agent-btn-subtle" id="agent-plugins-refresh">Refresh</button>
+          </div>
+
+          <div class="agent-plugin-summary" id="agent-plugin-summary" role="status" aria-live="polite">
+            Checking your sign-in and plugin runtime…
+          </div>
+
+          <form class="agent-plugin-connect" id="agent-plugin-connect-form">
+            <div class="agent-plugin-connect-heading">
+              <div>
+                <span class="agent-kicker">ADD A CONNECTOR</span>
+                <h3>Connect an MCP server</h3>
+              </div>
+              <span class="agent-plugin-count" id="agent-plugin-count">0 connected</span>
+            </div>
+            <div class="agent-plugin-fields">
+              <label>
+                <span>Plugin name</span>
+                <input id="agent-plugin-name" name="name" type="text" maxlength="64" minlength="2" placeholder="e.g. GitHub tools" required>
+              </label>
+              <label>
+                <span>MCP server HTTPS URL</span>
+                <input id="agent-plugin-url" name="url" type="url" maxlength="2048" placeholder="https://your-mcp-server.example/mcp" autocomplete="url" required>
+              </label>
+            </div>
+            <label class="agent-plugin-consent">
+              <input id="agent-plugin-consent" type="checkbox" required>
+              <span>I trust this server and understand it may expose tools that read or change data in the connected service.</span>
+            </label>
+            <div class="agent-plugin-connect-actions">
+              <button type="submit" class="agent-btn agent-btn-primary" id="agent-plugin-connect">Connect plugin</button>
+              <span class="agent-plugin-form-status" id="agent-plugin-form-status" aria-live="polite">Use a trusted MCP server URL only.</span>
+            </div>
+          </form>
+
+          <section class="agent-plugin-section" aria-labelledby="agent-plugin-list-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-plugin-list-heading">Connected servers</h3>
+              <span id="agent-plugin-server-count">0</span>
+            </div>
+            <div id="agent-plugin-list" class="agent-plugin-list">
+              <div class="agent-plugin-empty">Sign in and connect the runtime to view your plugins.</div>
+            </div>
+          </section>
+
+          <section class="agent-plugin-section" aria-labelledby="agent-plugin-tools-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-plugin-tools-heading">Discovered tools</h3>
+              <span id="agent-plugin-tool-count">0</span>
+            </div>
+            <div id="agent-plugin-tools" class="agent-plugin-tools">
+              <div class="agent-plugin-empty">Connected server tools will appear here.</div>
+            </div>
+          </section>
+
+          <div class="agent-plugin-security-note">
+            <strong>Permission model</strong>
+            <p>Connecting grants this Agent access to the server's discovered tools. Tool execution is still blocked until you approve the exact requested action in Persistent Cloud Agent chat. Disconnect a server to remove its tools.</p>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -317,5 +403,6 @@
 <script src="/js/config.js"></script>
 <script src="/js/site.js?v=20261229-1"></script>
 <script src="/js/agent.js?v=20261229-5"></script>
+<script src="/js/agent-cloud.js?v=20261230-1"></script>
 </body>
 </html>

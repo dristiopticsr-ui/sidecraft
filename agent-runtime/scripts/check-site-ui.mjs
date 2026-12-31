@@ -1,0 +1,57 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const site = path.resolve(here, "../../SIDECRAFT_Starter_Package");
+const htmlPath = path.join(site, "agent.html");
+const cloudScript = path.join(site, "js/agent-cloud.js");
+const legacyScript = path.join(site, "js/agent.js");
+const stylePath = path.join(site, "css/agent-plugins.css");
+
+function fail(message) {
+  console.error("BREVIMO Agent UI check failed: " + message);
+  process.exitCode = 1;
+}
+
+for (const file of [htmlPath, cloudScript, legacyScript, stylePath]) {
+  if (!fs.existsSync(file)) fail("Missing required file: " + path.relative(site, file));
+}
+if (process.exitCode) process.exit(1);
+
+const html = fs.readFileSync(htmlPath, "utf8");
+const requiredIds = [
+  "agent-cloud-mode",
+  "agent-cloud-history",
+  "agent-cloud-clear",
+  "agent-plugin-connect-form",
+  "agent-plugin-name",
+  "agent-plugin-url",
+  "agent-plugin-consent",
+  "agent-plugin-list",
+  "agent-plugin-tools",
+  "panel-plugins",
+  "tab-plugins"
+];
+
+for (const id of requiredIds) {
+  if (!html.includes('id="' + id + '"')) fail("Missing UI element id: " + id);
+}
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicates.length) fail("Duplicate HTML id(s): " + [...new Set(duplicates)].join(", "));
+
+if (!html.includes("/css/agent-plugins.css")) fail("Plugin stylesheet is not linked.");
+if (!html.includes("/js/agent-cloud.js")) fail("Cloud Agent browser controller is not linked.");
+
+for (const script of [cloudScript, legacyScript]) {
+  const checked = spawnSync(process.execPath, ["--check", script], { encoding: "utf8" });
+  if (checked.status !== 0) {
+    fail(path.basename(script) + " syntax error:\n" + (checked.stderr || checked.stdout || ""));
+  }
+}
+
+if (process.exitCode) process.exit(1);
+console.log("BREVIMO Agent UI check passed: IDs are unique and browser scripts parse.");
