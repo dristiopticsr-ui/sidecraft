@@ -101,6 +101,7 @@ The `/agent` Plugins panel includes these official remote MCP endpoints:
 | Netlify | `https://mcp.netlify.com/mcp` | Netlify site and deployment tools. |
 | Vercel | `https://mcp.vercel.com` | Beta in BREVIMO; Vercel may require an MCP client review/allowlist approval. |
 | PostHog | `https://mcp.posthog.com/mcp` | Product analytics, experiments, flags and error insights. |
+| Sentry | `https://mcp.sentry.dev/mcp` | Error triage, performance and project debugging context. |
 | Notion | `https://mcp.notion.com/mcp` | Workspace search and content tools based on Notion scopes. |
 | Linear | `https://mcp.linear.app/mcp/readonly` | Read-only project/issue context by default. |
 | Cloudflare Browser Run | `https://browser.mcp.cloudflare.com/mcp` | Read public pages and capture screenshots; not interactive click automation. |
