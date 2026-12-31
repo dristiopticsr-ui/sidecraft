@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "brevimo-agent-runtime",
+  "account_id": "30e839ca9303d7b2df480e4faa06ccb6",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-30",
   "compatibility_flags": ["nodejs_compat"],
