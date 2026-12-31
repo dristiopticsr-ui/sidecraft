@@ -1,7 +1,10 @@
 User-agent: *
 Allow: /
 
-# Keep private account and management areas out of search.
+# API responses are not search landing pages.
+Disallow: /api/
+
+# Keep account, private workspace and management routes out of search.
 Disallow: /login
 Disallow: /login.html
 Disallow: /register
