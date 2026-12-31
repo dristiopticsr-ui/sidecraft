@@ -78,7 +78,7 @@ for (const route of expectedPaths) {
 }
 for (const route of paths) {
   if (forbiddenPaths.includes(route)) fail("Private, noindex or duplicate route must not appear in sitemap: " + route);
-  let relative = route === "/" ? "index.html" : route.replace(/\/$/, "") + ".html";
+  let relative = route === "/" ? "index.html" : route.endsWith(".html") ? route.slice(1) : route.replace(/\/$/, "") + ".html";
   if (route === "/games/") relative = "games/index.html";
   if (route === "/games/blox/") relative = "games/blox/index.html";
   const filePath = path.join(siteRoot, relative);
