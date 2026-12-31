@@ -99,12 +99,16 @@ The `/agent` Plugins panel includes these official remote MCP endpoints:
 | Supabase | Project-scoped `https://mcp.supabase.com/mcp` preset | The UI pins this connector to the BREVIMO Supabase project. |
 | TinyFish | `https://agent.tinyfish.ai/mcp` | Interactive browser automation; provider wallet usage may apply. |
 | Netlify | `https://mcp.netlify.com/mcp` | Netlify site and deployment tools. |
-| Vercel | `https://mcp.vercel.com` | Beta in BREVIMO; Vercel may require an MCP client review/allowlist approval. |
+| Vercel | `https://mcp.vercel.com` | Beta in BREVIMO until its OAuth and tool-discovery flow is smoke-tested. |
 | PostHog | `https://mcp.posthog.com/mcp` | Product analytics, experiments, flags and error insights. |
 | Sentry | `https://mcp.sentry.dev/mcp` | Error triage, performance and project debugging context. |
 | Notion | `https://mcp.notion.com/mcp` | Workspace search and content tools based on Notion scopes. |
 | Linear | `https://mcp.linear.app/mcp/readonly` | Read-only project/issue context by default. |
 | Cloudflare Browser Run | `https://browser.mcp.cloudflare.com/mcp` | Read public pages and capture screenshots; not interactive click automation. |
+| Cloudflare Docs | `https://docs.mcp.cloudflare.com/mcp` | Search Cloudflare product documentation and API references. |
+| Cloudflare Container | `https://containers.mcp.cloudflare.com/mcp` | Isolated sandbox development environment for testing. |
+| Cloudflare DEX | `https://dex.mcp.cloudflare.com/mcp` | Digital Experience Monitoring insights; requires eligible Cloudflare One access. |
+| Cloudflare Agents Docs | `https://agents.cloudflare.com/mcp` | Search Agents SDK implementation documentation. |
 
 The catalog search filters providers locally. Connected servers expose their actual discovered tools and OAuth state; the UI does not mark a provider connected until the runtime reports it. A server reconnect action also re-discovers its tools. Remote provider authorization is still required, and providers may reject clients they have not approved. Figma's current remote MCP guidance restricts access to clients in Figma's MCP catalog, so it is deliberately not presented as a ready-to-connect integration here.
 
