@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://brevimo.devs.li/</loc><lastmod>2026-12-30</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://brevimo.devs.li/</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://brevimo.devs.li/host</loc><lastmod>2026-12-30</lastmod><changefreq>weekly</changefreq><priority>0.90</priority></url>
   <url><loc>https://brevimo.devs.li/make</loc><lastmod>2026-12-30</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://brevimo.devs.li/explore</loc><lastmod>2026-12-30</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
@@ -33,6 +33,5 @@
   <url><loc>https://brevimo.devs.li/tools/passport-photo</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://brevimo.devs.li/tools/smart-compare</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
   <url><loc>https://brevimo.devs.li/paras-sanjay-dhamanse.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
-  <url><loc>https://brevimo.devs.li/voice</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://brevimo.devs.li/portfolio</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
+  <url><loc>https://brevimo.devs.li/voice</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.60</priority></url>
 </urlset>
