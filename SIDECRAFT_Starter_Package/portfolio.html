@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 
-<meta name="description" content="View a personal portfolio of digital projects, web experiments and learning interests. This page is not part of the public BREVIMO tools directory.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Portfolio of Paras Dhamanse (Paras Sanjay Dhamanse), creator of BREVIMO. Explore AI products, web projects, tools and the technologies behind his work.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://brevimo.devs.li/portfolio">
-<meta property="og:title" content="Personal Portfolio | Digital Projects &amp; Learning Journey">
-<meta property="og:description" content="View a personal portfolio of digital projects, web experiments and learning interests. This page is not part of the public BREVIMO tools directory.">
+<meta property="og:title" content="Paras Dhamanse | Digital Creator & BREVIMO Portfolio">
+<meta property="og:description" content="Explore the work of Paras Dhamanse (Paras Sanjay Dhamanse): BREVIMO, AI workflows, web utilities and creative tools.">
 <meta property="og:url" content="https://brevimo.devs.li/portfolio">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BREVIMO">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Personal Portfolio | Digital Projects &amp; Learning Journey">
-<meta name="twitter:description" content="View a personal portfolio of digital projects, web experiments and learning interests. This page is not part of the public BREVIMO tools directory.">
-<title>Personal Portfolio | Digital Projects & Learning Journey</title>
+<meta name="twitter:title" content="Paras Dhamanse | BREVIMO Portfolio">
+<meta name="twitter:description" content="Projects, AI experiments, web products and tools created by Paras Dhamanse, creator of BREVIMO.">
+<title>Paras Dhamanse | Digital Creator & BREVIMO Portfolio</title>
 
 <meta name="theme-color" content="#f7f7f4">
 
@@ -27,8 +27,44 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/product-system.css?v=20261214-1">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="shortcut icon" href="/favicon.svg?v=2">
-<link rel="stylesheet" href="/css/command-bar.css"></head>
-<body>
+<link rel="stylesheet" href="/css/command-bar.css"><script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Person",
+  "@id":"https://brevimo.devs.li/portfolio#person",
+  "name":"Paras Dhamanse",
+  "alternateName":["Paras Sanjay Dhamanse","@_paras_2.5_"],
+  "url":"https://brevimo.devs.li/portfolio",
+  "jobTitle":"Independent Digital Creator",
+  "description":"Paras Dhamanse, also known as Paras Sanjay Dhamanse, is the creator of BREVIMO, an independent digital workspace for AI experiences, browser tools and practical web products.",
+  "sameAs":["https://www.instagram.com/_paras_2.5_/","https://github.com/dristiopticsr-ui"],
+  "worksFor":{"@id":"https://brevimo.devs.li/#organization"},
+  "knowsAbout":["Web development","HTML","CSS","JavaScript","AI tools","digital product development","Cloudflare Pages","Cloudflare Workers","Supabase"]
+}
+</script>
+<style>
+.portfolio-social-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px}
+.portfolio-social-row .btn{min-height:44px}
+.portfolio-social-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 15px;border:1px solid #d7d9d0;border-radius:3px;color:#34382f;text-decoration:none;font:600 11px Manrope,sans-serif}
+.portfolio-social-link:hover{border-color:#78836d;color:#53634b}
+.portfolio-byline{margin-top:18px;color:#858a80;font:10px "DM Mono",monospace;letter-spacing:.08em}
+.portfolio-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
+.portfolio-project-card{min-width:0;background:#fff;border:1px solid #e7e8e1;padding:24px;display:flex;flex-direction:column;align-items:flex-start}
+.portfolio-project-card .mini-label{font:9px "DM Mono",monospace;letter-spacing:.12em;color:#78836d;text-transform:uppercase}
+.portfolio-project-card h3{font-size:21px;letter-spacing:-.04em;margin:16px 0 8px}
+.portfolio-project-card p{font-size:12px;line-height:1.85;color:#6e736a;margin:0 0 18px}
+.portfolio-project-card a{margin-top:auto;color:#34382f;text-decoration:none;font-size:11px;font-weight:700;border-bottom:1px solid #aeb5a5;padding-bottom:6px}
+.portfolio-project-card a:hover{color:#78836d}
+.portfolio-stack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.portfolio-stack-card{min-width:0;padding:22px;border:1px solid #e3e5dc;background:#fbfbf8}
+.portfolio-stack-card h3{margin:0 0 12px;font-size:16px}
+.portfolio-stack-card p{margin:0;color:#6e736a;font-size:12px;line-height:1.9}
+.portfolio-identity{font-size:12px;line-height:1.8;color:#747a70;margin-top:18px}
+.portfolio-cta .portfolio-social-row{margin-top:24px}
+@media(max-width:760px){.portfolio-project-grid,.portfolio-stack-grid{grid-template-columns:minmax(0,1fr)}.portfolio-project-card,.portfolio-stack-card{padding:20px}.portfolio-social-row{gap:8px}.portfolio-social-row>*{max-width:100%}}
+</style>
+</head>
+<body id="top">
 <div class="shell">
 <header class="header">
 <a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
@@ -60,35 +96,86 @@
 <a class="nav-cta" href="/#contact">Start a project</a>
 </header>
 <main class="page-main portfolio-main">
-<p class="eyebrow"><i></i> THE PERSON BEHIND BREVIMO</p>
+<p class="eyebrow"><i></i> PERSONAL PORTFOLIO / DIGITAL CREATOR</p>
 <div class="portfolio-hero">
-<div><h1 class="page-title">Hello, I'm<br><em>Paras.</em></h1>
-<p class="lead narrow">An independent learner and aspiring digital creator, interested in building useful things with technology.</p>
-<div class="actions"><a class="btn dark" href="/projects">Explore my work <span>↗</span></a><a class="quiet-link" href="/#contact">Say hello ↓</a></div></div>
-<div class="portfolio-monogram" aria-label="Paras monogram"><span>P</span><small>IDEAS → EXPERIMENTS → BUILDS</small><i>PD / 2026</i></div>
+  <div>
+    <h1 class="page-title">Paras<br><em>Dhamanse.</em></h1>
+    <p class="lead narrow">I'm Paras Sanjay Dhamanse, an independent digital creator who learns by building. I create and improve BREVIMO — a growing digital workspace for AI experiences, browser tools and practical web products.</p>
+    <div class="portfolio-social-row">
+      <a class="btn dark" href="/projects">Explore selected work <span>↗</span></a>
+      <a class="portfolio-social-link" href="https://www.instagram.com/_paras_2.5_/" target="_blank" rel="me noopener noreferrer">Instagram · @_paras_2.5_ ↗</a>
+      <a class="portfolio-social-link" href="https://github.com/dristiopticsr-ui" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
+    </div>
+    <p class="portfolio-byline">CREATOR OF BREVIMO · AI &amp; WEB PRODUCTS · ALSO KNOWN AS PARAS SANJAY DHAMANSE</p>
+  </div>
+  <div class="portfolio-monogram" aria-label="Paras Dhamanse monogram">
+    <span>P</span><small>IDEAS → EXPERIMENTS → BUILDS</small><i>PD / 2027</i>
+  </div>
 </div>
+
 <section class="portfolio-section">
-<div class="section-tag">01 / ABOUT</div><div class="split"><h2>Curious by nature.<br><em>Builder by choice.</em></h2><div class="copy"><p>I'm Paras Dhamanse. I enjoy exploring computers, websites, apps and emerging AI tools. I like understanding how things work, trying ideas for myself and turning what I learn into practical digital experiences.</p><p> BREVIMO is my independent space to collect those experiments, share useful tools and keep improving one project at a time.</p></div></div>
+  <div class="section-tag">01 / ABOUT</div>
+  <div class="split">
+    <h2>Curious by nature.<br><em>Builder by choice.</em></h2>
+    <div class="copy">
+      <p>I'm Paras Dhamanse. I enjoy exploring how websites, apps, AI systems and connected tools work — then turning what I learn into useful digital experiences.</p>
+      <p>BREVIMO is my independent project and creative workspace. I work across the product experience: shaping ideas, building interfaces, connecting services, testing on real devices and improving the details over time.</p>
+      <p class="portfolio-identity">My public creator identity is also listed as <strong>Paras Sanjay Dhamanse</strong>. For project updates, Instagram is <strong>@_paras_2.5_</strong>.</p>
+    </div>
+  </div>
 </section>
+
 <section class="portfolio-section">
-<div class="section-tag">02 / SKILLS & LEARNING</div>
-<div class="portfolio-columns">
-<article><span class="mini-label">BUILDING WITH</span><h3>Web & technology</h3><ul><li>HTML & CSS fundamentals</li><li>JavaScript and interactive interfaces</li><li>GitHub and version control workflows</li><li>Netlify website deployment</li><li>Supabase and backend fundamentals</li></ul></article>
-<article><span class="mini-label">EXPLORING</span><h3>Creative technology</h3><ul><li>AI tools and prompt design</li><li>Useful browser-based utilities</li><li>Responsive web design</li><li>Digital product ideas and prototyping</li><li>Visual communication and branding</li></ul></article>
-</div>
-<p class="portfolio-note">This is a learning-in-progress profile. The skills listed reflect areas I work with or am actively learning, not professional certifications.</p>
+  <div class="section-tag">02 / SELECTED WORK</div>
+  <div class="split">
+    <h2>Ideas made<br><em>useful.</em></h2>
+    <div class="copy"><p>A selection of the products and experiments I am building within BREVIMO. Some are active tools; others are evolving workspaces that I continue to refine.</p></div>
+  </div>
+  <div class="portfolio-project-grid">
+    <article class="portfolio-project-card"><span class="mini-label">01 / DIGITAL WORKSPACE</span><h3>BREVIMO</h3><p>An independent browser-based workspace bringing together AI experiences, practical online utilities and creator workflows.</p><a href="/">Explore BREVIMO ↗</a></article>
+    <article class="portfolio-project-card"><span class="mini-label">02 / AGENT WORKSPACE</span><h3>BREVIMO Agent</h3><p>An evolving AI workspace focused on task planning and supported multi-step work across chat, files, editing, preview and connected tools.</p><a href="/agent">Explore Agent ↗</a></article>
+    <article class="portfolio-project-card"><span class="mini-label">03 / AI ASSISTANT</span><h3>Filex AI</h3><p>An AI assistant experience for brainstorming, explanations, writing support and practical problem-solving.</p><a href="/ai">Open Filex AI ↗</a></article>
+    <article class="portfolio-project-card"><span class="mini-label">04 / CREATIVE WORKFLOW</span><h3>Creator Studio</h3><p>A focused set of tools for prompts, captions, hooks, scripts, titles, product copy, names and profile bios.</p><a href="/creator">Open Creator Studio ↗</a></article>
+    <article class="portfolio-project-card"><span class="mini-label">05 / VISUAL CREATION</span><h3>AI Image Studio</h3><p>A dedicated BREVIMO workspace for experimenting with AI-assisted visual creation.</p><a href="/image-studio">Open Image Studio ↗</a></article>
+    <article class="portfolio-project-card"><span class="mini-label">06 / EVERYDAY UTILITIES</span><h3>Tools Library</h3><p>A growing collection of browser-based utilities for documents, images, text and everyday digital tasks.</p><a href="/creative-tools">Browse the tools ↗</a></article>
+  </div>
 </section>
+
 <section class="portfolio-section">
-<div class="section-tag">03 / SELECTED WORK</div><div class="portfolio-work">
-<a class="work-row" href="/"><span>01</span><div><h3>BREVIMO</h3><p>An independent digital space for useful tools, experiments and ideas.</p></div><b>↗</b></a>
-<a class="work-row" href="/tools"><span>02</span><div><h3>Browser Toolkit</h3><p>A growing collection of simple utilities for everyday digital tasks.</p></div><b>↗</b></a>
-<a class="work-row" href="/ai"><span>03</span><div><h3>Filex Assistant</h3><p>An AI experiment for brainstorming, explanations and creative problem-solving.</p></div><b>↗</b></a>
-</div></section>
-<section class="portfolio-section">
-<div class="section-tag">04 / INTERESTS & DIRECTION</div><div class="split"><h2>Always learning.<br><em>Always making.</em></h2><div class="copy"><p>I'm especially interested in AI, web development, computers, app ideas and the small details that make a digital product genuinely useful.</p><p>My goal is to strengthen my development skills, build and launch useful projects, and keep a public record of what I create and learn along the way.</p></div></div>
+  <div class="section-tag">03 / TECHNOLOGY</div>
+  <div class="split">
+    <h2>Building with<br><em>the right tools.</em></h2>
+    <div class="copy"><p>My current hands-on toolkit is centred on modern web development and managed cloud services. I keep learning by integrating real services into working projects.</p></div>
+  </div>
+  <div class="portfolio-stack-grid">
+    <article class="portfolio-stack-card"><h3>Frontend</h3><p>HTML · CSS · JavaScript · Responsive interfaces · Browser APIs</p></article>
+    <article class="portfolio-stack-card"><h3>Cloud &amp; runtime</h3><p>Cloudflare Pages · Pages Functions · Cloudflare Workers · Workers AI</p></article>
+    <article class="portfolio-stack-card"><h3>Backend &amp; workflow</h3><p>Supabase · GitHub · API integrations · Deployment and testing workflows</p></article>
+  </div>
+  <p class="portfolio-note">This portfolio describes practical work and areas I am actively learning. It does not claim professional certifications or expertise that I have not earned.</p>
 </section>
-<section class="portfolio-cta"><p class="eyebrow">HAVE AN IDEA OR WANT TO CONNECT?</p><h2>Let's build<br><em>something useful.</em></h2><a class="btn dark" href="/#contact">Contact through BREVIMO ↗</a></section>
+
+<section class="portfolio-section">
+  <div class="section-tag">04 / HOW I WORK</div>
+  <div class="split">
+    <h2>Learn.<br><em>Build. Improve.</em></h2>
+    <div class="copy">
+      <p>I like starting with a real problem, building a focused first version, testing it across mobile and desktop, and refining it from what works and what does not.</p>
+      <p>My interests include AI, web applications, automation, computers, digital product design and making technology more useful in everyday work.</p>
+    </div>
+  </div>
+</section>
+
+<section class="portfolio-cta">
+  <p class="eyebrow">FOLLOW THE WORK / GET IN TOUCH</p>
+  <h2>Let's make<br><em>something useful.</em></h2>
+  <div class="portfolio-social-row">
+    <a class="btn dark" href="https://www.instagram.com/_paras_2.5_/" target="_blank" rel="me noopener noreferrer">Follow on Instagram ↗</a>
+    <a class="portfolio-social-link" href="https://github.com/dristiopticsr-ui" target="_blank" rel="me noopener noreferrer">View GitHub ↗</a>
+    <a class="portfolio-social-link" href="/">Visit BREVIMO ↗</a>
+  </div>
+</section>
 </main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>PARAS DHAMANSE — PERSONAL PORTFOLIO</span><a href="#">BACK TO TOP ↑</a><span>© 2026 BREVIMO</span></footer>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>PARAS DHAMANSE — PERSONAL PORTFOLIO</span><a href="#top">BACK TO TOP ↑</a><span>© 2027 BREVIMO</span></footer>
 </div><script src="/js/config.js"></script><script src="/js/site.js" defer></script>
 <script src="/js/command-bar.js" defer></script></body></html>
