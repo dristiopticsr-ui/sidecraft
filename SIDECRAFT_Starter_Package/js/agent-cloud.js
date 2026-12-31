@@ -435,6 +435,62 @@
     }
   }
 
+  const pluginPresets = Object.freeze({
+    cloudflare: { name: "Cloudflare", url: "https://mcp.cloudflare.com/mcp" },
+    github: { name: "GitHub", url: "https://api.githubcopilot.com/mcp/" },
+    supabase: {
+      name: "Supabase · BREVIMO project",
+      url: "https://mcp.supabase.com/mcp?project_ref=vwjykcjzfnbpksgcvojr&read_only=false&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks%2Cstorage"
+    },
+    tinyfish: { name: "TinyFish", url: "https://agent.tinyfish.ai/mcp" }
+  });
+
+  async function connectMcpServer(name, serverUrl, button) {
+    const safeUrl = safeHttpsUrl(serverUrl);
+    if (!safeUrl) throw new Error("The MCP server URL must be a valid HTTPS URL.");
+    if (button) button.disabled = true;
+    setPluginFormStatus("Connecting " + name + " and discovering its tools…");
+    try {
+      const data = await runtimeFetch("/mcp/servers", {
+        method: "POST",
+        body: JSON.stringify({ name, url: safeUrl, userConsent: true })
+      });
+      pluginState = data.plugins || pluginState;
+      renderPluginList();
+      const state = data.connection?.state || "connected";
+      setPluginFormStatus(
+        state === "authenticating"
+          ? name + " is connected. Open its Authorize link and complete sign-in."
+          : name + " connected and its tools were discovered."
+      );
+      await refreshPlugins();
+      return data;
+    } catch (error) {
+      setPluginFormStatus(error.message || (name + " connection failed."), true);
+      await refreshPlugins();
+      throw error;
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function connectPluginPreset(event) {
+    const button = event.target.closest("button[data-plugin-preset]");
+    if (!button) return;
+    const preset = pluginPresets[button.dataset.pluginPreset];
+    if (!preset) return;
+    if (!pluginConsent?.checked) {
+      setPluginFormStatus("Tick the trust and permission checkbox below before connecting a service.", true);
+      pluginConsent?.focus();
+      return;
+    }
+    try {
+      await connectMcpServer(preset.name, preset.url, button);
+    } catch {
+      // The connection error is already displayed beside the connector form.
+    }
+  }
+
   async function connectPlugin(event) {
     event.preventDefault();
     if (!pluginNameInput || !pluginUrlInput || !pluginConsent?.checked) {
@@ -449,35 +505,12 @@
       return;
     }
 
-    const safeUrl = safeHttpsUrl(serverUrl);
-    if (!safeUrl) {
-      setPluginFormStatus("The MCP server URL must be a valid HTTPS URL.", true);
-      return;
-    }
-
     const connectButton = $("agent-plugin-connect");
-    if (connectButton) connectButton.disabled = true;
-    setPluginFormStatus("Connecting and discovering available tools…");
     try {
-      const data = await runtimeFetch("/mcp/servers", {
-        method: "POST",
-        body: JSON.stringify({ name, url: safeUrl, userConsent: true })
-      });
-      pluginState = data.plugins || pluginState;
-      renderPluginList();
-      const state = data.connection?.state || "connected";
-      setPluginFormStatus(
-        state === "authenticating"
-          ? "Plugin connected. Complete its OAuth authorization to discover tools."
-          : "Plugin connected and its tools were discovered."
-      );
+      await connectMcpServer(name, serverUrl, connectButton);
       pluginForm.reset();
-      await refreshPlugins();
-    } catch (error) {
-      setPluginFormStatus(error.message || "Plugin connection failed.", true);
-      await refreshPlugins();
-    } finally {
-      if (connectButton) connectButton.disabled = false;
+    } catch {
+      // The connection error is already displayed beside the connector form.
     }
   }
 
@@ -596,6 +629,7 @@
   }
 
   if (pluginForm) pluginForm.addEventListener("submit", connectPlugin);
+  $("agent-plugin-presets")?.addEventListener("click", connectPluginPreset);
   if (pluginRefresh) pluginRefresh.addEventListener("click", refreshPlugins);
   if (pluginList) pluginList.addEventListener("click", handlePluginAction);
 
