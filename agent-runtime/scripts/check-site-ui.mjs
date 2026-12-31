@@ -75,6 +75,8 @@ if (!html.includes('data-prompt="I want to operate a website.')) fail("Website O
 if (!html.includes('data-prompt="I want you to change code on a website')) fail("Website Code Agent starter prompt is missing.");
 if (!pluginScript.includes("function appendChatMessage(role, content, meta)")) fail("Cloud Agent chat message renderer is missing.");
 if (!pluginScript.includes("agent-chat-link")) fail("Secure setup link renderer is missing.");
+if (!fs.readFileSync(path.join(path.dirname(here), "src/agent.ts"), "utf8").includes("function findBrowserProfileSetupUrl")) fail("TinyFish profile setup handoff gate is missing.");
+if (!fs.readFileSync(path.join(path.dirname(here), "src/agent.ts"), "utf8").includes("JSON.parse(trimmed)")) fail("TinyFish structured profile setup output parsing is missing.");
 if (!pluginScript.includes('tinyfish: { name: "TinyFish", url: "https://agent.tinyfish.ai/mcp" }')) fail("TinyFish Website Operator preset is missing.");
 if (pluginScript.includes('url: "https://browser.mcp.cloudflare.com/mcp"')) fail("Do not expose the undocumented Cloudflare Browser Run endpoint.");
 
