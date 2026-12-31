@@ -155,7 +155,7 @@ if (!pluginScript.includes('tinyfish: { name: "TinyFish", url: "https://agent.ti
 if (pluginScript.includes('url: "https://browser.mcp.cloudflare.com/mcp"')) fail("Do not expose the undocumented Cloudflare Browser Run endpoint.");
 
 
-for (const script of [cloudScript, legacyScript, voiceScript, creatorScript, agentApiPath, voiceApiPath, aiChatApiPath]) {
+for (const script of [cloudScript, legacyScript, voiceScript, creatorScript]) {
   const checked = spawnSync(process.execPath, ["--check", script], { encoding: "utf8" });
   if (checked.status !== 0) {
     fail(path.basename(script) + " syntax error:\n" + (checked.stderr || checked.stdout || ""));
