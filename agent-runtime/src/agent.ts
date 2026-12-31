@@ -258,6 +258,8 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
 
   @callable()
   async clearAgentChatHistory() {
+    this.sql`UPDATE brevimo_agent_tasks SET status = 'stopped', updated_at = ${new Date().toISOString()}
+      WHERE status IN ('running', 'waiting_approval')`;
     this.sql`DELETE FROM brevimo_chat_messages`;
     this.sql`DELETE FROM brevimo_pending_plugin_actions`;
     return { ok: true };
@@ -394,26 +396,26 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       const tools = this.mcp.getAITools();
       const target = tools[pending.tool_name];
       if (!target) {
+        toolOutput = { error: "The connected plugin or tool is no longer available." };
         this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'failed' WHERE id = ${requestId}`;
         if (pending.task_id) {
           this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
             WHERE id = ${pending.task_id}`;
         }
-        throw new Error("The connected plugin or tool is no longer available.");
-      }
-
-      const input = target.inputSchema.parse(JSON.parse(pending.input_json)) as Record<string, unknown>;
-      try {
-        toolOutput = await target.execute(input);
-        actionSucceeded = true;
-      } catch (error) {
-        toolOutput = {
-          error: error instanceof Error ? error.message.slice(0, 500) : "The plugin call failed."
-        };
-        this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'failed' WHERE id = ${requestId}`;
-        if (pending.task_id) {
-          this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
-            WHERE id = ${pending.task_id}`;
+      } else {
+        try {
+          const input = target.inputSchema.parse(JSON.parse(pending.input_json)) as Record<string, unknown>;
+          toolOutput = await target.execute(input);
+          actionSucceeded = true;
+        } catch (error) {
+          toolOutput = {
+            error: error instanceof Error ? error.message.slice(0, 500) : "The plugin call failed."
+          };
+          this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'failed' WHERE id = ${requestId}`;
+          if (pending.task_id) {
+            this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
+              WHERE id = ${pending.task_id}`;
+          }
         }
       }
     }
@@ -473,7 +475,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       ])
     );
 
-    const continuation = await generateText({
+    const continuationPromise = generateText({
       model: cloudflareAI("@cf/meta/llama-3.3-70b-instruct-fp8-fast"),
       system: [
         "You are BREVIMO Agent, executing a multi-step task for the signed-in user.",
@@ -497,12 +499,43 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       maxOutputTokens: 1400
     });
 
+    let continuation: Awaited<typeof continuationPromise>;
+    try {
+      continuation = await continuationPromise;
+    } catch (error) {
+      const message = error instanceof Error ? error.message.slice(0, 400) : "The Agent could not continue this task.";
+      const answer = "Step " + currentStep + " completed, but the Agent could not plan the next step: " + message;
+      this.sql`UPDATE brevimo_chat_messages SET content = ${answer}
+        WHERE id = ${pending.assistant_message_id}`;
+      this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
+        WHERE id = ${taskId}`;
+      return { status: "answered", text: answer, history: this.getAgentChatHistory() };
+    }
+
     const nextCalls = continuation.toolCalls as Array<{ toolName: string; input: unknown }>;
     const nextCall = nextCalls[0];
     if (nextCall) {
       const nextTool = rawTools[nextCall.toolName];
-      if (!nextTool) throw new Error("The next plugin tool is no longer available.");
-      const nextInput = nextTool.inputSchema.parse(nextCall.input);
+      if (!nextTool) {
+        const answer = "Step " + currentStep + " completed, but the requested next plugin tool is no longer available.";
+        this.sql`UPDATE brevimo_chat_messages SET content = ${answer}
+          WHERE id = ${pending.assistant_message_id}`;
+        this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
+          WHERE id = ${taskId}`;
+        return { status: "answered", text: answer, history: this.getAgentChatHistory() };
+      }
+
+      let nextInput: Record<string, unknown>;
+      try {
+        nextInput = nextTool.inputSchema.parse(nextCall.input) as Record<string, unknown>;
+      } catch {
+        const answer = "Step " + currentStep + " completed, but the next plugin request did not pass its input validation. No further action was run.";
+        this.sql`UPDATE brevimo_chat_messages SET content = ${answer}
+          WHERE id = ${pending.assistant_message_id}`;
+        this.sql`UPDATE brevimo_agent_tasks SET status = 'failed', updated_at = ${new Date().toISOString()}
+          WHERE id = ${taskId}`;
+        return { status: "answered", text: answer, history: this.getAgentChatHistory() };
+      }
       const nextRequestId = crypto.randomUUID();
       const nextStep = currentStep + 1;
       const createdAt = new Date().toISOString();
