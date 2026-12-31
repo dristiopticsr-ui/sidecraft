@@ -31,6 +31,7 @@ for (const file of [
 if (process.exitCode) process.exit(1);
 
 const html = fs.readFileSync(htmlPath, "utf8");
+const pluginScript = fs.readFileSync(cloudScript, "utf8");
 const requiredIds = [
   "agent-cloud-mode",
   "agent-cloud-history",
@@ -109,7 +110,6 @@ if (duplicates.length) fail("Duplicate HTML id(s): " + [...new Set(duplicates)].
 if (!html.includes("/css/agent-plugins.css")) fail("Plugin stylesheet is not linked.");
 if (!html.includes("/js/agent-cloud.js")) fail("Cloud Agent browser controller is not linked.");
 
-const pluginScript = fs.readFileSync(cloudScript, "utf8");
 const expectedPresets = {
   cloudflare: "https://mcp.cloudflare.com/mcp",
   github: "https://api.githubcopilot.com/mcp/",
