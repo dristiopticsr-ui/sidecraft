@@ -111,7 +111,7 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="Enter"&&items[active])choose(items[active]);
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
-const cssUrl="/css/command-bar.css?v=20261223-1";
+const cssUrl="/css/command-bar.css?v=20270101-2";
 const existingCommandCss=[...document.querySelectorAll('link[rel="stylesheet"][href*="command-bar.css"]')];
 if(existingCommandCss.length){
  existingCommandCss[0].href=cssUrl;
