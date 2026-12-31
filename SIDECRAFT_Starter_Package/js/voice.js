@@ -46,6 +46,8 @@
   let isRecording = false;
   let currentAudio = null;
   let currentAudioUrl = "";
+  let currentAudioController = null;
+  let currentAudioReader = null;
   let channel = null;
   let roomCode = "";
   let instanceId = crypto.randomUUID();
@@ -273,41 +275,165 @@
     window.speechSynthesis.speak(utterance);
   }
 
+  function finishAudioPlayback(audio, url, controller) {
+    audio.onplay = () => setAIState("speaking", "Filex is speaking…");
+    audio.onended = () => {
+      if (currentAudio !== audio) return;
+      setAIState("ready", "Your turn. Tap Speak when you are ready.");
+      URL.revokeObjectURL(url);
+      currentAudioUrl = "";
+      currentAudio = null;
+      currentAudioReader = null;
+      if (currentAudioController === controller) currentAudioController = null;
+    };
+    audio.onerror = () => {
+      if (currentAudio !== audio) return;
+      setAIState("error", "Audio playback stopped. Tap Speak to try again.");
+      URL.revokeObjectURL(url);
+      currentAudioUrl = "";
+      currentAudio = null;
+      if (currentAudioController === controller) currentAudioController = null;
+    };
+  }
+
+  async function playBufferedSpeech(response, controller) {
+    const blob = await response.blob();
+    if (controller.signal.aborted || currentAudioController !== controller) return;
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    currentAudioUrl = url;
+    currentAudio = audio;
+    finishAudioPlayback(audio, url, controller);
+    await audio.play();
+  }
+
+  async function playStreamingSpeech(response, controller) {
+    const mimeType = "audio/mpeg";
+    if (!response.body || !window.MediaSource || !MediaSource.isTypeSupported(mimeType)) {
+      await playBufferedSpeech(response, controller);
+      return;
+    }
+
+    const mediaSource = new MediaSource();
+    const url = URL.createObjectURL(mediaSource);
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.src = url;
+    currentAudioUrl = url;
+    currentAudio = audio;
+
+    try {
+      await new Promise((resolve, reject) => {
+        mediaSource.addEventListener("sourceopen", resolve, { once: true });
+        mediaSource.addEventListener("error", () => reject(new Error("The browser could not open the streaming audio player.")), { once: true });
+      });
+      if (controller.signal.aborted || currentAudioController !== controller) return;
+      let sourceBuffer;
+      try {
+        sourceBuffer = mediaSource.addSourceBuffer(mimeType);
+      } catch (_) {
+        audio.pause();
+        audio.removeAttribute("src");
+        URL.revokeObjectURL(url);
+        currentAudioUrl = "";
+        currentAudio = null;
+        await playBufferedSpeech(response, controller);
+        return;
+      }
+
+      finishAudioPlayback(audio, url, controller);
+      const appendChunk = (chunk) => new Promise((resolve, reject) => {
+        const onUpdate = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(new Error("A speech audio chunk could not be played.")); };
+        const cleanup = () => {
+          sourceBuffer.removeEventListener("updateend", onUpdate);
+          sourceBuffer.removeEventListener("error", onError);
+        };
+        sourceBuffer.addEventListener("updateend", onUpdate, { once: true });
+        sourceBuffer.addEventListener("error", onError, { once: true });
+        try { sourceBuffer.appendBuffer(chunk); }
+        catch (error) { cleanup(); reject(error); }
+      });
+
+      const reader = response.body.getReader();
+      currentAudioReader = reader;
+      let receivedBytes = 0;
+      let playbackStarted = false;
+      while (true) {
+        const item = await reader.read();
+        if (item.done) break;
+        if (!item.value?.byteLength) continue;
+        receivedBytes += item.value.byteLength;
+        await appendChunk(item.value);
+        if (!playbackStarted) {
+          playbackStarted = true;
+          // Start after the first MP3 segment is appended; do not wait for the full answer.
+          await audio.play();
+        }
+        if (controller.signal.aborted || currentAudioController !== controller) {
+          await reader.cancel().catch(() => {});
+          return;
+        }
+      }
+      currentAudioReader = null;
+      if (!receivedBytes) throw new Error("The voice service returned an empty audio stream.");
+      if (mediaSource.readyState === "open") mediaSource.endOfStream();
+      if (!playbackStarted) throw new Error("The voice service returned no playable audio.");
+    } catch (error) {
+      if (currentAudioReader) {
+        await currentAudioReader.cancel().catch(() => {});
+        currentAudioReader = null;
+      }
+      if (currentAudio === audio) {
+        audio.pause();
+        audio.removeAttribute("src");
+        URL.revokeObjectURL(url);
+        currentAudioUrl = "";
+        currentAudio = null;
+      }
+      throw error;
+    }
+  }
+
   async function speakElevenLabs(text) {
     if (!voiceConfigured || !selectedVoiceId) throw new Error("Choose an ElevenLabs voice and verify the API connection first.");
+    stopAudio();
+    const controller = new AbortController();
+    currentAudioController = controller;
+    setAIState("working", "Preparing the voice stream…");
     try {
       const response = await fetch("/api/voice?action=speak", {
         method: "POST",
-        headers: { ...(await apiHeaders()), "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 2500), voiceId: selectedVoiceId, language: languageEl.value })
+        headers: { ...(await apiHeaders()), "Content-Type": "application/json", Accept: "audio/mpeg" },
+        body: JSON.stringify({ text: text.slice(0, 1800), voiceId: selectedVoiceId, language: languageEl.value }),
+        signal: controller.signal
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || "Could not generate the AI voice.");
       }
-      const blob = await response.blob();
-      stopAudio();
-      currentAudioUrl = URL.createObjectURL(blob);
-      currentAudio = new Audio(currentAudioUrl);
-      currentAudio.onplay = () => setAIState("speaking", "Filex is speaking…");
-      currentAudio.onended = () => {
-        setAIState("ready", "Your turn. Tap Speak when you are ready.");
-        URL.revokeObjectURL(currentAudioUrl);
-        currentAudioUrl = "";
-        currentAudio = null;
-      };
-      await currentAudio.play();
+      await playStreamingSpeech(response, controller);
     } catch (error) {
+      if (controller.signal.aborted) return;
       setAIState("error", error.message || "ElevenLabs speech failed.");
-      aiNote.textContent = (error.message || "ElevenLabs speech failed.") + " No browser voice fallback was used.";
+      aiNote.textContent = (error.message || "ElevenLabs speech failed.") + " Tap Speak to retry.";
       throw error;
+    } finally {
+      if (currentAudioController === controller && !currentAudio) currentAudioController = null;
     }
   }
 
   function stopAudio() {
+    if (currentAudioController) currentAudioController.abort();
+    currentAudioController = null;
+    if (currentAudioReader) {
+      currentAudioReader.cancel().catch(() => {});
+      currentAudioReader = null;
+    }
     if (currentAudio) {
       currentAudio.pause();
-      currentAudio.src = "";
+      currentAudio.removeAttribute("src");
+      currentAudio.load();
       currentAudio = null;
     }
     if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
@@ -327,7 +453,7 @@
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ contents: aiMessages.slice(-12), mode: "smart", outputMode: "short", provider: "auto" })
+        body: JSON.stringify({ contents: aiMessages.slice(-12), mode: "voice", outputMode: "short", provider: "auto" })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Filex could not answer right now.");
