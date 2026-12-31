@@ -1,0 +1,24 @@
+.agent-task-monitor{margin:14px 18px 18px;padding:15px;border:1px solid var(--ag-border);border-radius:13px;background:var(--ag-subtle);min-width:0}
+.agent-task-monitor-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.agent-task-monitor-head h2{margin:4px 0 0;color:var(--ag-text);font:700 14px/1.3 var(--ag-sans)}
+.agent-task-monitor-state{padding:5px 8px;border:1px solid var(--ag-border);border-radius:999px;color:var(--ag-muted);font:600 9px/1 var(--ag-mono)}
+.agent-task-monitor-state[data-state="running"]{color:var(--ag-accent);border-color:var(--ag-accent-border)}
+.agent-task-monitor-state[data-state="completed"]{color:var(--ag-accent);background:var(--ag-accent-soft);border-color:var(--ag-accent-border)}
+.agent-task-monitor-state[data-state="failed"]{color:var(--ag-danger);border-color:var(--ag-danger)}
+.agent-task-monitor-summary{margin:9px 0;color:var(--ag-text-2);font:400 11px/1.5 var(--ag-sans);overflow-wrap:anywhere}
+.agent-task-steps{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.agent-task-steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--ag-border)}
+.agent-task-steps li>span{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--ag-border);border-radius:7px;color:var(--ag-muted);font:600 9px/1 var(--ag-mono)}
+.agent-task-steps li div{min-width:0}
+.agent-task-steps strong{display:block;color:var(--ag-text);font:650 10.5px/1.35 var(--ag-sans)}
+.agent-task-steps small{display:block;margin-top:3px;color:var(--ag-muted);font:400 9.5px/1.4 var(--ag-sans);overflow-wrap:anywhere}
+.agent-task-steps i{color:var(--ag-muted);font:600 8px/1 var(--ag-mono);font-style:normal;text-transform:uppercase}
+.agent-task-steps li[data-status="done"]>span,.agent-task-steps li[data-status="done"] i{color:var(--ag-accent);border-color:var(--ag-accent-border)}
+.agent-task-steps li[data-status="active"] i{color:var(--ag-accent)}
+.agent-task-steps li[data-status="failed"] i,.agent-task-steps li[data-status="stopped"] i{color:var(--ag-danger)}
+.agent-task-monitor-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}
+.agent-task-monitor-footer span{color:var(--ag-muted);font:400 9px/1.4 var(--ag-mono)}
+.agent-task-monitor-footer button{min-height:36px;padding:0 11px;border:1px solid var(--ag-border);border-radius:8px;background:var(--ag-surface);color:var(--ag-text-2);font:600 10px/1 var(--ag-sans)}
+.agent-task-monitor-footer button:disabled{opacity:.45;cursor:not-allowed}
+.agent-task-monitor-footer button:not(:disabled){border-color:var(--ag-accent-border);color:var(--ag-accent);cursor:pointer}
+@media(max-width:600px){.agent-task-monitor{margin:12px;padding:13px}.agent-task-monitor-footer{align-items:stretch;flex-direction:column}.agent-task-monitor-footer button{width:100%;min-height:42px}}

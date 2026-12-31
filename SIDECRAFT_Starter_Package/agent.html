@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
 <link rel="stylesheet" href="/css/agent.css?v=20261229-4">
 <link rel="stylesheet" href="/css/agent-plugins.css?v=20261231-1">
+<link rel="stylesheet" href="/css/agent-task-engine.css?v=20270101-1">
 <script src="/js/global-runtime.js?v=20261223-1" defer></script>
 <script src="/js/motion-engine.js?v=20261223-1" defer></script>
 <script src="/js/global-header.js?v=20261229-1" defer></script>
@@ -212,6 +213,20 @@
             </div>
           </div>
         </form>
+
+        <section class="agent-task-monitor" id="agent-task-monitor" aria-label="Task execution monitor" aria-live="polite">
+          <div class="agent-task-monitor-head">
+            <div><span class="agent-kicker">EXECUTION CONTROL</span><h2>Task monitor</h2></div>
+            <span class="agent-task-monitor-state" id="agent-task-monitor-state" data-state="idle">IDLE</span>
+          </div>
+          <p class="agent-task-monitor-summary" id="agent-task-monitor-summary">Your recent task runs and execution steps will appear here.</p>
+          <ol class="agent-task-steps" id="agent-task-steps">
+            <li data-step="understand"><span>01</span><div><strong>Understand request</strong><small>Waiting for a task</small></div><i>Queued</i></li>
+            <li data-step="execute"><span>02</span><div><strong>Execute with AI</strong><small>Provider request and response</small></div><i>Queued</i></li>
+            <li data-step="save"><span>03</span><div><strong>Save and verify output</strong><small>Project files and response</small></div><i>Queued</i></li>
+          </ol>
+          <div class="agent-task-monitor-footer"><span id="agent-task-monitor-history">No previous runs in this browser</span><button type="button" id="agent-task-retry" disabled>Retry last failed task</button></div>
+        </section>
       </section>
 
       <!-- 3. Workspace Pane: Project Files, Code Editor, Live Preview & Build/Deploy -->
@@ -539,5 +554,6 @@
 <script src="/js/site.js?v=20261229-1"></script>
 <script src="/js/agent.js?v=20261231-6"></script>
 <script src="/js/agent-cloud.js?v=20261231-4"></script>
+<script src="/js/agent-task-engine.js?v=20270101-1"></script>
 </body>
 </html>

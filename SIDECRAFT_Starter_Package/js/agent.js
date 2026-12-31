@@ -1318,6 +1318,7 @@
     updateStartersVisibility();
     persistChatHistory();
 
+    window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "start", prompt: text } }));
     activeController = new AbortController();
     setRunningUI(true);
     setStatus("WORKING", "working");
@@ -1338,6 +1339,8 @@
       const data = await response.json();
       waiting.remove();
       if (!response.ok) throw new Error(data.error || "Agent request failed");
+      window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "step", step: "execute", status: "done", note: "AI response received from " + ([data.provider, data.model].filter(Boolean).join(" · ") || "configured provider") } }));
+      window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "step", step: "save", status: "active", note: "Checking and saving returned project files" } }));
 
       history.push({ role: "assistant", content: data.text });
       persistChatHistory();
@@ -1396,17 +1399,20 @@
       const modelLabel = [data.provider, data.model].filter(Boolean).join(" · ") || "AI";
       addMessage("assistant", answer, modelLabel + " · RESPONSE");
       setStatus(data.inspectedPage ? "PAGE INSPECTED · READ ONLY" : "READY", "ready");
+      window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "complete", note: savedNow.length ? savedNow.length + " project file(s) saved in this browser workspace" : "Response delivered; no project files were generated" } }));
     } catch (error) {
       waiting.remove();
       if (error.name === "AbortError") {
         addMessage("assistant", "Task stopped by user.", "STOPPED");
         setStatus("STOPPED", "ready");
+        window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "stopped", note: "Stopped by user" } }));
       } else {
         const msg = (error.message || "Request failed") + "\nCheck provider configuration or try again.";
         addMessage("assistant", msg, "AGENT NOTICE");
         history.push({ role: "assistant", content: msg });
         persistChatHistory();
         setStatus("NEEDS ATTENTION", "error");
+        window.dispatchEvent(new CustomEvent("brevimo:task", { detail: { type: "failed", note: msg } }));
       }
     } finally {
       activeController = null;
