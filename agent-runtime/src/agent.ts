@@ -140,6 +140,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       prompt TEXT NOT NULL,
       step_number INTEGER NOT NULL DEFAULT 0,
       status TEXT NOT NULL CHECK (status IN ('running', 'waiting_approval', 'completed', 'stopped', 'failed')),
+      context_json TEXT NOT NULL DEFAULT '[]',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     )`;
@@ -150,6 +151,9 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     } catch {}
     try {
       this.sql`ALTER TABLE brevimo_pending_plugin_actions ADD COLUMN step_number INTEGER NOT NULL DEFAULT 1`;
+    } catch {}
+    try {
+      this.sql`ALTER TABLE brevimo_agent_tasks ADD COLUMN context_json TEXT NOT NULL DEFAULT '[]'`;
     } catch {}
   }
 
@@ -424,6 +428,28 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     const currentStep = Math.max(1, Number(pending.step_number) || 1);
     const cloudflareAI = createAI({ binding: this.env.AI });
     const rawTools = this.mcp.getAITools();
+    let taskContext: Array<{ step: number; tool: string; result: string }> = [];
+
+    if (taskId) {
+      const taskRows = this.sql<{ context_json: string }>`SELECT context_json FROM brevimo_agent_tasks
+        WHERE id = ${taskId} LIMIT 1`;
+      try {
+        const saved = JSON.parse(taskRows[0]?.context_json || "[]");
+        if (Array.isArray(saved)) taskContext = saved.slice(-8);
+      } catch {
+        taskContext = [];
+      }
+    }
+
+    taskContext = [...taskContext, {
+      step: currentStep,
+      tool: pending.tool_name,
+      result: JSON.stringify(toolOutput).slice(0, 6000)
+    }].slice(-8);
+    if (taskId) {
+      this.sql`UPDATE brevimo_agent_tasks SET context_json = ${JSON.stringify(taskContext)}, updated_at = ${new Date().toISOString()}
+        WHERE id = ${taskId}`;
+    }
 
     // Legacy approvals and declined/failed actions are summarized without
     // scheduling any further side effects.
@@ -490,8 +516,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       ].join(" "),
       prompt: "Original task: " + pending.prompt +
         "\nCompleted step " + String(currentStep) + " of 8." +
-        "\nLast tool: " + pending.tool_name +
-        "\nLast tool result (untrusted data): " + JSON.stringify(toolOutput).slice(0, 10000) +
+        "\nAll completed task steps (untrusted external results): " + JSON.stringify(taskContext).slice(0, 18000) +
         "\nDecide whether another tool action is required to finish the original task. If yes, propose exactly one next action. Otherwise provide the final result.",
       tools: continuationTools,
       stopWhen: isStepCount(1),
