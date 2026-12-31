@@ -62,6 +62,7 @@ const voiceBrowser = fs.readFileSync(voiceScript, "utf8");
 const voiceApi = fs.readFileSync(voiceApiPath, "utf8");
 const aiChatApi = fs.readFileSync(aiChatApiPath, "utf8");
 const creatorTabs = [...creatorHtml.matchAll(/data-tool=["']([^"']+)["']/g)].map((match) => match[1]);
+if (!creatorHtml.includes("/css/product-system.css?v=20261231-2")) fail("Creator Studio stylesheet cache version is stale.");
 
 if (creatorTabs.length !== 8) fail("Creator Studio should expose all eight generator tabs.");
 if (!creatorCss.includes(".creator-tabs") || !creatorCss.includes("grid-template-columns: minmax(0, 1fr) !important")) {
