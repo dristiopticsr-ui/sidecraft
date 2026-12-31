@@ -9,6 +9,9 @@
 /labs.html /labs 301
 /blox /games/ 302
 
+# Smart Compare now has one public canonical URL.
+/compare /tools/smart-compare 301
+
 /blox.html /games/ 301
 /tools.html /tools 301
 /blox-apex.html /blox-apex 301
