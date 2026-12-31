@@ -452,6 +452,7 @@
     netlify: { name: "Netlify", url: "https://mcp.netlify.com/mcp" },
     vercel: { name: "Vercel", url: "https://mcp.vercel.com" },
     posthog: { name: "PostHog", url: "https://mcp.posthog.com/mcp" },
+    sentry: { name: "Sentry", url: "https://mcp.sentry.dev/mcp" },
     notion: { name: "Notion", url: "https://mcp.notion.com/mcp" },
     linear: { name: "Linear · read-only", url: "https://mcp.linear.app/mcp/readonly" },
     browser: { name: "Cloudflare Browser Run", url: "https://browser.mcp.cloudflare.com/mcp" }
