@@ -544,7 +544,11 @@
           note: decision ? "Approval recorded; waiting for the connected tool result" : "You declined the requested plugin action"
         });
         await loadCloudHistory();
-        if (decision) emitTaskEvent({ type: "complete", note: "Approved plugin action completed and cloud history refreshed" });
+        if (decision && pendingActionIds.size === 0) {
+          emitTaskEvent({ type: "complete", note: "Approved plugin action completed and cloud history refreshed" });
+        } else if (decision) {
+          emitTaskEvent({ type: "step", step: "execute", status: "active", note: "Another connected tool action is waiting for your review" });
+        }
       } catch (error) {
         result.textContent = error.message || "Could not resolve this approval.";
         approve.disabled = false;
