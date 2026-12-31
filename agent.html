@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="BREVIMO AI Employee: plan multi-step work, inspect websites, build project files and use connected tools with approval.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://brevimo.devs.li/agent">
+<meta property="og:title" content="AI Employee | BREVIMO Agent Workspace">
+<meta property="og:description" content="A practical AI teammate for planning, website projects and connected workflows with approval.">
+<meta property="og:url" content="https://brevimo.devs.li/agent">
+<meta property="og:type" content="website">
+<title>AI Employee | BREVIMO Agent Workspace</title>
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");document.documentElement.dataset.theme=s==="dark"||(!s&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/product-system.css?v=20261214-1">
+<link rel="stylesheet" href="/css/motion-system.css?v=20261223-1">
+<link rel="stylesheet" href="/css/responsive-fixes.css?v=20261223-1">
+<link rel="stylesheet" href="/css/theme.css?v=20261223-1">
+<link rel="stylesheet" href="/css/command-bar.css?v=20261223-1">
+<link rel="stylesheet" href="/css/global-header.css?v=20261223-1">
+<link rel="stylesheet" href="/css/agent.css?v=20261229-4">
+<link rel="stylesheet" href="/css/agent-plugins.css?v=20261231-1">
+<script src="/js/global-runtime.js?v=20261223-1" defer></script>
+<script src="/js/motion-engine.js?v=20261223-1" defer></script>
+<script src="/js/global-header.js?v=20261229-1" defer></script>
+</head>
+<body class="agent-body">
+<div class="shell agent-shell">
+  <header class="header">
+    <a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a>
+    <button class="mobile-menu" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation"></nav>
+  </header>
+
+  <main class="agent-workspace" id="agent-workspace" data-desktop-view="split" data-active-tab="chat">
+    <!-- Top Workspace Utility Bar -->
+    <div class="agent-topbar">
+      <div class="agent-topbar-left">
+        <button type="button" class="agent-icon-btn agent-drawer-trigger" id="agent-drawer-open" aria-label="Open conversations and projects sidebar" aria-controls="agent-sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          <span>History</span>
+        </button>
+        <div class="agent-identity">
+          <div class="agent-logo-mark" aria-hidden="true">B</div>
+          <div class="agent-identity-copy">
+            <h1>AI Employee</h1>
+            <small id="agent-chat-title">New chat · Ready when you are</small>
+          </div>
+        </div>
+        <button type="button" class="agent-icon-btn agent-topbar-new-chat" id="agent-new-chat-top" aria-label="Start a new chat" title="New chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+        </button>
+      </div>
+
+      <div class="agent-topbar-right">
+        <div class="agent-status-pill" id="agent-status" role="status" aria-live="polite">
+          <span class="agent-status-dot" aria-hidden="true"></span>
+          <span class="agent-status-label">CONNECTING TO AGENT</span>
+        </div>
+
+        <div class="agent-view-switch" role="group" aria-label="Desktop layout mode">
+          <button type="button" class="agent-view-btn is-active" data-view-mode="split" aria-pressed="true">Split</button>
+          <button type="button" class="agent-view-btn" data-view-mode="chat" aria-pressed="false">Chat</button>
+          <button type="button" class="agent-view-btn" data-view-mode="workspace" aria-pressed="false">Workspace</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Primary Navigation Tabs -->
+    <nav class="agent-mobile-tabs" aria-label="Workspace sections">
+      <button type="button" class="agent-mobile-tab is-active" data-mobile-tab="chat" aria-pressed="true">Chat</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="files" aria-pressed="false">Files <span class="agent-badge" id="agent-mobile-file-count">0</span></button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="editor" aria-pressed="false">Editor</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="preview" aria-pressed="false">Preview</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="deploy" aria-pressed="false">Deploy</button>
+      <button type="button" class="agent-mobile-tab" data-mobile-tab="plugins" aria-pressed="false">Plugins</button>
+    </nav>
+
+    <!-- Mobile Sidebar Drawer Backdrop -->
+    <div class="agent-drawer-backdrop" id="agent-drawer-backdrop" hidden></div>
+
+    <!-- 3-Zone App Shell -->
+    <div class="agent-grid">
+      <!-- 1. Left Sidebar: New Chat, Projects, Chat History -->
+      <aside class="agent-sidebar" id="agent-sidebar" aria-label="Conversations and projects">
+        <div class="agent-sidebar-head">
+          <button type="button" class="agent-btn agent-btn-primary agent-new-chat-btn" id="agent-new-chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New chat</span>
+          </button>
+          <button type="button" class="agent-icon-btn agent-drawer-close" id="agent-drawer-close" aria-label="Close sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="agent-sidebar-scroll">
+          <!-- Projects Section -->
+          <section class="agent-sidebar-section" aria-labelledby="sidebar-projects-heading">
+            <div class="agent-sidebar-label">
+              <span id="sidebar-projects-heading">Projects</span>
+              <button type="button" class="agent-text-action" id="agent-new-project">+ New</button>
+            </div>
+            <div class="agent-project-list" id="agent-project-list"></div>
+          </section>
+
+          <!-- Chat History / Recent Conversations -->
+          <section class="agent-sidebar-section" aria-labelledby="sidebar-history-heading">
+            <div class="agent-sidebar-label">
+              <span id="sidebar-history-heading">Recent conversations</span>
+              <span class="agent-count-pill" id="agent-history-count">0</span>
+            </div>
+            <div class="agent-history-list" id="agent-history-list"></div>
+          </section>
+        </div>
+
+        <div class="agent-sidebar-footer">
+          <button type="button" class="agent-sidebar-util" id="agent-folder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span id="agent-folder-label">Connect local folder</span>
+          </button>
+          <button type="button" class="agent-sidebar-util" id="agent-download" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Download project ZIP</span>
+          </button>
+          <p class="agent-sidebar-note">Isolated browser workspace. BREVIMO production files, secrets and database are never accessed.</p>
+        </div>
+      </aside>
+
+      <!-- 2. Main Area: Agent Conversation & Prompt Composer -->
+      <section class="agent-pane agent-chat-pane" id="agent-chat-pane" aria-label="Agent conversation">
+        <div class="agent-feed" id="agent-feed" aria-live="polite"></div>
+
+        <!-- Starter Suggestions (shown automatically on empty new chats) -->
+        <div class="agent-starters" id="agent-starters">
+          <div class="agent-starters-head">
+            <span class="agent-kicker">AUTONOMOUS WORKSPACE</span>
+            <h2>Think. Plan. <em>Build.</em></h2>
+            <p>Give a website URL and describe the outcome. BREVIMO can inspect a page, operate a signed-in website, or change an authorized codebase with tests and a pull request.</p>
+          </div>
+          <div class="agent-starter-grid">
+            <button type="button" class="agent-starter-card" data-prompt="Build a clean, responsive portfolio landing page in HTML, CSS and JS with a dark/light toggle and contact section.">
+              <strong>Build a responsive landing page</strong>
+              <span>Generates HTML, CSS &amp; JS directly into Project Files</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Inspect https://brevimo.devs.li and give me a prioritized website audit.">
+              <strong>Audit the BREVIMO homepage</strong>
+              <span>Read-only page inspection with prioritized fixes</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Create a step-by-step plan to improve BREVIMO SEO and Google indexing.">
+              <strong>Plan SEO &amp; indexing improvements</strong>
+              <span>Actionable checklist with milestones and verification</span>
+            </button>
+            <button type="button" class="agent-starter-card" data-prompt="Build a minimal interactive Pomodoro timer and task list web app with localStorage persistence.">
+              <strong>Create an interactive web app</strong>
+              <span>Full static app ready for Live Preview &amp; deploy</span>
+            </button>
+            <button type="button" class="agent-starter-card agent-starter-card-featured" data-prompt="I want to operate a website. Ask for the URL and task only if either is missing. Use the connected TinyFish Website Operator. Prefer my existing signed-in Browser Context Profile. If I need to sign in, create or open a persistent profile, show me its secure setup link and pause until I finish signing in. Never ask me for a password or OTP in chat. Then complete the requested website task and verify the result.">
+              <strong>Operate a website</strong>
+              <span>Open pages, use saved sign-in profiles, click through workflows and verify changes.</span>
+            </button>
+            <button type="button" class="agent-starter-card agent-starter-card-featured" data-prompt="I want you to change code on a website I own or am authorized to manage. Ask for the URL and exact requested change only if missing. Inspect the live site with TinyFish, identify the exact connected GitHub repository, inspect the source, implement the change on a feature branch, run tests and open a pull request. Do not deploy to production until I separately approve the exact deployment target.">
+              <strong>Fix or build a live website</strong>
+              <span>Inspect the live site, change its real source code, test, and prepare a pull request.</span>
+            </button>
+          </div>
+          <div class="agent-website-operator-guide">
+            <strong>Website Operator · URL + task = action</strong>
+            <p>For login-based work, connect TinyFish in Plugins. BREVIMO checks for a saved site profile; when needed, it opens a secure sign-in setup page for you. Your password and OTP stay out of chat.</p>
+            <p>For source-code changes, connect GitHub too. BREVIMO inspects the live site, edits the matching repository in a feature branch, runs checks and prepares a pull request. Production deployment stays a separate approval.</p>
+          </div>
+        </div>
+
+        <form class="agent-composer" id="agent-form">
+          <div class="agent-composer-box">
+            <div class="agent-model-row">
+              <label class="agent-model-label" for="agent-model-mode">AI MODEL</label>
+              <select id="agent-model-mode" class="agent-model-select" aria-label="Choose AI model quality">
+                <option value="quality" selected>Deep build · GLM Latest Free</option>
+                <option value="auto">Auto · balanced</option>
+              </select>
+              <span class="agent-model-hint" id="agent-model-hint">Large coding model · automatic fallback</span>
+            </div>
+            <div class="agent-cloud-controls">
+              <label class="agent-cloud-mode" for="agent-cloud-mode">
+                <input type="checkbox" id="agent-cloud-mode">
+                <span>Persistent Cloud Agent</span>
+              </label>
+              <div class="agent-cloud-history-actions">
+                <button type="button" class="agent-cloud-history-btn" id="agent-cloud-history">Load cloud history</button>
+                <button type="button" class="agent-cloud-history-btn" id="agent-cloud-clear">Clear cloud history</button>
+              </div>
+            </div>
+            <p class="agent-cloud-hint">Enable Cloud Agent for structured plans, connected tools and account-saved conversations. To create actual Project Files and Live Previews, use Local Project Builder; app-build requests switch to it automatically. Every external Cloud Agent action still asks before it runs.</p>
+            <textarea id="agent-input" rows="2" placeholder="Paste a website URL and describe what to inspect, operate, or change…" aria-label="Describe your task" required></textarea>
+            <div class="agent-composer-bar">
+              <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
+              <div class="agent-composer-controls">
+                <button type="button" class="agent-btn agent-btn-stop" id="agent-stop" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                  <span>Stop</span>
+                </button>
+                <button type="submit" class="agent-btn agent-btn-primary" id="agent-send">
+                  <span>Run task</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. Workspace Pane: Project Files, Code Editor, Live Preview & Build/Deploy -->
+      <section class="agent-pane agent-work-pane" id="agent-files-card" aria-label="Project workspace">
+        <div class="agent-work-tabs" role="tablist" aria-label="Workspace panels">
+          <button type="button" class="agent-work-tab is-active" role="tab" id="tab-files" data-work-tab="files" aria-selected="true" aria-controls="panel-files">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            <span>Files</span>
+            <span class="agent-badge" id="agent-file-count">0 files</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-editor" data-work-tab="editor" aria-selected="false" aria-controls="panel-editor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+            <span>Code Editor</span>
+            <span class="agent-dirty-dot" id="agent-editor-dirty" hidden title="Unsaved changes"></span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-preview" data-work-tab="preview" aria-selected="false" aria-controls="panel-preview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Live Preview</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-deploy" data-work-tab="deploy" aria-selected="false" aria-controls="panel-deploy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 7l8 5 8-5-8-5z"/><path d="m4 12 8 5 8-5"/><path d="m4 17 8 5 8-5"/></svg>
+            <span>Build &amp; Deploy</span>
+          </button>
+          <button type="button" class="agent-work-tab" role="tab" id="tab-plugins" data-work-tab="plugins" aria-selected="false" aria-controls="panel-plugins">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Plugins</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Project Files -->
+        <div class="agent-work-panel is-active" id="panel-files" role="tabpanel" aria-labelledby="tab-files" data-work-panel="files">
+          <div class="agent-panel-header">
+            <div>
+              <h2>Project files</h2>
+              <p id="agent-storage-status">Your generated files are kept in this browser workspace.</p>
+            </div>
+            <div class="agent-panel-actions">
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-folder-panel">Connect folder</button>
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-download-panel" disabled>Download ZIP</button>
+            </div>
+          </div>
+
+          <div class="agent-files-list" id="agent-files"></div>
+
+          <div class="agent-callout">
+            Separate project workspace · BREVIMO production files, secrets and database are excluded.
+          </div>
+        </div>
+
+        <!-- Panel 2: Code Editor -->
+        <div class="agent-work-panel" id="panel-editor" role="tabpanel" aria-labelledby="tab-editor" data-work-panel="editor" hidden>
+          <div class="agent-editor-toolbar">
+            <div class="agent-editor-picker">
+              <label for="agent-file-select" class="sr-only">Choose project file</label>
+              <select id="agent-file-select" aria-label="Choose project file">
+                <option value="">No files</option>
+              </select>
+              <span class="agent-editor-meta" id="agent-editor-meta">No file selected</span>
+            </div>
+            <div class="agent-editor-actions">
+              <button type="button" class="agent-btn agent-btn-primary" id="agent-save" disabled>Save changes</button>
+              <button type="button" class="agent-btn agent-btn-subtle" id="agent-file-download" disabled>Download</button>
+            </div>
+          </div>
+          <div class="agent-editor-wrap">
+            <textarea id="agent-editor" class="agent-editor" wrap="off" spellcheck="false" aria-label="Edit selected project file" placeholder="Select a generated file to inspect or edit…" disabled></textarea>
+          </div>
+        </div>
+
+        <!-- Panel 3: Live Preview -->
+        <div class="agent-work-panel" id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" data-work-panel="preview" hidden>
+          <div class="agent-preview-toolbar">
+            <div class="agent-preview-info">
+              <strong>Live Preview</strong>
+              <span id="agent-preview-status">Waiting for HTML</span>
+            </div>
+            <button type="button" class="agent-btn agent-btn-primary" id="agent-preview-run" disabled>Run / Refresh preview</button>
+          </div>
+          <div class="agent-preview-stage">
+            <iframe id="agent-preview" class="agent-preview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p class="agent-panel-footnote">Preview runs in an isolated sandbox. Backend APIs, server routes and local binary assets may need a real hosting environment.</p>
+        </div>
+
+        <!-- Panel 4: Build, Test, Auto-fix & Deploy -->
+        <div class="agent-work-panel" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" data-work-panel="deploy" hidden>
+          <div class="agent-pipeline" id="agent-pipeline">
+            <div class="agent-pipeline-header">
+              <div>
+                <h2>Build · Test · Auto-fix · Deploy</h2>
+                <p>Validate generated static files, run up to two automatic Agent repair passes, then publish to an isolated Cloudflare Pages project.</p>
+              </div>
+              <span class="agent-pipeline-badge" id="agent-pipeline-state">NOT RUN</span>
+            </div>
+
+            <div class="agent-deploy-field">
+              <label for="agent-project-name">Cloudflare Pages project name</label>
+              <div class="agent-deploy-input-wrap">
+                <input id="agent-project-name" value="my-website" maxlength="30" autocomplete="off" spellcheck="false">
+                <span class="agent-deploy-suffix">.pages.dev</span>
+              </div>
+            </div>
+
+            <div class="agent-pipeline-actions">
+              <button type="button" class="agent-btn agent-btn-primary" id="agent-run-pipeline">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Run Build + Tests + Auto-fix</span>
+              </button>
+              <button type="button" class="agent-btn agent-btn-outline" id="agent-deploy-button" disabled>
+                <span>Deploy to Cloudflare</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </button>
+            </div>
+
+            <div class="agent-pipeline-summary" id="agent-pipeline-summary">
+              <span>STATIC SITE PIPELINE</span>
+              <span>ADMIN SIGN-IN REQUIRED TO DEPLOY</span>
+            </div>
+
+            <div class="agent-pipeline-log-wrap">
+              <div class="agent-pipeline-log-label">Pipeline output</div>
+              <div class="agent-pipeline-log" id="agent-pipeline-log" aria-live="polite">Ready. Build checks the project structure, tests local links and scripts, and attempts up to two automatic repair rounds.</div>
+            </div>
+
+            <p class="agent-deploy-note">Deployment creates a separate <code>*.pages.dev</code> project. The main BREVIMO site and production database are never deployment targets. Framework builds requiring npm, server functions and backend services are not yet supported by this static build runner.</p>
+          </div>
+        </div>
+
+        <!-- Panel 5: Connected MCP Plugins -->
+        <div class="agent-work-panel agent-plugins-panel" id="panel-plugins" role="tabpanel" aria-labelledby="tab-plugins" data-work-panel="plugins" hidden>
+          <div class="agent-panel-header">
+            <div>
+              <span class="agent-kicker">CONNECTED CAPABILITIES</span>
+              <h2>Plugins &amp; tools</h2>
+              <p>Connect official developer, deployment, browser automation and productivity services. BREVIMO shows the available tools and asks before each external action.</p>
+            </div>
+            <button type="button" class="agent-btn agent-btn-subtle" id="agent-plugins-refresh">Refresh</button>
+          </div>
+
+          <div class="agent-plugin-summary" id="agent-plugin-summary" role="status" aria-live="polite">
+            Checking your sign-in and plugin runtime…
+          </div>
+
+          <section class="agent-connection-principles" id="agent-connection-principles" aria-label="Connection and account permissions">
+            <div>
+              <span class="agent-kicker">ONE CONTROL CENTRE</span>
+              <h3>Connect the services BREVIMO can operate</h3>
+              <p>GitHub, Cloudflare, Supabase, TinyFish and other providers connect to BREVIMO separately. Sign in with the correct provider account and review its permission screen. BREVIMO cannot import your ChatGPT app connections or login sessions.</p>
+            </div>
+            <div class="agent-connection-principles-meta">
+              <span>Provider-authorized access</span>
+              <span>Approval for each action</span>
+              <span>Disconnect any time</span>
+            </div>
+          </section>
+
+          <section class="agent-plugin-catalog" aria-labelledby="agent-plugin-catalog-heading">
+            <div class="agent-plugin-catalog-heading">
+              <div>
+                <span class="agent-kicker">READY-TO-CONNECT</span>
+                <h3 id="agent-plugin-catalog-heading">Give your Agent more capabilities</h3>
+                <p>Choose a trusted service. You will sign in with that provider and choose the permissions it grants to BREVIMO.</p>
+              </div>
+            </div>
+            <div class="agent-plugin-catalog-search">
+              <label for="agent-plugin-search">Find an integration</label>
+              <input id="agent-plugin-search" type="search" placeholder="Search GitHub, Vercel, browser, analytics…" autocomplete="off">
+              <span id="agent-plugin-filter-count" aria-live="polite">14 integrations</span>
+            </div>
+            <div class="agent-plugin-presets" id="agent-plugin-presets">
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">CF</span><span class="agent-plugin-preset-kind">CLOUD PLATFORM</span></div>
+                <h4>Cloudflare</h4>
+                <p>Workers, Pages, DNS, R2, security settings and deployment tools. Authorize only the BREVIMO account you intend to manage.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cloudflare">Connect Cloudflare</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">GH</span><span class="agent-plugin-preset-kind">SOURCE CODE</span></div>
+                <h4>GitHub</h4>
+                <p>Search repositories, inspect and edit code, manage branches and pull requests, and inspect Actions runs where your GitHub grants allow.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="github">Connect GitHub</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">SB</span><span class="agent-plugin-preset-kind">DATABASE &amp; AUTH</span></div>
+                <h4>Supabase</h4>
+                <p>Connect only the BREVIMO project. This preset enables database, logs, functions and development tools with write-capable access.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="supabase">Connect Supabase</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">TF</span><span class="agent-plugin-preset-kind">WEB &amp; BROWSER</span></div>
+                <h4>TinyFish</h4>
+                <p>Search the web, read dynamic pages, and automate real websites with clicks, forms and saved sign-in profiles. Browser automation may use paid wallet credits.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="tinyfish">Connect TinyFish</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">NF</span><span class="agent-plugin-preset-kind">DEPLOYMENT</span></div>
+                <h4>Netlify</h4>
+                <p>Inspect sites, build and deploy status, deployment logs and Netlify platform resources through Netlify’s official remote MCP server.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="netlify">Connect Netlify</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">V</span><span class="agent-plugin-preset-kind">DEPLOYMENT · BETA</span></div>
+                <h4>Vercel</h4>
+                <p>Inspect Vercel projects, deployments, logs and analytics. Marked beta in BREVIMO until its OAuth and tool discovery flow is smoke-tested.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="vercel">Try Vercel</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">PH</span><span class="agent-plugin-preset-kind">ANALYTICS &amp; TESTING</span></div>
+                <h4>PostHog</h4>
+                <p>Explore product analytics, feature flags, experiments, error trends and session insights. Review every query or change before approval.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="posthog">Connect PostHog</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">SE</span><span class="agent-plugin-preset-kind">ERROR MONITORING</span></div>
+                <h4>Sentry</h4>
+                <p>Investigate application errors, performance issues and project health, then prepare evidence-led debugging steps with your Sentry access.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="sentry">Connect Sentry</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">N</span><span class="agent-plugin-preset-kind">KNOWLEDGE &amp; DOCS</span></div>
+                <h4>Notion</h4>
+                <p>Search connected pages and databases, gather project context, and create or update workspace content when your Notion permissions allow it.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="notion">Connect Notion</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">L</span><span class="agent-plugin-preset-kind">PROJECT MANAGEMENT</span></div>
+                <h4>Linear · read-only</h4>
+                <p>Find issues, projects and team context using Linear’s read-only endpoint. Use the custom connector form for a separately scoped write-enabled connection.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="linear">Connect Linear</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">BR</span><span class="agent-plugin-preset-kind">BROWSER RESEARCH &amp; QA</span></div>
+                <h4>Cloudflare Browser Run · advanced</h4>
+                <p>Cloudflare can host a self-managed Playwright MCP browser worker with Live View and human handoff. It needs a separately deployed, user-isolated endpoint, so it is not shown as a one-click connector yet.</p>
+                <span class="agent-plugin-state">Self-hosted setup required</span>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">DOC</span><span class="agent-plugin-preset-kind">CLOUD PLATFORM DOCS</span></div>
+                <h4>Cloudflare Docs</h4>
+                <p>Search current Cloudflare platform documentation, API references and setup guidance while planning or debugging a build.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-docs">Connect Docs</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">BOX</span><span class="agent-plugin-preset-kind">TEST ENVIRONMENT</span></div>
+                <h4>Cloudflare Container</h4>
+                <p>Create isolated sandbox development environments for experiments and build checks without using the production Pages project.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-container">Connect Container</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">DEX</span><span class="agent-plugin-preset-kind">PERFORMANCE MONITORING</span></div>
+                <h4>Cloudflare DEX</h4>
+                <p>Inspect Digital Experience Monitoring signals and connectivity/performance insights where your Cloudflare One plan allows.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-dex">Connect DEX</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">SDK</span><span class="agent-plugin-preset-kind">AGENT DEVELOPMENT</span></div>
+                <h4>Cloudflare Agents Docs</h4>
+                <p>Search Agents SDK-specific implementation guidance for Durable Objects, MCP clients, sessions and agent workflows.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-agents">Connect Agents Docs</button>
+              </article>
+            </div>
+            <div class="agent-plugin-no-results agent-plugin-empty" id="agent-plugin-no-results" hidden>No integrations match that search.</div>
+            <p class="agent-plugin-catalog-note">After connecting, complete the provider sign-in and review its scopes. TinyFish is the primary interactive Website Operator and supports saved browser profiles; automation may consume paid wallet credits. Cloudflare Browser Run requires a separately deployed, user-isolated Playwright MCP endpoint.</p>
+          </section>
+
+          <form class="agent-plugin-connect" id="agent-plugin-connect-form">
+            <div class="agent-plugin-connect-heading">
+              <div>
+                <span class="agent-kicker">ADD A CONNECTOR</span>
+                <h3>Connect an MCP server</h3>
+              </div>
+              <span class="agent-plugin-count" id="agent-plugin-count">0 connected</span>
+            </div>
+            <div class="agent-plugin-fields">
+              <label>
+                <span>Plugin name</span>
+                <input id="agent-plugin-name" name="name" type="text" maxlength="64" minlength="2" placeholder="e.g. GitHub tools" required>
+              </label>
+              <label>
+                <span>MCP server HTTPS URL</span>
+                <input id="agent-plugin-url" name="url" type="url" maxlength="2048" placeholder="https://your-mcp-server.example/mcp" autocomplete="url" required>
+              </label>
+            </div>
+            <label class="agent-plugin-consent">
+              <input id="agent-plugin-consent" type="checkbox" required>
+              <span>I trust this server and understand it may expose tools that read or change data in the connected service.</span>
+            </label>
+            <div class="agent-plugin-connect-actions">
+              <button type="submit" class="agent-btn agent-btn-primary" id="agent-plugin-connect">Connect plugin</button>
+              <span class="agent-plugin-form-status" id="agent-plugin-form-status" aria-live="polite">Use a trusted MCP server URL only.</span>
+            </div>
+          </form>
+
+          <section class="agent-plugin-section" aria-labelledby="agent-plugin-list-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-plugin-list-heading">Connected servers</h3>
+              <span id="agent-plugin-server-count">0</span>
+            </div>
+            <div id="agent-plugin-list" class="agent-plugin-list">
+              <div class="agent-plugin-empty">Sign in and connect the runtime to view your plugins.</div>
+            </div>
+          </section>
+
+          <section class="agent-plugin-section" aria-labelledby="agent-plugin-tools-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-plugin-tools-heading">Available actions</h3>
+              <span id="agent-plugin-tool-count">0</span>
+            </div>
+            <div id="agent-plugin-tools" class="agent-plugin-tools">
+              <div class="agent-plugin-empty">Connected server tools will appear here.</div>
+            </div>
+          </section>
+
+          <div class="agent-plugin-security-note">
+            <strong>Permission model</strong>
+            <p>Connecting grants this Agent the provider tools allowed by your OAuth/token scope. Every external tool call is shown with its exact inputs and requires your approval before execution. Supabase is scoped to the BREVIMO project; TinyFish automation can consume wallet credits. Disconnect a server to remove its tools.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/js/site.js?v=20261229-1"></script>
+<script src="/js/agent.js?v=20261231-6"></script>
+<script src="/js/agent-cloud.js?v=20261231-4"></script>
+</body>
+</html>
