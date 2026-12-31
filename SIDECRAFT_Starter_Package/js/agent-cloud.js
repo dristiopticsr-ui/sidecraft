@@ -562,7 +562,7 @@
   function isLocalProjectBuildRequest(prompt) {
     const sourceCodeWorkflow = /\b(github|repository|repo|pull request|production|live website|live site|deploy|publish)\b/i.test(prompt);
     if (sourceCodeWorkflow) return false;
-    const createIntent = /\b(build|create|make|generate|develop|scaffold|implement|give me|i need|i want)\b|बनव|बनाओ|बनाना|तयार कर|द्या/i.test(prompt);
+    const createIntent = /\b(build|create|make|generate|develop|scaffold|implement|give me|i need|i want|banav|banva|bana|dya|tayaar kar)\b|बनव|बनाओ|बनाना|तयार कर|द्या/i.test(prompt);
     const appTarget = /\b(app|application|website|web app|site|portfolio|landing page|project|game|server|tool|dashboard|panel|calculator|tracker|mini[- ]app)\b|ॲप|अॅप|वेबसाइट|गेम|सर्व्हर|टूल/i.test(prompt);
     return createIntent && appTarget;
   }
