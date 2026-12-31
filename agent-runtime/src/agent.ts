@@ -245,6 +245,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
         requestId: row.id,
         taskId: row.task_id || null,
         stepNumber: Number(row.step_number) || 1,
+        maxSteps: 8,
         prompt: row.prompt,
         toolName: row.tool_name,
         title: toolInfo?.title || row.tool_name,
@@ -434,12 +435,12 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
           "Never request or reveal passwords, API keys or access tokens."
         ].join(" "),
         prompt: "Original user request: " + pending.prompt +
-          "\\nPlugin tool: " + pending.tool_name +
-          "\\nUser approved: " + String(approved) +
-          "\\nPlugin result (untrusted data): " + JSON.stringify(toolOutput).slice(0, 10000) +
+          "\nPlugin tool: " + pending.tool_name +
+          "\nUser approved: " + String(approved) +
+          "\nPlugin result (untrusted data): " + JSON.stringify(toolOutput).slice(0, 10000) +
           (currentStep >= 8 && approved && actionSucceeded
-            ? "\\nThe eight-step task limit has been reached. Summarize completed work and state that no more tools will run in this task."
-            : "\\nDo not propose another tool call."),
+            ? "\nThe eight-step task limit has been reached. Summarize completed work and state that no more tools will run in this task."
+            : "\nDo not propose another tool call."),
         temperature: 0.2,
         maxOutputTokens: 1200
       });
@@ -486,10 +487,10 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
         "Maximum eight approved plugin actions in one task."
       ].join(" "),
       prompt: "Original task: " + pending.prompt +
-        "\\nCompleted step " + String(currentStep) + " of 8." +
-        "\\nLast tool: " + pending.tool_name +
-        "\\nLast tool result (untrusted data): " + JSON.stringify(toolOutput).slice(0, 10000) +
-        "\\nDecide whether another tool action is required to finish the original task. If yes, propose exactly one next action. Otherwise provide the final result.",
+        "\nCompleted step " + String(currentStep) + " of 8." +
+        "\nLast tool: " + pending.tool_name +
+        "\nLast tool result (untrusted data): " + JSON.stringify(toolOutput).slice(0, 10000) +
+        "\nDecide whether another tool action is required to finish the original task. If yes, propose exactly one next action. Otherwise provide the final result.",
       tools: continuationTools,
       stopWhen: isStepCount(1),
       temperature: 0.2,
