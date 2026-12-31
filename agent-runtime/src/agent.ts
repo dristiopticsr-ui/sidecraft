@@ -96,25 +96,54 @@ function validateMcpServerUrl(rawUrl: string): string {
 
 function findBrowserProfileSetupUrl(toolName: string, output: unknown): string | null {
   if (!/(?:create_profile|start_profile_setup_session)/i.test(toolName)) return null;
-  const queue: unknown[] = [output];
+  const queue: Array<{ value: unknown; key: string }> = [{ value: output, key: "" }];
   const seen = new Set<object>();
   let visited = 0;
-  while (queue.length && visited < 80) {
-    const value = queue.shift();
+
+  const validate = (candidateText: string): string | null => {
+    const candidate = candidateText.trim().replace(/[),.!?;]+$/, "");
+    try {
+      const url = new URL(candidate);
+      return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
+    } catch {
+      return null;
+    }
+  };
+
+  while (queue.length && visited < 100) {
+    const current = queue.shift()!;
+    const value = current.value;
     visited += 1;
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        try {
+          queue.push({ value: JSON.parse(trimmed), key: current.key });
+        } catch {}
+      }
+      if (/^(?:setup_url|setupUrl)$/i.test(current.key)) {
+        const direct = validate(trimmed);
+        if (direct) return direct;
+      }
+      if (/(?:setup|next[_ -]?step|sign[ -]?in|authentication)/i.test(current.key + " " + trimmed)) {
+        const labelled = trimmed.match(/(?:setup(?:[_ -]?(?:url|link|page))?|next[_ -]?step|sign[ -]?in|authentication)[^\n]{0,180}?(https:\/\/[^\s"'<>]+)/i);
+        const candidate = labelled?.[1] || trimmed.match(/https:\/\/[^\s"'<>]+/i)?.[0];
+        if (candidate) {
+          const safe = validate(candidate);
+          if (safe) return safe;
+        }
+      }
+      continue;
+    }
     if (!value || typeof value !== "object") continue;
     if (seen.has(value as object)) continue;
     seen.add(value as object);
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
       if (/^(?:setup_url|setupUrl)$/i.test(key) && typeof item === "string") {
-        try {
-          const candidate = new URL(item);
-          if (candidate.protocol === "https:" && !candidate.username && !candidate.password) {
-            return candidate.toString();
-          }
-        } catch {}
+        const direct = validate(item);
+        if (direct) return direct;
       }
-      if (item && typeof item === "object") queue.push(item);
+      queue.push({ value: item, key });
     }
   }
   return null;
