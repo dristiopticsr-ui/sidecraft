@@ -19,6 +19,8 @@ jobs:
       run:
         working-directory: agent-runtime
     steps:
+      - uses: actions/checkout@v4
+
       - name: Check required deployment secrets
         shell: bash
         env:
@@ -27,8 +29,6 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository secret: CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$SUPABASE_ANON_KEY" || { echo "Missing repository secret: SUPABASE_ANON_KEY"; exit 1; }
-
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
