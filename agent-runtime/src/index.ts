@@ -237,6 +237,21 @@ export default {
       return jsonResponse({ tasks: authorized.agent.getAgentTasks() }, 200, origin);
     }
 
+    const taskActionMatch = url.pathname.match(/^\/chat\/tasks\/([0-9a-f-]{36})\/(cancel|retry)$/i);
+    if (taskActionMatch && request.method === "POST") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      try {
+        const [, taskId, action] = taskActionMatch;
+        const result = action.toLowerCase() === "cancel"
+          ? await authorized.agent.cancelAgentTask(taskId)
+          : await authorized.agent.retryAgentTask(taskId);
+        return jsonResponse(result, 200, origin);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422, origin);
+      }
+    }
+
     if (url.pathname === "/chat/message" && request.method === "POST") {
       const authorized = await getAuthorizedAgent(request, env, origin);
       if (authorized instanceof Response) return authorized;

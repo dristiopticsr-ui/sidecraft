@@ -329,15 +329,61 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
       FROM brevimo_agent_tasks
       ORDER BY updated_at DESC
       LIMIT 8`;
-    return rows.map((row) => ({
-      id: row.id,
-      prompt: row.prompt.slice(0, 500),
-      stepNumber: Number(row.step_number) || 0,
-      maxSteps: 8,
-      status: row.status,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at
-    }));
+    return rows.map((row) => {
+      const actions = this.sql<{ step_number: number; tool_name: string; status: string; created_at: string }>`SELECT step_number, tool_name, status, created_at
+        FROM brevimo_pending_plugin_actions
+        WHERE task_id = ${row.id}
+        ORDER BY step_number ASC
+        LIMIT 8`;
+      return {
+        id: row.id,
+        prompt: row.prompt.slice(0, 500),
+        stepNumber: Number(row.step_number) || 0,
+        maxSteps: 8,
+        status: row.status,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        audit: actions.map((action) => ({
+          stepNumber: Number(action.step_number) || 1,
+          toolName: action.tool_name,
+          status: action.status,
+          createdAt: action.created_at
+        }))
+      };
+    });
+  }
+
+  @callable()
+  async cancelAgentTask(taskId: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(taskId)) throw new Error("Invalid task ID.");
+    const stopped = this.sql<{ id: string }>`UPDATE brevimo_agent_tasks
+      SET status = 'stopped', updated_at = ${new Date().toISOString()}
+      WHERE id = ${taskId} AND status IN ('running', 'waiting_approval')
+      RETURNING id`;
+    if (!stopped[0]) throw new Error("This task is not active or has already finished.");
+    this.sql`UPDATE brevimo_pending_plugin_actions
+      SET status = 'denied'
+      WHERE task_id = ${taskId} AND status = 'pending'`;
+    return { ok: true, taskId, status: "stopped" };
+  }
+
+  @callable()
+  async retryAgentTask(taskId: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(taskId)) throw new Error("Invalid task ID.");
+    const rows = this.sql<{ prompt: string; context_json: string; status: string }>`SELECT prompt, context_json, status
+      FROM brevimo_agent_tasks WHERE id = ${taskId} LIMIT 1`;
+    const task = rows[0];
+    if (!task || !["failed", "stopped"].includes(task.status)) {
+      throw new Error("Only failed or stopped tasks can be retried.");
+    }
+    let context: unknown[] = [];
+    try {
+      const parsed = JSON.parse(task.context_json || "[]");
+      if (Array.isArray(parsed)) context = parsed.slice(-8);
+    } catch { context = []; }
+    const retryPrompt = "Retry the following previously interrupted BREVIMO task. Reuse the completed step results as context, verify anything that may have changed, and continue with the next required action. All external actions still require fresh approval.\n\nOriginal task: " +
+      task.prompt.slice(0, 5000) + "\n\nPrevious action audit/results: " + JSON.stringify(context).slice(0, 12000);
+    return await this.sendAgentMessage(retryPrompt);
   }
 
   @callable()
@@ -611,6 +657,12 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     if (taskId) {
       this.sql`UPDATE brevimo_agent_tasks SET context_json = ${JSON.stringify(taskContext)}, updated_at = ${new Date().toISOString()}
         WHERE id = ${taskId}`;
+      const latest = this.sql<{ status: string }>`SELECT status FROM brevimo_agent_tasks WHERE id = ${taskId} LIMIT 1`;
+      if (latest[0]?.status === "stopped") {
+        const answer = "This task was cancelled. The current approved tool call may have finished before cancellation was received, but no further task steps will run.";
+        this.sql`UPDATE brevimo_chat_messages SET content = ${answer} WHERE id = ${pending.assistant_message_id}`;
+        return { status: "answered", text: answer, history: this.getAgentChatHistory() };
+      }
     }
 
     // A TinyFish profile setup URL is a human handoff, not a completed browser task.

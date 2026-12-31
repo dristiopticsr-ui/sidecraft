@@ -22,3 +22,8 @@
 .agent-task-monitor-footer button:disabled{opacity:.45;cursor:not-allowed}
 .agent-task-monitor-footer button:not(:disabled){border-color:var(--ag-accent-border);color:var(--ag-accent);cursor:pointer}
 @media(max-width:600px){.agent-task-monitor{margin:12px;padding:13px}.agent-task-monitor-footer{align-items:stretch;flex-direction:column}.agent-task-monitor-footer button{width:100%;min-height:42px}}
+
+.agent-task-monitor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agent-task-monitor-footer button#agent-task-cancel:not(:disabled){border-color:var(--ag-danger);color:var(--ag-danger)}
+.agent-task-monitor-summary[data-error="true"]{color:var(--ag-danger)}
+@media(max-width:600px){.agent-task-monitor-actions{display:grid;grid-template-columns:1fr;width:100%}}

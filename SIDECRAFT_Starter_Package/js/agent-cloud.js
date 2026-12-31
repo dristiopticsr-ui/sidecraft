@@ -575,6 +575,28 @@
     return Array.isArray(data.tasks) ? data.tasks : [];
   }
 
+  window.addEventListener("brevimo:task-control", async (event) => {
+    const detail = event.detail || {};
+    const taskId = String(detail.taskId || "");
+    const action = detail.action === "retry" ? "retry" : detail.action === "cancel" ? "cancel" : "";
+    if (!/^[0-9a-f-]{36}$/i.test(taskId) || !action) return;
+    try {
+      if (action === "cancel") {
+        await runtimeFetch("/chat/tasks/" + taskId + "/cancel", { method: "POST", body: "{}" });
+        emitTaskEvent({ type: "task-control-result", action, taskId, ok: true, message: "Task cancelled. No further steps will be scheduled." });
+      } else {
+        const result = await runtimeFetch("/chat/tasks/" + taskId + "/retry", { method: "POST", body: "{}" });
+        if (result.taskId) emitTaskEvent({ type: "cloud-task-active", taskId: result.taskId, stepNumber: result.stepNumber || 1 });
+        emitTaskEvent({ type: "task-control-result", action, taskId, ok: true, message: "A new retry attempt has started from the saved task context." });
+        if (result.text) appendChatMessage("assistant", result.text, "RETRY ATTEMPT");
+        await loadCloudHistory();
+      }
+      await loadCloudTasks();
+    } catch (error) {
+      emitTaskEvent({ type: "task-control-result", action, taskId, ok: false, message: error.message || "Task control request failed." });
+    }
+  });
+
   async function loadCloudHistory() {
     const [historyData] = await Promise.all([
       runtimeFetch("/chat/history")

@@ -28,7 +28,9 @@
     const status = run?.status || cloudTask?.status || "idle";
     stateEl.textContent = status.toUpperCase();
     stateEl.dataset.state = status;
-    summaryEl.textContent = run ? run.prompt : cloudTask ? short(cloudTask.prompt, 500) : "Your recent task runs and execution steps will appear here.";
+    const audit = Array.isArray(cloudTask?.audit) ? cloudTask.audit.slice(-4) : [];
+    const auditText = audit.length ? " · Audit: " + audit.map(item => "Step " + item.stepNumber + " " + short(item.toolName, 42) + " (" + item.status + ")").join(" → ") : "";
+    summaryEl.textContent = (run ? run.prompt : cloudTask ? short(cloudTask.prompt, 500) : "Your recent task runs and execution steps will appear here.") + auditText;
     stepsEl.replaceChildren();
     const labels = {
       understand: ["Understand request", "Classify the goal and required scope"],
