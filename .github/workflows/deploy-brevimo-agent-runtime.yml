@@ -2,6 +2,12 @@ name: Deploy BREVIMO Agent Runtime
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-pages-migration
+    paths:
+      - "agent-runtime/**"
+      - ".github/workflows/deploy-brevimo-agent-runtime.yml"
 
 permissions:
   contents: read
