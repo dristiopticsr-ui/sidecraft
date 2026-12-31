@@ -29,10 +29,12 @@ export async function onRequestPost({ request, env }) {
       parts: [{ text: String(m.parts?.[0]?.text || "").slice(0, 18000) }]
     }));
     const outputMode = ["short", "standard", "long"].includes(body.outputMode) ? body.outputMode : "standard";
-    const maxOutputTokens = outputMode === "long" ? LONG_OUTPUT_TOKENS : outputMode === "short" ? 1024 : 3072;
-    const selectedMode = ["smart", "learn", "create", "code", "prompt", "reality", "make"].includes(body.mode) ? body.mode : "smart";
+    const selectedMode = ["smart", "learn", "create", "code", "prompt", "reality", "make", "voice"].includes(body.mode) ? body.mode : "smart";
+    const maxOutputTokens = selectedMode === "voice" ? 320 :
+      outputMode === "long" ? LONG_OUTPUT_TOKENS : outputMode === "short" ? 1024 : 3072;
     const modeInstructions = {
       smart: "Work in adaptive mode. Identify what the user is really trying to achieve and answer directly, with practical next steps when useful.",
+      voice: "You are Filex in a spoken conversation. Reply naturally in the requested language, normally in 1–3 concise sentences and under 60 words. Answer directly; do not add headings, markdown tables, long preambles or lists unless the user specifically asks. Keep enough context to be useful, but optimise for a fast spoken response.",
       learn: "Act as a patient expert tutor. Explain unfamiliar ideas in plain language, use a small concrete example, structure difficult tasks into steps, and check for understanding without being condescending.",
       create: "Act as a versatile creative partner. Produce usable, polished first drafts rather than vague advice. Respect the requested platform, audience, tone and format; state assumptions when essential details are missing.",
       code: "Act as a careful software engineering partner. Explain the likely cause before proposing a fix, provide complete and maintainable code where appropriate, include edge cases or a quick test, and never claim code was run unless it actually was.",
