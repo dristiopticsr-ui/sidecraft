@@ -9,13 +9,23 @@ const htmlPath = path.join(site, "agent.html");
 const cloudScript = path.join(site, "js/agent-cloud.js");
 const legacyScript = path.join(site, "js/agent.js");
 const stylePath = path.join(site, "css/agent-plugins.css");
+const productStylePath = path.join(site, "css/product-system.css");
+const voiceScript = path.join(site, "js/voice.js");
+const creatorScript = path.join(site, "js/creator.js");
+const creatorHtmlPath = path.join(site, "creator.html");
+const agentApiPath = path.join(site, "functions/api/agent.js");
+const voiceApiPath = path.join(site, "functions/api/voice.js");
+const aiChatApiPath = path.join(site, "functions/api/ai-chat.js");
 
 function fail(message) {
   console.error("BREVIMO Agent UI check failed: " + message);
   process.exitCode = 1;
 }
 
-for (const file of [htmlPath, cloudScript, legacyScript, stylePath]) {
+for (const file of [
+  htmlPath, cloudScript, legacyScript, stylePath, productStylePath,
+  voiceScript, creatorScript, creatorHtmlPath, agentApiPath, voiceApiPath, aiChatApiPath
+]) {
   if (!fs.existsSync(file)) fail("Missing required file: " + path.relative(site, file));
 }
 if (process.exitCode) process.exit(1);
@@ -41,6 +51,55 @@ const requiredIds = [
 
 for (const id of requiredIds) {
   if (!html.includes('id="' + id + '"')) fail("Missing UI element id: " + id);
+}
+
+const creatorHtml = fs.readFileSync(creatorHtmlPath, "utf8");
+const creatorCss = fs.readFileSync(productStylePath, "utf8");
+const agentScript = fs.readFileSync(legacyScript, "utf8");
+const agentApi = fs.readFileSync(agentApiPath, "utf8");
+const voiceBrowser = fs.readFileSync(voiceScript, "utf8");
+const voiceApi = fs.readFileSync(voiceApiPath, "utf8");
+const aiChatApi = fs.readFileSync(aiChatApiPath, "utf8");
+const creatorTabs = [...creatorHtml.matchAll(/data-tool=["']([^"']+)["']/g)].map((match) => match[1]);
+
+if (creatorTabs.length !== 8) fail("Creator Studio should expose all eight generator tabs.");
+if (!creatorCss.includes(".creator-tabs") || !creatorCss.includes("grid-template-columns: minmax(0, 1fr) !important")) {
+  fail("Creator Studio mobile tabs must stack vertically without horizontal scrolling.");
+}
+if (!agentScript.includes("chat.projectId") || !agentScript.includes('previewFrame.srcdoc = ""')) {
+  fail("Agent chats must be bound to isolated projects and clear stale previews.");
+}
+if (!agentScript.includes("const primaryHtml = savedNow.find")) {
+  fail("Agent must preview the entry HTML generated for the current project.");
+}
+if (!agentScript.includes("savedActiveFiles") || !agentScript.includes("Load this conversation")) {
+  fail("Agent must preserve legacy files and restore chat state before binding a project.");
+}
+if (!pluginScript.includes("function isLocalProjectBuildRequest(prompt)")) {
+  fail("Persistent Cloud Agent must hand app/file builds to the Local Project Builder.");
+}
+if (!pluginScript.includes("sc_agent_pending_local_prompt")) {
+  fail("Cloud-to-local app build handoff must preserve the user's prompt.");
+}
+if (!agentApi.includes("function isFileRequest(prompt)")) fail("Agent file delivery intent detector is missing.");
+if (!agentApi.includes("tayaar kar") || !agentApi.includes("dya")) {
+  fail("Agent file detection must support common Marathi transliterations.");
+}
+if (!voiceBrowser.includes("function playStreamingSpeech(response, controller)")) {
+  fail("Filex Voice must play TTS as an audio stream when supported.");
+}
+if (!voiceBrowser.includes('mode: "voice"')) fail("Filex Voice must request concise spoken answers.");
+if (!voiceBrowser.includes("MediaSource.isTypeSupported(mimeType)")) {
+  fail("Filex Voice must retain a buffered playback fallback for browsers without MediaSource.");
+}
+if (!voiceApi.includes("/stream?output_format=mp3_44100_128") || !voiceApi.includes('model_id: "eleven_v4"')) {
+  fail("Filex Voice API must use ElevenLabs HTTP streaming with the Marathi-capable v4 model.");
+}
+if (!voiceApi.includes("X-Accel-Buffering") || !voiceApi.includes("new Response(response.body")) {
+  fail("Filex Voice API must pass through the streamed response body without buffering it.");
+}
+if (!aiChatApi.includes('voice: "You are Filex in a spoken conversation.') || !aiChatApi.includes('selectedMode === "voice" ? 320')) {
+  fail("Filex Voice must use a concise low-token response mode.");
 }
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
@@ -96,7 +155,7 @@ if (!pluginScript.includes('tinyfish: { name: "TinyFish", url: "https://agent.ti
 if (pluginScript.includes('url: "https://browser.mcp.cloudflare.com/mcp"')) fail("Do not expose the undocumented Cloudflare Browser Run endpoint.");
 
 
-for (const script of [cloudScript, legacyScript]) {
+for (const script of [cloudScript, legacyScript, voiceScript, creatorScript, agentApiPath, voiceApiPath, aiChatApiPath]) {
   const checked = spawnSync(process.execPath, ["--check", script], { encoding: "utf8" });
   if (checked.status !== 0) {
     fail(path.basename(script) + " syntax error:\n" + (checked.stderr || checked.stdout || ""));
@@ -104,4 +163,4 @@ for (const script of [cloudScript, legacyScript]) {
 }
 
 if (process.exitCode) process.exit(1);
-console.log("BREVIMO Agent UI check passed: IDs are unique and browser scripts parse.");
+console.log("BREVIMO Agent, Voice and Creator checks passed: project isolation, file handoff, streaming voice, mobile tabs, unique IDs and JavaScript syntax.");
