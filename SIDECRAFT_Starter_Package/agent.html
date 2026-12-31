@@ -333,7 +333,7 @@
             <div>
               <span class="agent-kicker">CONNECTED CAPABILITIES</span>
               <h2>Plugins &amp; tools</h2>
-              <p>Connect a trusted MCP server to extend the Cloud Agent. Every tool action asks for your approval before it runs.</p>
+              <p>Connect Cloudflare, GitHub, Supabase, TinyFish or another trusted MCP server. The Agent can use only the tools and account scope you authorize.</p>
             </div>
             <button type="button" class="agent-btn agent-btn-subtle" id="agent-plugins-refresh">Refresh</button>
           </div>
@@ -341,6 +341,43 @@
           <div class="agent-plugin-summary" id="agent-plugin-summary" role="status" aria-live="polite">
             Checking your sign-in and plugin runtime…
           </div>
+
+          <section class="agent-plugin-catalog" aria-labelledby="agent-plugin-catalog-heading">
+            <div class="agent-plugin-catalog-heading">
+              <div>
+                <span class="agent-kicker">READY-TO-CONNECT</span>
+                <h3 id="agent-plugin-catalog-heading">Give your Agent more capabilities</h3>
+                <p>Choose a trusted service. You will sign in with that provider and choose the permissions it grants to BREVIMO.</p>
+              </div>
+            </div>
+            <div class="agent-plugin-presets" id="agent-plugin-presets">
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">CF</span><span class="agent-plugin-preset-kind">CLOUD PLATFORM</span></div>
+                <h4>Cloudflare</h4>
+                <p>Workers, Pages, DNS, R2, security settings and deployment tools. Authorize only the BREVIMO account you intend to manage.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cloudflare">Connect Cloudflare</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">GH</span><span class="agent-plugin-preset-kind">SOURCE CODE</span></div>
+                <h4>GitHub</h4>
+                <p>Search repositories, inspect and edit code, manage branches and pull requests, and inspect Actions runs where your GitHub grants allow.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="github">Connect GitHub</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">SB</span><span class="agent-plugin-preset-kind">DATABASE &amp; AUTH</span></div>
+                <h4>Supabase</h4>
+                <p>Connect only the BREVIMO project. This preset enables database, logs, functions and development tools with write-capable access.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="supabase">Connect Supabase</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">TF</span><span class="agent-plugin-preset-kind">WEB &amp; BROWSER</span></div>
+                <h4>TinyFish</h4>
+                <p>Search the web, read dynamic pages, and automate real websites with clicks, forms and saved sign-in profiles. Browser automation may use paid wallet credits.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="tinyfish">Connect TinyFish</button>
+              </article>
+            </div>
+            <p class="agent-plugin-catalog-note">After connecting, complete the provider's sign-in window. The Agent can use only the tools actually granted by that provider.</p>
+          </section>
 
           <form class="agent-plugin-connect" id="agent-plugin-connect-form">
             <div class="agent-plugin-connect-heading">
@@ -392,7 +429,7 @@
 
           <div class="agent-plugin-security-note">
             <strong>Permission model</strong>
-            <p>Connecting grants this Agent access to the server's discovered tools. Tool execution is still blocked until you approve the exact requested action in Persistent Cloud Agent chat. Disconnect a server to remove its tools.</p>
+            <p>Connecting grants this Agent the provider tools allowed by your OAuth/token scope. Every external tool call is shown with its exact inputs and requires your approval before execution. Supabase is scoped to the BREVIMO project; TinyFish automation can consume wallet credits. Disconnect a server to remove its tools.</p>
           </div>
         </div>
       </section>
