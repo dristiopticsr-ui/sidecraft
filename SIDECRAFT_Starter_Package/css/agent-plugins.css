@@ -454,3 +454,34 @@
   .agent-plugin-presets { grid-template-columns: minmax(0, 1fr); }
   .agent-plugin-preset { min-height: 0; }
 }
+
+/* Website Operator guidance and secure setup handoff */
+.agent-starter-card-featured {
+  border-color: var(--ag-accent-border);
+  background: var(--ag-accent-soft);
+}
+.agent-starter-card-featured:hover {
+  border-color: var(--ag-accent);
+}
+.agent-website-operator-guide {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--ag-accent-border);
+  border-radius: 11px;
+  background: var(--ag-subtle);
+}
+.agent-website-operator-guide strong {
+  color: var(--ag-text);
+  font-size: 12px;
+}
+.agent-website-operator-guide p {
+  margin: 6px 0 0;
+  color: var(--ag-text-2);
+  font: 400 11px/1.55 var(--ag-sans);
+}
+.agent-chat-link {
+  color: var(--ag-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}

@@ -140,7 +140,7 @@
           <div class="agent-starters-head">
             <span class="agent-kicker">AUTONOMOUS WORKSPACE</span>
             <h2>Think. Plan. <em>Build.</em></h2>
-            <p>Describe an outcome, audit a BREVIMO page, or generate a complete static web project with live preview and Cloudflare Pages deploy.</p>
+            <p>Give a website URL and describe the outcome. BREVIMO can inspect a page, operate a signed-in website, or change an authorized codebase with tests and a pull request.</p>
           </div>
           <div class="agent-starter-grid">
             <button type="button" class="agent-starter-card" data-prompt="Build a clean, responsive portfolio landing page in HTML, CSS and JS with a dark/light toggle and contact section.">
@@ -159,6 +159,19 @@
               <strong>Create an interactive web app</strong>
               <span>Full static app ready for Live Preview &amp; deploy</span>
             </button>
+            <button type="button" class="agent-starter-card agent-starter-card-featured" data-prompt="I want to operate a website. Ask for the URL and task only if either is missing. Use the connected TinyFish Website Operator. Prefer my existing signed-in Browser Context Profile. If I need to sign in, create or open a persistent profile, show me its secure setup link and pause until I finish signing in. Never ask me for a password or OTP in chat. Then complete the requested website task and verify the result.">
+              <strong>Operate a website</strong>
+              <span>Open pages, use saved sign-in profiles, click through workflows and verify changes.</span>
+            </button>
+            <button type="button" class="agent-starter-card agent-starter-card-featured" data-prompt="I want you to change code on a website I own or am authorized to manage. Ask for the URL and exact requested change only if missing. Inspect the live site with TinyFish, identify the exact connected GitHub repository, inspect the source, implement the change on a feature branch, run tests and open a pull request. Do not deploy to production until I separately approve the exact deployment target.">
+              <strong>Fix or build a live website</strong>
+              <span>Inspect the live site, change its real source code, test, and prepare a pull request.</span>
+            </button>
+          </div>
+          <div class="agent-website-operator-guide">
+            <strong>Website Operator · URL + task = action</strong>
+            <p>For login-based work, connect TinyFish in Plugins. BREVIMO checks for a saved site profile; when needed, it opens a secure sign-in setup page for you. Your password and OTP stay out of chat.</p>
+            <p>For source-code changes, connect GitHub too. BREVIMO inspects the live site, edits the matching repository in a feature branch, runs checks and prepares a pull request. Production deployment stays a separate approval.</p>
           </div>
         </div>
 
@@ -183,7 +196,7 @@
               </div>
             </div>
             <p class="agent-cloud-hint">Cloud mode stores your conversation to your signed-in BREVIMO account and can request approval before running connected plugin tools.</p>
-            <textarea id="agent-input" rows="2" placeholder="Describe what you want to plan, inspect, or build…" aria-label="Describe your task" required></textarea>
+            <textarea id="agent-input" rows="2" placeholder="Paste a website URL and describe what to inspect, operate, or change…" aria-label="Describe your task" required></textarea>
             <div class="agent-composer-bar">
               <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
               <div class="agent-composer-controls">
@@ -353,7 +366,7 @@
             <div class="agent-plugin-catalog-search">
               <label for="agent-plugin-search">Find an integration</label>
               <input id="agent-plugin-search" type="search" placeholder="Search GitHub, Vercel, browser, analytics…" autocomplete="off">
-              <span id="agent-plugin-filter-count" aria-live="polite">15 integrations</span>
+              <span id="agent-plugin-filter-count" aria-live="polite">14 integrations</span>
             </div>
             <div class="agent-plugin-presets" id="agent-plugin-presets">
               <article class="agent-plugin-preset">
@@ -418,9 +431,9 @@
               </article>
               <article class="agent-plugin-preset">
                 <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">BR</span><span class="agent-plugin-preset-kind">BROWSER RESEARCH &amp; QA</span></div>
-                <h4>Cloudflare Browser Run</h4>
-                <p>Fetch public pages, inspect page content and capture screenshots for read-only website QA. It does not perform interactive clicks or form submissions.</p>
-                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="browser">Connect Browser Run</button>
+                <h4>Cloudflare Browser Run · advanced</h4>
+                <p>Cloudflare can host a self-managed Playwright MCP browser worker with Live View and human handoff. It needs a separately deployed, user-isolated endpoint, so it is not shown as a one-click connector yet.</p>
+                <span class="agent-plugin-state">Self-hosted setup required</span>
               </article>
               <article class="agent-plugin-preset">
                 <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">DOC</span><span class="agent-plugin-preset-kind">CLOUD PLATFORM DOCS</span></div>
@@ -448,7 +461,7 @@
               </article>
             </div>
             <div class="agent-plugin-no-results agent-plugin-empty" id="agent-plugin-no-results" hidden>No integrations match that search.</div>
-            <p class="agent-plugin-catalog-note">After connecting, complete the provider sign-in and review its scopes. OAuth availability depends on each provider accepting this Agent client. Browser Run is read-only; TinyFish supports interactive automation but may consume paid wallet credits.</p>
+            <p class="agent-plugin-catalog-note">After connecting, complete the provider sign-in and review its scopes. TinyFish is the primary interactive Website Operator and supports saved browser profiles; automation may consume paid wallet credits. Cloudflare Browser Run requires a separately deployed, user-isolated Playwright MCP endpoint.</p>
           </section>
 
           <form class="agent-plugin-connect" id="agent-plugin-connect-form">
