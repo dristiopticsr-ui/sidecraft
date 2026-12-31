@@ -455,7 +455,11 @@
     sentry: { name: "Sentry", url: "https://mcp.sentry.dev/mcp" },
     notion: { name: "Notion", url: "https://mcp.notion.com/mcp" },
     linear: { name: "Linear · read-only", url: "https://mcp.linear.app/mcp/readonly" },
-    browser: { name: "Cloudflare Browser Run", url: "https://browser.mcp.cloudflare.com/mcp" }
+    browser: { name: "Cloudflare Browser Run", url: "https://browser.mcp.cloudflare.com/mcp" },
+    "cf-docs": { name: "Cloudflare Docs", url: "https://docs.mcp.cloudflare.com/mcp" },
+    "cf-container": { name: "Cloudflare Container", url: "https://containers.mcp.cloudflare.com/mcp" },
+    "cf-dex": { name: "Cloudflare DEX", url: "https://dex.mcp.cloudflare.com/mcp" },
+    "cf-agents": { name: "Cloudflare Agents Docs", url: "https://agents.cloudflare.com/mcp" }
   });
 
   function filterPluginPresets() {
