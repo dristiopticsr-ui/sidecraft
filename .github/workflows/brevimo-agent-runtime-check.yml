@@ -5,15 +5,33 @@ on:
     paths:
       - "agent-runtime/**"
       - "SIDECRAFT_Starter_Package/agent.html"
+      - "SIDECRAFT_Starter_Package/creator.html"
+      - "SIDECRAFT_Starter_Package/voice.html"
       - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
+      - "SIDECRAFT_Starter_Package/css/product-system.css"
+      - "SIDECRAFT_Starter_Package/js/agent.js"
       - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
+      - "SIDECRAFT_Starter_Package/js/voice.js"
+      - "SIDECRAFT_Starter_Package/js/creator.js"
+      - "SIDECRAFT_Starter_Package/functions/api/agent.js"
+      - "SIDECRAFT_Starter_Package/functions/api/voice.js"
+      - "SIDECRAFT_Starter_Package/functions/api/ai-chat.js"
       - ".github/workflows/brevimo-agent-runtime-check.yml"
   pull_request:
     paths:
       - "agent-runtime/**"
       - "SIDECRAFT_Starter_Package/agent.html"
+      - "SIDECRAFT_Starter_Package/creator.html"
+      - "SIDECRAFT_Starter_Package/voice.html"
       - "SIDECRAFT_Starter_Package/css/agent-plugins.css"
+      - "SIDECRAFT_Starter_Package/css/product-system.css"
+      - "SIDECRAFT_Starter_Package/js/agent.js"
       - "SIDECRAFT_Starter_Package/js/agent-cloud.js"
+      - "SIDECRAFT_Starter_Package/js/voice.js"
+      - "SIDECRAFT_Starter_Package/js/creator.js"
+      - "SIDECRAFT_Starter_Package/functions/api/agent.js"
+      - "SIDECRAFT_Starter_Package/functions/api/voice.js"
+      - "SIDECRAFT_Starter_Package/functions/api/ai-chat.js"
       - ".github/workflows/brevimo-agent-runtime-check.yml"
 
 permissions:
