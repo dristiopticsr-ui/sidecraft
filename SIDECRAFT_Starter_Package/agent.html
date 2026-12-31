@@ -353,7 +353,7 @@
             <div class="agent-plugin-catalog-search">
               <label for="agent-plugin-search">Find an integration</label>
               <input id="agent-plugin-search" type="search" placeholder="Search GitHub, Vercel, browser, analytics…" autocomplete="off">
-              <span id="agent-plugin-filter-count" aria-live="polite">11 integrations</span>
+              <span id="agent-plugin-filter-count" aria-live="polite">15 integrations</span>
             </div>
             <div class="agent-plugin-presets" id="agent-plugin-presets">
               <article class="agent-plugin-preset">
@@ -389,7 +389,7 @@
               <article class="agent-plugin-preset">
                 <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">V</span><span class="agent-plugin-preset-kind">DEPLOYMENT · BETA</span></div>
                 <h4>Vercel</h4>
-                <p>Inspect Vercel projects, deployments, logs and analytics. Vercel may require its approval of this Agent client before OAuth can complete.</p>
+                <p>Inspect Vercel projects, deployments, logs and analytics. Marked beta in BREVIMO until its OAuth and tool discovery flow is smoke-tested.</p>
                 <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="vercel">Try Vercel</button>
               </article>
               <article class="agent-plugin-preset">
@@ -421,6 +421,30 @@
                 <h4>Cloudflare Browser Run</h4>
                 <p>Fetch public pages, inspect page content and capture screenshots for read-only website QA. It does not perform interactive clicks or form submissions.</p>
                 <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="browser">Connect Browser Run</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">DOC</span><span class="agent-plugin-preset-kind">CLOUD PLATFORM DOCS</span></div>
+                <h4>Cloudflare Docs</h4>
+                <p>Search current Cloudflare platform documentation, API references and setup guidance while planning or debugging a build.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-docs">Connect Docs</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">BOX</span><span class="agent-plugin-preset-kind">TEST ENVIRONMENT</span></div>
+                <h4>Cloudflare Container</h4>
+                <p>Create isolated sandbox development environments for experiments and build checks without using the production Pages project.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-container">Connect Container</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">DEX</span><span class="agent-plugin-preset-kind">PERFORMANCE MONITORING</span></div>
+                <h4>Cloudflare DEX</h4>
+                <p>Inspect Digital Experience Monitoring signals and connectivity/performance insights where your Cloudflare One plan allows.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-dex">Connect DEX</button>
+              </article>
+              <article class="agent-plugin-preset">
+                <div class="agent-plugin-preset-top"><span class="agent-plugin-preset-icon">SDK</span><span class="agent-plugin-preset-kind">AGENT DEVELOPMENT</span></div>
+                <h4>Cloudflare Agents Docs</h4>
+                <p>Search Agents SDK-specific implementation guidance for Durable Objects, MCP clients, sessions and agent workflows.</p>
+                <button type="button" class="agent-btn agent-btn-subtle" data-plugin-preset="cf-agents">Connect Agents Docs</button>
               </article>
             </div>
             <div class="agent-plugin-no-results agent-plugin-empty" id="agent-plugin-no-results" hidden>No integrations match that search.</div>
