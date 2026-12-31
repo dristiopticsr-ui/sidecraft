@@ -560,3 +560,432 @@
   .agent-chart-row { grid-template-columns: 64px minmax(44px,1fr) auto; gap: 6px; }
   .agent-chart-value { font-size: 9px; }
 }
+
+
+/* ---------------------------------------------------------
+   BREVIMO Agent — premium workspace polish
+   Visual-only overrides; preserve existing interactions.
+   --------------------------------------------------------- */
+.agent-topbar {
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--ag-surface), var(--ag-subtle));
+  box-shadow: 0 5px 20px rgba(26, 26, 26, 0.045);
+}
+
+html[data-theme="dark"] .agent-topbar {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.agent-logo-mark {
+  box-shadow: 0 4px 12px var(--ag-accent-soft);
+}
+
+.agent-status-pill {
+  min-height: 34px;
+  border-color: var(--ag-border-strong);
+}
+
+.agent-pane,
+.agent-sidebar {
+  border-radius: 16px;
+}
+
+.agent-starters {
+  width: 100%;
+  max-width: 900px;
+  align-self: center;
+  padding: 14px clamp(14px, 2.2vw, 24px) 22px;
+}
+
+.agent-starters-head {
+  margin-bottom: 16px;
+  padding: clamp(18px, 2.6vw, 28px);
+  border: 1px solid var(--ag-border);
+  border-radius: 18px;
+  background: linear-gradient(125deg, var(--ag-surface) 0%, var(--ag-subtle) 100%);
+  box-shadow: var(--ag-shadow-sm);
+}
+
+.agent-starters-head h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.agent-starters-head p {
+  max-width: 66ch;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.agent-starter-grid {
+  gap: 12px;
+}
+
+.agent-starter-card {
+  position: relative;
+  min-height: 112px;
+  padding: 17px 18px;
+  gap: 7px;
+  border-radius: 14px;
+  box-shadow: var(--ag-shadow-sm);
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.agent-starter-card::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: transparent;
+  transition: background-color 160ms ease;
+}
+
+.agent-starter-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ag-accent-border);
+  background: var(--ag-accent-soft);
+  box-shadow: var(--ag-shadow-md);
+}
+
+.agent-starter-card:hover::before,
+.agent-starter-card-featured::before {
+  background: var(--ag-accent);
+}
+
+.agent-starter-card strong {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.agent-starter-card span {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.agent-starter-card-featured {
+  background: linear-gradient(135deg, var(--ag-accent-soft), var(--ag-surface));
+}
+
+.agent-website-operator-guide {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--ag-subtle);
+  box-shadow: var(--ag-shadow-sm);
+}
+
+.agent-website-operator-guide strong {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.agent-website-operator-guide p {
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.agent-composer {
+  padding: 16px 18px 18px;
+}
+
+.agent-composer-box {
+  padding: 13px 14px;
+  border-radius: 15px;
+  box-shadow: 0 3px 14px rgba(26, 26, 26, 0.035);
+}
+
+html[data-theme="dark"] .agent-composer-box {
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+}
+
+.agent-composer-box textarea {
+  min-height: 58px;
+  font-size: 15px;
+}
+
+.agent-work-tabs {
+  gap: 6px;
+  padding: 11px 14px;
+}
+
+.agent-work-tab {
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+.agent-panel-header h2 {
+  font-size: 17px;
+}
+
+.agent-panel-header p {
+  max-width: 66ch;
+  line-height: 1.65;
+}
+
+.agent-connection-principles {
+  border-radius: 15px;
+  padding: 18px;
+}
+
+.agent-connection-principles h3 {
+  font-size: 15px;
+}
+
+.agent-connection-principles p {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.agent-connection-principles-meta span {
+  font-size: 10px;
+  padding: 8px 10px;
+}
+
+.agent-plugin-catalog {
+  border-radius: 15px;
+  padding: 18px;
+}
+
+.agent-plugin-catalog-heading h3 {
+  font-size: 15px;
+}
+
+.agent-plugin-catalog-heading p,
+.agent-plugin-catalog-note {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.agent-plugin-presets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.agent-plugin-preset {
+  min-height: 205px;
+  padding: 16px;
+  border-radius: 14px;
+  box-shadow: var(--ag-shadow-sm);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.agent-plugin-preset:hover {
+  transform: translateY(-2px);
+  border-color: var(--ag-accent-border);
+  box-shadow: var(--ag-shadow-md);
+}
+
+.agent-plugin-preset-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 10px;
+}
+
+.agent-plugin-preset-kind {
+  font-size: 9px;
+}
+
+.agent-plugin-preset h4 {
+  margin: 12px 0 6px;
+  font-size: 15px;
+}
+
+.agent-plugin-preset p {
+  margin-bottom: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.agent-plugin-preset .agent-btn {
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+
+.agent-choice-button {
+  min-height: 54px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+
+.agent-choice-button small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.agent-inline-field {
+  font-size: 12px;
+}
+
+.agent-inline-field input,
+.agent-inline-field select,
+.agent-inline-field textarea {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.agent-inline-submit {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+@media (max-width: 1079px) {
+  .agent-mobile-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .agent-mobile-tab {
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 2px;
+    white-space: nowrap;
+    font-size: 10.5px;
+    letter-spacing: -0.025em;
+  }
+}
+
+@media (max-width: 680px) {
+  .agent-plugin-presets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agent-plugin-preset {
+    min-height: 0;
+  }
+
+  .agent-connection-principles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .agent-topbar {
+    border-radius: 15px;
+    padding: 13px;
+  }
+
+  .agent-pane,
+  .agent-sidebar {
+    border-radius: 15px;
+  }
+
+  .agent-starters {
+    padding: 7px 12px 17px;
+  }
+
+  .agent-starters-head {
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    border-radius: 15px;
+  }
+
+  .agent-starters-head h2 {
+    font-size: 24px;
+  }
+
+  .agent-starters-head p {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .agent-starter-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .agent-starter-card {
+    min-height: 0;
+    padding: 15px 16px;
+  }
+
+  .agent-starter-card strong {
+    font-size: 13.5px;
+  }
+
+  .agent-starter-card span {
+    font-size: 12px;
+  }
+
+  .agent-website-operator-guide {
+    padding: 14px;
+  }
+
+  .agent-website-operator-guide p {
+    font-size: 11.5px;
+  }
+
+  .agent-composer {
+    padding: 11px 12px 13px;
+  }
+
+  .agent-composer-box {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .agent-composer-box textarea {
+    min-height: 56px;
+    font-size: 16px;
+  }
+
+  .agent-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .agent-mobile-tab {
+    min-height: 46px;
+    font-size: 10px;
+  }
+
+  .agent-plugin-catalog {
+    margin: 12px;
+    padding: 14px;
+  }
+
+  .agent-connection-principles {
+    margin: 12px;
+    padding: 14px;
+  }
+
+  .agent-plugin-preset {
+    padding: 15px;
+  }
+
+  .agent-plugin-preset p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .agent-mobile-tabs {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .agent-mobile-tab {
+    min-height: 44px;
+    padding: 0 1px;
+    font-size: 9.5px;
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-starter-card,
+  .agent-plugin-preset,
+  .agent-starter-card::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}
