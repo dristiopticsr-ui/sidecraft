@@ -339,7 +339,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     const confirmsPlan = /^(?:start|begin|proceed|continue|go ahead|yes|do it|run it|start task|start the plan|start planned task)\b/i.test(prompt.trim());
     const actionVerbCount = (prompt.match(/\b(?:audit|inspect|research|compare|build|create|fix|edit|update|modify|connect|test|deploy|publish|configure|automate|review)\b/gi) || []).length;
     const hasMultiStepIntent = actionVerbCount >= 2 ||
-      (/https?:\/\//i.test(prompt) && actionVerbCount >= 1) ||
+      (prompt.includes("https://") && actionVerbCount >= 1) ||
       /\b(?:end.to.end|complete|entire|full workflow|step by step|all of|then|after that)\b/i.test(prompt) ||
       prompt.length > 360;
 
