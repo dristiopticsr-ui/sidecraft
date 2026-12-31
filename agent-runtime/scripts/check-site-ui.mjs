@@ -32,7 +32,10 @@ const requiredIds = [
   "agent-plugin-list",
   "agent-plugin-tools",
   "panel-plugins",
-  "tab-plugins"
+  "tab-plugins",
+  "agent-plugin-search",
+  "agent-plugin-filter-count",
+  "agent-plugin-no-results"
 ];
 
 for (const id of requiredIds) {
@@ -45,6 +48,26 @@ if (duplicates.length) fail("Duplicate HTML id(s): " + [...new Set(duplicates)].
 
 if (!html.includes("/css/agent-plugins.css")) fail("Plugin stylesheet is not linked.");
 if (!html.includes("/js/agent-cloud.js")) fail("Cloud Agent browser controller is not linked.");
+
+const pluginScript = fs.readFileSync(cloudScript, "utf8");
+const expectedPresets = {
+  cloudflare: "https://mcp.cloudflare.com/mcp",
+  github: "https://api.githubcopilot.com/mcp/",
+  supabase: "https://mcp.supabase.com/mcp?project_ref=vwjykcjzfnbpksgcvojr&read_only=false&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks%2Cstorage",
+  tinyfish: "https://agent.tinyfish.ai/mcp",
+  netlify: "https://mcp.netlify.com/mcp",
+  vercel: "https://mcp.vercel.com",
+  posthog: "https://mcp.posthog.com/mcp",
+  sentry: "https://mcp.sentry.dev/mcp",
+  notion: "https://mcp.notion.com/mcp",
+  linear: "https://mcp.linear.app/mcp/readonly",
+  browser: "https://browser.mcp.cloudflare.com/mcp"
+};
+for (const [id, endpoint] of Object.entries(expectedPresets)) {
+  if (!html.includes('data-plugin-preset="' + id + '"')) fail("Missing catalog preset: " + id);
+  if (!pluginScript.includes('url: "' + endpoint + '"')) fail("Missing official MCP endpoint for: " + id);
+}
+if (!pluginScript.includes("function filterPluginPresets()")) fail("Plugin catalog search handler is missing.");
 
 for (const script of [cloudScript, legacyScript]) {
   const checked = spawnSync(process.execPath, ["--check", script], { encoding: "utf8" });

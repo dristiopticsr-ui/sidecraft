@@ -28,6 +28,9 @@
   const pluginServerCount = $("agent-plugin-server-count");
   const pluginToolCount = $("agent-plugin-tool-count");
   const pluginRefresh = $("agent-plugins-refresh");
+  const pluginSearchInput = $("agent-plugin-search");
+  const pluginFilterCount = $("agent-plugin-filter-count");
+  const pluginNoResults = $("agent-plugin-no-results");
 
   if (!composer || !feed || !cloudToggle) return;
 
@@ -387,7 +390,7 @@
           actions.append(authorize);
         }
       }
-      const reconnect = createElement("button", "", "Reconnect");
+      const reconnect = createElement("button", "", "Test / reconnect");
       reconnect.type = "button";
       reconnect.dataset.action = "reconnect";
       reconnect.dataset.serverId = server.id;
@@ -445,8 +448,30 @@
       name: "Supabase · BREVIMO project",
       url: "https://mcp.supabase.com/mcp?project_ref=vwjykcjzfnbpksgcvojr&read_only=false&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks%2Cstorage"
     },
-    tinyfish: { name: "TinyFish", url: "https://agent.tinyfish.ai/mcp" }
+    tinyfish: { name: "TinyFish", url: "https://agent.tinyfish.ai/mcp" },
+    netlify: { name: "Netlify", url: "https://mcp.netlify.com/mcp" },
+    vercel: { name: "Vercel", url: "https://mcp.vercel.com" },
+    posthog: { name: "PostHog", url: "https://mcp.posthog.com/mcp" },
+    sentry: { name: "Sentry", url: "https://mcp.sentry.dev/mcp" },
+    notion: { name: "Notion", url: "https://mcp.notion.com/mcp" },
+    linear: { name: "Linear · read-only", url: "https://mcp.linear.app/mcp/readonly" },
+    browser: { name: "Cloudflare Browser Run", url: "https://browser.mcp.cloudflare.com/mcp" }
   });
+
+  function filterPluginPresets() {
+    const query = String(pluginSearchInput?.value || "").trim().toLowerCase();
+    const cards = Array.from(document.querySelectorAll("#agent-plugin-presets .agent-plugin-preset"));
+    let visible = 0;
+    for (const card of cards) {
+      const matches = !query || card.textContent.toLowerCase().includes(query);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    }
+    if (pluginFilterCount) {
+      pluginFilterCount.textContent = visible + " of " + cards.length + " integrations";
+    }
+    if (pluginNoResults) pluginNoResults.hidden = visible > 0;
+  }
 
   async function connectMcpServer(name, serverUrl, button) {
     const safeUrl = safeHttpsUrl(serverUrl);
@@ -632,6 +657,8 @@
   }
 
   if (pluginForm) pluginForm.addEventListener("submit", connectPlugin);
+  if (pluginSearchInput) pluginSearchInput.addEventListener("input", filterPluginPresets);
+  filterPluginPresets();
   $("agent-plugin-presets")?.addEventListener("click", connectPluginPreset);
   if (pluginRefresh) pluginRefresh.addEventListener("click", refreshPlugins);
   if (pluginList) pluginList.addEventListener("click", handlePluginAction);

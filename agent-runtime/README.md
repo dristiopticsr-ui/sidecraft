@@ -88,6 +88,26 @@ When Cloud mode is enabled, the browser uses the site's current Supabase login a
 
 If the Worker is not deployed or authenticated, the UI reports that state instead of showing a fake online status. The code and CI do not claim the live site integration is working until the Worker is deployed and the sign-in, chat, OAuth callback and tool approval flows are smoke-tested.
 
+## Curated provider catalog
+
+The `/agent` Plugins panel includes these official remote MCP endpoints:
+
+| Provider | Endpoint | Notes |
+| --- | --- | --- |
+| Cloudflare | `https://mcp.cloudflare.com/mcp` | Cloudflare API tools; authorize a narrowly scoped account/token. |
+| GitHub | `https://api.githubcopilot.com/mcp/` | GitHub repository, issue, pull request and Actions tools, subject to granted scopes. |
+| Supabase | Project-scoped `https://mcp.supabase.com/mcp` preset | The UI pins this connector to the BREVIMO Supabase project. |
+| TinyFish | `https://agent.tinyfish.ai/mcp` | Interactive browser automation; provider wallet usage may apply. |
+| Netlify | `https://mcp.netlify.com/mcp` | Netlify site and deployment tools. |
+| Vercel | `https://mcp.vercel.com` | Beta in BREVIMO; Vercel may require an MCP client review/allowlist approval. |
+| PostHog | `https://mcp.posthog.com/mcp` | Product analytics, experiments, flags and error insights. |
+| Sentry | `https://mcp.sentry.dev/mcp` | Error triage, performance and project debugging context. |
+| Notion | `https://mcp.notion.com/mcp` | Workspace search and content tools based on Notion scopes. |
+| Linear | `https://mcp.linear.app/mcp/readonly` | Read-only project/issue context by default. |
+| Cloudflare Browser Run | `https://browser.mcp.cloudflare.com/mcp` | Read public pages and capture screenshots; not interactive click automation. |
+
+The catalog search filters providers locally. Connected servers expose their actual discovered tools and OAuth state; the UI does not mark a provider connected until the runtime reports it. A server reconnect action also re-discovers its tools. Remote provider authorization is still required, and providers may reject clients they have not approved. Figma's current remote MCP guidance restricts access to clients in Figma's MCP catalog, so it is deliberately not presented as a ready-to-connect integration here.
+
 ## Cost and limitations
 
 - The open-source packages are free under their listed licenses. Model inference, Workers AI, Cloudflare Worker requests and storage still follow the Cloudflare account's plan limits and applicable usage charges. This is not an unlimited free service.
