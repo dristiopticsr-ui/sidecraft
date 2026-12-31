@@ -387,6 +387,16 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
           ]
         };
         answer += "\n\n:::BREVIMO_UI\n" + JSON.stringify(fallback) + "\n:::END_BREVIMO_UI";
+      } else if (/"type"\s*:\s*"plan"/.test(answer) && !/"choices"\s*:/.test(answer)) {
+        const choices = {
+          type: "choices",
+          title: "How should I continue?",
+          options: [
+            { id: "start", label: "Start this plan", description: "Proceed with the steps shown above.", message: "Start the plan for my original request. Continue from the plan above." },
+            { id: "adjust", label: "Change the plan", description: "Revise the plan before work begins.", message: "Please revise the plan before starting." }
+          ]
+        };
+        answer += "\n\n:::BREVIMO_UI\n" + JSON.stringify(choices) + "\n:::END_BREVIMO_UI";
       }
       this.saveChatMessage("assistant", answer);
       return { status: "answered", text: answer, history: this.getAgentChatHistory() };
