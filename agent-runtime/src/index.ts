@@ -119,14 +119,21 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
+      const configuration = {
+        supabaseUrl: Boolean(env.SUPABASE_URL),
+        supabaseAnonKey: Boolean(env.SUPABASE_ANON_KEY),
+        sessionSecret: Boolean(env.BREVIMO_AGENT_SESSION_SECRET)
+      };
+      const ready = Object.values(configuration).every(Boolean);
       return jsonResponse({
-        ok: true,
+        ok: ready,
         service: "BREVIMO Agent Runtime",
+        configuration,
         statefulConversations: true,
         persistentHistory: true,
         pluginToolsRequireApproval: true,
         supabaseSessionBridge: true
-      }, 200, origin);
+      }, ready ? 200 : 503, origin);
     }
 
     if (url.pathname === "/session" && request.method === "POST") {
