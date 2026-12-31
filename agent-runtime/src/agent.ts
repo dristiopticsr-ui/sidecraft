@@ -306,12 +306,26 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
 
     let toolOutput: unknown;
     if (!approved) {
-      this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'denied' WHERE id = ${requestId}`;
+      // Approve and Deny must compete for the same pending row. Only the
+      // first decision can transition it, even if requests arrive together.
+      const denied = this.sql<{ id: string }>`UPDATE brevimo_pending_plugin_actions
+        SET status = 'denied'
+        WHERE id = ${requestId} AND status = 'pending'
+        RETURNING id`;
+      if (!denied[0]) {
+        throw new Error("This plugin approval has already been handled.");
+      }
       toolOutput = { approved: false, message: "The user declined this action. Do not attempt it again." };
     } else {
-      // Claim the approval before the network call. A repeated HTTP request
-      // cannot execute the same external action twice while the first runs.
-      this.sql`UPDATE brevimo_pending_plugin_actions SET status = 'approved' WHERE id = ${requestId} AND status = 'pending'`;
+      // Atomically claim the approval before the network call. A repeated
+      // request cannot execute the same external action a second time.
+      const claimed = this.sql<{ id: string }>`UPDATE brevimo_pending_plugin_actions
+        SET status = 'approved'
+        WHERE id = ${requestId} AND status = 'pending'
+        RETURNING id`;
+      if (!claimed[0]) {
+        throw new Error("This plugin approval has already been handled.");
+      }
       const tools = this.mcp.getAITools();
       const target = tools[pending.tool_name];
       if (!target) {
