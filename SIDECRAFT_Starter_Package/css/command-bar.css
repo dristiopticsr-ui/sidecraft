@@ -180,3 +180,10 @@ html[data-theme="dark"] .command-head>.command-close:hover{background:#30392d!im
 .command-search-submit:focus-visible{outline:2px solid #788b70;outline-offset:3px}
 @media(max-width:420px){.command-search-form{padding:9px 12px 0;gap:7px}.command-search-submit{min-width:66px;padding:0 11px}}
 html[data-theme="dark"] .command-search-submit{background:#71896a;border-color:#8da185;color:#fff}
+
+
+/* Ensure the Quick Search close control always owns its hit target. */
+.command-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.command-head>div{flex:1 1 auto;min-width:0;max-width:calc(100% - 56px)}
+.command-head h2{pointer-events:none;overflow-wrap:anywhere}
+.command-head>.command-close{position:relative!important;z-index:20!important;flex:0 0 44px!important;margin-left:auto!important;pointer-events:auto!important;touch-action:manipulation!important}
