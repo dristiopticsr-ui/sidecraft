@@ -566,6 +566,15 @@
     for (const action of actions) appendApprovalCard(action, action.requestId);
   }
 
+  async function loadCloudTasks() {
+    const data = await runtimeFetch("/chat/tasks");
+    emitTaskEvent({
+      type: "cloud-tasks",
+      tasks: Array.isArray(data.tasks) ? data.tasks : []
+    });
+    return Array.isArray(data.tasks) ? data.tasks : [];
+  }
+
   async function loadCloudHistory() {
     const [historyData] = await Promise.all([
       runtimeFetch("/chat/history")
@@ -573,6 +582,7 @@
     pendingActionIds.clear();
     renderCloudHistory(historyData.messages);
     await loadPendingActions();
+    await loadCloudTasks();
     setStatus("PERSISTENT CLOUD AGENT READY", "ready");
   }
 
@@ -640,6 +650,8 @@
       }
 
       cloudMessages = Array.isArray(data.history) ? data.history : cloudMessages;
+      if (data.taskId) emitTaskEvent({ type: "cloud-task-active", taskId: data.taskId, stepNumber: data.stepNumber || 1 });
+      await loadCloudTasks();
       if (chatTitle) chatTitle.textContent = "Persistent cloud chat · " + cloudMessages.length + " messages";
       setStatus("PERSISTENT CLOUD AGENT READY", "ready");
     } catch (error) {

@@ -231,6 +231,12 @@ export default {
       return jsonResponse({ actions: await authorized.agent.getPendingAgentActions() }, 200, origin);
     }
 
+    if (url.pathname === "/chat/tasks" && request.method === "GET") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      return jsonResponse({ tasks: authorized.agent.getAgentTasks() }, 200, origin);
+    }
+
     if (url.pathname === "/chat/message" && request.method === "POST") {
       const authorized = await getAuthorizedAgent(request, env, origin);
       if (authorized instanceof Response) return authorized;

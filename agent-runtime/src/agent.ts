@@ -317,6 +317,30 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   }
 
   @callable()
+  getAgentTasks() {
+    const rows = this.sql<{
+      id: string;
+      prompt: string;
+      step_number: number;
+      status: "running" | "waiting_approval" | "completed" | "stopped" | "failed";
+      created_at: string;
+      updated_at: string;
+    }>`SELECT id, prompt, step_number, status, created_at, updated_at
+      FROM brevimo_agent_tasks
+      ORDER BY updated_at DESC
+      LIMIT 8`;
+    return rows.map((row) => ({
+      id: row.id,
+      prompt: row.prompt.slice(0, 500),
+      stepNumber: Number(row.step_number) || 0,
+      maxSteps: 8,
+      status: row.status,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+  }
+
+  @callable()
   async clearAgentChatHistory() {
     this.sql`UPDATE brevimo_agent_tasks SET status = 'stopped', updated_at = ${new Date().toISOString()}
       WHERE status IN ('running', 'waiting_approval')`;

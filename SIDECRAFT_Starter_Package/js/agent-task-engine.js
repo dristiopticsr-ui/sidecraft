@@ -13,6 +13,7 @@
   const steps = ["understand", "execute", "save"];
   let runs = [];
   let current = null;
+  let cloudTasks = [];
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (Array.isArray(saved)) runs = saved.filter(x => x && typeof x.id === "string").slice(0, 8);
@@ -23,10 +24,11 @@
   }
   function render() {
     const run = current || runs[0];
-    const status = run?.status || "idle";
+    const cloudTask = cloudTasks[0] || null;
+    const status = run?.status || cloudTask?.status || "idle";
     stateEl.textContent = status.toUpperCase();
     stateEl.dataset.state = status;
-    summaryEl.textContent = run ? run.prompt : "Your recent task runs and execution steps will appear here.";
+    summaryEl.textContent = run ? run.prompt : cloudTask ? short(cloudTask.prompt, 500) : "Your recent task runs and execution steps will appear here.";
     stepsEl.replaceChildren();
     const labels = {
       understand: ["Understand request", "Classify the goal and required scope"],
@@ -34,7 +36,12 @@
       save: ["Save and verify output", "Store generated files and deliver the response"]
     };
     steps.forEach((key, index) => {
-      const step = run?.steps?.[key] || { status: "queued", note: "" };
+      const cloudStep = cloudTask ? (
+        key === "understand" ? { status: "done", note: "Task is saved in your signed-in Cloud Agent account" } :
+        key === "execute" ? { status: cloudTask.status === "waiting_approval" ? "active" : cloudTask.status === "running" ? "active" : cloudTask.status === "failed" ? "failed" : cloudTask.status === "stopped" ? "stopped" : "done", note: "Step " + cloudTask.stepNumber + " of " + cloudTask.maxSteps + " · " + cloudTask.status.replace(/_/g, " ") } :
+        { status: cloudTask.status === "completed" ? "done" : "queued", note: cloudTask.status === "completed" ? "Persistent task completed" : "Waiting for remaining approved steps" }
+      ) : null;
+      const step = run?.steps?.[key] || cloudStep || { status: "queued", note: "" };
       const li = document.createElement("li");
       li.dataset.step = key;
       li.dataset.status = step.status;
@@ -46,7 +53,9 @@
       const state = document.createElement("i"); state.textContent = step.status;
       li.append(num, copy, state); stepsEl.append(li);
     });
-    historyEl.textContent = runs.length ? "Saved locally · " + runs.length + " recent task run(s)" : "No previous runs in this browser";
+    const localLabel = runs.length ? "Local · " + runs.length : "Local · 0";
+    const cloudLabel = cloudTasks.length ? "Cloud account · " + cloudTasks.length + " persistent task(s)" : "Cloud account · no saved tool tasks";
+    historyEl.textContent = localLabel + " · " + cloudLabel;
     retryBtn.disabled = !runs[0] || !["failed", "stopped"].includes(runs[0].status);
   }
   function updateStep(key, status, note) {
@@ -69,6 +78,12 @@
         }
       };
       runs.unshift(current); runs = runs.slice(0, 8); persist(); render();
+    } else if (data.type === "cloud-tasks") {
+      cloudTasks = Array.isArray(data.tasks) ? data.tasks.slice(0, 8) : [];
+      render();
+    } else if (data.type === "cloud-task-active") {
+      if (current) current.cloudTaskId = String(data.taskId || "");
+      render();
     } else if (data.type === "step") {
       updateStep(data.step, data.status, data.note);
     } else if (data.type === "complete" && current) {
