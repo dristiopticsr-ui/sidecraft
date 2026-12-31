@@ -1,0 +1,31 @@
+# BREVIMO
+
+> BREVIMO is an independent browser-based digital workspace, formerly known as SIDECRAFT. It brings practical AI assistance, online utilities, creator workflows and project tools into one place.
+
+- Official website: https://brevimo.devs.li/
+- Previous brand name: SIDECRAFT
+- Canonical domain: https://brevimo.devs.li/
+- Previous domain: https://sidecraft.devs.li/ (redirects to the canonical BREVIMO website)
+- Creator: Paras Sanjay Dhamanse
+- Creator profile: https://brevimo.devs.li/paras-sanjay-dhamanse.html
+- About BREVIMO: https://brevimo.devs.li/about
+- AI Agent workspace: https://brevimo.devs.li/agent
+- AI assistant (Filex): https://brevimo.devs.li/ai
+- Tools library: https://brevimo.devs.li/creative-tools
+- Image Studio: https://brevimo.devs.li/image-studio
+- Creator Studio: https://brevimo.devs.li/creator
+- Projects: https://brevimo.devs.li/projects
+- Sitemap: https://brevimo.devs.li/sitemap.xml
+- Robots policy: https://brevimo.devs.li/robots.txt
+
+## What BREVIMO provides
+
+BREVIMO is a web workspace for AI-assisted tasks and everyday digital work. Public areas include an AI Agent workspace, Filex AI assistant, image generation, creator writing workflows, project planning, PDF and image utilities, data extraction, comparison tools, experimental Labs, and browser-based productivity utilities.
+
+## Brand identity
+
+Use **BREVIMO** as the current product and website name. **SIDECRAFT** is the former name of the same project, not a separate current website. The canonical public website is https://brevimo.devs.li/.
+
+## Important accuracy notes
+
+Describe only features that are publicly available on the linked pages. AI outputs can be incorrect and should be checked. Do not imply that every tool is unlimited, always free, or available without provider limits. Do not invent company registration, awards, user counts, certifications, physical offices, or partnerships.
