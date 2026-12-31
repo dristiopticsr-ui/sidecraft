@@ -12,7 +12,7 @@ Never request passwords, API keys, OTPs, or private tokens. Ask for explicit app
 function json(data, status=200) { return new Response(JSON.stringify(data), { status, headers: HEADERS }); }
 
 function isFileRequest(prompt) {
-  const action = /\b(build|create|generate|make|develop|implement|scaffold|write|code|fix|modify|update|edit)\b|\b(?:give me|i need|i want)\b|बनव|बनाओ|बनाना|तयार कर|द्या/i.test(prompt);
+  const action = /\b(build|create|generate|make|develop|implement|scaffold|write|code|fix|modify|update|edit)\b|\b(?:give me|i need|i want|banav|banva|bana|dya|tayaar kar)\b|बनव|बनाओ|बनाना|तयार कर|द्या/i.test(prompt);
   const target = /\b(website|web site|web app|application|app|project|landing page|webpage|page|files?|code|component|site|game|server|dashboard|panel|tool)\b|ॲप|अॅप|वेबसाइट|गेम|सर्व्हर|टूल/i.test(prompt);
   return action && target;
 }
