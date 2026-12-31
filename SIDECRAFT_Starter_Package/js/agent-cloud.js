@@ -189,15 +189,12 @@
     return data;
   }
 
-  function appendChatMessage(role, content, meta) {
-    const message = createElement("div", "agent-message " + role);
-    const tag = createElement("span", "meta", meta || (role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"));
-    const body = createElement("div", "", "");
-    const value = String(content ?? "");
-    const urlPattern = /https:\/\/[^\s<>"'`]+/gi;
+  function appendPlainTextWithLinks(target, value) {
+    const text = String(value ?? "");
+    const urlPattern = /https:\/\/[^\s<>"']+/gi;
     let cursor = 0;
     let match;
-    while ((match = urlPattern.exec(value)) !== null) {
+    while ((match = urlPattern.exec(text)) !== null) {
       let rawUrl = match[0];
       let suffix = "";
       while (/[),.!?]$/.test(rawUrl)) {
@@ -205,25 +202,232 @@
         rawUrl = rawUrl.slice(0, -1);
       }
       const safeUrl = safeHttpsUrl(rawUrl);
-      body.append(document.createTextNode(value.slice(cursor, match.index)));
+      target.append(document.createTextNode(text.slice(cursor, match.index)));
       if (safeUrl) {
         const link = createElement("a", "agent-chat-link", rawUrl);
         link.href = safeUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        body.append(link, document.createTextNode(suffix));
+        target.append(link, document.createTextNode(suffix));
       } else {
-        body.append(document.createTextNode(match[0]));
+        target.append(document.createTextNode(match[0]));
       }
       cursor = match.index + match[0].length;
     }
-    body.append(document.createTextNode(value.slice(cursor)));
+    target.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  function splitStructuredContent(value) {
+    const source = String(value ?? "");
+    const pattern = /:::BREVIMO_UI\s*([\s\S]*?)\s*:::END_BREVIMO_UI/g;
+    const segments = [];
+    let cursor = 0;
+    let match;
+    while ((match = pattern.exec(source)) !== null) {
+      let payload = null;
+      try {
+        const parsed = JSON.parse(match[1]);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+            ["plan", "choices", "form", "chart", "table"].includes(parsed.type)) {
+          payload = parsed;
+        }
+      } catch {}
+      if (!payload) continue;
+      segments.push({ type: "text", value: source.slice(cursor, match.index) });
+      segments.push({ type: "card", value: payload });
+      cursor = match.index + match[0].length;
+    }
+    if (!segments.length) return [{ type: "text", value: source }];
+    segments.push({ type: "text", value: source.slice(cursor) });
+    return segments;
+  }
+
+  function renderStructuredCard(payload, interactive = true) {
+    const card = createElement("section", "agent-structured-card");
+    card.dataset.cardType = String(payload.type || "unknown");
+    card.append(createElement("h3", "agent-structured-title", String(payload.title || "BREVIMO workspace")));
+    if (payload.summary) card.append(createElement("p", "agent-structured-summary", String(payload.summary).slice(0, 500)));
+
+    const safeArray = (value, max) => Array.isArray(value) ? value.slice(0, max) : [];
+    const textValue = (value, max = 240) => String(value ?? "").slice(0, max);
+
+    if (payload.type === "plan") {
+      const steps = createElement("ol", "agent-plan-list");
+      safeArray(payload.items, 8).forEach((item, index) => {
+        const row = createElement("li", "agent-plan-step");
+        const number = createElement("span", "agent-plan-number", String(index + 1).padStart(2, "0"));
+        const copy = createElement("div", "agent-plan-copy");
+        copy.append(createElement("strong", "", textValue(item?.title, 120)));
+        if (item?.detail) copy.append(createElement("p", "", textValue(item.detail, 320)));
+        const statusText = textValue(item?.status || "planned", 24).toLowerCase();
+        const status = createElement("span", "agent-plan-status", statusText.replace(/_/g, " "));
+        status.dataset.status = statusText;
+        row.append(number, copy, status);
+        steps.append(row);
+      });
+      card.append(steps);
+
+      const meta = createElement("div", "agent-plan-meta");
+      const tools = safeArray(payload.tools, 8).map((item) => textValue(item, 60)).filter(Boolean);
+      const risks = safeArray(payload.risks, 6).map((item) => textValue(item, 220)).filter(Boolean);
+      if (tools.length) {
+        const toolBox = createElement("div", "agent-plan-detail");
+        toolBox.append(createElement("strong", "", "Tools / connections needed"));
+        toolBox.append(createElement("p", "", tools.join(" · ")));
+        meta.append(toolBox);
+      }
+      if (risks.length) {
+        const riskBox = createElement("div", "agent-plan-detail");
+        riskBox.append(createElement("strong", "", "Risks and approvals"));
+        risks.forEach((risk) => riskBox.append(createElement("p", "", "• " + risk)));
+        meta.append(riskBox);
+      }
+      if (meta.childNodes.length) card.append(meta);
+
+      const choices = safeArray(payload.choices, 4);
+      if (choices.length) {
+        const choiceWrap = createElement("div", "agent-choice-grid");
+        choices.forEach((option) => {
+          const button = createElement("button", "agent-choice-button", textValue(option?.label || option?.id, 80));
+          button.type = "button";
+          button.disabled = !interactive;
+          if (option?.description) button.append(createElement("small", "", textValue(option.description, 180)));
+          button.addEventListener("click", () => {
+            if (!interactive || cloudBusy) return;
+            choiceWrap.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+            void sendCloudMessage(textValue(option?.message || ("Continue with: " + option?.label), 700));
+          });
+          choiceWrap.append(button);
+        });
+        card.append(choiceWrap);
+      }
+    } else if (payload.type === "choices") {
+      const choices = safeArray(payload.options, 8);
+      const wrap = createElement("div", "agent-choice-grid");
+      choices.forEach((option) => {
+        const button = createElement("button", "agent-choice-button", textValue(option?.label || option?.id, 100));
+        button.type = "button";
+        button.disabled = !interactive;
+        if (option?.description) button.append(createElement("small", "", textValue(option.description, 220)));
+        button.addEventListener("click", () => {
+          if (!interactive || cloudBusy) return;
+          wrap.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+          void sendCloudMessage(textValue(option?.message || ("Choose: " + option?.label), 900));
+        });
+        wrap.append(button);
+      });
+      card.append(wrap);
+    } else if (payload.type === "form") {
+      const form = createElement("form", "agent-inline-form");
+      const controls = new Map();
+      safeArray(payload.fields, 12).forEach((field, index) => {
+        const id = /^[a-z0-9_-]{1,40}$/i.test(String(field?.id || "")) ? String(field.id) : "field-" + index;
+        const kind = ["text", "url", "email", "number", "textarea", "select", "checkbox"].includes(field?.type) ? field.type : "text";
+        const label = createElement("label", "agent-inline-field");
+        label.append(createElement("span", "", textValue(field?.label || id, 100)));
+        let control;
+        if (kind === "textarea") {
+          control = createElement("textarea", "");
+          control.rows = 3;
+        } else if (kind === "select") {
+          control = createElement("select", "");
+          safeArray(field.options, 12).forEach((choice) => {
+            const option = createElement("option", "", textValue(choice?.label || choice?.value, 100));
+            option.value = textValue(choice?.value ?? choice?.label, 100);
+            control.append(option);
+          });
+        } else {
+          control = createElement("input", "");
+          control.type = kind;
+        }
+        control.id = "brevimo-inline-" + id + "-" + index;
+        control.name = id;
+        control.required = Boolean(field?.required);
+        if (kind !== "checkbox" && kind !== "select") control.placeholder = textValue(field?.placeholder || "", 120);
+        label.htmlFor = control.id;
+        label.append(control);
+        if (kind === "checkbox" && field?.description) label.append(createElement("span", "agent-inline-check-copy", textValue(field.description, 160)));
+        controls.set(id, { control, label: textValue(field?.label || id, 100), kind });
+        form.append(label);
+      });
+      const submit = createElement("button", "agent-inline-submit", textValue(payload.submitLabel || "Continue", 60));
+      submit.type = "submit";
+      submit.disabled = !interactive;
+      form.append(submit);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!interactive || cloudBusy) return;
+        const values = {};
+        for (const entry of controls.values()) {
+          values[entry.label] = entry.kind === "checkbox" ? entry.control.checked : String(entry.control.value || "").trim().slice(0, 1200);
+        }
+        submit.disabled = true;
+        void sendCloudMessage("Here are the details to continue with my original task: " + JSON.stringify(values));
+      });
+      card.append(form);
+    } else if (payload.type === "chart") {
+      const points = safeArray(payload.data, 12)
+        .map((point) => ({ label: textValue(point?.label, 64), value: Number(point?.value) }))
+        .filter((point) => point.label && Number.isFinite(point.value) && point.value >= 0);
+      const max = Math.max(1, ...points.map((point) => point.value));
+      const chart = createElement("div", "agent-chart");
+      points.forEach((point) => {
+        const row = createElement("div", "agent-chart-row");
+        const label = createElement("div", "agent-chart-label", point.label);
+        const track = createElement("div", "agent-chart-track");
+        const bar = createElement("span", "agent-chart-bar");
+        bar.style.width = Math.max(point.value === 0 ? 0 : 2, Math.min(100, point.value / max * 100)) + "%";
+        track.append(bar);
+        const value = createElement("strong", "agent-chart-value", point.value.toLocaleString() + textValue(payload.unit || "", 16));
+        row.append(label, track, value);
+        chart.append(row);
+      });
+      if (!points.length) chart.append(createElement("p", "agent-structured-summary", "No valid numeric data was supplied for this chart."));
+      card.append(chart);
+    } else if (payload.type === "table") {
+      const columns = safeArray(payload.columns, 8).map((item) => textValue(item, 80));
+      const rows = safeArray(payload.rows, 20);
+      if (columns.length) {
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        columns.forEach((column) => headerRow.append(createElement("th", "", column)));
+        thead.append(headerRow);
+        const tbody = document.createElement("tbody");
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+          columns.forEach((column, index) => tr.append(createElement("td", "", textValue(Array.isArray(row) ? row[index] : row?.[column], 220))));
+          tbody.append(tr);
+        });
+        table.append(thead, tbody);
+        const wrap = createElement("div", "agent-table-wrap");
+        wrap.append(table);
+        card.append(wrap);
+      }
+    }
+
+    return card;
+  }
+
+  function appendChatMessage(role, content, meta, options = {}) {
+    const message = createElement("div", "agent-message " + role);
+    const tag = createElement("span", "meta", meta || (role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"));
+    const body = createElement("div", "agent-message-body", "");
+    const interactive = options.interactive !== false;
+    const segments = role === "assistant" ? splitStructuredContent(content) : [{ type: "text", value: String(content ?? "") }];
+    segments.forEach((segment) => {
+      if (segment.type === "card") body.append(renderStructuredCard(segment.value, interactive));
+      else if (segment.value) {
+        const textNode = createElement("div", "agent-message-text");
+        appendPlainTextWithLinks(textNode, segment.value);
+        body.append(textNode);
+      }
+    });
     message.append(tag, body);
     feed.append(message);
     feed.scrollTop = feed.scrollHeight;
     return message;
   }
-
   function renderCloudHistory(messages) {
     cloudMessages = Array.isArray(messages) ? messages : [];
     feed.replaceChildren();
@@ -236,12 +440,15 @@
       );
       welcome.dataset.cloudWelcome = "true";
     } else {
-      for (const message of cloudMessages) {
+      for (let index = 0; index < cloudMessages.length; index += 1) {
+        const message = cloudMessages[index];
         if (!message || !["user", "assistant"].includes(message.role)) continue;
+        const hasLaterUserReply = cloudMessages.slice(index + 1).some((entry) => entry?.role === "user");
         appendChatMessage(
           message.role,
           String(message.content || ""),
-          message.role === "user" ? "YOU" : "BREVIMO CLOUD AGENT"
+          message.role === "user" ? "YOU" : "BREVIMO CLOUD AGENT",
+          { interactive: !hasLaterUserReply }
         );
       }
     }
@@ -259,6 +466,21 @@
     catch { return "{}"; }
   }
 
+  function redactApprovalInput(value, depth = 0) {
+    const secretKey = /password|passwd|secret|token|authorization|cookie|api[_-]?key|private[_-]?key|refresh[_-]?token/i;
+    if (depth > 6) return "[nested value omitted]";
+    if (Array.isArray(value)) return value.slice(0, 40).map((item) => redactApprovalInput(item, depth + 1));
+    if (value && typeof value === "object") {
+      const result = {};
+      for (const [key, item] of Object.entries(value).slice(0, 60)) {
+        result[key] = secretKey.test(key) ? "[hidden sensitive value]" : redactApprovalInput(item, depth + 1);
+      }
+      return result;
+    }
+    if (typeof value === "string") return value.slice(0, 2000);
+    return value;
+  }
+
   function appendApprovalCard(action, requestId) {
     if (!requestId || pendingActionIds.has(requestId)) return;
     pendingActionIds.add(requestId);
@@ -269,22 +491,31 @@
     const stepNumber = Number(action.stepNumber) || 0;
     const maxSteps = Math.max(1, Number(action.maxSteps) || 8);
     const stepLabel = stepNumber ? "Step " + stepNumber + " of " + maxSteps + " · " : "";
-    const title = createElement("strong", "", stepLabel + "Approval required · " + String(action.title || action.toolName || "Plugin action"));
-    const description = createElement("p", "", String(action.description || "A connected plugin requested permission to run this action."));
-    const toolName = createElement("p", "", "Tool: " + String(action.toolName || "Unknown tool"));
-    const details = document.createElement("pre");
-    details.textContent = formatJson(action.input);
+    const title = createElement("strong", "agent-approval-title", stepLabel + "Review requested action");
+    const description = createElement("p", "agent-approval-description", String(action.description || "A connected service requested permission to run this action."));
+    const toolName = createElement("p", "agent-approval-tool", String(action.title || action.toolName || "Connected tool"));
+    const notice = createElement("div", "agent-approval-scope");
+    notice.append(createElement("strong", "", "Allow this action once?"));
+    notice.append(createElement("p", "", "Only this single tool action will run. Any next action requires a new approval. Nothing has run yet."));
+    const input = action.input && typeof action.input === "object" ? action.input : {};
+    const safeInput = redactApprovalInput(input);
+    const details = document.createElement("details");
+    details.className = "agent-approval-details";
+    const summary = createElement("summary", "", "Review exact action inputs");
+    const pre = document.createElement("pre");
+    pre.textContent = formatJson(safeInput);
+    details.append(summary, pre);
 
     const actions = createElement("div", "agent-approval-actions");
-    const approve = createElement("button", "", "Approve and run");
+    const approve = createElement("button", "agent-approval-allow", "Allow once · Run this step");
     approve.type = "button";
     approve.dataset.approve = "true";
-    const deny = createElement("button", "", "Deny");
+    const deny = createElement("button", "agent-approval-deny", "Deny");
     deny.type = "button";
     deny.dataset.approve = "false";
-    const result = createElement("div", "agent-approval-result", "The plugin has not run yet.");
+    const result = createElement("div", "agent-approval-result", "Waiting for your decision.");
     actions.append(approve, deny);
-    card.append(title, description, toolName, details, actions, result);
+    card.append(title, description, toolName, notice, details, actions, result);
     feed.append(card);
     feed.scrollTop = feed.scrollHeight;
 
@@ -393,12 +624,18 @@
       const card = createElement("article", "agent-plugin-card");
       const top = createElement("div", "agent-plugin-card-top");
       const title = createElement("strong", "", server.name || "Unnamed plugin");
-      const state = createElement("span", "agent-plugin-state", String(server.state || "unknown").replace(/-/g, " "));
-      state.dataset.state = String(server.state || "unknown");
+      const rawState = String(server.state || "unknown").toLowerCase();
+      const stateText = server.authUrl || rawState.includes("auth") ? "authorization needed"
+        : server.error || rawState.includes("error") || rawState.includes("failed") ? "needs attention"
+        : rawState.includes("ready") || rawState.includes("connected") ? "connected"
+        : rawState.replace(/-/g, " ");
+      const state = createElement("span", "agent-plugin-state", stateText);
+      state.dataset.state = stateText === "connected" ? "connected" : stateText === "authorization needed" ? "authenticating" : stateText === "needs attention" ? "failed" : rawState;
       top.append(title, state);
       const url = createElement("p", "agent-plugin-url", server.url || "");
       const toolCountText = createElement("p", "agent-plugin-url", (Number(server.toolCount) || 0) + " discovered tools");
-      card.append(top, url, toolCountText);
+      const accessNote = createElement("p", "agent-plugin-access-note", "Access is limited to the tools and permissions granted by this provider account. Each action asks before it runs.");
+      card.append(top, url, toolCountText, accessNote);
 
       if (server.error) card.append(createElement("p", "agent-plugin-error", String(server.error)));
 

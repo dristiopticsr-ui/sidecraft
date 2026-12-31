@@ -195,7 +195,7 @@
                 <button type="button" class="agent-cloud-history-btn" id="agent-cloud-clear">Clear cloud history</button>
               </div>
             </div>
-            <p class="agent-cloud-hint">Cloud mode stores your conversation to your signed-in BREVIMO account and can request approval before running connected plugin tools.</p>
+            <p class="agent-cloud-hint">Enable Cloud Agent for structured plans, choice cards, forms, charts, persistent task history and connected tools. Your conversation is stored in your signed-in BREVIMO account; every external action still asks before it runs.</p>
             <textarea id="agent-input" rows="2" placeholder="Paste a website URL and describe what to inspect, operate, or change…" aria-label="Describe your task" required></textarea>
             <div class="agent-composer-bar">
               <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
@@ -346,7 +346,7 @@
             <div>
               <span class="agent-kicker">CONNECTED CAPABILITIES</span>
               <h2>Plugins &amp; tools</h2>
-              <p>Connect official developer, deployment, browser research and productivity services. Each provider decides the tools and permissions available to your BREVIMO Agent.</p>
+              <p>Connect official developer, deployment, browser automation and productivity services. BREVIMO shows the available tools and asks before each external action.</p>
             </div>
             <button type="button" class="agent-btn agent-btn-subtle" id="agent-plugins-refresh">Refresh</button>
           </div>
@@ -354,6 +354,19 @@
           <div class="agent-plugin-summary" id="agent-plugin-summary" role="status" aria-live="polite">
             Checking your sign-in and plugin runtime…
           </div>
+
+          <section class="agent-connection-principles" id="agent-connection-principles" aria-label="Connection and account permissions">
+            <div>
+              <span class="agent-kicker">ONE CONTROL CENTRE</span>
+              <h3>Connect the services BREVIMO can operate</h3>
+              <p>GitHub, Cloudflare, Supabase, TinyFish and other providers connect to BREVIMO separately. Sign in with the correct provider account and review its permission screen. BREVIMO cannot import your ChatGPT app connections or login sessions.</p>
+            </div>
+            <div class="agent-connection-principles-meta">
+              <span>Provider-authorized access</span>
+              <span>Approval for each action</span>
+              <span>Disconnect any time</span>
+            </div>
+          </section>
 
           <section class="agent-plugin-catalog" aria-labelledby="agent-plugin-catalog-heading">
             <div class="agent-plugin-catalog-heading">
@@ -504,7 +517,7 @@
 
           <section class="agent-plugin-section" aria-labelledby="agent-plugin-tools-heading">
             <div class="agent-plugin-section-heading">
-              <h3 id="agent-plugin-tools-heading">Discovered tools</h3>
+              <h3 id="agent-plugin-tools-heading">Available actions</h3>
               <span id="agent-plugin-tool-count">0</span>
             </div>
             <div id="agent-plugin-tools" class="agent-plugin-tools">
@@ -525,6 +538,6 @@
 <script src="/js/config.js"></script>
 <script src="/js/site.js?v=20261229-1"></script>
 <script src="/js/agent.js?v=20261229-5"></script>
-<script src="/js/agent-cloud.js?v=20261231-2"></script>
+<script src="/js/agent-cloud.js?v=20261231-3"></script>
 </body>
 </html>
