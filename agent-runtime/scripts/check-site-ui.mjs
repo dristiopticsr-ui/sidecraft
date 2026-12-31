@@ -53,6 +53,8 @@ const pluginScript = fs.readFileSync(cloudScript, "utf8");
 const expectedPresets = {
   cloudflare: "https://mcp.cloudflare.com/mcp",
   github: "https://api.githubcopilot.com/mcp/",
+  supabase: "https://mcp.supabase.com/mcp?project_ref=vwjykcjzfnbpksgcvojr&read_only=false&features=docs%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks%2Cstorage",
+  tinyfish: "https://agent.tinyfish.ai/mcp",
   netlify: "https://mcp.netlify.com/mcp",
   vercel: "https://mcp.vercel.com",
   posthog: "https://mcp.posthog.com/mcp",
