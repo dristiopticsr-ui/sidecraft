@@ -37,15 +37,49 @@
 </nav></header>
 <main class="page-main privacy-main"><p class="eyebrow"><i></i> BREVIMO / PRIVACY</p><h1 class="page-title">Privacy, <em>in plain words.</em></h1>
 <section class="privacy-copy">
-<h2>Basic anonymous analytics</h2>
-<p>When analytics is enabled, BREVIMO records a page path, timestamp and a randomly generated browser-session identifier so the site owner can understand which pages are used. The identifier is stored in session storage and is not designed to identify you personally.</p>
-<p>The BREVIMO page-view tracker does not intentionally collect your IP address, email address, full referrer URL or advertising identifiers. Hosting and database providers may process technical request data as part of operating their services; consult their privacy policies for details.</p>
-<h2>Account profiles</h2><p>When you create a BREVIMO account, the service stores your sign-in email and account authentication data through Supabase Auth. You can optionally add your name, username, profile photo link, profession, location, website and a short bio. These profile details are private to the signed-in account and authorised BREVIMO administrators; they are not published as a public profile. Passwords are managed by Supabase Auth and are not stored in the profile table.</p>
-<p>Email changes require confirmation through the email address(es) configured by the authentication provider. You can download a JSON copy of your profile details from Manage Account. Normal sign-out ends the current device session; the separate “Sign out of all devices” action requests account-wide session revocation.</p>
-<h2>Contact messages</h2><p>When you submit the contact form, the message and any email address you choose to provide are stored in the site's feedback inbox so the site owner can respond. Do not send passwords, payment details or highly sensitive information.</p>
-<h2>Project Vault</h2><p>Project Vault stores project information and attachments locally in the browser on the current device and website origin. It does not synchronise automatically with other browsers or devices. Use the export feature to make your own backup. Vault records are not encrypted or password-protected.</p>
-<h2>Questions</h2><p>For a privacy question, use the contact section on the BREVIMO homepage.</p>
-<p class="portfolio-note">This is a plain-language summary for the current BREVIMO features, not legal advice.</p>
+<p><strong>Last updated: 1 January 2027.</strong> This notice explains the data BREVIMO currently handles, why it is used, which service providers may process it and how to make a privacy request.</p>
+
+<h2>Information BREVIMO handles</h2>
+<ul>
+<li><strong>Account and sign-in details:</strong> your email address, authentication identifiers and account security/session information when you register or sign in.</li>
+<li><strong>Profile details:</strong> information you choose to add, such as display name, username, profile photo URL, bio, website, location and job title. These details are used to operate your private account and are not intended to be a public profile.</li>
+<li><strong>Messages and support requests:</strong> the email address you choose to provide, message text and related records when you use the contact form or Help Centre.</li>
+<li><strong>AI requests:</strong> prompts, text, selected settings, video URLs or files you submit to an AI feature, plus the result needed to show the response. Do not submit passwords, payment information or sensitive personal information.</li>
+<li><strong>Usage and technical data:</strong> page path, timestamp and a random browser-session identifier for site analytics when enabled. AI rate limiting also uses the connecting IP address to calculate a one-way hash for daily usage counters. Cloudflare and other infrastructure providers may process IP addresses, device details and request logs to deliver and secure the service.</li>
+<li><strong>Local Vault data:</strong> Project Vault notes and attachments are stored in the browser on the device and website origin where you created them. They are not automatically synchronised to BREVIMO servers.</li>
+</ul>
+
+<h2>Why we use the information</h2>
+<p>BREVIMO uses this information to create and secure accounts, display profile settings, respond to support requests, generate requested AI outputs, enforce usage limits, prevent abuse, maintain service reliability and understand which pages are useful. We do not describe the site analytics identifier as a personal identity system.</p>
+
+<h2>Service providers</h2>
+<p>BREVIMO uses the following providers for the features described above. A provider receives information only when it is needed to deliver the feature or operate the platform:</p>
+<ul>
+<li><strong>Supabase:</strong> account authentication, profile and application database services.</li>
+<li><strong>Cloudflare:</strong> website hosting, network security, Pages Functions, request handling, Workers AI and the daily usage-counter storage.</li>
+<li><strong>Google:</strong> Gemini models used for selected chat, creator and video-analysis requests.</li>
+<li><strong>Groq and OpenRouter:</strong> alternative AI providers used by the shared AI routing service when selected or when automatic fallback requires them.</li>
+<li><strong>ElevenLabs:</strong> voice transcription and speech generation when you use Voice features.</li>
+</ul>
+<p>AI prompts and related inputs may be sent to the provider selected by the feature or automatic routing. The privacy, security and retention practices of those providers are also governed by their own terms and policies.</p>
+
+<h2>Retention and storage</h2>
+<p>Account and profile records are kept while the account is active and until an account-deletion request is processed, subject to provider backups, security requirements and legal obligations. Support messages are kept while needed to respond to the request and address service abuse or security issues. Daily rate-limit counters expire automatically after their usage window. Project Vault data remains in your browser until you delete it or clear that browser's site data; BREVIMO cannot remotely erase a local-only Vault copy. AI providers may retain request data under their own policies, which can vary by provider and feature.</p>
+<p>BREVIMO does not currently publish a fixed number of days for every category of operational log or third-party AI retention. Those periods must be confirmed with the relevant provider and service configuration before a final legal policy is approved.</p>
+
+<h2>Your choices and account deletion</h2>
+<p>You can review and update the profile details in Manage Account and download the profile information currently available there. You can sign out on one device or request sign-out across devices. Permanent account deletion is currently handled through a support request rather than an instant self-service action. Open the <a href="https://help.devs.li/">BREVIMO Help Centre</a> and ask for account deletion using the email address on your account. Do not send your password, one-time codes or API keys.</p>
+<p>You can also contact the Help Centre to ask a question, request access or correction, submit a deletion request or raise a privacy complaint. We do not currently publish a separately verified privacy email address; the Help Centre is the contact route available on this site.</p>
+
+<h2>Children and younger users</h2>
+<p>BREVIMO does not currently provide an in-product workflow to verify parental consent. Until that safeguard is available and the policy has been legally reviewed, younger users should not create an account or submit personal information unless a parent or legal guardian is involved and gives any consent required by applicable law. Parents or guardians who believe a child has submitted personal information can contact the Help Centre and request its review and deletion.</p>
+
+<h2>Security</h2>
+<p>We use platform authentication, access controls, server-side secrets and request limits intended to protect the service. No online service can promise perfect security. Never share account passwords, recovery codes, payment details or private API keys in a prompt or support message.</p>
+
+<h2>Changes and legal review</h2>
+<p>This notice describes the features and data flows currently identified in BREVIMO's application code. Features and providers may change. The final privacy notice should be reviewed by a qualified privacy lawyer and updated after the retention periods, complaint contact and under-18 consent process are formally confirmed.</p>
+<p class="portfolio-note">This is a plain-language operational notice, not legal advice.</p>
 </section></main>
-<footer class="footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/">HOME ↑</a><span>© 2026 BREVIMO</span></footer>
+<footer class="footer"><a class="brand" href="/"><span class="brand-mark">B</span><span>BREVIMO<span class="olive">.</span></span></a><span>INDEPENDENT IDEAS, BUILT WITH CARE.</span><a href="/">HOME ↑</a><span>© <span id="year"></span> BREVIMO</span></footer>
 </div><script src="/js/config.js"></script><script src="/js/site.js" defer></script><script src="/js/command-bar.js" defer></script></body></html>

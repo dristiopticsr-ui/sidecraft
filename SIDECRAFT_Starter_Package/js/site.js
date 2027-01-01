@@ -86,6 +86,7 @@
         ["Creator Studio", "/creator", "creator"],
         ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
         ["Filex AI", "/ai", "filex-ai"],
+        ["AI Clip Studio", "/clip-studio", "clip-studio"],
         ["MAKE — Build a tool", "/make", "make"],
         ["BREVIMO Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
@@ -101,7 +102,7 @@
       ["EXPLORE", [
         ["Explore Hub", "/explore", "explore"],
         ["Tools Library", "/creative-tools", "tools-library"],
-        ["Search Tools", "/creative-tools", "search"],
+        ["Search Tools", "/creative-tools#toolSearch", "search"],
         ["Useful Links", "/useful-links", "useful-links"],
         ["Tool Requests", "/labs#tool-requests", "tool-requests"],
         ["All Tools", "/tools", "all-tools"]

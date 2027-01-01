@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/ai.js";
 import {routeChat} from "../_shared/router.js";
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -49,6 +50,9 @@ export async function onRequestPost({ request, env }) {
   }
   if (prompt.length > 1800) {
     return json({ error: "Please keep your image description under 1,800 characters." }, 400);
+  }
+  if (!await rateLimit(request, env, "image")) {
+    return json({ error: "You've reached the daily image generation limit (10 images). Please try again tomorrow." }, 429);
   }
 
   if (!env.AI || typeof env.AI.run !== "function") {

@@ -1,4 +1,5 @@
 import { routeChat, getProviderKeyCounts } from "../_shared/router.js";
+import { rateLimit } from "../_shared/ai.js";
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
 function json(data, status = 200) {
@@ -40,6 +41,9 @@ export async function onRequestPost({ request, env }) {
   const prompt = String(body.prompt || "").trim();
   if (!prompt) return json({ error: "Describe the website you want Filex to build." }, 400);
   if (prompt.length > 6000) return json({ error: "Please keep the website brief under 6,000 characters." }, 400);
+  if (!await rateLimit(request, env, "make")) {
+    return json({ error: "You've reached the daily BREVIMO MAKE limit (8 builds). Please try again tomorrow." }, 429);
+  }
 
   const systemBrief = [
     "You are Filex Site Builder, a senior front-end product designer and engineer.",
