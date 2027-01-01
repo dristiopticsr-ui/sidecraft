@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f7f4">
+<title>Frontdesk Inbox | BREVIMO Admin</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/frontdesk-dashboard.css?v=20270101-1">
+</head>
+<body data-frontdesk-disabled="true">
+<header class="fd-dash-header"><a class="fd-dash-brand" href="/">B<span>BREVIMO</span></a><span class="fd-dash-label">BUSINESS / FRONTDESK</span><div class="fd-dash-actions"><a href="/frontdesk">Public page ↗</a><button id="fd-signout" type="button" hidden>Sign out</button></div></header>
+<main class="fd-dash-main">
+<section class="fd-dash-intro"><p class="fd-dash-kicker">PRIVATE OWNER WORKSPACE</p><h1>Frontdesk<br><em>inbox.</em></h1><p>Review callback and demo requests submitted through BREVIMO Frontdesk. Only authorised BREVIMO administrators can view or update these enquiries.</p></section>
+<section class="fd-dash-gate" id="fd-dash-gate" aria-live="polite"><h2>Checking admin access…</h2><p>Please wait while BREVIMO verifies your session.</p></section>
+<section class="fd-dash-app" id="fd-dash-app" hidden>
+<div class="fd-dash-stats">
+<article><span>ALL REQUESTS</span><strong id="fd-stat-total">0</strong></article>
+<article><span>NEW</span><strong id="fd-stat-new">0</strong></article>
+<article><span>CONTACTED</span><strong id="fd-stat-contacted">0</strong></article>
+<article><span>QUALIFIED</span><strong id="fd-stat-qualified">0</strong></article>
+</div>
+<div class="fd-dash-toolbar"><div><h2>Recent enquiries</h2><p>Latest 100 requests for the BREVIMO workspace.</p></div><div class="fd-dash-controls"><input id="fd-search" type="search" placeholder="Search name, contact or message" aria-label="Search enquiries"><button id="fd-refresh" type="button">Refresh ↻</button></div></div>
+<div class="fd-dash-list" id="fd-dash-list"><p class="fd-dash-empty">Loading enquiries…</p></div>
+<p id="fd-dash-status" class="fd-dash-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/frontdesk-dashboard.js?v=20270101-1" defer></script>
+</body></html>

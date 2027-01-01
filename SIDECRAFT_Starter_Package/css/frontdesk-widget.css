@@ -1,0 +1,53 @@
+/* BREVIMO Frontdesk — lightweight shared website assistant */
+.fd-widget-root{position:fixed;right:18px;bottom:18px;z-index:8500;font-family:Manrope,Arial,sans-serif;color:#20251f}
+.fd-launcher{display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 16px 7px 7px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:#20251f;color:#fff;box-shadow:0 12px 34px rgba(20,28,18,.22);font:700 12px Manrope,Arial,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.fd-launcher:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(20,28,18,.28)}
+.fd-launcher-mark,.fd-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#a7b49a;color:#20251f;font:800 18px Georgia,serif}
+.fd-launcher-label{letter-spacing:.01em}
+.fd-panel{position:absolute;right:0;bottom:66px;display:flex;flex-direction:column;width:min(390px,calc(100vw - 28px));height:min(650px,calc(100dvh - 110px));min-height:420px;overflow:hidden;border:1px solid rgba(120,134,108,.27);border-radius:22px;background:#fbfbf8;box-shadow:0 26px 80px rgba(14,22,12,.24);color:#20251f}
+.fd-panel[hidden]{display:none}
+.fd-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 17px;background:#20251f;color:#f7f8f4}
+.fd-panel-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.fd-panel-brand>div{display:grid;gap:4px}.fd-panel-brand strong{font-size:13px}.fd-panel-brand small{font-size:10px;color:#d3ddce}
+.fd-panel-brand small i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#a8c99c}
+.fd-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:transparent;color:#fff;font-size:23px;cursor:pointer}
+.fd-panel-note{padding:10px 17px;border-bottom:1px solid #e7e9e2;color:#687164;font-size:11px}
+.fd-conversation{flex:1;min-height:0;overflow:auto;padding:15px 14px 8px;overscroll-behavior:contain}
+.fd-message{max-width:90%;margin:0 0 12px;padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.fd-message p{margin:4px 0 0;white-space:pre-wrap}
+.fd-message-label{font:9px "DM Mono",monospace;letter-spacing:.12em;opacity:.64}
+.fd-message-ai{border:1px solid #e7e9e2;background:#f1f3ed;color:#283027;border-top-left-radius:5px}
+.fd-message-user{margin-left:auto;background:#28352a;color:#fff;border-top-right-radius:5px}
+.fd-message-user .fd-message-label{color:#d5e1d1}
+.fd-pending{color:#687164;font-style:italic}
+.fd-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:2px 14px 10px}
+.fd-suggestions button{min-height:32px;padding:7px 10px;border:1px solid #dfe4d9;border-radius:999px;background:#fff;color:#384334;font:600 10px Manrope,Arial,sans-serif;cursor:pointer}
+.fd-composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #e7e9e2;background:#fff}
+.fd-composer textarea{flex:1;min-width:0;max-height:100px;resize:vertical;padding:11px 12px;border:1px solid #dfe4d9;border-radius:12px;background:#fbfcf9;color:#20251f;font:12px Manrope,Arial,sans-serif;outline:none}
+.fd-composer textarea:focus,.fd-contact-form input:focus,.fd-contact-form textarea:focus{border-color:#72856c;box-shadow:0 0 0 3px rgba(114,133,108,.12)}
+.fd-send{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:12px;background:#71866c;color:white;font-size:24px;cursor:pointer}
+.fd-send:disabled{opacity:.5;cursor:wait}
+.fd-contact-toggle{align-self:flex-start;margin:0 14px 10px;padding:0;border:0;background:transparent;color:#53694f;font:700 10px Manrope,Arial,sans-serif;cursor:pointer}
+.fd-contact-form{display:grid;gap:9px;padding:12px 14px 14px;border-top:1px solid #e7e9e2;background:#f5f7f2;overflow:auto;max-height:52%}
+.fd-contact-form[hidden]{display:none}
+.fd-contact-title{display:grid;gap:3px}.fd-contact-title strong{font-size:12px}.fd-contact-title span{color:#737d6c;font-size:10px}
+.fd-contact-form>label{display:grid;gap:5px;color:#4b5648;font-size:10px;font-weight:700}
+.fd-contact-form input:not([type=checkbox]),.fd-contact-form textarea{width:100%;min-height:38px;padding:9px 10px;border:1px solid #dce2d6;border-radius:9px;background:#fff;color:#20251f;font:12px Manrope,Arial,sans-serif}
+.fd-contact-form textarea{resize:vertical}
+.fd-contact-form .fd-consent{display:flex;align-items:flex-start;gap:8px;font-weight:500;line-height:1.45}
+.fd-consent input{width:16px;height:16px;flex:0 0 16px;margin:0}
+.fd-consent a{color:#53694f}
+.fd-lead-submit{min-height:42px;border:0;border-radius:10px;background:#28352a;color:#fff;font:700 11px Manrope,Arial,sans-serif;cursor:pointer}
+.fd-lead-submit:disabled{opacity:.6}
+.fd-lead-status{min-height:15px;margin:0;color:#52664d;font-size:10px;line-height:1.45}
+.fd-powered{margin:0;padding:8px 14px;border-top:1px solid #e7e9e2;color:#879080;font-size:9px;line-height:1.4}
+.fd-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:480px){.fd-widget-root{right:12px;bottom:12px}.fd-panel{right:-2px;bottom:62px;height:min(650px,calc(100dvh - 88px));min-height:390px;border-radius:18px}.fd-launcher{min-height:50px}.fd-launcher-mark{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.fd-launcher{transition:none}}
+html[data-theme="dark"] .fd-panel{background:#1e241d;color:#eef1e9;border-color:#414a3d}
+html[data-theme="dark"] .fd-panel-note,html[data-theme="dark"] .fd-powered{border-color:#3a4336;color:#aab5a3}
+html[data-theme="dark"] .fd-message-ai{background:#2b3429;border-color:#46513f;color:#edf1e8}
+html[data-theme="dark"] .fd-suggestions button,html[data-theme="dark"] .fd-composer,html[data-theme="dark"] .fd-composer textarea,html[data-theme="dark"] .fd-contact-form input:not([type=checkbox]),html[data-theme="dark"] .fd-contact-form textarea{background:#252d23;color:#eef1e9;border-color:#46513f}
+html[data-theme="dark"] .fd-contact-form{background:#242c22;border-color:#3a4336}
+html[data-theme="dark"] .fd-contact-form>label,html[data-theme="dark"] .fd-contact-title span{color:#c5cfbd}
+html[data-theme="dark"] .fd-contact-toggle{color:#bdd0b2}
