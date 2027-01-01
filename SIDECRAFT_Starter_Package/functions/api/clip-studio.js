@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/ai.js";
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -93,6 +94,9 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: "The request body is not valid JSON." }, 400); }
   const videoUrl = canonicalYouTubeUrl(body.url);
   if (!videoUrl) return json({ error: "Paste a valid public YouTube watch, youtu.be, Shorts or live URL." }, 400);
+  if (!await rateLimit(request, env, "clip-studio")) {
+    return json({ error: "You've reached the daily AI Clip Studio limit (5 video analyses). Please try again tomorrow." }, 429);
+  }
 
   const language = ["auto", "Hindi", "Marathi", "English"].includes(body.language) ? body.language : "auto";
   const maxClips = Math.max(2, Math.min(8, Number(body.maxClips) || 5));
