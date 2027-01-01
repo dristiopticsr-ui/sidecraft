@@ -3,7 +3,7 @@ const ENDPOINTS = {
   openrouter: { url:"https://openrouter.ai/api/v1/chat/completions", key:"OPENROUTER_API_KEY", model:"openrouter/free", fallbackModels:[] }
 };
 const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
-const CF_MODEL="@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const CF_MODEL="@cf/zai-org/glm-4.7-flash";
 const ROUTE_TIMEOUT_MS=85000, PROVIDER_TIMEOUT_MS=24000;
 
 // Multiple keys are supported only as a reliability pool. Provider quotas are
@@ -51,12 +51,12 @@ function messagesForGemini(messages){
  return {systemInstruction:{parts:[{text:system||"You are a helpful assistant."}]},contents};
 }
 function providerOrder(task,preferred,strategy){
- const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],openrouter:["openrouter","groq","gemini","workers"]};
+ const options={groq:["groq","gemini","workers","openrouter"],gemini:["gemini","groq","workers","openrouter"],workers:["workers","gemini","groq","openrouter"],openrouter:["openrouter","gemini","groq","workers"]};
  if(preferred&&preferred!=="auto"&&options[preferred])return options[preferred];
  const profiles={
   fast:["groq","workers","gemini","openrouter"],
   balanced:task==="flow"||task==="prompt"?["gemini","groq","workers","openrouter"]:["groq","gemini","workers","openrouter"],
-  quality:["gemini","openrouter","groq","workers"]
+  quality:["gemini","groq","workers","openrouter"]
  };
  return profiles[strategy]||profiles.balanced;
 }

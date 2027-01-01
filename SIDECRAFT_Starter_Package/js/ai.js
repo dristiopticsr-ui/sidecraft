@@ -568,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Groq":"GROQ",
         "Gemini":"GEMINI",
         "OpenRouter":"OPENROUTER",
-        "Cloudflare Workers AI":"CLOUDFLARE AI"
+        "Cloudflare Workers AI":"CLOUDFLARE GLM"
       };
       engineBadge.textContent = names[meta.provider] || "AUTO";
       engineBadge.dataset.provider = meta.provider;
@@ -578,7 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
-        body: JSON.stringify({ contents, mode: activeMode, outputMode: depth?.value || "standard", provider: engineSelect?.value || "auto" }),
+        body: JSON.stringify({ contents, mode: activeMode, outputMode: depth?.value || "standard", provider: engineSelect?.value || "auto", strategy: "quality" }),
         signal: controller.signal
       });
       if (!response.ok) {

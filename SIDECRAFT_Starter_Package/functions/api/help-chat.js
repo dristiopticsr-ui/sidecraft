@@ -1,3 +1,4 @@
+import { routeChat, getProviderKeyCounts } from "../_shared/router.js";
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -5,7 +6,6 @@ const headers = {
   "Referrer-Policy": "no-referrer"
 };
 
-const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_CHARS = 1800;
 const MAX_BODY_BYTES = 14000;
@@ -83,8 +83,9 @@ function overLimit(ip, now) {
   return current.count > MAX_REQUESTS_PER_MINUTE;
 }
 
-export async function onRequestGet() {
-  return response({ ok: true, service: "BREVIMO public Help AI", access: "public-help-only" }, 200);
+export async function onRequestGet({ env }) {
+  const providers = getProviderKeyCounts(env);
+  return response({ ok: true, service: "BREVIMO public Help AI", access: "public-help-only", configured: Boolean(providers.gemini || providers.groq || providers.openrouter || providers.workers), providers }, 200);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -102,8 +103,8 @@ export async function onRequestPost({ request, env }) {
     return response({ error: "Too many messages in a short time. Please wait a minute and try again." }, 429);
   }
 
-  const key = env.GEMINI_API_KEY;
-  if (!key) {
+  const providers = getProviderKeyCounts(env);
+  if (!providers.gemini && !providers.groq && !providers.openrouter && !providers.workers) {
     return response({ error: "Help AI is temporarily unavailable. Please use the guides below or contact BREVIMO support." }, 503);
   }
 
@@ -139,85 +140,35 @@ export async function onRequestPost({ request, env }) {
       return response({ error: "Please send a new question to continue." }, 400);
     }
 
-    const aiController = new AbortController();
-    const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+    const chatMessages = [
+      {
+        role: "system",
+        content: SUPPORT_INSTRUCTIONS +
+          "\n\nVISITOR SUPPORT CONTEXT (user-selected, non-sensitive):\nFeature area: " +
+          selectedArea + "\nDevice type: " + selectedDevice +
+          "\nUse this only to tailor troubleshooting. These values are not proof of device state or account status."
+      },
+      ...messages.map(message => ({
+        role: message.role === "model" ? "assistant" : "user",
+        content: message.parts[0].text
+      }))
+    ];
     try {
-    let providerError = false;
-    for (const model of MODELS) {
-      let workingMessages = messages.slice();
-      let combinedAnswer = "";
-      try {
-        for (let pass = 0; pass <= 2; pass += 1) {
-          const upstream = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{
-                  text: SUPPORT_INSTRUCTIONS +
-                    "\\n\\nVISITOR SUPPORT CONTEXT (user-selected, non-sensitive):\\nFeature area: " +
-                    selectedArea + "\\nDevice type: " + selectedDevice +
-                    "\\nUse this only to tailor troubleshooting. These values are not proof of device state or account status."
-                }] },
-                contents: workingMessages,
-                generationConfig: {
-                  temperature: 0.25,
-                  maxOutputTokens: 1200,
-                  candidateCount: 1
-                }
-              }),
-              signal: aiController.signal
-            }
-          );
-
-          const data = await upstream.json().catch(() => ({}));
-          if (!upstream.ok) {
-            providerError = true;
-            if (pass === 0 && [404, 429, 500, 503].includes(upstream.status)) break;
-            return response({ error: "Help AI could not complete that answer. Please try again in a moment." }, 502);
-          }
-
-          const candidate = data.candidates?.[0];
-          const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\\n").trim();
-          if (!chunk) {
-            return response({
-              error: candidate?.finishReason === "SAFETY"
-                ? "I could not safely answer that question. Please rephrase it or contact BREVIMO support."
-                : "Help AI returned an empty answer. Please try again."
-            }, 502);
-          }
-
-          combinedAnswer += (combinedAnswer ? "\\n" : "") + chunk;
-          if (candidate.finishReason !== "MAX_TOKENS") {
-            return response({ answer: combinedAnswer, complete: true }, 200);
-          }
-
-          if (pass === 2) {
-            return response({ error: "That answer is too long to finish safely. Please ask one smaller question at a time." }, 502);
-          }
-
-          workingMessages = [
-            ...workingMessages,
-            { role: "model", parts: [{ text: chunk }] },
-            { role: "user", parts: [{ text: "Continue your previous answer exactly where it stopped. Do not repeat completed steps. Finish the remaining safe troubleshooting steps in clear, natural language." }] }
-          ];
-        }
-      } catch (error) {
-        if (aiController.signal.aborted || error?.name === "AbortError") {
-          return response({ error: "Help AI timed out after 25 seconds. Please retry." }, 504);
-        }
-        providerError = true;
-      }
-    }
-
-    return response({
-      error: providerError
-        ? "Help AI is temporarily busy. Please try again shortly."
-        : "Help AI is unavailable right now. Please use the guides or contact support."
-    }, 502);
-    } finally {
-      clearTimeout(aiTimeout);
+      const routed = await routeChat(chatMessages, env, {
+        task: "chat",
+        strategy: "quality",
+        maxTokens: 1400,
+        temperature: 0.25,
+        timeoutMs: 24000
+      });
+      return response({ answer: routed.text, complete: true, provider: routed.provider, model: routed.model }, 200);
+    } catch (error) {
+      const timedOut = error?.name === "AbortError" || /time budget exhausted|timed out/i.test(String(error?.message || ""));
+      return response({
+        error: timedOut
+          ? "Help AI is taking too long to respond. Please retry."
+          : "Help AI is temporarily busy. Please try again shortly."
+      }, timedOut ? 504 : 502);
     }
   } catch (error) {
     const message = error instanceof SyntaxError

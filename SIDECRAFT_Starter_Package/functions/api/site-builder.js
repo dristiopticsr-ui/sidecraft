@@ -1,5 +1,5 @@
+import { routeChat, getProviderKeyCounts } from "../_shared/router.js";
 const HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
-const MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
@@ -7,37 +7,33 @@ function json(data, status = 200) {
 
 function extractHtml(text) {
   let value = String(text || "").trim();
-  value = value.replace(/^\u0060\u0060\u0060(?:html)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/i, "").trim();
+  value = value.replace(/^\x60{3}(?:html)?\s*/i, "").replace(/\s*\x60{3}$/i, "").trim();
   const start = value.search(/<!doctype\s+html|<html[\s>]/i);
   if (start > 0) value = value.slice(start);
   return value;
 }
 
-
-function waitForAbortable(value, signal) {
-  return new Promise((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener("abort", onAbort);
-    const onAbort = () => { cleanup(); reject(Object.assign(new Error("Website generation timed out."), { name: "AbortError" })); };
-    if (signal.aborted) return onAbort();
-    signal.addEventListener("abort", onAbort, { once: true });
-    Promise.resolve(value).then(result => { cleanup(); resolve(result); }, error => { cleanup(); reject(error); });
-  });
+function hasCompleteHtml(value) {
+  return /<!doctype\s+html|<html[\s>]/i.test(value) && /<\/html\s*>/i.test(value);
 }
 
 export async function onRequestGet({ env }) {
+  const providers = getProviderKeyCounts(env);
   return json({
     ok: true,
     service: "Filex Site Builder",
-    geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
-    openRouterKeyConfigured: Boolean(env.OPENROUTER_API_KEY),
-    cloudflareWorkersAiBinding: Boolean(env.AI && typeof env.AI.run === "function"),
-    primaryModel: MODELS[0],
-    fallbackModel: MODELS[1]
+    configured: Boolean(providers.gemini || providers.groq || providers.openrouter || providers.workers),
+    providers,
+    strategy: "quality-first with automatic fallback"
   });
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.GEMINI_API_KEY) return json({ error: "Website generation is not configured. Add GEMINI_API_KEY as a Cloudflare Pages secret." }, 503);
+  const providers = getProviderKeyCounts(env);
+  if (!providers.gemini && !providers.groq && !providers.openrouter && !providers.workers) {
+    return json({ error: "Website generation is not configured. Connect an AI provider in Cloudflare." }, 503);
+  }
+
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid website brief." }, 400); }
 
@@ -61,132 +57,59 @@ export async function onRequestPost({ request, env }) {
     "Return no Markdown fences and no explanation outside the HTML."
   ].join("\n");
 
-  const aiController = new AbortController();
-  const aiTimeout = setTimeout(() => aiController.abort(), 25000);
+  const started = Date.now();
+  const baseMessages = [
+    { role: "system", content: systemBrief },
+    { role: "user", content: prompt + "\n\nBuild a complete but efficient first version. Prefer concise code over excessive decoration. Aim for a complete HTML document under 35,000 characters." }
+  ];
+  let combined = "";
+  let latest = null;
   try {
-  let lastError = "";
-  for (const model of MODELS) {
-    let workingContents = [{ role: "user", parts: [{ text: prompt + "\n\nBuild a complete but efficient first version. Prefer concise code over excessive decoration. Aim for a complete HTML document under 35,000 characters." }] }];
-    let combinedText = "";
-    try {
-      for (let pass = 0; pass < 4; pass++) {
-        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemBrief }] },
-            contents: workingContents,
-            generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
-          }),
-          signal: aiController.signal
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          lastError = "Gemini " + model + " HTTP " + response.status + ": " + String(data.error?.message || response.statusText || "The provider returned an unspecified error.").slice(0, 260);
-          if (pass === 0 && [401, 403, 404, 429, 500, 503].includes(response.status)) break;
-          return json({ error: lastError }, 502);
-        }
-
-        const candidate = data.candidates?.[0];
-        const chunk = candidate?.content?.parts?.map(part => part.text || "").join("\n").trim();
-        if (!chunk) {
-          lastError = "The website model returned an empty section. Please try a simpler brief.";
-          break;
-        }
-        combinedText += (combinedText ? "\n" : "") + chunk;
-        const completeHtml = /<\/html\s*>/i.test(combinedText);
-        if (candidate.finishReason !== "MAX_TOKENS" && completeHtml) {
-          const html = extractHtml(combinedText);
-          if (!html.toLowerCase().startsWith("<!doctype html") && !html.toLowerCase().startsWith("<html")) {
-            lastError = "The model did not return a valid HTML document. Please try again.";
-            break;
-          }
-          if (html.length > 85000) return json({ error: "The generated website is too large. Ask Filex for fewer sections or a simpler first version." }, 422);
-          return json({ title: prompt.slice(0, 72), html, model, bytes: html.length });
-        }
-        if (pass === 3) {
-          lastError = "The website code reached the generation limit before the page could be completed. Try a shorter brief or fewer sections.";
-          break;
-        }
-        workingContents = [
-          ...workingContents,
-          { role: "model", parts: [{ text: chunk }] },
-          { role: "user", parts: [{ text: "Continue the same HTML document exactly where you stopped. Do not repeat any previous code, do not add Markdown fences or explanations. Finish every remaining HTML, CSS and JavaScript section, and end with </body></html>." }] }
-        ];
-      }
-    } catch (error) {
-      if (aiController.signal.aborted || error?.name === "AbortError") {
-        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
-      }
-      lastError = String(error?.message || "Unable to reach Gemini.");
-    }
-  }
-  // Optional third-party free-model fallback. The key is stored only as a server-side Pages secret.
-  if (env.OPENROUTER_API_KEY) {
-    try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://brevimo.devs.li",
-          "X-Title": "BREVIMO Filex"
-        },
-        body: JSON.stringify({
-          model: "nvidia/nemotron-3.5-lightning:free",
-          messages: [
-            { role: "system", content: systemBrief + "\\nReturn only a compact, finished standalone HTML document. Keep CSS and JavaScript inline." },
-            { role: "user", content: prompt }
-          ],
-          max_tokens: 5000,
-          temperature: 0.55
-        }),
-        signal: aiController.signal
+    for (let pass = 0; pass < 3; pass += 1) {
+      const remaining = 78000 - (Date.now() - started);
+      if (remaining < 12000) break;
+      const messages = pass === 0 ? baseMessages : [
+        ...baseMessages,
+        { role: "assistant", content: combined },
+        { role: "user", content: "Continue the same HTML document exactly where you stopped. Do not repeat any previous code, do not add Markdown fences or explanations. Finish all remaining HTML, CSS and JavaScript, and end with </body></html>." }
+      ];
+      latest = await routeChat(messages, env, {
+        task: "flow",
+        strategy: "quality",
+        maxTokens: pass === 0 ? 7000 : 3000,
+        temperature: 0.35,
+        timeoutMs: remaining
       });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok) {
-        const raw = data.choices?.[0]?.message?.content || "";
-        const html = extractHtml(raw);
-        if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
-          return json({ title: prompt.slice(0, 72), html, model: data.model || "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", bytes: html.length, fallback: true });
+      combined += (combined ? "\n" : "") + latest.text;
+      const candidate = extractHtml(combined);
+      if (hasCompleteHtml(candidate)) {
+        if (candidate.length > 85000) {
+          return json({ error: "The generated website is too large. Ask Filex for fewer sections or a simpler first version." }, 422);
         }
-      } else {
-        lastError = "OpenRouter HTTP " + response.status + ": " + String(data.error?.message || "Free model unavailable.").slice(0, 180);
+        return json({
+          title: prompt.slice(0, 72),
+          html: candidate,
+          model: latest.model,
+          provider: latest.provider,
+          bytes: candidate.length,
+          fallback: latest.fallback
+        });
       }
-    } catch (error) {
-      if (aiController.signal.aborted || error?.name === "AbortError") {
-        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
-      }
-      lastError = String(error?.message || lastError);
     }
-  }
-
-  // Secondary free-model fallback for small, self-contained websites.
-  if (env.AI && typeof env.AI.run === "function") {
-    try {
-      const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
-      const result = await waitForAbortable(env.AI.run(model, {
-        messages: [
-          { role: "system", content: systemBrief },
-          { role: "user", content: prompt + "\n\nReturn a compact but finished standalone HTML site. Keep the code efficient and below 18,000 characters." }
-        ],
-        max_tokens: 5000,
-        temperature: 0.6
-      }, { rejectIfBusy: true }), aiController.signal);
-      const html = extractHtml(result?.response || "");
-      if (html.toLowerCase().startsWith("<!doctype html") || html.toLowerCase().startsWith("<html")) {
-        return json({ title: prompt.slice(0, 72), html, model, provider: "Cloudflare Workers AI", bytes: html.length, fallback: true });
-      }
-    } catch (error) {
-      if (aiController.signal.aborted || error?.name === "AbortError") {
-        return json({ error: "Website generation timed out after 25 seconds. Please retry." }, 504);
-      }
-      lastError = String(error?.message || lastError);
-    }
-  }
-
-  return json({ error: lastError || "The free Gemini quota may be temporarily unavailable. Try again later." }, 502);
-  } finally {
-    clearTimeout(aiTimeout);
+    const partial = extractHtml(combined);
+    return json({
+      error: partial
+        ? "The website code reached the generation limit before the document was complete. Try a shorter brief or fewer sections."
+        : "The AI provider did not return a valid HTML document. Please try again.",
+      provider: latest?.provider || null,
+      model: latest?.model || null
+    }, 502);
+  } catch (error) {
+    const timedOut = error?.name === "AbortError" || /time budget exhausted|timed out/i.test(String(error?.message || ""));
+    return json({
+      error: timedOut
+        ? "Website generation timed out. Please retry with a shorter brief."
+        : "Filex Site Builder is temporarily busy. Please try again."
+    }, timedOut ? 504 : 502);
   }
 }

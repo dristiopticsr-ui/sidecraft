@@ -90,10 +90,8 @@
 
   function updateModelHint(openrouterReady) {
     if (!modelHintEl || !modelSelect) return;
-    if (modelSelect.value === "auto") modelHintEl.textContent = "Automatically selects an available model";
-    else if (openrouterReady === true) modelHintEl.textContent = "GLM Latest Free selected · free endpoint";
-    else if (openrouterReady === false) modelHintEl.textContent = "GLM unavailable · automatic backup model";
-    else modelHintEl.textContent = "Large coding model · automatic fallback";
+    if (modelSelect.value === "auto") modelHintEl.textContent = "Balanced routing · automatic provider fallback";
+    else modelHintEl.textContent = "Quality-first routing: Gemini → Groq → Cloudflare GLM → OpenRouter";
   }
 
   let history = [];

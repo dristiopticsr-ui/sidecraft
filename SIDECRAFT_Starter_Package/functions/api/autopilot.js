@@ -35,43 +35,6 @@ const CATALOG = {
   "paper-ai": { path: "/paper-ai", fields: ["promptInput"], run: "sendBtn", title: "Paper AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
-function withTimeout(promise,ms,label){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout")),ms);})]).finally(()=>clearTimeout(timer));}
-function parseJson(text){
-  const value=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
-  try{return JSON.parse(value);}catch{}
-  const start=value.indexOf("{"),end=value.lastIndexOf("}");
-  if(start>=0&&end>start)return JSON.parse(value.slice(start,end+1));
-  throw new Error("Invalid JSON response");
-}
-async function rateLimit(request,env){
-  if(!env.AI_RATE_LIMITS)return true;
-  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-  const day=new Date().toISOString().slice(0,10);
-  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));
-  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("").slice(0,24);
-  const key="autopilot:"+day+":"+hash, count=Number(await env.AI_RATE_LIMITS.get(key))||0;
-  if(count>=25)return false;
-  await env.AI_RATE_LIMITS.put(key,String(count+1),{expirationTtl:86400});
-  return true;
-}
-async function askGroq(prompt,env,signal){
-  if(!env.GROQ_API_KEY)throw new Error("Groq key not configured");
-  const response=await withTimeout(fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-20b",temperature:0.1,max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},{role:"user",content:prompt}]})}),6500,"Groq");
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error("Groq HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
-  return data.choices?.[0]?.message?.content||"";
-}
-async function askGemini(prompt,env,signal){
-  if(!env.GEMINI_API_KEY)throw new Error("Gemini key not configured");
-  const response=await withTimeout(fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:900,responseMimeType:"application/json"}})}),8500,"Gemini");
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error("Gemini HTTP "+response.status+": "+String(data.error?.message||"request rejected").slice(0,160));
-  return data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
-}
-async function askWorkers(prompt,env,signal){
-  if(!env.AI?.run)throw new Error("Workers AI unavailable");
-  const result=await withTimeout(env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[{role:"system",content:"Return only strict JSON for BREVIMO Autopilot. Never invent tools or fields."},{role:"user",content:prompt}],max_tokens:900,temperature:0.1},{rejectIfBusy:true}),9000,"Workers AI");const output=result?.response||result?.result?.response||result?.output||"";if(!output)throw new Error("Workers AI returned empty output");return output;
-}
 export async function onRequestGet({env}){
   return json({ok:true,service:"BREVIMO Autopilot",groqConfigured:Boolean(env.GROQ_API_KEY),geminiConfigured:Boolean(env.GEMINI_API_KEY),openRouterConfigured:Boolean(env.OPENROUTER_API_KEY),workersAiConfigured:Boolean(env.AI?.run)});
 }
@@ -90,7 +53,7 @@ export async function onRequestPost({request,env}){
     const routed=await routeChat([
       {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
       {role:"user",content:prompt}
-    ],env,{task:"autopilot",maxTokens:1000,temperature:0.1});
+    ],env,{task:"autopilot",strategy:"quality",maxTokens:1200,temperature:0.1,timeoutMs:28000});
     parsed=parseJson(routed.text);provider=routed.provider;
     if(!parsed)return json({error:"Autopilot is temporarily unavailable. Please try again.",diagnostics:providerErrors},502);
     let toolId=String(parsed.tool_id||"filex-ai");
@@ -121,7 +84,7 @@ export async function onRequestPost({request,env}){
       const answer=await routeChat([
         {role:"system",content:"You are BREVIMO Autopilot. Answer the user's question directly and accurately in the user's language. Keep the response concise but useful. Do not mention tools, do not redirect the user, do not claim to perform actions, and do not output JSON or markdown fences."},
         {role:"user",content:task}
-      ],env,{task:"autopilot-answer",maxTokens:650,temperature:0.35,timeoutMs:22000});
+      ],env,{task:"autopilot-answer",strategy:"quality",maxTokens:800,temperature:0.35,timeoutMs:22000});
       return json({tool_id:"direct-answer",direct_answer:String(answer.text||"").slice(0,5000),assistant_message:"Here’s the answer.",provider:answer.provider});
     }
     if(toolId==="gst-calculator"){

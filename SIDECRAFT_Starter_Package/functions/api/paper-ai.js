@@ -1,8 +1,8 @@
+import { routeChat, getProviderKeyCounts } from "../_shared/router.js";
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store"
 };
-const MODEL = "openai/gpt-oss-120b";
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_TOTAL_CHARS = 36000;
@@ -16,7 +16,7 @@ async function allowRequest(request, env) {
     return byte.toString(16).padStart(2, "0");
   }).join("").slice(0, 24);
   const minute = Math.floor(Date.now() / 60000);
-  const key = "paper-ai:v1:" + fingerprint + ":" + minute;
+  const key = "paper-ai:v2:" + fingerprint + ":" + minute;
   const count = Number(await kv.get(key) || 0);
   if (count >= 10) return false;
   await kv.put(key, String(count + 1), { expirationTtl: 120 });
@@ -55,23 +55,26 @@ function normalizeMessages(body) {
   return cleaned;
 }
 
+function providerReady(env) {
+  const p = getProviderKeyCounts(env);
+  return Boolean(p.gemini || p.groq || p.openrouter || p.workers);
+}
+
 export async function onRequestGet({ env }) {
+  const providers = getProviderKeyCounts(env);
   return new Response(JSON.stringify({
     ok: true,
     service: "Paper AI",
-    configured: Boolean(env.GROQ_API_KEY),
-    model: MODEL,
+    configured: Boolean(providers.gemini || providers.groq || providers.openrouter || providers.workers),
+    provider: "BREVIMO shared AI router",
+    strategy: "quality-first with automatic fallback",
+    providers,
     conversationContext: true
   }), { headers });
 }
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.GROQ_API_KEY) {
-      return new Response(JSON.stringify({
-        error: "Paper AI is not configured yet. Add GROQ_API_KEY in Cloudflare Pages environment secrets."
-      }), { status: 503, headers });
-    }
     let allowed = true;
     try {
       allowed = await allowRequest(request, env);
@@ -83,76 +86,37 @@ export async function onRequestPost({ request, env }) {
         error: "Paper AI is receiving too many requests from this connection. Please wait a minute and try again."
       }), { status: 429, headers: { ...headers, "Retry-After": "60" } });
     }
+    if (!providerReady(env)) {
+      return new Response(JSON.stringify({
+        error: "Paper AI is temporarily unavailable because no AI provider is connected."
+      }), { status: 503, headers });
+    }
     const body = await request.json();
     const messages = normalizeMessages(body);
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       return new Response(JSON.stringify({ error: "Write a message before sending it." }), { status: 400, headers });
     }
 
-    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        temperature: 0.55,
-        max_tokens: 3500,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...messages
-        ]
-      }),
-      signal: AbortSignal.timeout(55000)
-    });
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const upstreamMessage = typeof result.error?.message === "string"
-        ? result.error.message.slice(0, 280)
-        : "";
-      const code = result.error?.code || result.error?.type || "";
-      console.error("Paper AI Groq error", {
-        status: upstream.status,
-        code,
-        message: upstreamMessage
-      });
-      let message;
-      if (upstream.status === 429) {
-        message = "Groq rate limit reached. Please wait a moment and retry.";
-      } else if (upstream.status === 401 || upstream.status === 403) {
-        message = "Groq rejected the server API key or its permissions. Check the GROQ_API_KEY secret in Cloudflare.";
-      } else if (upstream.status === 404 || code === "model_not_found") {
-        message = "The configured Groq model is unavailable for this account. Check the server model configuration.";
-      } else {
-        message = upstreamMessage
-          ? `Groq error (${upstream.status}): ${upstreamMessage}`
-          : `Groq could not complete the request (HTTP ${upstream.status}). Please retry.`;
-      }
-      return new Response(JSON.stringify({ error: message, code }), {
-        status: upstream.status === 429 ? 429 : 502,
-        headers
-      });
-    }
-
-    const text = result.choices?.[0]?.message?.content;
-    if (!text) {
-      return new Response(JSON.stringify({ error: "Groq returned an empty response." }), {
-        status: 502,
-        headers
-      });
-    }
+    const result = await routeChat(
+      [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+      env,
+      { task: "chat", strategy: "quality", maxTokens: 3500, temperature: 0.55, timeoutMs: 56000 }
+    );
     return new Response(JSON.stringify({
-      text,
-      model: MODEL,
+      text: result.text,
+      model: result.model,
+      provider: result.provider,
+      fallback: result.fallback,
       conversationMessages: messages.length
     }), { headers });
   } catch (error) {
-    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError" ||
+      /time budget exhausted|timed out/i.test(String(error?.message || ""));
+    console.error("Paper AI request failed", String(error?.message || error).slice(0, 180));
     return new Response(JSON.stringify({
       error: timedOut
-        ? "Paper AI timed out. Your message is still here; please retry."
-        : "Invalid request. Please try again."
-    }), { status: timedOut ? 504 : 400, headers });
+        ? "Paper AI took too long to respond. Your message is still here; please retry."
+        : "Paper AI is temporarily busy. Please try again."
+    }), { status: timedOut ? 504 : 502, headers });
   }
 }

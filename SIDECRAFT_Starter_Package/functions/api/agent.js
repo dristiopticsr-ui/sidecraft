@@ -116,7 +116,7 @@ export async function onRequestGet({ env }) {
       gemini: Boolean(env.GEMINI_API_KEY),
       workersAI: Boolean(env.AI?.run)
     },
-    recommendedBuildModel: "z-ai/glm-latest:free"
+    recommendedBuildModel: "@cf/zai-org/glm-4.7-flash"
   });
 }
 
@@ -144,7 +144,8 @@ export async function onRequestPost({ request, env }) {
     ];
     const modelMode = body.modelMode === "quality" ? "quality" : "auto";
     const result = await routeChat(chat, env, {
-      preferred: modelMode,
+      preferred: "auto",
+      strategy: modelMode === "quality" ? "quality" : "balanced",
       task: "chat", maxTokens: expectsFiles ? 12000 : 6000, temperature: 0.18, timeoutMs: 82000
     });
     const artifacts = extractArtifacts(result.text, expectsFiles);

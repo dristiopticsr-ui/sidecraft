@@ -65,7 +65,7 @@ Be clear, safe, practical and honest. If unsure, say so. Never claim to perform 
       content: String(item.parts?.[0]?.text || "").slice(0, 18000)
     }))];
     const routeOptions = {
-      preferred: ["auto", "groq", "gemini", "openrouter"].includes(body.provider) ? body.provider : "auto",
+      preferred: ["auto", "groq", "gemini", "workers", "openrouter"].includes(body.provider) ? body.provider : "auto",
       task: selectedMode === "make" ? "flow" : "chat",
       strategy: ["fast", "balanced", "quality"].includes(body.strategy) ? body.strategy : (selectedMode === "make" ? "quality" : "balanced"),
       maxTokens: maxOutputTokens,
