@@ -236,7 +236,7 @@ function renderAnalysis(a,url){
 function useClip(index){
  const c=currentAnalysis?.clips?.[index];if(!c)return;
  $("editStart").value=c.startSeconds;$("editEnd").value=c.endSeconds;$("editOverlay").value=c.overlay||c.hook||"";
- $("clipEditor").scrollIntoView?.({behavior:"smooth"});
+
  document.querySelector(".clip-editor").scrollIntoView({behavior:"smooth",block:"start"});
  $("renderStatus").textContent="Moment "+(index+1)+" loaded into the editor. Add your original video file to render.";
 }
