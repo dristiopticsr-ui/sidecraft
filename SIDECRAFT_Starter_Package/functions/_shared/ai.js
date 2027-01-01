@@ -10,7 +10,8 @@ export async function rateLimit(request, env, scope="ai") {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
   const key = scope + ":" + day + ":" + ipHash;
-  const limit = scope === "flow" ? 15 : 20;
+  const DAILY_LIMITS = { filex: 20, make: 8, image: 10, "clip-studio": 5, voice: 30, flow: 15 };
+  const limit = DAILY_LIMITS[scope] || 20;
   if (env.AI_RATE_LIMITS) {
     const count = Number(await env.AI_RATE_LIMITS.get(key)) || 0;
     if (count >= limit) return false;
