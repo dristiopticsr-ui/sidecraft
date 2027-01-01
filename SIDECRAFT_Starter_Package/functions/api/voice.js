@@ -1,3 +1,4 @@
+import { rateLimit } from "../_shared/ai.js";
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -63,6 +64,9 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.get("action") === "voices") {
     if (!env.ELEVENLABS_API_KEY) return json({ error: apiError(503) }, 503);
     if (!(await verifyUser(request))) return json({ error: apiError(401) }, 401);
+  if (!await rateLimit(request, env, "voice")) {
+    return json({ error: "You've reached the daily BREVIMO Voice limit (30 actions). Please try again tomorrow." }, 429);
+  }
     try {
       const response = await elevenFetch("https://api.elevenlabs.io/v2/voices?page_size=30", {
         headers: { "xi-api-key": env.ELEVENLABS_API_KEY, Accept: "application/json" }
