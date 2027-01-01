@@ -10,6 +10,7 @@
 - Creator profile: https://brevimo.devs.li/paras-sanjay-dhamanse.html
 - About BREVIMO: https://brevimo.devs.li/about
 - AI Agent workspace: https://brevimo.devs.li/agent
+- BREVIMO Frontdesk: https://brevimo.devs.li/frontdesk
 - AI assistant (Filex): https://brevimo.devs.li/ai
 - Tools library: https://brevimo.devs.li/creative-tools
 - Image Studio: https://brevimo.devs.li/image-studio
@@ -20,7 +21,7 @@
 
 ## What BREVIMO provides
 
-BREVIMO is a web workspace for AI-assisted tasks and everyday digital work. Public areas include an AI Agent workspace, Filex AI assistant, image generation, creator writing workflows, project planning, PDF and image utilities, data extraction, comparison tools, experimental Labs, and browser-based productivity utilities.
+BREVIMO is a web workspace for AI-assisted tasks and everyday digital work. Public areas include an AI Agent workspace, BREVIMO Frontdesk pilot for website visitor chat and consent-based lead capture, Filex AI assistant, image generation, creator writing workflows, project planning, PDF and image utilities, data extraction, comparison tools, experimental Labs, and browser-based productivity utilities. WhatsApp, phone and calendar integrations are not connected to the Frontdesk pilot.
 
 ## Brand identity
 
