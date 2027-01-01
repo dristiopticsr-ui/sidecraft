@@ -6,6 +6,7 @@ const staticItems=[
 ["Home","/","Studio"],["Projects","/projects","Workspace"],["Project Vault","/vault","Workspace"],
 ["Tools Library","/creative-tools","47 browser utilities"],["Tools Overview","/tools","Utilities"],
 ["Creator Studio","/creator","AI studio"],
+["AI Clip Studio","/clip-studio","YouTube analysis · Shorts · Reels"],
 ["Creator Growth Lab","/creator-growth-lab","Clips · Trends · Thumbnails · Carousels"],["Filex AI","/ai","AI assistant"],["AI Image Studio","/image-studio","AI studio"],["Paper AI","/paper-ai","AI workspace"],
 ["Unmess AI","/unmess-ai","AI workspace · Open Unmess AI"],["Flow Studio","/flow","AI workflows · Open Flow Studio"],["About BREVIMO","/about","Information"],
 ["YouTube & Reel Launch Kit","/flow?id=youtube-reel-launch-kit","Creator workflow"],
