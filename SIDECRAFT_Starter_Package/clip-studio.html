@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Analyze public YouTube videos in Hindi, Marathi and English. Find high-retention Shorts and Reels moments, then edit your own video into vertical clips with BREVIMO AI Clip Studio.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://brevimo.devs.li/clip-studio">
+<meta property="og:title" content="AI Clip Studio | YouTube to Shorts & Reels | BREVIMO">
+<meta property="og:description" content="Find the strongest moments in Hindi, Marathi and English videos. Analyze, score, caption and edit your own Shorts and Reels.">
+<meta property="og:url" content="https://brevimo.devs.li/clip-studio">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BREVIMO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Clip Studio | BREVIMO">
+<meta name="twitter:description" content="AI-assisted YouTube moment analysis and browser-based Shorts/Reels editing.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["SoftwareApplication","WebApplication"],"name":"BREVIMO AI Clip Studio","applicationCategory":"MultimediaApplication","operatingSystem":"Any modern browser","url":"https://brevimo.devs.li/clip-studio","description":"Analyze accessible public YouTube videos in Hindi, Marathi and English, discover short-form clip moments and edit user-owned videos in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"BREVIMO","url":"https://brevimo.devs.li/"}}</script>
+<title>AI Clip Studio | YouTube to Shorts & Reels | BREVIMO</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=20261220-2">
+<link rel="stylesheet" href="/css/product-system.css?v=20261221-1">
+<link rel="stylesheet" href="/css/command-bar.css">
+<style>
+.clip-page{width:min(100% - 36px,1120px);margin:0 auto;padding:45px 0 90px}
+.clip-hero{padding:28px 0 34px;border-bottom:1px solid var(--sc-line,#e2e5dc)}
+.clip-kicker{font:10px "DM Mono",monospace;letter-spacing:.14em;color:#78866c}
+.clip-hero h1{font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.075em;margin:15px 0}
+.clip-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#78866c}
+.clip-hero p{max-width:760px;color:#697164;font-size:14px;line-height:1.85}
+.clip-hero .subnote{font-size:11px;color:#899083}
+.clip-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,.42fr);gap:16px;margin-top:24px;align-items:start}
+.clip-panel{min-width:0;padding:clamp(18px,3vw,28px);background:#fff;border:1px solid #e2e5dc;border-radius:15px;box-shadow:0 7px 25px rgba(31,37,27,.035)}
+.clip-panel h2{font-size:22px;letter-spacing:-.045em;margin:7px 0 8px}
+.clip-panel>p{color:#737b6e;font-size:12px;line-height:1.75}
+.clip-step{font:9px "DM Mono",monospace;letter-spacing:.14em;color:#849078}
+.clip-form{display:grid;gap:13px;margin-top:17px}
+.clip-field{display:grid;gap:7px;min-width:0}
+.clip-field label{font-size:11px;font-weight:750;color:#50594b}
+.clip-field input,.clip-field select,.clip-field textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid #dfe4da;border-radius:9px;background:#fafbf8;color:#30362d;font:13px Manrope,sans-serif;outline:none}
+.clip-field input:focus,.clip-field select:focus,.clip-field textarea:focus{border-color:#89977d;box-shadow:0 0 0 3px rgba(137,151,125,.12)}
+.clip-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.clip-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:45px;padding:12px 18px;border:1px solid #252820;border-radius:9px;background:#252820;color:#fff;font:750 12px Manrope,sans-serif;cursor:pointer}
+.clip-btn:hover{background:#40483a}
+.clip-btn:disabled{opacity:.55;cursor:wait}
+.clip-btn.secondary{background:#eef1ea;border-color:#dfe5d8;color:#394233}
+.clip-btn.secondary:hover{background:#e3e9dd}
+.clip-status{min-height:20px;margin:8px 0 0;color:#707a69;font-size:11px;line-height:1.6}
+.clip-status.error{color:#a13f36}
+.clip-status.success{color:#506b49}
+.clip-side-list{display:grid;gap:13px;margin-top:16px}
+.clip-side-item{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.clip-side-num{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:#edf1e9;color:#58674e;font:10px "DM Mono",monospace}
+.clip-side-item strong{display:block;font-size:11px;margin:1px 0 4px}
+.clip-side-item span{display:block;color:#7b8277;font-size:10px;line-height:1.6}
+.clip-fineprint{padding:12px 13px;border:1px solid #e2e6dd;border-radius:9px;background:#f7f8f5;color:#788072;font-size:10px;line-height:1.65;margin-top:17px}
+.clip-results{display:none;margin-top:24px}
+.clip-results.show{display:block}
+.clip-results-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.clip-results-head h2{font-size:28px;letter-spacing:-.055em;margin:6px 0}
+.clip-summary{padding:19px 20px;margin-bottom:13px;border:1px solid #dfe5d9;border-radius:13px;background:#eef2eb}
+.clip-summary p{margin:7px 0 0;color:#626d5c;font-size:12px;line-height:1.8}
+.clip-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.clip-stat{border:1px solid #d8dfd1;background:#f8faf6;border-radius:999px;padding:6px 10px;color:#58664f;font:9px "DM Mono",monospace}
+.clip-cards{display:grid;gap:12px}
+.clip-card{border:1px solid #e2e6dd;border-radius:13px;background:#fff;padding:19px;min-width:0}
+.clip-card-top{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.clip-rank{font:9px "DM Mono",monospace;letter-spacing:.1em;color:#7e8974}
+.clip-score{padding:6px 9px;border-radius:999px;background:#edf2e9;color:#4f6847;font:10px "DM Mono",monospace}
+.clip-card h3{font-size:18px;letter-spacing:-.035em;margin:13px 0 5px}
+.clip-time{font:11px "DM Mono",monospace;color:#707b67}
+.clip-card p{font-size:12px;line-height:1.75;color:#687164;margin:9px 0}
+.clip-quote{padding:12px 14px;margin:12px 0;border-left:3px solid #859477;background:#f6f8f4;color:#313a2c;font-size:14px;font-weight:750;line-height:1.6}
+.clip-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.clip-meta-block{padding:12px;border:1px solid #ecefe8;border-radius:9px;background:#fbfcfa}
+.clip-meta-block small{display:block;font:9px "DM Mono",monospace;letter-spacing:.1em;color:#8a9382;margin-bottom:7px}
+.clip-meta-block p{margin:0;font-size:11px}
+.clip-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.clip-actions a,.clip-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:9px 12px;border-radius:8px;border:1px solid #dfe5da;background:#f5f7f2;color:#414b39;font:700 10px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.clip-actions a.primary,.clip-actions button.primary{background:#252820;color:#fff;border-color:#252820}
+.clip-editor{margin-top:24px}
+.clip-editor-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;margin-top:14px}
+.clip-drop{display:grid;place-items:center;min-height:160px;padding:20px;border:1px dashed #bcc7b3;border-radius:12px;background:#f8faf6;text-align:center}
+.clip-drop strong{font-size:13px}
+.clip-drop span{font-size:10px;color:#828b7b;line-height:1.6;margin-top:6px}
+.clip-editor video{display:block;width:100%;max-height:420px;background:#111;border-radius:10px;margin-top:12px}
+.clip-editor canvas{display:none}
+.clip-check{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:#6e7866;font-size:10px;line-height:1.6}
+.clip-check input{margin-top:2px;flex:0 0 auto}
+.clip-edit-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.clip-render-progress{height:6px;background:#ebeee8;border-radius:99px;overflow:hidden;margin-top:12px}
+.clip-render-progress span{display:block;height:100%;width:0;background:#71836a;transition:width .15s}
+.clip-footer-note{margin-top:17px;font-size:10px;color:#81897c;line-height:1.7}
+.clip-faq{margin-top:34px;padding-top:25px;border-top:1px solid #e2e5dc}
+.clip-faq h2{font-size:22px;letter-spacing:-.04em}
+.clip-faq details{border-bottom:1px solid #e7eae3;padding:13px 0}
+.clip-faq summary{font-size:12px;font-weight:750;cursor:pointer}
+.clip-faq details p{font-size:11px;line-height:1.8;color:#737b6e}
+@media(max-width:850px){.clip-layout{grid-template-columns:1fr}.clip-editor-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.clip-page{width:min(100% - 24px,1120px);padding-top:25px}.clip-fields,.clip-meta{grid-template-columns:1fr}.clip-results-head{align-items:start}.clip-card{padding:15px}.clip-actions a,.clip-actions button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="header">
+<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>BREVIMO<span class="olive">.</span></span></a>
+<button class="mobile-menu" type="button" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+<div class="nav-group"><span class="nav-group-label">WORKSPACE</span><a href="/" data-nav="home">Home</a><a href="/work-os" data-nav="work-os">Work OS</a><a href="/projects" data-nav="projects">Projects</a><a href="/games/" data-nav="blox">Games</a><a href="/vault" data-nav="vault">Project Vault</a></div>
+<div class="nav-group"><span class="nav-group-label">CREATE</span><a href="/creator" data-nav="creator">Creator Studio</a><a href="/clip-studio" data-nav="clip-studio" aria-current="page">AI Clip Studio</a><a href="/ai" data-nav="filex-ai">Filex AI</a><a href="/image-studio" data-nav="image-studio">AI Image Studio</a><a href="/flow" data-nav="flow">Flow Studio</a><a href="/unmess-ai" data-nav="unmess-ai">Unmess AI</a></div>
+<div class="nav-group"><span class="nav-group-label">EXPLORE</span><a href="/creative-tools" data-nav="library">Tools Library</a><a href="/useful-links" data-nav="useful-links">Useful Links</a></div>
+</nav>
+<a class="nav-cta" href="/creative-tools">All tools</a>
+</header>
+<main class="clip-page">
+<section class="clip-hero">
+<p class="clip-kicker">BREVIMO / CREATOR INTELLIGENCE LAB</p>
+<h1>Find the moment.<br><em>Make it move.</em></h1>
+<p>Drop a public YouTube link. AI studies the accessible video, looks for the strongest standalone moments in Hindi, Marathi or English, and builds an edit plan for Shorts and Reels. Then upload a video file you own or have permission to edit and create a vertical cut in your browser.</p>
+<p class="subnote">Editorial scores are suggestions, not viral guarantees. Check the original moment and its context before publishing.</p>
+</section>
+
+<div class="clip-layout">
+<section class="clip-panel">
+<span class="clip-step">01 / FULL VIDEO REVIEW</span>
+<h2>Let the AI find the good bits.</h2>
+<p>Paste the YouTube URL only. The analyzer asks Gemini to review the video, identify language, map its story and rank short-form moments by hook, payoff, context and share potential.</p>
+<form class="clip-form" id="analyzeForm">
+<div class="clip-field"><label for="youtubeUrl">YouTube video URL</label><input id="youtubeUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url" required></div>
+<div class="clip-fields">
+<div class="clip-field"><label for="clipLanguage">Language</label><select id="clipLanguage"><option value="auto">Auto-detect</option><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option><option value="English">English</option></select></div>
+<div class="clip-field"><label for="clipCount">Best moments</label><select id="clipCount"><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="8">Top 8</option></select></div>
+</div>
+<div class="clip-field"><label for="clipLength">Preferred clip length</label><select id="clipLength"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></div>
+<button class="clip-btn" id="analyzeBtn" type="submit">Analyze the video <span aria-hidden="true">↗</span></button>
+</form>
+<p class="clip-status" id="analysisStatus" role="status" aria-live="polite">Checking the AI connection…</p>
+<div class="clip-fineprint">The YouTube link is sent to Gemini for video understanding. BREVIMO does not download the YouTube video or bypass private, age, region or access restrictions. A long video can exceed model limits or free-tier quotas.</div>
+</section>
+
+<aside class="clip-panel">
+<span class="clip-step">02 / THE EDITOR'S MINDSET</span>
+<h2>What it looks for.</h2>
+<div class="clip-side-list">
+<div class="clip-side-item"><span class="clip-side-num">01</span><div><strong>Instant hook</strong><span>Does the moment earn attention in the first seconds?</span></div></div>
+<div class="clip-side-item"><span class="clip-side-num">02</span><div><strong>Payoff & emotion</strong><span>Surprise, humour, tension, reaction or a satisfying reveal.</span></div></div>
+<div class="clip-side-item"><span class="clip-side-num">03</span><div><strong>Gen Z relevance</strong><span>Relatable language, current-feeling humour and shareable context without forced slang.</span></div></div>
+<div class="clip-side-item"><span class="clip-side-num">04</span><div><strong>Standalone clarity</strong><span>A clip should make sense without misleading viewers about the full conversation.</span></div></div>
+<div class="clip-side-item"><span class="clip-side-num">05</span><div><strong>Retention edit</strong><span>Cut dead air, enter close to the hook, keep the payoff and use a clean vertical frame.</span></div></div>
+</div>
+<div class="clip-fineprint" id="connectionStatus">Connecting to the video-analysis service…</div>
+</aside>
+</div>
+
+<section class="clip-results" id="resultsSection" aria-live="polite">
+<div class="clip-results-head"><div><span class="clip-step">03 / YOUR MOMENT MAP</span><h2>Best moments in this video.</h2></div><a class="clip-btn secondary" id="originalLink" href="#" target="_blank" rel="noopener noreferrer">Open original video ↗</a></div>
+<div id="summaryBox"></div>
+<div class="clip-cards" id="clipCards"></div>
+</section>
+
+<section class="clip-panel clip-editor">
+<span class="clip-step">04 / LOCAL VIDEO EDITOR</span>
+<h2>Now make the clip.</h2>
+<p>Upload the original video file from your device. Choose one of the suggested moments or enter timestamps, pick a format, add a hook overlay and render a new clip locally in this browser.</p>
+<div class="clip-editor-grid">
+<div>
+<label class="clip-drop" for="sourceVideo"><strong>Choose your video file</strong><span>MP4, MOV or WebM · Recommended under 250 MB<br>Video remains on your device; no upload to BREVIMO.</span><input id="sourceVideo" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" style="margin-top:12px;max-width:100%;font-size:11px"></label>
+<video id="sourcePreview" controls playsinline preload="metadata" hidden></video>
+<div class="clip-fields" style="margin-top:13px">
+<div class="clip-field"><label for="editStart">Start (seconds)</label><input type="number" id="editStart" min="0" step="0.1" value="0"></div>
+<div class="clip-field"><label for="editEnd">End (seconds)</label><input type="number" id="editEnd" min="1" step="0.1" value="30"></div>
+</div>
+<div class="clip-field" style="margin-top:12px"><label for="editRatio">Export frame</label><select id="editRatio"><option value="9:16">9:16 · Reels / Shorts / TikTok</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option></select></div>
+</div>
+<div>
+<div class="clip-field"><label for="editOverlay">On-screen hook / title</label><textarea id="editOverlay" rows="3" maxlength="120" placeholder="Add a short hook for the first seconds of the clip…"></textarea></div>
+<div class="clip-field" style="margin-top:12px"><label for="editQuality">Render quality</label><select id="editQuality"><option value="high">High · larger file</option><option value="balanced" selected>Balanced</option><option value="compact">Compact · smaller file</option></select></div>
+<canvas id="renderCanvas"></canvas>
+<video id="renderPreview" controls playsinline hidden></video>
+<div id="renderProgress" class="clip-render-progress" hidden><span id="renderProgressBar"></span></div>
+<p class="clip-status" id="renderStatus">Your file is processed in the browser. The first render can take time on a phone.</p>
+<div class="clip-edit-actions"><button class="clip-btn" id="renderBtn" type="button" disabled>Render my clip</button><a class="clip-btn secondary" id="downloadClip" hidden download="brevimo-clip.webm">Download clip ↓</a></div>
+<label class="clip-check"><input type="checkbox" id="rightsConfirm"><span>I own this video or have permission to edit and republish it. I will respect copyright, privacy and platform rules.</span></label>
+</div>
+</div>
+<p class="clip-footer-note">Browser rendering creates a WebM video file with a crop and hook overlay. The browser does not download the YouTube video. For a YouTube source, use the timestamps to locate the moment, then upload your authorized original file here. Browser encoding speed and output support depend on the device.</p>
+</section>
+
+<section class="clip-faq">
+<h2>Before you publish</h2>
+<details><summary>Does it really analyze a whole YouTube video?</summary><p>It asks Gemini's video model to analyze the supplied public YouTube URL from beginning to end. Whether that succeeds depends on video access, model limits, audio, length and current quota. The result includes a coverage note; review timestamps manually before editing.</p></details>
+<details><summary>Can it analyze Hindi, Marathi and English?</summary><p>Yes. The language is auto-detected by default, and mixed Hindi-English speech can be handled. You can select a preferred language, but the model may still report mixed speech.</p></details>
+<details><summary>Can it download clips from Samay Raina, Bigg Boss or another creator?</summary><p>No. It only analyzes a public link where Gemini can access the video. It does not rip or download copyrighted YouTube content. To render a file, upload an original video you own or have permission to edit.</p></details>
+<details><summary>Will the clip go viral?</summary><p>No tool can promise that. The score is an editorial estimate based on hooks, payoff, clarity and audience relevance. Distribution depends on the platform, creative execution, audience and timing.</p></details>
+</section>
+</main>
+<footer class="footer"><a href="/">BREVIMO</a><a href="/creative-tools">Tools Library</a><a href="/privacy">Privacy</a></footer>
+</div>
+<script src="/js/config.js"></script>
+<script src="/js/site.js?v=20261219-1"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const status=$("analysisStatus");
+let currentAnalysis=null,currentUrl="",sourceObjectUrl="",renderObjectUrl="";
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+const fmtTime=seconds=>{const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+const clipURL=(url,start)=>{try{const u=new URL(url);u.searchParams.set("t",String(Math.max(0,Math.floor(start))));return u.toString()}catch{return url}};
+async function checkService(){try{const r=await fetch("/api/clip-studio",{cache:"no-store"}),d=await r.json();$("connectionStatus").textContent=d.configured?"Gemini video analysis is connected · "+d.model:"Gemini key is not configured on this deployment yet.";status.textContent=d.configured?"Ready. Paste a public YouTube link to begin.":"The editor can still be used, but AI analysis needs the Gemini server key.";if(!d.configured)status.classList.add("error")}catch{$("connectionStatus").textContent="Could not reach the analysis service.";status.textContent="The analysis service could not be reached."}}
+$("analyzeForm").addEventListener("submit",async event=>{
+ event.preventDefault();const url=$("youtubeUrl").value.trim();if(!url)return;
+ const btn=$("analyzeBtn");btn.disabled=true;btn.textContent="Reading the video…";status.className="clip-status";status.textContent="Sending the link to Gemini. The full review may take a little while depending on video length.";
+ $("resultsSection").classList.remove("show");
+ try{
+  const response=await fetch("/api/clip-studio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,language:$("clipLanguage").value,maxClips:Number($("clipCount").value),maxDuration:Number($("clipLength").value)})});
+  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Video analysis failed.");
+  currentAnalysis=data.analysis;currentUrl=data.url;renderAnalysis(data.analysis,data.url);
+  status.className="clip-status success";status.textContent="Analysis ready · "+data.provider+" · "+data.model;
+ }catch(error){status.className="clip-status error";status.textContent=error.message||"Unable to analyze this video."}
+ finally{btn.disabled=false;btn.innerHTML='Analyze the video <span aria-hidden="true">↗</span>'}
+});
+function renderAnalysis(a,url){
+ $("originalLink").href=url;$("summaryBox").innerHTML='<div class="clip-summary"><div class="clip-step">VIDEO OVERVIEW</div><h3>'+escapeHTML(a.videoTitle)+'</h3><p>'+escapeHTML(a.summary)+'</p><div class="clip-stats"><span class="clip-stat">'+escapeHTML(a.detectedLanguage)+'</span><span class="clip-stat">'+escapeHTML(a.estimatedDuration)+'</span><span class="clip-stat">'+a.clips.length+' candidate moments</span></div><p><strong>Story arc:</strong> '+escapeHTML(a.contentArc)+'</p><p><strong>Coverage:</strong> '+escapeHTML(a.coverageNote)+'</p>'+(a.audienceInsights?.length?'<p><strong>Audience signals:</strong> '+a.audienceInsights.map(escapeHTML).join(" · ")+'</p>':'')+'</div>';
+ $("clipCards").innerHTML=a.clips.map((c,i)=>{
+  const hashtags=(c.hashtags||[]).map(escapeHTML).join(" ");
+  return '<article class="clip-card"><div class="clip-card-top"><span class="clip-rank">MOMENT '+String(i+1).padStart(2,"0")+' / RANK '+escapeHTML(c.rank)+'</span><span class="clip-score">'+(c.score===null?"EDITOR PICK":escapeHTML(c.score+"/100"))+'</span></div><h3>'+escapeHTML(c.overlay||c.hook||"Clip candidate")+'</h3><div class="clip-time">'+escapeHTML(fmtTime(c.startSeconds))+' — '+escapeHTML(fmtTime(c.endSeconds))+' · '+escapeHTML(c.durationSeconds)+' sec</div><p>'+escapeHTML(c.moment)+'</p><div class="clip-quote">'+escapeHTML(c.hook)+'</div><div class="clip-meta"><div class="clip-meta-block"><small>WHY IT COULD WORK</small><p>'+escapeHTML(c.reason)+'</p></div><div class="clip-meta-block"><small>EDIT NOTES</small><p>'+(c.editNotes||[]).map(escapeHTML).join(" · ")+'</p></div></div><div class="clip-meta"><div class="clip-meta-block"><small>CAPTION IDEA</small><p>'+escapeHTML(c.caption)+'</p></div><div class="clip-meta-block"><small>HASHTAGS</small><p>'+hashtags+'</p></div></div><div class="clip-actions"><a class="primary" href="'+escapeHTML(clipURL(url,c.startSeconds))+'" target="_blank" rel="noopener noreferrer">Watch this moment ↗</a><button type="button" data-use-clip="'+i+'">Use in editor ↓</button><button type="button" data-copy-clip="'+i+'">Copy clip notes</button></div></article>';
+ }).join("");
+ if(a.reviewNotes?.length)$("clipCards").insertAdjacentHTML("beforeend",'<div class="clip-fineprint"><strong>Human review notes</strong><br>'+a.reviewNotes.map(escapeHTML).join("<br>")+'</div>');
+ $("clipCards").querySelectorAll("[data-use-clip]").forEach(button=>button.addEventListener("click",()=>useClip(Number(button.dataset.useClip))));
+ $("clipCards").querySelectorAll("[data-copy-clip]").forEach(button=>button.addEventListener("click",()=>copyClip(Number(button.dataset.copyClip))));
+ $("resultsSection").classList.add("show");$("resultsSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function useClip(index){
+ const c=currentAnalysis?.clips?.[index];if(!c)return;
+ $("editStart").value=c.startSeconds;$("editEnd").value=c.endSeconds;$("editOverlay").value=c.overlay||c.hook||"";
+ $("clipEditor").scrollIntoView?.({behavior:"smooth"});
+ document.querySelector(".clip-editor").scrollIntoView({behavior:"smooth",block:"start"});
+ $("renderStatus").textContent="Moment "+(index+1)+" loaded into the editor. Add your original video file to render.";
+}
+async function copyClip(index){
+ const c=currentAnalysis?.clips?.[index];if(!c)return;
+ const text=[c.startTime+" - "+c.endTime,c.moment,"Hook: "+c.hook,"Caption: "+c.caption,(c.hashtags||[]).join(" "),...(c.editNotes||[])].join("\n");
+ try{await navigator.clipboard.writeText(text);status.textContent="Clip notes copied."}catch{status.textContent="Clipboard access is not available in this browser."}
+}
+const source=$("sourceVideo"),video=$("sourcePreview"),rendered=$("renderPreview");
+source.addEventListener("change",()=>{
+ const file=source.files?.[0];if(!file)return;
+ if(file.size>250*1024*1024){$("renderStatus").textContent="This file is over 250 MB. Choose a smaller file for browser rendering.";source.value="";return}
+ if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);
+ sourceObjectUrl=URL.createObjectURL(file);video.src=sourceObjectUrl;video.hidden=false;
+ $("renderBtn").disabled=false;$("renderStatus").textContent="Video loaded · "+(file.size/1024/1024).toFixed(1)+" MB. Wait for duration to appear, then choose your clip.";
+});
+video.addEventListener("loadedmetadata",()=>{$("editEnd").value=Math.min(30,Math.floor(video.duration)||30);$("editEnd").max=video.duration;$("editStart").max=video.duration});
+$("editStart").addEventListener("change",()=>{const n=Number($("editStart").value);if(Number.isFinite(n))video.currentTime=Math.max(0,Math.min(video.duration||n,n))});
+$("renderBtn").addEventListener("click",renderClip);
+async function renderClip(){
+ const file=source.files?.[0];if(!file)return;
+ const start=Number($("editStart").value),end=Number($("editEnd").value),length=end-start;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||length<3||length>60){$("renderStatus").textContent="Choose a valid 3–60 second range.";return}
+ if(video.duration&&end>video.duration){$("renderStatus").textContent="The end time is beyond the uploaded video's duration.";return}
+ if(!$("rightsConfirm").checked){$("renderStatus").textContent="Confirm that you own or have permission to edit this video.";return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$("renderStatus").textContent="This browser does not support local video rendering. Try the latest Chrome.";return}
+ const btn=$("renderBtn"),statusEl=$("renderStatus"),canvas=$("renderCanvas"),ctx=canvas.getContext("2d",{alpha:false});
+ btn.disabled=true;$("downloadClip").hidden=true;rendered.hidden=true;statusEl.className="clip-status";statusEl.textContent="Preparing your local render…";
+ $("renderProgress").hidden=false;$("renderProgressBar").style.width="0%";
+ try{
+  const ratio=$("editRatio").value,dims=ratio==="9:16"?[720,1280]:ratio==="1:1"?[720,720]:[1280,720];canvas.width=dims[0];canvas.height=dims[1];
+  const [W,H]=dims;const overlay=$("editOverlay").value.trim();
+  const draw=()=>{
+   const sw=video.videoWidth||W,sh=video.videoHeight||H,scale=Math.max(W/sw,H/sh),dw=sw*scale,dh=sh*scale;
+   ctx.fillStyle="#080808";ctx.fillRect(0,0,W,H);ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
+   if(overlay){
+    const maxWidth=W*.84,fontSize=Math.max(29,Math.round(W*.062));ctx.font="800 "+fontSize+"px Arial,sans-serif";
+    const words=overlay.split(/\s+/),lines=[];let line="";
+    for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
+    const shown=lines.slice(0,3),lineH=fontSize*1.22,pad=fontSize*.42,boxH=shown.length*lineH+pad*2,boxW=Math.min(maxWidth+pad*2,Math.max(...shown.map(t=>ctx.measureText(t).width))+pad*2),x=(W-boxW)/2,y=H*.73-boxH/2;
+    ctx.fillStyle="rgba(10,12,10,.72)";roundRect(ctx,x,y,boxW,boxH,16);ctx.fill();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";shown.forEach((t,i)=>ctx.fillText(t,W/2,y+pad+lineH*(i+.5),maxWidth));
+   }
+  };
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+  const stream=canvas.captureStream(30);
+  const sourceStream=video.captureStream?video.captureStream():video.mozCaptureStream?video.mozCaptureStream():null;
+  if(sourceStream)sourceStream.getAudioTracks().forEach(track=>stream.addTrack(track.clone()));
+  const mimeTypes=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported(type));if(!mimeType)throw new Error("WebM recording is not supported by this browser.");
+  const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:$("editQuality").value==="high"?6500000:$("editQuality").value==="compact"?1800000:3500000});
+  const chunks=[];let raf=0,stopTimer=null;const stopped=new Promise(resolve=>{recorder.onstop=resolve});
+  recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};
+  recorder.onerror=()=>{statusEl.textContent="The browser recorder reported an error."};
+  const update=()=>{
+   if(video.paused||video.ended)return;
+   draw();const pct=Math.max(0,Math.min(100,((video.currentTime-start)/length)*100));$("renderProgressBar").style.width=pct.toFixed(0)+"%";
+   statusEl.textContent="Rendering locally · "+fmtTime(Math.max(0,video.currentTime-start))+" / "+fmtTime(length);
+   if(video.currentTime>=end){video.pause();if(recorder.state!=="inactive")recorder.stop();return}
+   raf=requestAnimationFrame(update);
+  };
+  video.pause();video.currentTime=start;
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Could not seek to the selected start time.")),10000);video.addEventListener("seeked",()=>{clearTimeout(timer);resolve()},{once:true})});
+  draw();recorder.start(250);await video.play();
+  raf=requestAnimationFrame(update);stopTimer=setTimeout(()=>{if(recorder.state!=="inactive"){video.pause();recorder.stop()}},(length+8)*1000);
+  await stopped;cancelAnimationFrame(raf);clearTimeout(stopTimer);stream.getTracks().forEach(t=>t.stop());
+  if(!chunks.length)throw new Error("No clip data was generated. Try again in Chrome.");
+  const blob=new Blob(chunks,{type:"video/webm"});if(renderObjectUrl)URL.revokeObjectURL(renderObjectUrl);renderObjectUrl=URL.createObjectURL(blob);
+  rendered.src=renderObjectUrl;rendered.hidden=false;$("downloadClip").href=renderObjectUrl;$("downloadClip").download="brevimo-clip-"+Date.now()+".webm";$("downloadClip").hidden=false;
+  $("renderProgressBar").style.width="100%";statusEl.className="clip-status success";statusEl.textContent="Clip rendered · "+(blob.size/1024/1024).toFixed(1)+" MB · WebM";
+ }catch(error){statusEl.className="clip-status error";statusEl.textContent=error.message||"Render failed. Try a shorter clip or a smaller file."}
+ finally{btn.disabled=false}
+}
+checkService();
+})();
+</script>
+</body>
+</html>
