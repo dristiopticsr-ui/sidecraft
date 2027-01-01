@@ -4,7 +4,19 @@
   if (document.body && document.body.dataset.frontdeskDisabled === "true") return;
   window.__BREVIMO_FRONTDESK_WIDGET__ = true;
 
-  const config = window.SIDECRAFT_CONFIG || {};
+  let config = window.SIDECRAFT_CONFIG || {};
+  async function getPublicConfig() {
+    if (config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY) return config;
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/js/config.js?v=20270101-1";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    config = window.SIDECRAFT_CONFIG || {};
+    return config;
+  }
   const messages = [];
   let busy = false;
   const root = document.createElement("div");
@@ -132,6 +144,10 @@
     const isPhone = /^[+0-9 ()-]{7,24}$/.test(contact);
     if (!isEmail && !isPhone) {
       leadStatus.textContent = "Enter a valid email address or phone number.";
+      return;
+    }
+    try { await getPublicConfig(); } catch (_) {
+      leadStatus.textContent = "The contact form is not configured yet. Please use the Contact page.";
       return;
     }
     if (!config.SUPABASE_URL || !config.SUPABASE_PUBLISHABLE_KEY) {
