@@ -155,7 +155,7 @@
 </div>
 
 <section class="clip-results" id="resultsSection" aria-live="polite">
-<div class="clip-results-head"><div><span class="clip-step">03 / YOUR MOMENT MAP</span><h2>Best moments in this video.</h2></div><a class="clip-btn secondary" id="originalLink" href="#" target="_blank" rel="noopener noreferrer">Open original video ↗</a></div>
+<div class="clip-results-head"><div><span class="clip-step">03 / YOUR MOMENT MAP</span><h2>Best moments in this video.</h2></div><a class="clip-btn secondary" id="originalLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original video ↗</a></div>
 <div id="summaryBox"></div>
 <div class="clip-cards" id="clipCards"></div>
 </section>
@@ -214,7 +214,7 @@ async function checkService(){try{const r=await fetch("/api/clip-studio",{cache:
 $("analyzeForm").addEventListener("submit",async event=>{
  event.preventDefault();const url=$("youtubeUrl").value.trim();if(!url)return;
  const btn=$("analyzeBtn");btn.disabled=true;btn.textContent="Reading the video…";status.className="clip-status";status.textContent="Sending the link to Gemini. The full review may take a little while depending on video length.";
- $("resultsSection").classList.remove("show");
+ $("resultsSection").classList.remove("show");$("originalLink").hidden=true;
  try{
   const response=await fetch("/api/clip-studio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,language:$("clipLanguage").value,maxClips:Number($("clipCount").value),maxDuration:Number($("clipLength").value)})});
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Video analysis failed.");
@@ -224,7 +224,7 @@ $("analyzeForm").addEventListener("submit",async event=>{
  finally{btn.disabled=false;btn.innerHTML='Analyze the video <span aria-hidden="true">↗</span>'}
 });
 function renderAnalysis(a,url){
- $("originalLink").href=url;$("summaryBox").innerHTML='<div class="clip-summary"><div class="clip-step">VIDEO OVERVIEW</div><h3>'+escapeHTML(a.videoTitle)+'</h3><p>'+escapeHTML(a.summary)+'</p><div class="clip-stats"><span class="clip-stat">'+escapeHTML(a.detectedLanguage)+'</span><span class="clip-stat">'+escapeHTML(a.estimatedDuration)+'</span><span class="clip-stat">'+a.clips.length+' candidate moments</span></div><p><strong>Story arc:</strong> '+escapeHTML(a.contentArc)+'</p><p><strong>Coverage:</strong> '+escapeHTML(a.coverageNote)+'</p>'+(a.audienceInsights?.length?'<p><strong>Audience signals:</strong> '+a.audienceInsights.map(escapeHTML).join(" · ")+'</p>':'')+'</div>';
+ $("originalLink").href=url;$("originalLink").hidden=false;$("summaryBox").innerHTML='<div class="clip-summary"><div class="clip-step">VIDEO OVERVIEW</div><h3>'+escapeHTML(a.videoTitle)+'</h3><p>'+escapeHTML(a.summary)+'</p><div class="clip-stats"><span class="clip-stat">'+escapeHTML(a.detectedLanguage)+'</span><span class="clip-stat">'+escapeHTML(a.estimatedDuration)+'</span><span class="clip-stat">'+a.clips.length+' candidate moments</span></div><p><strong>Story arc:</strong> '+escapeHTML(a.contentArc)+'</p><p><strong>Coverage:</strong> '+escapeHTML(a.coverageNote)+'</p>'+(a.audienceInsights?.length?'<p><strong>Audience signals:</strong> '+a.audienceInsights.map(escapeHTML).join(" · ")+'</p>':'')+'</div>';
  $("clipCards").innerHTML=a.clips.map((c,i)=>{
   const hashtags=(c.hashtags||[]).map(escapeHTML).join(" ");
   return '<article class="clip-card"><div class="clip-card-top"><span class="clip-rank">MOMENT '+String(i+1).padStart(2,"0")+' / RANK '+escapeHTML(c.rank)+'</span><span class="clip-score">'+(c.score===null?"EDITOR PICK":escapeHTML(c.score+"/100"))+'</span></div><h3>'+escapeHTML(c.overlay||c.hook||"Clip candidate")+'</h3><div class="clip-time">'+escapeHTML(fmtTime(c.startSeconds))+' — '+escapeHTML(fmtTime(c.endSeconds))+' · '+escapeHTML(c.durationSeconds)+' sec</div><p>'+escapeHTML(c.moment)+'</p><div class="clip-quote">'+escapeHTML(c.hook)+'</div><div class="clip-meta"><div class="clip-meta-block"><small>WHY IT COULD WORK</small><p>'+escapeHTML(c.reason)+'</p></div><div class="clip-meta-block"><small>EDIT NOTES</small><p>'+(c.editNotes||[]).map(escapeHTML).join(" · ")+'</p></div></div><div class="clip-meta"><div class="clip-meta-block"><small>CAPTION IDEA</small><p>'+escapeHTML(c.caption)+'</p></div><div class="clip-meta-block"><small>HASHTAGS</small><p>'+hashtags+'</p></div></div>'+(c.subtitles?.length?'<div class="clip-meta-block" style="margin-top:10px"><small>AI CAPTION SEGMENTS</small><p>'+c.subtitles.slice(0,4).map(s=>escapeHTML(fmtTime(s.startSeconds))+' · '+escapeHTML(s.text)).join("<br>")+(c.subtitles.length>4?" · more":"")+'</p></div>':'')+'<div class="clip-actions"><a class="primary" href="'+escapeHTML(clipURL(url,c.startSeconds))+'" target="_blank" rel="noopener noreferrer">Watch this moment ↗</a><button type="button" data-use-clip="'+i+'">Use in editor ↓</button><button type="button" data-copy-clip="'+i+'">Copy clip notes</button></div></article>';
