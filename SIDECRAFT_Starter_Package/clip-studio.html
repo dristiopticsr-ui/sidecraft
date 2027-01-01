@@ -251,9 +251,9 @@ source.addEventListener("change",()=>{
  if(file.size>250*1024*1024){$("renderStatus").textContent="This file is over 250 MB. Choose a smaller file for browser rendering.";source.value="";return}
  if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);
  sourceObjectUrl=URL.createObjectURL(file);video.src=sourceObjectUrl;video.hidden=false;
- $("renderBtn").disabled=false;$("renderStatus").textContent="Video loaded · "+(file.size/1024/1024).toFixed(1)+" MB. Wait for duration to appear, then choose your clip.";
+ $("renderBtn").disabled=true;$("renderStatus").textContent="Loading video metadata · "+(file.size/1024/1024).toFixed(1)+" MB."
 });
-video.addEventListener("loadedmetadata",()=>{$("editEnd").value=Math.min(30,Math.floor(video.duration)||30);$("editEnd").max=video.duration;$("editStart").max=video.duration});
+video.addEventListener("loadedmetadata",()=>{const currentEnd=Number($("editEnd").value);if(!currentEnd||currentEnd>video.duration)$("editEnd").value=Math.min(30,Math.floor(video.duration)||30);$("editEnd").max=video.duration;$("editStart").max=video.duration;$("renderBtn").disabled=false;$("renderStatus").textContent="Video ready · "+fmtTime(video.duration)+" · choose a clip range and render.";});
 $("editStart").addEventListener("change",()=>{const n=Number($("editStart").value);if(Number.isFinite(n))video.currentTime=Math.max(0,Math.min(video.duration||n,n))});
 $("renderBtn").addEventListener("click",renderClip);
 async function renderClip(){
