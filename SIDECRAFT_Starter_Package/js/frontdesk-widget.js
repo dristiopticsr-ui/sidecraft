@@ -40,6 +40,26 @@
   ].join("");
   document.body.append(root);
 
+  const homeHero = document.body.id === "top" ? document.querySelector(".hero") : null;
+  if (homeHero) {
+    const setHeroState = visible => document.body.classList.toggle("sc-home-hero-in-view", visible);
+    const rect = homeHero.getBoundingClientRect();
+    setHeroState(rect.bottom > 0 && rect.top < window.innerHeight);
+    if ("IntersectionObserver" in window) {
+      const heroObserver = new IntersectionObserver(entries => {
+        setHeroState(entries.some(entry => entry.isIntersecting));
+      }, { threshold: 0 });
+      heroObserver.observe(homeHero);
+    } else {
+      const updateHero = () => {
+        const bounds = homeHero.getBoundingClientRect();
+        setHeroState(bounds.bottom > 0 && bounds.top < window.innerHeight);
+      };
+      window.addEventListener("scroll", updateHero, { passive: true });
+      window.addEventListener("resize", updateHero);
+    }
+  }
+
   const launcher = root.querySelector(".fd-launcher");
   const panel = root.querySelector(".fd-panel");
   const close = root.querySelector(".fd-close");
@@ -51,6 +71,13 @@
   const leadStatus = root.querySelector(".fd-lead-status");
 
   function toggle(open) {
+    if (open) {
+      const autoPanel = document.querySelector("#sc-autopilot .sc-auto-panel:not([hidden])");
+      autoPanel?.querySelector(".sc-auto-close")?.click();
+      document.body.classList.add("fd-open");
+    } else {
+      document.body.classList.remove("fd-open");
+    }
     panel.hidden = !open;
     launcher.setAttribute("aria-expanded", String(open));
     launcher.classList.toggle("is-active", open);

@@ -3,12 +3,12 @@ function init(){
  if(document.getElementById("sc-autopilot"))return;
  const css=document.createElement("link");css.rel="stylesheet";css.href="/css/autopilot.css?v=20261223-1";document.head.append(css);
  const wrap=document.createElement("div");wrap.id="sc-autopilot";wrap.innerHTML=`
- <button class="sc-auto-launch" type="button" aria-label="Open BREVIMO Autopilot" aria-controls="sc-autopilot-panel" aria-expanded="false"><span aria-hidden="true">✳</span></button>
+ <button class="sc-auto-launch" type="button" aria-label="Open BREVIMO Autopilot" aria-controls="sc-autopilot-panel" aria-expanded="false"><span class="sc-auto-launch-mark" aria-hidden="true">✳</span><span class="sc-auto-launch-label">AutoPilot</span></button>
  <section class="sc-auto-panel" id="sc-autopilot-panel" role="region" aria-label="BREVIMO Autopilot" aria-hidden="true" hidden>
-  <div class="sc-auto-head"><div><span class="sc-auto-kicker">BREVIMO / AUTOPILOT</span><h2>What should I do?</h2><p>Tell me the outcome. I’ll open the right tool and prepare it.</p></div><button class="sc-auto-close" type="button" aria-label="Close">×</button></div>
+  <div class="sc-auto-head"><div><span class="sc-auto-kicker">BREVIMO / AUTOPILOT</span><h2>Describe the outcome.</h2><p>Choose a task. AutoPilot selects the right BREVIMO tool, prepares the inputs and runs supported actions.</p></div><button class="sc-auto-close" type="button" aria-label="Close">×</button></div>
   <div class="sc-auto-chips"><button type="button">Make a QR code for my link</button><button type="button">Calculate GST on an amount</button><button type="button">Format this JSON</button><button type="button">Create a secure password</button></div>
-  <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run task ↗</button></div></form>
-  <p class="sc-auto-status" role="status">Autopilot prepares the tool; review before using it.</p>
+  <form class="sc-auto-form"><textarea maxlength="5000" rows="3" placeholder="I want to…"></textarea><div class="sc-auto-controls"><select aria-label="Voice language"><option value="en-IN">English</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option></select><button class="sc-auto-mic" type="button" aria-label="Speak your task">Voice</button><button class="sc-auto-send" type="submit">Run with AutoPilot ↗</button></div></form>
+  <p class="sc-auto-status" role="status">AutoPilot prepares supported tools and can run an action when the required details are ready. Review each result.</p>
   <section class="sc-auto-answer" aria-live="polite" hidden><span class="sc-auto-answer-label">ANSWER</span><p></p></section>
   <div class="sc-auto-foot"><a class="sc-auto-filex" href="/ai">Open Filex AI ↗</a><button class="sc-auto-install" type="button" hidden>Install BREVIMO</button></div>
  </section>`;
@@ -16,6 +16,8 @@ function init(){
  const launcher=wrap.querySelector(".sc-auto-launch"),panel=wrap.querySelector(".sc-auto-panel"),form=wrap.querySelector("form"),input=wrap.querySelector("textarea"),status=wrap.querySelector(".sc-auto-status"),answerBox=wrap.querySelector(".sc-auto-answer"),answerText=answerBox.querySelector("p"),close=wrap.querySelector(".sc-auto-close"),mic=wrap.querySelector(".sc-auto-mic"),lang=wrap.querySelector("select"),send=wrap.querySelector(".sc-auto-send"),install=wrap.querySelector(".sc-auto-install");
  let installPrompt=null,returnFocusTo=launcher;
  const open=()=>{
+  const frontdeskPanel=document.querySelector(".fd-panel:not([hidden])");
+  frontdeskPanel?.querySelector(".fd-close")?.click();
   returnFocusTo=document.activeElement&&document.activeElement!==document.body?document.activeElement:launcher;
   const menu=document.querySelector(".header .mobile-menu");
   if(menu?.getAttribute("aria-expanded")==="true")menu.click();

@@ -51,3 +51,12 @@ html[data-theme="dark"] .fd-suggestions button,html[data-theme="dark"] .fd-compo
 html[data-theme="dark"] .fd-contact-form{background:#242c22;border-color:#3a4336}
 html[data-theme="dark"] .fd-contact-form>label,html[data-theme="dark"] .fd-contact-title span{color:#c5cfbd}
 html[data-theme="dark"] .fd-contact-toggle{color:#bdd0b2}
+
+/* Coordinated floating controls: AutoPilot above Frontdesk, never overlapping. */
+body.sc-autopilot-open .fd-launcher{visibility:hidden;opacity:0;pointer-events:none}
+body.fd-open #sc-autopilot .sc-auto-launch{visibility:hidden;opacity:0;pointer-events:none}
+body.sc-home-hero-in-view .fd-launcher,
+body.sc-home-hero-in-view #sc-autopilot .sc-auto-launch{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+  transform:translateY(9px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+}

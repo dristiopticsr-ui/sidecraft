@@ -51,7 +51,7 @@ export async function onRequestPost({request,env}){
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     let parsed=null,provider="";const providerErrors=[];
     const routed=await routeChat([
-      {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
+      {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. For website building, website audits, site repairs, browser operation, repository or codebase tasks, prefer brevimo-agent. Use Filex AI for general questions or tasks that do not need a specialised tool. Fill only fields allowed for the selected tool. If no specialised tool fits, select filex-ai."},
       {role:"user",content:prompt}
     ],env,{task:"autopilot",strategy:"quality",maxTokens:1200,temperature:0.1,timeoutMs:28000});
     parsed=parseJson(routed.text);provider=routed.provider;

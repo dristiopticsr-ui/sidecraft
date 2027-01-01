@@ -11,6 +11,7 @@
   }
   function fill(el,value){
     if(!el)return false;
+    if(el.type==="file")return false;
     if(el.type==="checkbox")el.checked=/^(true|1|yes|on)$/i.test(String(value));
     else if(el.tagName==="SELECT"){
       const wanted=String(value).toLowerCase();
@@ -58,7 +59,7 @@
       "password-generator":"pwLen","uuid-generator":"uuidCount","image-studio":"imagePrompt",
       "flow-studio":"flow-input","unmess-ai":"unmess-input","creator-studio":"idea",
       "creator-caption":"idea","creator-script":"idea","creator-hooks":"idea","creator-title":"idea",
-      "creator-product":"idea","creator-bio":"idea","paper-ai":"promptInput"
+      "creator-product":"idea","creator-bio":"idea","paper-ai":"promptInput","brevimo-agent":"agent-input","photo-to-excel":"image"
     })[task.tool_id];
     let fieldReady=!firstKey;
     for(let attempt=0;attempt<30&&!fieldReady;attempt++){
@@ -69,9 +70,11 @@
       const image=document.getElementById("qrOut")?.querySelector("img");
       if(image){image.addEventListener("load",()=>announce("QR code created successfully. Scan it or download the image."),{once:true});image.addEventListener("error",()=>announce("QR service could not create the image. Check the link and try again."),{once:true});}
     }
+    const requiresManualFile = Object.keys(fields).some(id => findField(id)?.type === "file") ||
+      (task.tool_id === "photo-to-excel" && findField("image")?.type === "file");
     let filled=0;
     Object.entries(fields).forEach(([id,value])=>{if(fill(findField(id),value))filled++;});
-    if(firstKey&&!filled){
+    if(firstKey&&!filled&&!requiresManualFile){
       sessionStorage.removeItem(KEY);
       announce("The selected tool did not finish loading. Open it and enter your task again.");
       return;
@@ -87,7 +90,11 @@
     }
     const targetField=firstKey?findField(firstKey):null;
     if(targetField){targetField.scrollIntoView({behavior:"smooth",block:"center"});if(!filled)targetField.focus();}
-    announce(actionTriggered?"Task submitted automatically. Check the result in the tool below.":(filled?"Task details filled in. This tool needs a manual Generate/Submit action.":"Task opened."));
+    announce(requiresManualFile
+      ? "Tool opened. Choose the image or document from your device to continue; AutoPilot cannot select local files for you."
+      : actionTriggered
+        ? "Task submitted automatically. Check the result in the tool below."
+        : (filled?"Task details filled in. This tool needs a manual Generate/Submit action.":"Task opened."));
   }
   function announce(message){
     let attempts=0;
