@@ -17,8 +17,8 @@
     let node;
     while ((node = walker.nextNode())) {
       if (node.parentElement?.closest("script,style,textarea,noscript")) continue;
-      if (/©\\s*20\\d{2}/.test(node.nodeValue || "")) {
-        node.nodeValue = node.nodeValue.replace(/©\\s*20\\d{2}/g, "© " + year);
+      if (/©\s*20\d{2}/.test(node.nodeValue || "")) {
+        node.nodeValue = node.nodeValue.replace(/©\s*20\d{2}/g, "© " + year);
       }
     }
   };
