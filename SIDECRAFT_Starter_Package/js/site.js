@@ -82,12 +82,15 @@
         ["Games", "/games/", "blox"],
         ["Project Vault", "/vault", "vault"]
       ]],
+      ["AI / ASSISTANTS", [
+        ["BREVIMO Agent", "/agent", "agent"],
+        ["Filex AI", "/ai", "filex-ai"],
+        ["BREVIMO Frontdesk", "/frontdesk", "frontdesk"]
+      ]],
       ["CREATE", [
         ["Creator Studio", "/creator", "creator"],
         ["Creator Growth Lab", "/creator-growth-lab", "creator-growth-lab"],
-        ["Filex AI", "/ai", "filex-ai"],
         ["MAKE — Build a tool", "/make", "make"],
-        ["BREVIMO Agent", "/agent", "agent"],
         ["Paper AI", "/paper-ai.html", "paper-ai"],
         ["AI Image Studio", "/image-studio", "image-studio"],
         ["Flow Studio", "/flow", "flow"],

@@ -22,16 +22,13 @@ const CATALOG = {
   "flow-studio": { path: "/flow#flow-input", fields: ["flow-input"], run: "flow-run-button", title: "Flow Studio" },
   "unmess-ai": { path: "/unmess-ai#unmess-input", fields: ["unmess-input"], run: "unmess-run", title: "Unmess AI" },
   "filex-ai": { path: "/ai", fields: ["prompt"], run: null, title: "Filex AI" },
+  "brevimo-agent": { path: "/agent", fields: ["agent-input"], run: "agent-send", title: "BREVIMO Agent" },
   "xray": { path: "/xray", fields: ["text"], run: null, title: "Brevimo X-Ray" },
   "smart-compare": { path: "/compare", fields: ["options","budget","priority"], run: null, title: "Smart Compare AI" },
   "photo-to-excel": { path: "/tools/photo-to-excel", fields: ["image"], run: null, title: "Photo-to-Excel" },
   "passport-photo": { path: "/tools/passport-photo", fields: [], run: null, title: "Passport Photo Maker" },
   "pdf-toolkit": { path: "/tools/pdf-toolkit", fields: [], run: null, title: "Private PDF Toolkit" },
   "upi-qr": { path: "/tools/upi-qr-poster", fields: ["upiId","shopName"], run: null, title: "UPI QR Poster Maker" },
-  "subtitles": { path: "/subtitles", fields: [], run: null, title: "Audio/Video Subtitles" },
-  "background-remover": { path: "/bg-remover", fields: [], run: null, title: "HD Background Remover" },
-  "resume-builder": { path: "/resume-builder", fields: [], run: null, title: "Resume & Bio-Data Builder" },
-  "creator-frame": { path: "/creator-frame", fields: [], run: null, title: "Thumbnail & Mockup Studio" },
   "paper-ai": { path: "/paper-ai", fields: ["promptInput"], run: "sendBtn", title: "Paper AI" }
 };
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
@@ -51,7 +48,7 @@ export async function onRequestPost({request,env}){
     const prompt="User task: "+task+"\nPreferred reply language: "+language+"\nAvailable tools (the only permitted choices): "+JSON.stringify(catalogText)+"\nReturn one JSON object with exactly these keys: tool_path (exact catalog path), tool_id (exact catalog id), fields (object whose keys are only allowed_field_ids for the chosen tool; values are strings), auto_run (boolean true), assistant_message (brief helpful response in requested language). If the user asks for a tool not in catalog, choose filex-ai and fields.prompt=their original task. Do not execute code, reveal secrets, or claim completion. Do not add markdown.";
     let parsed=null,provider="";const providerErrors=[];
     const routed=await routeChat([
-      {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. Fill only fields allowed for that tool. If no tool fits, select filex-ai."},
+      {role:"system",content:"You are BREVIMO Autopilot. Return only valid JSON. Never invent tools, fields, routes, or actions. Select exactly one tool from the provided catalog. For website building, website audits, site repairs, browser operation, repository or codebase tasks, prefer brevimo-agent. Use Filex AI for general questions or tasks that do not need a specialised tool. Fill only fields allowed for the selected tool. If no specialised tool fits, select filex-ai."},
       {role:"user",content:prompt}
     ],env,{task:"autopilot",strategy:"quality",maxTokens:1200,temperature:0.1,timeoutMs:28000});
     parsed=parseJson(routed.text);provider=routed.provider;
@@ -100,7 +97,7 @@ export async function onRequestPost({request,env}){
       "image-studio":["imagePrompt"],"creator-studio":["idea"],"creator-caption":["idea"],
       "creator-script":["idea"],"creator-hooks":["idea"],"creator-title":["idea"],
       "creator-product":["idea"],"creator-bio":["idea"],"flow-studio":["flow-input"],
-      "unmess-ai":["unmess-input"],"paper-ai":["promptInput"]
+      "unmess-ai":["unmess-input"],"paper-ai":["promptInput"],"brevimo-agent":["agent-input"]
     };
     const required=requiredFields[toolId]||[];
     const isPlaceholder=value=>!String(value??"").trim()||/^(?:enter|type|write|paste|add|your|example|select|choose|insert|provide)\b/i.test(String(value).trim());
