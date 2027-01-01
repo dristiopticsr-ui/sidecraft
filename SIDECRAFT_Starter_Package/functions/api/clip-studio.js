@@ -117,7 +117,7 @@ export async function onRequestPost({ request, env }) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
         body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ fileData: { fileUri: videoUrl, mimeType: "video/x-youtube" } }, { text: prompt }] }],
+          contents: [{ role: "user", parts: [{ fileData: { fileUri: videoUrl } }, { text: prompt }] }],
           generationConfig: { temperature: 0.25, maxOutputTokens: 6000, responseMimeType: "application/json" }
         }),
         signal: controller.signal
