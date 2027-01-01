@@ -31,6 +31,7 @@ const MAX_MESSAGES = 8;
 const MAX_MESSAGE_CHARS = 1800;
 const MAX_BODY_BYTES = 18000;
 const RATE_LIMIT = 10;
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const requestWindows = new Map();
 
 function respond(data, status) {
@@ -168,7 +169,7 @@ STRICT PERMISSIONS:
 `;
 
 export async function onRequestGet() {
-  return respond({ ok: true, service: "BREVIMO Admin AI", access: "verified-admin-only", mode: "read-only" }, 200);
+  return respond({ ok: true, service: "BREVIMO Admin AI", access: "verified-admin-only", mode: "read-only", primaryModel: MODELS[0], fallbackModel: MODELS[1] }, 200);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -241,7 +242,7 @@ ${page.text}
     // Admin AI has no application-level 25-second timeout.
     // Let the inspection finish; platform/network limits still apply.
     let providerIssue = false;
-    for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-lite"]) {
+    for (const model of MODELS) {
       let workingMessages = messages.slice();
       let combinedAnswer = "";
       try {
