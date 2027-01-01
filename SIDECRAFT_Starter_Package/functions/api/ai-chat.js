@@ -1,4 +1,5 @@
 import { routeChat, createRoutedChatStream, getProviderKeyCounts } from "../_shared/router.js";
+import { rateLimit } from "../_shared/ai.js";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const LONG_OUTPUT_TOKENS = 8192;
 const STANDARD_OUTPUT_TOKENS = 2048;
@@ -22,6 +23,11 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     if (!Array.isArray(body.contents) || body.contents.length === 0) {
       return new Response(JSON.stringify({ error: "Please enter a message." }), { status: 400, headers });
+    }
+    if (!await rateLimit(request, env, "filex")) {
+      return new Response(JSON.stringify({ error: "You've reached the daily Filex AI limit (20 messages). Please try again tomorrow." }), {
+        status: 429, headers: { ...headers, "Retry-After": "86400" }
+      });
     }
 
     const contents = body.contents.slice(-12).map(m => ({
