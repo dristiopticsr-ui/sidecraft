@@ -177,6 +177,7 @@
 <div>
 <div class="clip-field"><label for="editOverlay">On-screen hook / title</label><textarea id="editOverlay" rows="3" maxlength="120" placeholder="Add a short hook for the first seconds of the clip…"></textarea></div>
 <div class="clip-field" style="margin-top:12px"><label for="editQuality">Render quality</label><select id="editQuality"><option value="high">High · larger file</option><option value="balanced" selected>Balanced</option><option value="compact">Compact · smaller file</option></select></div>
+<label class="clip-check"><input type="checkbox" id="burnCaptions" checked><span>Burn AI caption segments into the clip when available.</span></label>
 <canvas id="renderCanvas"></canvas>
 <video id="renderPreview" controls playsinline hidden></video>
 <div id="renderProgress" class="clip-render-progress" hidden><span id="renderProgressBar"></span></div>
@@ -205,7 +206,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const status=$("analysisStatus");
-let currentAnalysis=null,currentUrl="",sourceObjectUrl="",renderObjectUrl="";
+let currentAnalysis=null,currentUrl="",sourceObjectUrl="",renderObjectUrl="",selectedSubtitles=[];
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
 const fmtTime=seconds=>{const n=Math.max(0,Math.floor(Number(seconds)||0)),h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;return h?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
 const clipURL=(url,start)=>{try{const u=new URL(url);u.searchParams.set("t",String(Math.max(0,Math.floor(start))));return u.toString()}catch{return url}};
@@ -226,7 +227,7 @@ function renderAnalysis(a,url){
  $("originalLink").href=url;$("summaryBox").innerHTML='<div class="clip-summary"><div class="clip-step">VIDEO OVERVIEW</div><h3>'+escapeHTML(a.videoTitle)+'</h3><p>'+escapeHTML(a.summary)+'</p><div class="clip-stats"><span class="clip-stat">'+escapeHTML(a.detectedLanguage)+'</span><span class="clip-stat">'+escapeHTML(a.estimatedDuration)+'</span><span class="clip-stat">'+a.clips.length+' candidate moments</span></div><p><strong>Story arc:</strong> '+escapeHTML(a.contentArc)+'</p><p><strong>Coverage:</strong> '+escapeHTML(a.coverageNote)+'</p>'+(a.audienceInsights?.length?'<p><strong>Audience signals:</strong> '+a.audienceInsights.map(escapeHTML).join(" · ")+'</p>':'')+'</div>';
  $("clipCards").innerHTML=a.clips.map((c,i)=>{
   const hashtags=(c.hashtags||[]).map(escapeHTML).join(" ");
-  return '<article class="clip-card"><div class="clip-card-top"><span class="clip-rank">MOMENT '+String(i+1).padStart(2,"0")+' / RANK '+escapeHTML(c.rank)+'</span><span class="clip-score">'+(c.score===null?"EDITOR PICK":escapeHTML(c.score+"/100"))+'</span></div><h3>'+escapeHTML(c.overlay||c.hook||"Clip candidate")+'</h3><div class="clip-time">'+escapeHTML(fmtTime(c.startSeconds))+' — '+escapeHTML(fmtTime(c.endSeconds))+' · '+escapeHTML(c.durationSeconds)+' sec</div><p>'+escapeHTML(c.moment)+'</p><div class="clip-quote">'+escapeHTML(c.hook)+'</div><div class="clip-meta"><div class="clip-meta-block"><small>WHY IT COULD WORK</small><p>'+escapeHTML(c.reason)+'</p></div><div class="clip-meta-block"><small>EDIT NOTES</small><p>'+(c.editNotes||[]).map(escapeHTML).join(" · ")+'</p></div></div><div class="clip-meta"><div class="clip-meta-block"><small>CAPTION IDEA</small><p>'+escapeHTML(c.caption)+'</p></div><div class="clip-meta-block"><small>HASHTAGS</small><p>'+hashtags+'</p></div></div><div class="clip-actions"><a class="primary" href="'+escapeHTML(clipURL(url,c.startSeconds))+'" target="_blank" rel="noopener noreferrer">Watch this moment ↗</a><button type="button" data-use-clip="'+i+'">Use in editor ↓</button><button type="button" data-copy-clip="'+i+'">Copy clip notes</button></div></article>';
+  return '<article class="clip-card"><div class="clip-card-top"><span class="clip-rank">MOMENT '+String(i+1).padStart(2,"0")+' / RANK '+escapeHTML(c.rank)+'</span><span class="clip-score">'+(c.score===null?"EDITOR PICK":escapeHTML(c.score+"/100"))+'</span></div><h3>'+escapeHTML(c.overlay||c.hook||"Clip candidate")+'</h3><div class="clip-time">'+escapeHTML(fmtTime(c.startSeconds))+' — '+escapeHTML(fmtTime(c.endSeconds))+' · '+escapeHTML(c.durationSeconds)+' sec</div><p>'+escapeHTML(c.moment)+'</p><div class="clip-quote">'+escapeHTML(c.hook)+'</div><div class="clip-meta"><div class="clip-meta-block"><small>WHY IT COULD WORK</small><p>'+escapeHTML(c.reason)+'</p></div><div class="clip-meta-block"><small>EDIT NOTES</small><p>'+(c.editNotes||[]).map(escapeHTML).join(" · ")+'</p></div></div><div class="clip-meta"><div class="clip-meta-block"><small>CAPTION IDEA</small><p>'+escapeHTML(c.caption)+'</p></div><div class="clip-meta-block"><small>HASHTAGS</small><p>'+hashtags+'</p></div></div>'+(c.subtitles?.length?'<div class="clip-meta-block" style="margin-top:10px"><small>AI CAPTION SEGMENTS</small><p>'+c.subtitles.slice(0,4).map(s=>escapeHTML(fmtTime(s.startSeconds))+' · '+escapeHTML(s.text)).join("<br>")+(c.subtitles.length>4?" · more":"")+'</p></div>':'')+'<div class="clip-actions"><a class="primary" href="'+escapeHTML(clipURL(url,c.startSeconds))+'" target="_blank" rel="noopener noreferrer">Watch this moment ↗</a><button type="button" data-use-clip="'+i+'">Use in editor ↓</button><button type="button" data-copy-clip="'+i+'">Copy clip notes</button></div></article>';
  }).join("");
  if(a.reviewNotes?.length)$("clipCards").insertAdjacentHTML("beforeend",'<div class="clip-fineprint"><strong>Human review notes</strong><br>'+a.reviewNotes.map(escapeHTML).join("<br>")+'</div>');
  $("clipCards").querySelectorAll("[data-use-clip]").forEach(button=>button.addEventListener("click",()=>useClip(Number(button.dataset.useClip))));
@@ -235,6 +236,7 @@ function renderAnalysis(a,url){
 }
 function useClip(index){
  const c=currentAnalysis?.clips?.[index];if(!c)return;
+ selectedSubtitles=Array.isArray(c.subtitles)?c.subtitles:[];
  $("editStart").value=c.startSeconds;$("editEnd").value=c.endSeconds;$("editOverlay").value=c.overlay||c.hook||"";
 
  document.querySelector(".clip-editor").scrollIntoView({behavior:"smooth",block:"start"});
@@ -272,19 +274,20 @@ async function renderClip(){
   const draw=()=>{
    const sw=video.videoWidth||W,sh=video.videoHeight||H,scale=Math.max(W/sw,H/sh),dw=sw*scale,dh=sh*scale;
    ctx.fillStyle="#080808";ctx.fillRect(0,0,W,H);ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
-   if(overlay){
+   if(overlay&&video.currentTime-start<=3){
     const maxWidth=W*.84,fontSize=Math.max(29,Math.round(W*.062));ctx.font="800 "+fontSize+"px Arial,sans-serif";
     const words=overlay.split(/\s+/),lines=[];let line="";
     for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
-    const shown=lines.slice(0,3),lineH=fontSize*1.22,pad=fontSize*.42,boxH=shown.length*lineH+pad*2,boxW=Math.min(maxWidth+pad*2,Math.max(...shown.map(t=>ctx.measureText(t).width))+pad*2),x=(W-boxW)/2,y=H*.73-boxH/2;
+    const shown=lines.slice(0,3),lineH=fontSize*1.22,pad=fontSize*.42,boxH=shown.length*lineH+pad*2,boxW=Math.min(maxWidth+pad*2,Math.max(...shown.map(t=>ctx.measureText(t).width))+pad*2),x=(W-boxW)/2,y=H*.2-boxH/2;
     ctx.fillStyle="rgba(10,12,10,.72)";roundRect(ctx,x,y,boxW,boxH,16);ctx.fill();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";shown.forEach((t,i)=>ctx.fillText(t,W/2,y+pad+lineH*(i+.5),maxWidth));
    }
+   if($("burnCaptions").checked&&selectedSubtitles.length){const elapsed=video.currentTime-start,sub=selectedSubtitles.find(item=>elapsed>=item.startSeconds&&elapsed<item.endSeconds);if(sub){const size=Math.max(25,Math.round(W*.047));ctx.font="800 "+size+"px Arial,sans-serif";const words=sub.text.split(/\\s+/),lines=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>W*.84&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);const shown=lines.slice(0,2),lineH=size*1.25,pad=size*.42,boxH=shown.length*lineH+pad*2,boxW=Math.min(W*.9,Math.max(...shown.map(t=>ctx.measureText(t).width))+pad*2),x=(W-boxW)/2,y=H*.79-boxH/2;ctx.fillStyle="rgba(8,10,8,.82)";roundRect(ctx,x,y,boxW,boxH,12);ctx.fill();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";shown.forEach((t,i)=>ctx.fillText(t,W/2,y+pad+lineH*(i+.5),W*.84));}}
   };
   function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
   const stream=canvas.captureStream(30);
   const sourceStream=video.captureStream?video.captureStream():video.mozCaptureStream?video.mozCaptureStream():null;
   if(sourceStream)sourceStream.getAudioTracks().forEach(track=>stream.addTrack(track.clone()));
-  const mimeTypes=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  const mimeTypes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   const mimeType=mimeTypes.find(type=>MediaRecorder.isTypeSupported(type));if(!mimeType)throw new Error("WebM recording is not supported by this browser.");
   const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:$("editQuality").value==="high"?6500000:$("editQuality").value==="compact"?1800000:3500000});
   const chunks=[];let raf=0,stopTimer=null;const stopped=new Promise(resolve=>{recorder.onstop=resolve});
@@ -304,8 +307,8 @@ async function renderClip(){
   await stopped;cancelAnimationFrame(raf);clearTimeout(stopTimer);stream.getTracks().forEach(t=>t.stop());
   if(!chunks.length)throw new Error("No clip data was generated. Try again in Chrome.");
   const blob=new Blob(chunks,{type:"video/webm"});if(renderObjectUrl)URL.revokeObjectURL(renderObjectUrl);renderObjectUrl=URL.createObjectURL(blob);
-  rendered.src=renderObjectUrl;rendered.hidden=false;$("downloadClip").href=renderObjectUrl;$("downloadClip").download="brevimo-clip-"+Date.now()+".webm";$("downloadClip").hidden=false;
-  $("renderProgressBar").style.width="100%";statusEl.className="clip-status success";statusEl.textContent="Clip rendered · "+(blob.size/1024/1024).toFixed(1)+" MB · WebM";
+  rendered.src=renderObjectUrl;rendered.hidden=false;$("downloadClip").href=renderObjectUrl;const isMp4=blob.type.includes("mp4");$("downloadClip").download="brevimo-clip-"+Date.now()+(isMp4?".mp4":".webm");$("downloadClip").hidden=false;
+  $("renderProgressBar").style.width="100%";statusEl.className="clip-status success";statusEl.textContent="Clip rendered · "+(blob.size/1024/1024).toFixed(1)+" MB · "+(isMp4?"MP4":"WebM");
  }catch(error){statusEl.className="clip-status error";statusEl.textContent=error.message||"Render failed. Try a shorter clip or a smaller file."}
  finally{btn.disabled=false}
 }
