@@ -76,7 +76,7 @@
 </div></section>
 <section class="section"><div class="support"><div><div class="eyebrow">STILL NEED A HAND?</div><h2>We can help you get unstuck.</h2><p>Tell us which page you were using and what happened. Please do not send passwords, API keys or private account details.</p></div><a class="btn" href="https://brevimo.devs.li/#contact">Contact BREVIMO ↗</a></div></section>
 </main>
-<footer class="wrap footer"><span>© 2026 BREVIMO HELP CENTRE</span><a href="https://brevimo.devs.li/privacy.html">Privacy</a><a href="https://brevimo.devs.li/">Back to BREVIMO ↑</a></footer>
+<footer class="wrap footer"><span>© <span id="year"></span> BREVIMO HELP CENTRE</span><a href="https://brevimo.devs.li/privacy.html">Privacy</a><a href="https://brevimo.devs.li/">Back to BREVIMO ↑</a></footer>
 <script>
 (()=>{const form=document.getElementById("help-search"),input=document.getElementById("q"),items=[...document.querySelectorAll("#guides .card,#faqs details")],empty=document.getElementById("no-results");function run(){const q=input.value.trim().toLowerCase();let count=0;items.forEach(el=>{const hay=(el.innerText+" "+(el.dataset.search||"")).toLowerCase();const show=!q||hay.includes(q);el.classList.toggle("hide",!show);if(show)count++});empty.style.display=count?"none":"block"}form.addEventListener("submit",e=>{e.preventDefault();run();document.getElementById("guides").scrollIntoView({behavior:"smooth",block:"start"})});input.addEventListener("input",run)})();
 </script>
