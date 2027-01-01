@@ -51,6 +51,7 @@ function validateAnalysis(data) {
       overlay: String(clip.overlay || "").slice(0, 150), reason: String(clip.reason || "").slice(0, 650),
       caption: String(clip.caption || "").slice(0, 500),
       hashtags: Array.isArray(clip.hashtags) ? clip.hashtags.slice(0, 12).map(x => String(x).slice(0, 50)) : [],
+      subtitles: Array.isArray(clip.subtitles) ? clip.subtitles.slice(0, 40).map(item => ({ startSeconds: Number(item.startSeconds), endSeconds: Number(item.endSeconds), text: String(item.text || "").slice(0, 110) })).filter(item => Number.isFinite(item.startSeconds) && Number.isFinite(item.endSeconds) && item.startSeconds >= 0 && item.endSeconds > item.startSeconds && item.endSeconds <= end - start + 5 && item.text.trim()) : [],
       editNotes: Array.isArray(clip.editNotes) ? clip.editNotes.slice(0, 6).map(x => String(x).slice(0, 180)) : []
     };
   }).filter(Boolean).sort((a, b) => a.rank - b.rank);
@@ -105,7 +106,7 @@ export async function onRequestPost({ request, env }) {
     "Do not reward harassment, humiliating private people, dangerous stunts, misinformation, hate, outrage bait or misleading edits. Keep enough context that meaning is not distorted.",
     "For each candidate, choose precise startSeconds and endSeconds measured from the beginning of the original video. Provide timestamps as HH:MM:SS or MM:SS. If exact timing is uncertain, say so in reason and lower the score. Prefer no repeated/overlapping clips.",
     "Return ONLY valid JSON with keys: videoTitle, detectedLanguage, estimatedDuration, summary, audienceInsights (array), contentArc, clips (array), reviewNotes (array), coverageNote.",
-    "Each clips item must contain rank, startSeconds, endSeconds, startTime, endTime, score (heuristic 1–100, not predicted views), moment (what actually happens), hook (faithful opening line), overlay (short on-screen title), reason (why it may retain/share and any context risk), caption, hashtags (array), editNotes (array).",
+    "Each clips item must contain rank, startSeconds, endSeconds, startTime, endTime, score (heuristic 1–100, not predicted views), moment (what actually happens), hook (faithful opening line), overlay (short on-screen title), reason (why it may retain/share and any context risk), caption, hashtags (array), subtitles (array of up to 40 faithful subtitle segments with startSeconds/endSeconds measured from the beginning of this selected clip and exact text in the spoken language), editNotes (array). Do not invent or overfill subtitle words; omit unclear speech.",
     "Never claim a clip will go viral. Be specific and honest about whole-video coverage, timing uncertainty and any model limitations."
   ].join("\n");
 
