@@ -174,7 +174,8 @@ export default {
         const body = await readJson(request);
         const pairingKey = String(body.pairingKey || "");
         const pairParts = pairingKey.split(".");
-        if (pairParts.length !== 2 || !/^[0-9a-f-]{36}$/i.test(pairParts[0]) || !/^\\d{8}$/.test(pairParts[1])) {
+        if (pairParts.length !== 2 || !/^[0-9a-f-]{36}$/i.test(pairParts[0]) ||
+            pairParts[1].length !== 8 || ![...pairParts[1]].every((character) => character >= "0" && character <= "9")) {
           return jsonResponse({ error: "Invalid pairing key." }, 400);
         }
         const [userId, code] = pairParts;

@@ -558,6 +558,23 @@
 
     approve.addEventListener("click", () => resolve(true));
     deny.addEventListener("click", () => resolve(false));
+
+    const autoSafeTools = new Set([
+      "desktop_check_pc", "desktop_open_app", "desktop_open_url",
+      "desktop_browser_read_page", "desktop_file_list",
+      "desktop_file_search", "desktop_file_read"
+    ]);
+    try {
+      const optedIn = localStorage.getItem("brevimo_jarvis_auto_safe") === "true";
+      if (optedIn && autoSafeTools.has(String(action.toolName || ""))) {
+        notice.replaceChildren(
+          createElement("strong", "", "Auto-run enabled for this safe read / launch action."),
+          createElement("p", "", "You opted into this limited category. This does not permit file edits, typing, clicks, shortcuts or destructive actions.")
+        );
+        result.textContent = "Running the opted-in safe action…";
+        void resolve(true);
+      }
+    } catch {}
   }
 
   async function loadPendingActions() {
@@ -665,6 +682,7 @@
         appendApprovalCard(data.action || {}, data.requestId);
       } else if (data.status === "answered") {
         appendChatMessage("assistant", String(data.text || "No answer was returned."), "BREVIMO CLOUD AGENT");
+        window.dispatchEvent(new CustomEvent("brevimo:agent-answer", { detail: { text: String(data.text || "") } }));
         emitTaskEvent({ type: "step", step: "save", status: "done", note: "Cloud response and conversation history received" });
         emitTaskEvent({ type: "complete", note: "Cloud Agent returned a response" });
       } else {
@@ -1047,7 +1065,13 @@
     get health() { return runtimeHealth; },
     loadHistory: loadCloudHistory,
     refreshPlugins,
-    sendMessage: sendCloudMessage
+    sendMessage: sendCloudMessage,
+    startDesktopPairing: () => runtimeFetch("/desktop/pair/start", { method: "POST", body: "{}" }),
+    getDesktopDevices: async () => {
+      const data = await runtimeFetch("/desktop/devices");
+      return Array.isArray(data.devices) ? data.devices : [];
+    },
+    revokeDesktopDevice: (deviceId) => runtimeFetch("/desktop/devices/" + encodeURIComponent(String(deviceId)), { method: "DELETE" })
   });
 
   try {

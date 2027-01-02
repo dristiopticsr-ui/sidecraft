@@ -325,6 +325,11 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^\d{8}$/.test(code)) {
       throw new Error("Invalid pairing key. Generate a fresh key in BREVIMO.");
     }
+    const activeDevices = this.sql<{ count: number }>`SELECT COUNT(*) AS count FROM brevimo_desktop_devices
+      WHERE revoked_at IS NULL`;
+    if (Number(activeDevices[0]?.count || 0) >= 10) {
+      throw new Error("This account already has the maximum of 10 paired Windows devices. Disconnect one device first.");
+    }
     const codeHash = await this.hashDesktopSecret(code);
     const now = new Date().toISOString();
     const claimed = this.sql<{ code_hash: string }>`UPDATE brevimo_desktop_pair_codes

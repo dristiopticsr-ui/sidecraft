@@ -119,3 +119,35 @@ The catalog search filters providers locally. Connected servers expose their act
 - It does not automatically trust or connect any public MCP server.
 - The Agent can propose and execute only tools that are exposed by a connected MCP server and explicitly approved by the user.
 - The Worker has not been verified against a live Supabase login or a real third-party MCP OAuth provider until the deployment and smoke-test steps have been completed.
+
+
+## Windows JARVIS Companion
+
+The Worker can pair up to ten Windows Companion devices per account. The browser generates a 5-minute, single-use pairing key after the signed-in account is authenticated. The Companion claims that key and receives a per-device random token; only the SHA-256 token hash is stored in the Durable Object. The Companion stores the returned credential through Windows Credential Manager (Python Keyring).
+
+The Companion polls using outbound HTTPS only. It does not expose an inbound port on the PC. Pairing and command state is stored in the user's existing Durable Object SQLite database; no new Supabase table or service-role credential is required.
+
+### Desktop routes
+
+| Route | Purpose | Authentication |
+|---|---|---|
+| `POST /desktop/pair/start` | Issue a one-time 5-minute pairing key | Signed-in BREVIMO session |
+| `POST /desktop/pair/claim` | Claim the key and register the Companion | One-time key, limited attempts |
+| `GET /desktop/devices` | List paired devices and recent activity | Signed-in BREVIMO session |
+| `DELETE /desktop/devices/{id}` | Revoke one device and stop queued work | Signed-in BREVIMO session |
+| `GET /desktop/commands/poll` | Fetch one queued command | Device token |
+| `POST /desktop/commands/{id}/result` | Return the result of a claimed command | Device token |
+
+### Available Windows actions
+
+The Agent exposes allowlisted `desktop_*` actions for PC status, opening a small list of Windows apps, browser navigation and visible-page reading/clicking/typing, selected-workspace file listing/search/read/write, native text entry, allowlisted keyboard shortcuts and screen-coordinate clicks. The Agent routes write-capable or UI-changing actions through the existing one-action approval record. The browser's **Auto-run safe PC actions** option is opt-in and limited to status checks, opening apps/sites, visible-page reads, and selected-workspace reads/searches. It never auto-approves writing, typing, clicks, keyboard shortcuts or destructive actions.
+
+Files are confined to a user-selected workspace and sensitive extensions/folders are blocked. Browser automation uses a dedicated Edge profile; users sign in themselves. The Companion must never handle passwords, OTPs, API tokens, private keys or recovery codes. Arbitrary shell/PowerShell commands, admin elevation, registry changes, whole-disk search, and reading the user's normal browser profile are intentionally not exposed.
+
+### Speech controls
+
+The Agent page uses browser SpeechRecognition (Chrome/Edge) for explicit tap-to-talk commands in Marathi, Hindi or English, and browser SpeechSynthesis for optional spoken replies. It is not an always-listening wake-word service. A continuously listening wake word would require an explicitly installed and configured local speech engine on the Windows PC; it is not enabled by this web microphone control.
+
+### Optional upstream engines
+
+The Agent page links to official releases for Dodaios (formerly Personal Jarvis), Open Interpreter, Interpreter Workstation, Cua Driver and agent-browser. These are independent upstream projects; they are not copied into, bundled with, or represented as maintained by BREVIMO. See `../open-source/THIRD_PARTY_NOTICES.md` and preserve each upstream release's license, NOTICE, and dependency notices. No paid account, inference provider, or third-party API key is automatically enabled by adding these links.
