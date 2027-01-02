@@ -16,3 +16,5 @@ Disallow: /portfolio
 Disallow: /portfolio.html
 
 Sitemap: https://brevimo.devs.li/sitemap.xml
+
+Sitemap: https://brevimo.devs.li/latefee/sitemap.xml

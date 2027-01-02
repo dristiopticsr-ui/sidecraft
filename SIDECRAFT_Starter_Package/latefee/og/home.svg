@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#faf7f1"/>
+<rect x="32" y="32" width="1136" height="566" fill="none" stroke="#17150f" stroke-width="2"/>
+<text x="90" y="145" fill="#17150f" font-family="Georgia,serif" font-size="76" font-weight="700">LateFee</text>
+<text x="1110" y="138" text-anchor="end" fill="#6b655a" font-family="Arial,sans-serif" font-size="24" letter-spacing="5">BY BREVIMO</text>
+<path d="M90 180H1110" stroke="#d8d0c0" stroke-width="2"/>
+<text x="90" y="260" fill="#17150f" font-family="Georgia,serif" font-size="53">Your bank charges late fees.</text>
+<text x="90" y="325" fill="#17150f" font-family="Georgia,serif" font-size="53">It can owe you one too.</text>
+<text x="90" y="405" fill="#6b655a" font-family="Arial,sans-serif" font-size="27">Check RBI delay compensation. Calculate it. Prepare your complaint.</text>
+<rect x="90" y="470" width="310" height="65" rx="5" fill="#a8321c"/>
+<text x="245" y="512" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="25" font-weight="700">FREE CALCULATOR</text>
+<text x="1110" y="554" text-anchor="end" fill="#6b655a" font-family="Arial,sans-serif" font-size="19">ESTIMATES ONLY · NOT LEGAL ADVICE</text>
+</svg>

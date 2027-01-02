@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>LateFee: what does your bank owe you for being late?</title>
+<meta name="description" content="Free calculator for RBI delay compensation: failed UPI and ATM payments, card closure, property papers and credit report errors. Get the complaint letter.">
+<link rel="canonical" href="https://brevimo.devs.li/latefee/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="LateFee by BREVIMO">
+<meta property="og:title" content="LateFee: what does your bank owe you for being late?">
+<meta property="og:description" content="Free calculator for RBI delay compensation: failed UPI and ATM payments, card closure, property papers and credit report errors. Get the complaint letter.">
+<meta property="og:url" content="https://brevimo.devs.li/latefee/"><meta property="og:image" content="https://brevimo.devs.li/latefee/og/home.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/latefee/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/latefee/assets/latefee.css">
+<script src="/latefee/assets/theme.js"></script><link rel="modulepreload" href="/latefee/assets/engine.js"><script type="module" src="/latefee/assets/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LateFee","url":"https://brevimo.devs.li/latefee/","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is LateFee free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The calculator, complaint letter, share card and reminders are free and need no account."}},{"@type":"Question","name":"Will the bank really pay?","acceptedAnswer":{"@type":"Answer","text":"RBI directions provide compensation in specified situations. LateFee is only an estimate: eligibility depends on the exact payment rail, reason for failure, lender fault, dates and institutional records. We cannot promise an outcome."}},{"@type":"Question","name":"Where does my data go?","acceptedAnswer":{"@type":"Answer","text":"Your dates and letter details stay in your browser. Text is sent to Cloudflare Workers AI only if you press that button, after best-effort removal of long account, card, phone and UPI/email identifiers. Names are not detected, so leave them out. Anonymous event analytics are disabled in this preview."}},{"@type":"Question","name":"Is this legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is an estimate and a drafting aid."}}]}</script>
+</head>
+<body class="lf-root">
+<a class="lf-skip" href="#main">Skip to content</a>
+<header class="lf-wrap lf-top"><a class="lf-brand" href="/latefee/">LateFee <span>by BREVIMO</span></a><button type="button" class="lf-theme" id="lf-theme">Light / dark</button></header>
+<main class="lf-wrap" id="main">
+<h1>Your bank charges late fees. It can owe you one too.</h1>
+<p class="lf-lede">Work out what a bank or lender owes you for being late, then send the complaint. Free, no sign-up.</p>
+<div id="lf-app">
+<h2>What happened?</h2>
+<div class="lf-choices">
+<button type="button" class="lf-choice" data-rule="payment" aria-pressed="false"><strong>A payment failed</strong><span>Money cut, not received. ₹100 a day</span></button>
+<button type="button" class="lf-choice" data-rule="card" aria-pressed="false"><strong>My card wasn’t closed</strong><span>After 7 working days. ₹500 a day</span></button>
+<button type="button" class="lf-choice" data-rule="property" aria-pressed="false"><strong>My property papers are stuck</strong><span>30 days after loan repayment. ₹5,000 a day</span></button>
+<button type="button" class="lf-choice" data-rule="credit" aria-pressed="false"><strong>My credit report is still wrong</strong><span>30 days after complaining. ₹100 a day</span></button>
+</div>
+<details class="lf-paste"><summary>Or paste the bank SMS, or describe it</summary>
+<div class="lf-field"><label for="lf-sms">Bank SMS, or what happened in your own words</label><textarea id="lf-sms" rows="4" maxlength="600" placeholder="Rs.2,000 debited via UPI on 15-12-26. Friend never got it."></textarea></div>
+<div class="lf-actions"><button type="button" class="lf-btn" id="lf-read">Read it on my phone</button><button type="button" class="lf-btn" id="lf-ai">Let AI read it</button></div>
+<p class="lf-hint" id="lf-ai-hint">The AI button sends your text to Cloudflare Workers AI after best-effort removal of account, card, phone, UPI and email identifiers. Names are not detected. Leave out names.</p>
+</details>
+<p class="lf-hint" id="lf-read-note" role="status"></p>
+<section id="lf-step-form" hidden><h2>When did it happen?</h2><form id="lf-form" novalidate></form></section>
+<section id="lf-result" hidden></section><section id="lf-letter" hidden></section><section id="lf-share" hidden></section><section id="lf-claims" hidden></section><div id="lf-toast" role="status"></div>
+</div>
+<noscript><p>The calculator needs JavaScript. The guides linked below work without it.</p></noscript>
+<h2>The four clocks</h2>
+<table class="lf-table"><thead><tr><th scope="col">What is late</th><th scope="col">Deadline</th><th scope="col">Per day</th></tr></thead><tbody>
+<tr><td><a href="/latefee/upi-failed-money-debited/">Failed payment reversal</a></td><td>1 or 5 days</td><td>₹100</td></tr>
+<tr><td><a href="/latefee/credit-card-closure-penalty/">Credit card closure</a></td><td>7 working days</td><td>₹500</td></tr>
+<tr><td><a href="/latefee/loan-property-documents-delay/">Property papers after a loan</a></td><td>30 days</td><td>₹5,000</td></tr>
+<tr><td><a href="/latefee/credit-report-correction-compensation/">Credit report correction</a></td><td>30 days</td><td>₹100</td></tr>
+</tbody></table>
+<h2>Questions</h2><h3>Is LateFee free?</h3><p>Yes. The calculator, complaint letter, share card and reminders are free and need no account.</p>
+<h3>Will the bank really pay?</h3><p>RBI directions provide compensation in specified situations. LateFee is only an estimate: eligibility depends on the exact payment rail, reason for failure, lender fault, dates and institutional records. We cannot promise an outcome.</p>
+<h3>Where does my data go?</h3><p>Your dates and letter details stay in your browser. Text is sent to Cloudflare Workers AI only if you press that button, after best-effort removal of long account, card, phone and UPI/email identifiers. Names are not detected, so leave them out. Anonymous event analytics are disabled.</p>
+<h3>Is this legal advice?</h3><p>No. It is an estimate and a drafting aid.</p>
+</main>
+<footer class="lf-wrap lf-foot"><ul>
+<li><a href="/latefee/upi-failed-money-debited/">UPI failed but money debited? Deadline and ₹100 a day</a></li>
+<li><a href="/latefee/credit-card-closure-penalty/">Credit card not closed in 7 working days? ₹500 a day</a></li>
+<li><a href="/latefee/loan-property-documents-delay/">Property papers not returned after loan? ₹5,000 a day</a></li>
+<li><a href="/latefee/credit-report-correction-compensation/">CIBIL or credit report error not fixed? ₹100 a day</a></li>
+<li><a href="/latefee/privacy/">Privacy</a></li><li><a href="/">All BREVIMO tools</a></li></ul>
+<p>LateFee gives estimates based on Reserve Bank of India rules as checked in January 2027. It is not legal advice and is not affiliated with the RBI or any bank.</p></footer>
+</body></html>
