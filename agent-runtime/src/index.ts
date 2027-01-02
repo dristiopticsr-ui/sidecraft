@@ -158,6 +158,76 @@ export default {
       }
     }
 
+    // Browser-authenticated one-time pairing. The pairing key is short-lived and single-use.
+    if (url.pathname === "/desktop/pair/start" && request.method === "POST") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      try {
+        return jsonResponse(await authorized.agent.createDesktopPairingCode(authorized.userId), 200, origin);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422, origin);
+      }
+    }
+
+    if (url.pathname === "/desktop/pair/claim" && request.method === "POST") {
+      try {
+        const body = await readJson(request);
+        const pairingKey = String(body.pairingKey || "");
+        const match = pairingKey.match(/^([0-9a-f-]{36})\\.(\\d{8})$/i);
+        if (!match) return jsonResponse({ error: "Invalid pairing key." }, 400);
+        const [, userId, code] = match;
+        const agent = await getAgentByName(env.BrevimoAgent, userId) as unknown as BrevimoAgent;
+        const result = await agent.claimDesktopPairing(userId, code, String(body.deviceName || "Windows PC"));
+        return jsonResponse(result);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422);
+      }
+    }
+
+    if (url.pathname === "/desktop/devices" && request.method === "GET") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      return jsonResponse({ devices: authorized.agent.getDesktopDevices() }, 200, origin);
+    }
+
+    const desktopDeviceMatch = url.pathname.match(/^\\/desktop\\/devices\\/([0-9a-f-]{36})$/i);
+    if (desktopDeviceMatch && request.method === "DELETE") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      try {
+        await authorized.agent.revokeDesktopDevice(desktopDeviceMatch[1]);
+        return jsonResponse({ ok: true, devices: authorized.agent.getDesktopDevices() }, 200, origin);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422, origin);
+      }
+    }
+
+    // The Windows Companion initiates outbound HTTPS polling, so no public inbound PC port is required.
+    const deviceBearer = request.headers.get("Authorization")?.match(/^Bearer\\s+([0-9a-f-]{36})\\.([0-9a-f-]{36})\\.([A-Za-z0-9_-]{40,64})$/i);
+    if (deviceBearer && (url.pathname === "/desktop/commands/poll" || /^\\/desktop\\/commands\\/[0-9a-f-]{36}\\/result$/i.test(url.pathname))) {
+      const [, userId, deviceId, secret] = deviceBearer;
+      try {
+        const agent = await getAgentByName(env.BrevimoAgent, userId) as unknown as BrevimoAgent;
+        if (url.pathname === "/desktop/commands/poll" && request.method === "GET") {
+          return jsonResponse(await agent.pollDesktopCommand(deviceId, secret));
+        }
+        const resultMatch = url.pathname.match(/^\\/desktop\\/commands\\/([0-9a-f-]{36})\\/result$/i);
+        if (resultMatch && request.method === "POST") {
+          const body = await readJson(request);
+          await agent.completeDesktopCommand(
+            deviceId,
+            secret,
+            resultMatch[1],
+            body.success === true,
+            body.result ?? {}
+          );
+          return jsonResponse({ ok: true });
+        }
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422);
+      }
+    }
+
     if (url.pathname === "/mcp/servers" || url.pathname.startsWith("/mcp/servers/")) {
       const authorized = await getAuthorizedAgent(request, env, origin);
       if (authorized instanceof Response) return authorized;
