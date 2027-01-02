@@ -43,6 +43,7 @@
       svg.setAttribute("stroke-width", "1.7"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
       const paths = {
         home:"M3 10l9-7 9 7v10h-6v-6H9v6H3z",
+        nextmove:"M5 12h14 M13 6l6 6-6 6 M4 6h4 M4 18h4",
         creator:"M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z M14.5 6.5l3 3",
         "creator-growth-lab":"M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h8",
         "filex-ai":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
@@ -84,6 +85,7 @@
     const menuSections = [
       ["WORKSPACE", [
         ["Home", "/", "home"],
+        ["NEXTMOVE", "/nextmove/", "nextmove"],
         ["Projects", "/projects", "projects"],
         ["Work OS", "/work-os", "work-os"],
         ["BREVIMO HOST", "/host", "host"],
@@ -139,7 +141,7 @@
     quick.className = "sc-top-links";
     quick.setAttribute("aria-label", "Primary");
     [
-      ["Home","/","home"],["Filex AI","/ai","filex-ai"],["Frontdesk","/frontdesk","frontdesk"],["MAKE","/make","make"],["HOST","/host","host"],["Voice & Calls","/voice","voice"],
+      ["Home","/","home"],["NEXTMOVE","/nextmove/","nextmove"],["Filex AI","/ai","filex-ai"],["Frontdesk","/frontdesk","frontdesk"],["MAKE","/make","make"],["HOST","/host","host"],["Voice & Calls","/voice","voice"],
       ["Image Studio","/image-studio","image-studio"],
       ["Tools","/creative-tools","library"],["Games","/games/","blox"]
     ].forEach(([label,href,key]) => quick.append(makeLink(label,href,key)));

@@ -13,13 +13,14 @@ import * as workflows from "./api/workflows.js";
 import * as xray from "./api/xray.js";
 import * as voice from "./api/voice.js";
 import * as frontdeskChat from "./api/frontdesk-chat.js";
+import * as nextmoveAi from "./api/nextmove-ai.js";
 
 const API_ROUTES = {
   "/api/admin-ai": adminAi, "/api/ai-chat": aiChat, "/api/autopilot": autopilot,
   "/api/generate-image": generateImage, "/api/help-chat": helpChat,
   "/api/image-generate": imageGenerate, "/api/image-prompt-enhance": imagePromptEnhance,
   "/api/run-workflow": runWorkflow, "/api/site-builder": siteBuilder,
-  "/api/unmess": unmess, "/api/paper-ai": paperAi, "/api/workflows": workflows, "/api/xray": xray, "/api/voice": voice, "/api/frontdesk-chat": frontdeskChat
+  "/api/unmess": unmess, "/api/paper-ai": paperAi, "/api/workflows": workflows, "/api/xray": xray, "/api/voice": voice, "/api/frontdesk-chat": frontdeskChat, "/api/nextmove-ai": nextmoveAi
 };
 
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.

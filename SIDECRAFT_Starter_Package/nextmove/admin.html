@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(()=>{try{const s=localStorage.getItem("sidecraft_theme");const t=s==="dark"||(!s&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})();</script>
+<title>NEXTMOVE Admin Moderation | BREVIMO</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=20261220-2">
+<link rel="stylesheet" href="/css/product-system.css?v=20261221-1">
+<link rel="stylesheet" href="/css/nextmove.css?v=20270102-1">
+</head>
+<body id="top">
+<div class="shell">
+<header class="header">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>BREVIMO<span class="olive">.</span></span></a>
+  <button class="mobile-menu" aria-label="Toggle menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav class="nav" id="sidecraft-main-nav" aria-label="Main navigation">
+    <a href="/" data-nav="home">Home</a>
+    <a href="/nextmove/" data-nav="nextmove">NEXTMOVE</a>
+  </nav>
+</header>
+
+<main class="nm-main">
+  <section class="nm-topbar">
+    <div>
+      <p class="nm-kicker"><i></i> BREVIMO / NEXTMOVE MODERATION</p>
+      <h1 class="nm-title">Admin <em>Moderation Desk</em></h1>
+      <p class="nm-subtitle">Add, verify, expire, and remove listings, review community submissions, and triage Scam Shield reports. Enforced by Supabase RLS (<code>private.is_admin()</code>).</p>
+    </div>
+    <div class="nm-actions">
+      <a class="nm-btn" href="/nextmove/">← Back to NEXTMOVE</a>
+    </div>
+  </section>
+
+  <div id="nma-gate" class="nm-status" role="status" aria-live="polite" style="margin-top:18px">Verifying admin session…</div>
+
+  <div id="nma-workspace" hidden style="margin-top:18px">
+    <div class="nm-grid nm-grid-2" style="margin-bottom:20px">
+      <form class="nm-card" id="nma-opp-form">
+        <span class="nm-meta">CURATED LISTING EDITOR</span>
+        <h2>Curate / Update Opportunity</h2>
+        <input type="hidden" id="nma-edit-id">
+        <div class="nm-field"><label for="nma-title">Title</label><input id="nma-title" class="nm-input" required minlength="4" maxlength="180"></div>
+        <div class="nm-grid nm-grid-2">
+          <div class="nm-field"><label for="nma-org">Organization</label><input id="nma-org" class="nm-input" required maxlength="140"></div>
+          <div class="nm-field"><label for="nma-source">Source name</label><input id="nma-source" class="nm-input" required maxlength="120" placeholder="e.g., AICTE Internship Portal"></div>
+        </div>
+        <div class="nm-grid nm-grid-2">
+          <div class="nm-field">
+            <label for="nma-category">Category</label>
+            <select id="nma-category" class="nm-select">
+              <option value="internship">Internship</option>
+              <option value="entry_level_job">Entry-level Job</option>
+              <option value="scholarship">Scholarship</option>
+              <option value="hackathon_competition">Hackathon / Competition</option>
+              <option value="free_course">Free Course</option>
+              <option value="creator_opportunity">Creator Opportunity</option>
+              <option value="student_program">Student Program</option>
+              <option value="fellowship">Fellowship</option>
+            </select>
+          </div>
+          <div class="nm-field">
+            <label for="nma-mode">Work mode</label>
+            <select id="nma-mode" class="nm-select">
+              <option value="not_specified">Not specified — check portal</option>
+              <option value="remote">Remote</option>
+              <option value="in_person">In-person</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="online_self_paced">Online Self-Paced</option>
+            </select>
+          </div>
+        </div>
+        <div class="nm-field"><label for="nma-url">Official Application URL (https://)</label><input id="nma-url" class="nm-input" type="url" required maxlength="600"></div>
+        <div class="nm-field"><label for="nma-eligibility">Eligibility summary</label><textarea id="nma-eligibility" class="nm-textarea" required minlength="10" maxlength="1200"></textarea></div>
+        <div class="nm-grid nm-grid-2">
+          <div class="nm-field"><label for="nma-stipend">Stipend / Benefit (only if publicly stated)</label><input id="nma-stipend" class="nm-input" maxlength="240" placeholder="e.g., ₹5,000/month or Tuition grant"></div>
+          <div class="nm-field"><label for="nma-deadline">Deadline date (leave blank if rolling)</label><input id="nma-deadline" class="nm-input" type="date"></div>
+        </div>
+        <div class="nm-grid nm-grid-2">
+          <div class="nm-field"><label for="nma-skills">Required skills (comma-separated)</label><input id="nma-skills" class="nm-input" maxlength="300"></div>
+          <div class="nm-field"><label for="nma-edu">Education levels (comma-separated keys)</label><input id="nma-edu" class="nm-input" placeholder="undergraduate, diploma, school_10_12"></div>
+        </div>
+        <div class="nm-grid nm-grid-2">
+          <div class="nm-field">
+            <label for="nma-status">Listing status</label>
+            <select id="nma-status" class="nm-select">
+              <option value="active">Active</option>
+              <option value="closing_soon">Closing Soon</option>
+              <option value="expired">Expired</option>
+              <option value="draft">Draft</option>
+              <option value="removed">Removed</option>
+            </select>
+          </div>
+          <div class="nm-field">
+            <label for="nma-ver">Verification status</label>
+            <select id="nma-ver" class="nm-select">
+              <option value="unverified">Unverified — not public</option>
+              <option value="verified_official">Verified Official</option>
+              <option value="community_reviewed">Community Reviewed</option>
+              <option value="flagged">Flagged</option>
+            </select>
+          </div>
+        </div>
+        <div class="nm-actions">
+          <button type="submit" class="nm-btn nm-btn-primary" id="nma-save-btn">Save Listing</button>
+          <button type="button" class="nm-btn" id="nma-reset-btn">Clear Form</button>
+        </div>
+        <div id="nma-form-status" class="nm-status" hidden></div>
+      </form>
+
+      <div class="nm-grid">
+        <section class="nm-card">
+          <span class="nm-meta">MODERATION QUEUE</span>
+          <h2>Community Submissions</h2>
+          <div id="nma-submissions-list" class="nm-grid" style="margin-top:10px"></div>
+        </section>
+
+        <section class="nm-card">
+          <span class="nm-meta">SAFETY QUEUE</span>
+          <h2>Scam Shield Reports</h2>
+          <div id="nma-scam-list" class="nm-grid" style="margin-top:10px"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="nm-card">
+      <div class="nm-opp-head" style="margin-bottom:12px">
+        <div>
+          <span class="nm-meta">ALL LISTINGS</span>
+          <h2>Published, Draft &amp; Expired Opportunities</h2>
+        </div>
+        <button type="button" class="nm-btn" id="nma-refresh-all">Refresh All</button>
+      </div>
+      <div id="nma-opps-list" class="nm-grid nm-grid-2"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer" id="footer">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">B</span><span>BREVIMO<span class="olive">.</span></span></a>
+  <span>NEXTMOVE MODERATION DESK</span>
+  <a href="/nextmove/">NEXTMOVE</a>
+  <a href="/admin">MAIN ADMIN</a>
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/site.js?v=20261230-4" defer></script>
+<script src="/js/nextmove-admin.js?v=20270102-1" defer></script>
+</body>
+</html>
