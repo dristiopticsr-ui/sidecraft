@@ -63,7 +63,8 @@
         host:"M4 5h16v14H4z M4 10h16 M7 7h.01 M11 7h.01 M8 15h8",
         vault:"M3 5h18v4H3z M5 9v11h14V9 M10 13h4",
         "useful-links":"M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5 M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5",
-        "all-tools":"M4 7h16v13H4z M8 7V4h8v3 M8 12h8 M8 16h5"
+        "all-tools":"M4 7h16v13H4z M8 7V4h8v3 M8 12h8 M8 16h5",
+        "latefee":"M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"
       };
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("d", paths[key] || "M4 4h16v16H4z M8 8h8v8H8z");
@@ -104,6 +105,7 @@
       ["EXPLORE", [
         ["Explore Hub", "/explore", "explore"],
         ["Tools Library", "/creative-tools", "tools-library"],
+        ["LateFee", "/latefee/", "latefee"],
         ["Search Tools", "/creative-tools", "search"],
         ["Useful Links", "/useful-links", "useful-links"],
         ["Tool Requests", "/labs#tool-requests", "tool-requests"],
@@ -148,6 +150,7 @@
     addGroupLink(nav,"Unmess AI","/unmess-ai","unmess-ai");
     addGroupLink(nav,"BREVIMO X-Ray","/xray","xray");
     addGroupLink(nav,"Tools Library","/creative-tools","tools-library");
+    addGroupLink(nav,"LateFee","/latefee/","latefee");
     addGroupLink(nav,"BREVIMO Labs","/labs","labs");
     addGroupLink(nav,"SideDrop","/labs#sidedrop","sidedrop");
     addGroupLink(nav,"Roast / Hype","/labs#roast-hype","roast-hype");

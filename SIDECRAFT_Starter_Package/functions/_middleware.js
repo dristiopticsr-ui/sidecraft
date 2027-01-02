@@ -13,13 +13,16 @@ import * as workflows from "./api/workflows.js";
 import * as xray from "./api/xray.js";
 import * as voice from "./api/voice.js";
 import * as frontdeskChat from "./api/frontdesk-chat.js";
+import * as latefeeParse from "./api/latefee/parse.js";
+import * as latefeeEvent from "./api/latefee/event.js";
+import * as latefeeShare from "./latefee/r.js";
 
 const API_ROUTES = {
   "/api/admin-ai": adminAi, "/api/ai-chat": aiChat, "/api/autopilot": autopilot,
   "/api/generate-image": generateImage, "/api/help-chat": helpChat,
   "/api/image-generate": imageGenerate, "/api/image-prompt-enhance": imagePromptEnhance,
   "/api/run-workflow": runWorkflow, "/api/site-builder": siteBuilder,
-  "/api/unmess": unmess, "/api/paper-ai": paperAi, "/api/workflows": workflows, "/api/xray": xray, "/api/voice": voice, "/api/frontdesk-chat": frontdeskChat
+  "/api/unmess": unmess, "/api/paper-ai": paperAi, "/api/workflows": workflows, "/api/xray": xray, "/api/voice": voice, "/api/frontdesk-chat": frontdeskChat, "/api/latefee/parse": latefeeParse, "/api/latefee/event": latefeeEvent
 };
 
 // Preserve the Help Centre hostname rewrite and inject shared assets on all HTML pages.
@@ -50,13 +53,15 @@ export async function onRequest(context) {
   if (apiRoute) {
     const method = context.request.method.toLowerCase();
     const handlerName = "onRequest" + method.charAt(0).toUpperCase() + method.slice(1);
-    const handler = apiRoute[handlerName];
+    const handler = apiRoute[handlerName] || apiRoute.onRequest;
     if (typeof handler === "function") return await handler(context);
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
     });
   }
+  if (incoming.pathname === "/latefee/r" && context.request.method === "GET") return await latefeeShare.onRequestGet(context);
+
   // Consolidate retired SIDECRAFT hostnames onto the single BREVIMO canonical hostname.
   if (["sidecraft.pages.dev", "sidecraft.devs.li", "sidecraft.pntr.dev"].includes(incoming.hostname.toLowerCase())) {
     const canonical = new URL(incoming);

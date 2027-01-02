@@ -63,7 +63,9 @@
     "/unmess-ai",
     "/useful-links",
     "/vault",
-    "/xray"
+    "/xray",
+    "/api/latefee/*",
+    "/latefee/r"
   ],
   "exclude": []
 }
