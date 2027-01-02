@@ -158,6 +158,87 @@ export default {
       }
     }
 
+    // Browser-authenticated one-time pairing. The key is short-lived and single-use.
+    if (url.pathname === "/desktop/pair/start" && request.method === "POST") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      try {
+        return jsonResponse(await authorized.agent.createDesktopPairingCode(authorized.userId), 200, origin);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422, origin);
+      }
+    }
+
+    if (url.pathname === "/desktop/pair/claim" && request.method === "POST") {
+      try {
+        const body = await readJson(request);
+        const pairingKey = String(body.pairingKey || "");
+        const pairParts = pairingKey.split(".");
+        if (pairParts.length !== 2 || !/^[0-9a-f-]{36}$/i.test(pairParts[0]) ||
+            pairParts[1].length !== 8 || ![...pairParts[1]].every((character) => character >= "0" && character <= "9")) {
+          return jsonResponse({ error: "Invalid pairing key." }, 400);
+        }
+        const [userId, code] = pairParts;
+        const agent = await getAgentByName(env.BrevimoAgent, userId) as unknown as BrevimoAgent;
+        const result = await agent.claimDesktopPairing(userId, code, String(body.deviceName || "Windows PC"));
+        return jsonResponse(result);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422);
+      }
+    }
+
+    if (url.pathname === "/desktop/devices" && request.method === "GET") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      return jsonResponse({ devices: authorized.agent.getDesktopDevices() }, 200, origin);
+    }
+
+    const desktopPath = url.pathname.split("/").filter(Boolean);
+    if (desktopPath.length === 3 && desktopPath[0] === "desktop" && desktopPath[1] === "devices" &&
+        /^[0-9a-f-]{36}$/i.test(desktopPath[2]) && request.method === "DELETE") {
+      const authorized = await getAuthorizedAgent(request, env, origin);
+      if (authorized instanceof Response) return authorized;
+      try {
+        await authorized.agent.revokeDesktopDevice(desktopPath[2]);
+        return jsonResponse({ ok: true, devices: authorized.agent.getDesktopDevices() }, 200, origin);
+      } catch (error) {
+        return jsonResponse({ error: errorMessage(error) }, 422, origin);
+      }
+    }
+
+    // The Companion maintains an outbound HTTPS connection; no inbound PC port is exposed.
+    const rawDeviceBearer = request.headers.get("Authorization") || "";
+    const deviceToken = rawDeviceBearer.startsWith("Bearer ") ? rawDeviceBearer.slice(7).trim() : "";
+    const deviceParts = deviceToken.split(".");
+    const deviceAuthorized = deviceParts.length === 3 &&
+      /^[0-9a-f-]{36}$/i.test(deviceParts[0]) &&
+      /^[0-9a-f-]{36}$/i.test(deviceParts[1]) &&
+      /^[A-Za-z0-9_-]{40,64}$/.test(deviceParts[2]);
+    if (deviceAuthorized) {
+      const [userId, deviceId, secret] = deviceParts;
+      const resultPath = desktopPath.length === 4 && desktopPath[0] === "desktop" &&
+        desktopPath[1] === "commands" && desktopPath[3] === "result" &&
+        /^[0-9a-f-]{36}$/i.test(desktopPath[2]);
+      if (url.pathname === "/desktop/commands/poll" && request.method === "GET") {
+        try {
+          const agent = await getAgentByName(env.BrevimoAgent, userId) as unknown as BrevimoAgent;
+          return jsonResponse(await agent.pollDesktopCommand(deviceId, secret));
+        } catch (error) {
+          return jsonResponse({ error: errorMessage(error) }, 401);
+        }
+      }
+      if (resultPath && request.method === "POST") {
+        try {
+          const body = await readJson(request);
+          const agent = await getAgentByName(env.BrevimoAgent, userId) as unknown as BrevimoAgent;
+          await agent.completeDesktopCommand(deviceId, secret, desktopPath[2], body.success === true, body.result ?? {});
+          return jsonResponse({ ok: true });
+        } catch (error) {
+          return jsonResponse({ error: errorMessage(error) }, 401);
+        }
+      }
+    }
+
     if (url.pathname === "/mcp/servers" || url.pathname.startsWith("/mcp/servers/")) {
       const authorized = await getAuthorizedAgent(request, env, origin);
       if (authorized instanceof Response) return authorized;

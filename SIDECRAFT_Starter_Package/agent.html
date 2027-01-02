@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/css/agent.css?v=20261229-4">
 <link rel="stylesheet" href="/css/agent-plugins.css?v=20261231-1">
 <link rel="stylesheet" href="/css/agent-task-engine.css?v=20270101-2">
+<link rel="stylesheet" href="/css/agent-jarvis.css?v=20270102-1">
 <script src="/js/global-runtime.js?v=20261223-1" defer></script>
 <script src="/js/motion-engine.js?v=20261223-1" defer></script>
 <script src="/js/global-header.js?v=20261229-1" defer></script>
@@ -196,8 +197,31 @@
                 <button type="button" class="agent-cloud-history-btn" id="agent-cloud-clear">Clear cloud history</button>
               </div>
             </div>
+            <label class="agent-jarvis-auto-safe">
+              <input type="checkbox" id="agent-desktop-auto-safe">
+              <span><strong>Auto-run safe PC actions</strong><small>Optional: PC status, opening apps/sites, reading pages and workspace files. Typing, clicking, writing or destructive actions still need approval.</small></span>
+            </label>
             <p class="agent-cloud-hint">Enable Cloud Agent for structured plans, connected tools and account-saved conversations. To create actual Project Files and Live Previews, use Local Project Builder; app-build requests switch to it automatically. Every external Cloud Agent action still asks before it runs.</p>
             <textarea id="agent-input" rows="2" placeholder="Paste a website URL and describe what to inspect, operate, or change…" aria-label="Describe your task" required></textarea>
+            <div class="agent-voice-row">
+              <div class="agent-voice-controls">
+                <button type="button" class="agent-btn agent-btn-subtle agent-voice-button" id="agent-voice-button" aria-pressed="false">
+                  <span aria-hidden="true">●</span><span id="agent-voice-button-label">Speak to Jarvis</span>
+                </button>
+                <label class="agent-voice-language" for="agent-voice-language">
+                  <span>Language</span>
+                  <select id="agent-voice-language" aria-label="Voice command language">
+                    <option value="mr-IN" selected>मराठी</option>
+                    <option value="hi-IN">हिन्दी</option>
+                    <option value="en-IN">English</option>
+                  </select>
+                </label>
+              </div>
+              <div class="agent-voice-options">
+                <label><input type="checkbox" id="agent-voice-replies" checked><span>Speak replies</span></label>
+              </div>
+              <p id="agent-voice-status" class="agent-voice-status" role="status" aria-live="polite">Tap the microphone, speak, and Jarvis will send your command to the Cloud Agent.</p>
+            </div>
             <div class="agent-composer-bar">
               <span class="agent-composer-hint" id="agent-task-hint">Enter to run · Shift+Enter for new line</span>
               <div class="agent-composer-controls">
@@ -540,6 +564,75 @@
             </div>
           </section>
 
+          <section class="agent-plugin-section agent-jarvis-desktop" aria-labelledby="agent-desktop-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-desktop-heading">Windows PC · JARVIS Companion</h3>
+              <span class="agent-desktop-badge">YOUR DEVICE</span>
+            </div>
+            <p class="agent-desktop-intro">Pair your Windows PC once. Then speak to BREVIMO to open apps, control a separate Edge browser profile, and manage files only inside the folder you select in the Windows app.</p>
+            <div class="agent-desktop-pair-card">
+              <div class="agent-desktop-pair-copy">
+                <strong>Connect this Windows PC</strong>
+                <span>Generate a one-time pairing key. It expires in 5 minutes and can be used once.</span>
+              </div>
+              <button type="button" class="agent-btn agent-btn-primary" id="agent-desktop-pair-start">Generate pairing key</button>
+              <div class="agent-desktop-key-row" id="agent-desktop-key-row" hidden>
+                <code id="agent-desktop-pair-key"></code>
+                <button type="button" class="agent-btn agent-btn-subtle" id="agent-desktop-copy-key">Copy</button>
+              </div>
+              <p class="agent-desktop-pair-status" id="agent-desktop-pair-status" aria-live="polite">Sign in to BREVIMO to generate your key.</p>
+            </div>
+            <div class="agent-desktop-download-row">
+              <div><strong>Windows Companion app</strong><small>Build the official BREVIMO Windows app from the repository. A Windows installer artifact will be attached to successful GitHub Actions builds.</small></div>
+              <a class="agent-btn agent-btn-subtle" href="https://github.com/dristiopticsr-ui/sidecraft/actions/workflows/brevimo-windows-companion.yml" target="_blank" rel="noopener noreferrer">Build / download .exe</a>
+            </div>
+            <div class="agent-desktop-devices">
+              <div class="agent-desktop-device-head"><strong>Paired devices</strong><button type="button" class="agent-cloud-history-btn" id="agent-desktop-refresh">Refresh</button></div>
+              <div id="agent-desktop-devices" class="agent-desktop-device-list"><p>Sign in and refresh to view paired Windows PCs.</p></div>
+            </div>
+          </section>
+
+          <section class="agent-plugin-section agent-jarvis-engines" aria-labelledby="agent-jarvis-engines-heading">
+            <div class="agent-plugin-section-heading">
+              <h3 id="agent-jarvis-engines-heading">Optional open-source AI engines</h3>
+              <span>OFFICIAL PROJECTS</span>
+            </div>
+            <p class="agent-desktop-intro">These are separate upstream applications and developer tools—not binaries bundled or renamed by BREVIMO. Install them only from their official repositories and review each project's current release and dependency licences.</p>
+            <div class="agent-jarvis-engine-grid">
+              <article class="agent-jarvis-engine">
+                <strong>Dodaios <small>formerly Personal Jarvis</small></strong>
+                <p>Local-first voice assistant and agentic desktop / coding workspace.</p>
+                <a href="https://github.com/Dodaios/Dodaios" target="_blank" rel="noopener noreferrer">Official GitHub →</a>
+                <span>Apache-2.0 from v5.8.0 onward</span>
+              </article>
+              <article class="agent-jarvis-engine">
+                <strong>Open Interpreter</strong>
+                <p>Open-source desktop and terminal agent for computer-use and coding workflows.</p>
+                <a href="https://github.com/openinterpreter/openinterpreter" target="_blank" rel="noopener noreferrer">Official GitHub →</a>
+                <span>Apache-2.0</span>
+              </article>
+              <article class="agent-jarvis-engine">
+                <strong>Interpreter Workstation</strong>
+                <p>Windows desktop application with browser and computer-use workspace.</p>
+                <a href="https://github.com/openinterpreter/interpreter-workstation" target="_blank" rel="noopener noreferrer">Official GitHub →</a>
+                <span>Apache-2.0</span>
+              </article>
+              <article class="agent-jarvis-engine">
+                <strong>Cua Driver</strong>
+                <p>Native Windows/macOS/Linux desktop and browser automation driver.</p>
+                <a href="https://github.com/trycua/cua" target="_blank" rel="noopener noreferrer">Official GitHub →</a>
+                <span>MIT for Cua Driver; other Cua services have separate terms</span>
+              </article>
+              <article class="agent-jarvis-engine">
+                <strong>agent-browser</strong>
+                <p>Browser automation CLI designed for AI agents.</p>
+                <a href="https://github.com/vercel-labs/agent-browser" target="_blank" rel="noopener noreferrer">Official GitHub →</a>
+                <span>Apache-2.0</span>
+              </article>
+            </div>
+            <p class="agent-jarvis-license-note">BREVIMO does not yet embed these upstream engines inside its Windows Companion. They remain separately installable options; see <a href="https://github.com/dristiopticsr-ui/sidecraft/blob/cloudflare-pages-migration/open-source/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">third-party licence notes</a>.</p>
+          </section>
+
           <div class="agent-plugin-security-note">
             <strong>Permission model</strong>
             <p>Connecting grants this Agent the provider tools allowed by your OAuth/token scope. Every external tool call is shown with its exact inputs and requires your approval before execution. Supabase is scoped to the BREVIMO project; TinyFish automation can consume wallet credits. Disconnect a server to remove its tools.</p>
@@ -553,7 +646,8 @@
 <script src="/js/config.js"></script>
 <script src="/js/site.js?v=20261229-1"></script>
 <script src="/js/agent.js?v=20261231-6"></script>
-<script src="/js/agent-cloud.js?v=20270101-5"></script>
+<script src="/js/agent-cloud.js?v=20270102-1"></script>
 <script src="/js/agent-task-engine.js?v=20270101-2"></script>
+<script src="/js/agent-jarvis.js?v=20270102-1"></script>
 </body>
 </html>
