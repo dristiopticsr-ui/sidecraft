@@ -734,7 +734,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
             { title: "Make the requested changes", detail: "Apply only the changes required for the stated goal.", status: "pending" },
             { title: "Validate the result", detail: "Run appropriate checks and report anything unresolved.", status: "pending" }
           ],
-          tools: Object.keys(this.mcp.getAITools()).slice(0, 8),
+          tools: Object.keys(this.getAgentTools()).slice(0, 12),
           risks: ["External changes require separate approval before each connected tool action."],
           choices: [
             { id: "start", label: "Start this plan", description: "Continue from the plan above.", message: "Start the plan for my original request. Continue from the plan above." },
