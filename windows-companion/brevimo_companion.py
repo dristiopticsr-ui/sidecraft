@@ -368,7 +368,7 @@ class BREVIMOCompanion:
         self.events.put(("status", "Online · securely polling for approved tasks"))
         while not self.stop_event.is_set() and self.token:
             try:
-                data = request_json("/desktop/commands/poll", token=self.token, timeout=12)
+                data = request_json("/desktop/commands/poll", token=self.token, timeout=22)
                 command = data.get("command")
                 if command:
                     command_id = str(command.get("id", ""))
@@ -389,7 +389,7 @@ class BREVIMOCompanion:
                         self.events.put(("status", "Action failed · " + str(exc)[:180]))
                 else:
                     self.events.put(("status", "Online · waiting for an approved task"))
-                    self.stop_event.wait(1.2)
+                    self.stop_event.wait(0.2)
             except Exception as exc:
                 message = str(exc)
                 if "not paired" in message.lower() or "disconnected" in message.lower():

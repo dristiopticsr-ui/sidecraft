@@ -316,6 +316,10 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     const expiresAt = new Date(createdAt.getTime() + 5 * 60 * 1000).toISOString();
     this.sql`DELETE FROM brevimo_desktop_pair_codes WHERE expires_at < ${createdAt.toISOString()} OR used_at IS NOT NULL`;
     this.sql`DELETE FROM brevimo_desktop_pair_codes WHERE used_at IS NULL`;
+    const commandRetentionCutoff = new Date(createdAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const deviceRetentionCutoff = new Date(createdAt.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    this.sql`DELETE FROM brevimo_desktop_commands WHERE created_at < ${commandRetentionCutoff}`;
+    this.sql`DELETE FROM brevimo_desktop_devices WHERE revoked_at IS NOT NULL AND revoked_at < ${deviceRetentionCutoff}`;
     this.sql`INSERT INTO brevimo_desktop_pair_codes (code_hash, expires_at) VALUES (${codeHash}, ${expiresAt})`;
     return { pairingKey: userId + "." + code, expiresIn: 300 };
   }
@@ -390,28 +394,36 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   }
 
   @callable()
-  async pollDesktopCommand(deviceId: string, secret: string) {
+  async pollDesktopCommand(deviceId: string, secret: string, waitMs = 15000) {
     if (!await this.verifyDesktopDevice(deviceId, secret)) throw new Error("This Windows device is not paired or has been disconnected.");
-    const now = new Date().toISOString();
-    this.sql`UPDATE brevimo_desktop_devices SET last_seen = ${now} WHERE id = ${deviceId}`;
-    const expiredLease = new Date(Date.now() - 60000).toISOString();
-    const rows = this.sql<{ id: string; tool_name: string; input_json: string }>`SELECT id, tool_name, input_json
-      FROM brevimo_desktop_commands
-      WHERE device_id = ${deviceId} AND (
-        status = 'queued' OR (status = 'running' AND claimed_at < ${expiredLease})
-      )
-      ORDER BY created_at ASC LIMIT 1`;
-    const command = rows[0];
-    if (!command) return { command: null };
-    const claimed = this.sql<{ id: string }>`UPDATE brevimo_desktop_commands
-      SET status = 'running', claimed_at = ${now}
-      WHERE id = ${command.id} AND (
-        status = 'queued' OR (status = 'running' AND claimed_at < ${expiredLease})
-      ) RETURNING id`;
-    if (!claimed[0]) return { command: null };
-    let input: unknown = {};
-    try { input = JSON.parse(command.input_json); } catch {}
-    return { command: { id: command.id, name: command.tool_name, input } };
+    const boundedWait = Math.max(0, Math.min(Number(waitMs) || 15000, 20000));
+    const deadline = Date.now() + boundedWait;
+    while (true) {
+      const now = new Date().toISOString();
+      this.sql`UPDATE brevimo_desktop_devices SET last_seen = ${now} WHERE id = ${deviceId}`;
+      const expiredLease = new Date(Date.now() - 60000).toISOString();
+      const rows = this.sql<{ id: string; tool_name: string; input_json: string }>`SELECT id, tool_name, input_json
+        FROM brevimo_desktop_commands
+        WHERE device_id = ${deviceId} AND (
+          status = 'queued' OR (status = 'running' AND claimed_at < ${expiredLease})
+        )
+        ORDER BY created_at ASC LIMIT 1`;
+      const command = rows[0];
+      if (command) {
+        const claimed = this.sql<{ id: string }>`UPDATE brevimo_desktop_commands
+          SET status = 'running', claimed_at = ${now}
+          WHERE id = ${command.id} AND (
+            status = 'queued' OR (status = 'running' AND claimed_at < ${expiredLease})
+          ) RETURNING id`;
+        if (claimed[0]) {
+          let input: unknown = {};
+          try { input = JSON.parse(command.input_json); } catch {}
+          return { command: { id: command.id, name: command.tool_name, input } };
+        }
+      }
+      if (Date.now() >= deadline) return { command: null };
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
   }
 
   @callable()
