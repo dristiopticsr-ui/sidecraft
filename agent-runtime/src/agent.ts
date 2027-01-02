@@ -204,7 +204,8 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     this.sql`CREATE TABLE IF NOT EXISTS brevimo_desktop_pair_codes (
       code_hash TEXT PRIMARY KEY,
       expires_at TEXT NOT NULL,
-      used_at TEXT
+      used_at TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0
     )`;
     this.sql`CREATE TABLE IF NOT EXISTS brevimo_desktop_devices (
       id TEXT PRIMARY KEY,
@@ -301,7 +302,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
   private encodeDesktopSecret(bytes: Uint8Array): string {
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+    return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
   }
 
   @callable()
@@ -314,29 +315,33 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     const createdAt = new Date();
     const expiresAt = new Date(createdAt.getTime() + 5 * 60 * 1000).toISOString();
     this.sql`DELETE FROM brevimo_desktop_pair_codes WHERE expires_at < ${createdAt.toISOString()} OR used_at IS NOT NULL`;
+    this.sql`DELETE FROM brevimo_desktop_pair_codes WHERE used_at IS NULL`;
     this.sql`INSERT INTO brevimo_desktop_pair_codes (code_hash, expires_at) VALUES (${codeHash}, ${expiresAt})`;
     return { pairingKey: userId + "." + code, expiresIn: 300 };
   }
 
   @callable()
   async claimDesktopPairing(userId: string, code: string, rawName: string) {
-    if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^\\d{8}$/.test(code)) {
+    if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^\d{8}$/.test(code)) {
       throw new Error("Invalid pairing key. Generate a fresh key in BREVIMO.");
     }
     const codeHash = await this.hashDesktopSecret(code);
     const now = new Date().toISOString();
     const claimed = this.sql<{ code_hash: string }>`UPDATE brevimo_desktop_pair_codes
       SET used_at = ${now}
-      WHERE code_hash = ${codeHash} AND used_at IS NULL AND expires_at > ${now}
+      WHERE code_hash = ${codeHash} AND used_at IS NULL AND expires_at > ${now} AND attempts < 10
       RETURNING code_hash`;
-    if (!claimed[0]) throw new Error("Pairing key is invalid, expired or already used. Generate a new one in BREVIMO.");
+    if (!claimed[0]) {
+      this.sql`UPDATE brevimo_desktop_pair_codes SET attempts = attempts + 1 WHERE used_at IS NULL AND expires_at > ${now} AND attempts < 10`;
+      throw new Error("Pairing key is invalid, expired or already used. Generate a new one in BREVIMO.");
+    }
 
     const deviceId = crypto.randomUUID();
     const secretBytes = new Uint8Array(32);
     crypto.getRandomValues(secretBytes);
     const secret = this.encodeDesktopSecret(secretBytes);
     const tokenHash = await this.hashDesktopSecret(secret);
-    const deviceName = String(rawName || "Windows PC").trim().replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, 80) || "Windows PC";
+    const deviceName = String(rawName || "Windows PC").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80) || "Windows PC";
     this.sql`INSERT INTO brevimo_desktop_devices (id, name, token_hash, created_at, last_seen)
       VALUES (${deviceId}, ${deviceName}, ${tokenHash}, ${now}, ${now})`;
     return {
