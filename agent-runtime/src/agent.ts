@@ -430,7 +430,7 @@ export class BrevimoAgent extends AIChatAgent<Cloudflare.Env> {
     return { ok: true };
   }
 
-  private getAgentTools() {
+  private getAgentTools(): Record<string, any> {
     const desktopTool = (
       name: string,
       title: string,
