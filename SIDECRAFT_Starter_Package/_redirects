@@ -23,6 +23,8 @@
 /frontdesk.html /frontdesk 301
 /frontdesk-dashboard.html /frontdesk-dashboard 301
 
+/open-source /open-source.html 301
+
 # BREVIMO NEXTMOVE canonical routes
 /nextmove /nextmove/ 301
 /nextmove/index.html /nextmove/ 301

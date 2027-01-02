@@ -22,6 +22,11 @@ on:
   pull_request:
     paths:
       - "agent-runtime/**"
+      - "SIDECRAFT_Starter_Package/open-source.html"
+      - "SIDECRAFT_Starter_Package/js/open-source-hub.js"
+      - "SIDECRAFT_Starter_Package/css/open-source-hub.css"
+      - "SIDECRAFT_Starter_Package/js/site.js"
+      - "SIDECRAFT_Starter_Package/js/global-header.js"
       - "SIDECRAFT_Starter_Package/agent.html"
       - "SIDECRAFT_Starter_Package/creator.html"
       - "SIDECRAFT_Starter_Package/voice.html"

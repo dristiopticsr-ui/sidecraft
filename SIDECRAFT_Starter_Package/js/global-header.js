@@ -62,6 +62,7 @@
         "unmess-ai":"M4 6l2 2 3-3 M12 6h8 M4 12l2 2 3-3 M12 12h8 M4 18l2 2 3-3 M12 18h8",
         xray:"M4 4h16v16H4z M8 8h8v8H8z M12 2v2 M12 20v2 M2 12h2 M20 12h2",
         "tools-library":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        "open-source":"M4 5h16v14H4z M8 9h8 M8 13h5 M12 2v3 M12 19v3",
         labs:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M8 15h8",
         sidedrop:"M4 7h16 M4 12h16 M4 17h16 M7 4l-3 3 3 3 M17 14l3 3-3 3",
         "roast-hype":"M12 3c1 4-3 5-1 9 1-2 3-3 4-5 4 4 4 10-1 13-5 2-10-2-8-7 1-3 3-5 6-10z",
@@ -115,6 +116,7 @@
       ["EXPLORE", [
         ["Explore Hub", "/explore", "explore"],
         ["Tools Library", "/creative-tools", "tools-library"],
+        ["Open Source Hub", "/open-source", "open-source"],
         ["Search Tools", "/creative-tools", "search"],
         ["Useful Links", "/useful-links", "useful-links"],
         ["Tool Requests", "/labs#tool-requests", "tool-requests"],

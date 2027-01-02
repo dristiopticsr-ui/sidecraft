@@ -44,6 +44,7 @@
         "paper-ai":"M6 3h9l4 4v14H6z M15 3v5h4 M9 12h7 M9 16h7",
         "image-studio":"M4 4h16v16H4z M7 15l3-3 3 3 2-2 3 3 M8 8h.01",
         "tools-library":"M3 6h18v14H3z M3 6l3-3h5l2 3 M8 11h8 M8 15h5",
+        "open-source":"M4 5h16v14H4z M8 9h8 M8 13h5 M12 2v3 M12 19v3",
         search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15 M16 16l5 5 M10.5 7v4l3 2",
         explore:"M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19 M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z",
         about:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v5 M12 7h.01",
@@ -104,6 +105,7 @@
       ["EXPLORE", [
         ["Explore Hub", "/explore", "explore"],
         ["Tools Library", "/creative-tools", "tools-library"],
+        ["Open Source Hub", "/open-source", "open-source"],
         ["Search Tools", "/creative-tools", "search"],
         ["Useful Links", "/useful-links", "useful-links"],
         ["Tool Requests", "/labs#tool-requests", "tool-requests"],
